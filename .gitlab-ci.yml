@@ -1,0 +1,35 @@
+stages:
+  - test
+
+variables:
+  NODE_VERSION: "18"
+  NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .npm/
+    - node_modules/
+
+test:
+  stage: test
+  image: node:${NODE_VERSION}-alpine
+  tags:
+    - docker
+    - frontend
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    # TypeScript 컴파일 체크
+    - npm run lint
+
+    # 빌드 테스트
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "develop"

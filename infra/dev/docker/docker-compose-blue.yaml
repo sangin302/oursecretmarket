@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  frontend-blue:
+    image: osm-frontend:latest
+    container_name: frontend-blue
+    ports:
+      - "3001:80"
+    env_file:
+      - ../.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - frontend-network
+
+networks:
+  frontend-network:
+    driver: bridge
