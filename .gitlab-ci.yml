@@ -12,7 +12,7 @@ cache:
     - node_modules/
 
 test:
-  stage: test
+  stage: build
   image: node:${NODE_VERSION}-alpine
   tags:
     - docker
