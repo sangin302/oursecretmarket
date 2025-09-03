@@ -1,4 +1,3 @@
-```
 # Contents
 ## 1. GitHub - 왜 사용하는가
 ## 2. Git Branch 전략
@@ -341,4 +340,3 @@ git push --force-with-lease
 - [아웃스탠딩보이 (21.01.08) # [Git] 커밋 메시지 규약 정리 (the AngularJS commit conventions)](https://velog.io/@outstandingboy/Git-%EC%BB%A4%EB%B0%8B-%EB%A9%94%EC%8B%9C%EC%A7%80-%EA%B7%9C%EC%95%BD-%EC%A0%95%EB%A6%AC-the-AngularJS-commit-conventions)
 - [ByteByteGo (23.08.11) Git MERGE vs REBASE: Everything You Need to Know](https://www.youtube.com/watch?v=0chZFIZLR_0)
 - [Charlie HUSKY로 GIT HOOK 하자](https://library.gabia.com/contents/8492/)
-```
