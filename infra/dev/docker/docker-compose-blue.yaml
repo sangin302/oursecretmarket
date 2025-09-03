@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  app-blue:
+    image: fintech-osm:latest
+    container_name: fintech-osm-blue
+    ports:
+      - "8081:8080"
+    env_file:
+      - ../.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health-check"]
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 300s

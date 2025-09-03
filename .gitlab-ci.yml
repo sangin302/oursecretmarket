@@ -1,0 +1,18 @@
+stages:
+  - test
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+test:
+  stage: test
+  image: gradle:8.5-jdk21
+  tags:
+    - docker  # Runner에 설정된 태그 추가
+  script:
+    - chmod +x ./gradlew
+    - ./gradlew test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "master"
+    - if: $CI_COMMIT_BRANCH == "develop"
