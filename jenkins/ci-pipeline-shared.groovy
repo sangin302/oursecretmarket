@@ -59,7 +59,7 @@ EOF
     post {
         success {
             echo "🎉 CI Build completed successfully!"
-            build job: 'fintech-osm-docker-build', wait: false
+            // build job: 'BE-jenkins-docker-build', wait: false
         }
         failure {
             echo "❌ CI Build failed!"
