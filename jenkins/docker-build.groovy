@@ -32,7 +32,7 @@ pipeline {
                 script {
                     sh '''
                         # 이전 이미지 백업 (존재할 때만)
-                        if docker images -q ${IMAGE_NAME} > /dev/null 2>&1; then
+                        if [ "$(docker images -q ${IMAGE_NAME})" ]; then
                             echo "ℹ️ Found existing image: ${IMAGE_NAME}, tagging as previous"
                             docker tag ${IMAGE_NAME} ${IMAGE_NAME}-previous
                         else
