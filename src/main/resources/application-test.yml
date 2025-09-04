@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: osm
+  profiles:
+    active: test
+
+  # H2 인메모리 데이터베이스 설정
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+    hikari:
+      maximum-pool-size: 2
+      minimum-idle: 1
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+    show-sql: false
+
+  h2:
+    console:
+      enabled: false
+
+# 서버 포트 설정 (테스트 시 충돌 방지)
+server:
+  port: 0  # 랜덤 포트 사용
+  shutdown: graceful
+
+# 액추에이터 최소화 설정 (테스트 성능 향상)
+management:
+  endpoints:
+    enabled-by-default: false
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      enabled: true
+  server:
+    port: -1  # 관리 서버 비활성화
+
+# 테스트용 로깅 설정
+logging:
+  level:
+    com.a306.osm: INFO
+    org.hibernate.SQL: DEBUG
+    org.springframework.test: INFO
