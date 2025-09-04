@@ -142,7 +142,7 @@ KST = timezone(timedelta(hours=9))
 # ==========================
 # DB
 # ==========================
-# articles 테이블 없으면 생성 -> 중복 방지 위해서 
+# articles 테이블 없으면 생성 -> 중복 방지 위해서  
 def init_db():
     with sqlite3.connect(DB_PATH) as conn:
         cur = conn.cursor()
