@@ -17,7 +17,7 @@ pipeline {
                         sh '''
                             cp "${ENV_FILE}" .env
                             chmod 600 .env
-                            echo "✅ Environment file preparedd"
+                            echo "✅ Environment file prepared"
                         '''
                     }
                 }
