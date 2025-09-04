@@ -9,7 +9,7 @@ pipeline {
 
     environment {
         SHARED_DIR = "${params.SHARED_WORKSPACE}/${params.SERVICE_NAME}"
-        NODE_VERSION = '18'
+        NODE_VERSION = '22'
         NPM_CONFIG_CACHE = "${WORKSPACE}/.npm"
     }
 
