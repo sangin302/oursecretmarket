@@ -11,7 +11,6 @@ pipeline {
         SHARED_DIR = "${params.SHARED_WORKSPACE}/${params.SERVICE_NAME}"
         JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'
         PATH = "${JAVA_HOME}/bin:${PATH}"
-        SPRING_PROFILES_ACTIVE = 'test'
     }
 
     stages {
@@ -60,7 +59,7 @@ EOF
     post {
         success {
             echo "🎉 CI Build completed successfully!"
-            // build job: 'BE-jenkins-docker-build', wait: false
+            build job: 'BE-jenkins-docker-build', wait: false
         }
         failure {
             echo "❌ CI Build failed!"
