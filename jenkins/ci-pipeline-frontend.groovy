@@ -84,7 +84,7 @@ EOF
     post {
         success {
             echo "🎉 CI Build completed successfully!"
-            build job: 'osm-docker-build', wait: false
+            // build job: 'osm-docker-build', wait: false
         }
         failure {
             echo "❌ CI Build failed!"
