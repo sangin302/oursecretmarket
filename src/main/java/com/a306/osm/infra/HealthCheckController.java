@@ -12,7 +12,7 @@ public class HealthCheckController {
     @GetMapping("/")
     public Map<String, Object> home() {
         return Map.of(
-                "message", "Welcome to fintech-osm API",
+                "message", "Welcome to fintech-osm APIs",
                 "timestamp", LocalDateTime.now(),
                 "version", getClass().getPackage().getImplementationVersion(),
                 "java", System.getProperty("java.version")
