@@ -20,7 +20,7 @@ test:
   before_script:
     - npm ci --cache .npm --prefer-offline
   script:
-    # TypeScript 컴파일 체크
+    # TypeScript 컴파일 체크;
     - npm run lint
 
     # 빌드 테스트
