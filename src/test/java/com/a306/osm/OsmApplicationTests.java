@@ -11,5 +11,4 @@ class OsmApplicationTests {
     @Test
     void contextLoads() {
     }
-
 }

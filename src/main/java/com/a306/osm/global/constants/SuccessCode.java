@@ -1,0 +1,36 @@
+package com.a306.osm.global.constants;
+
+import java.util.Optional;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+
+@RequiredArgsConstructor
+@Getter
+public enum SuccessCode {
+
+    // 회원
+    USER_SIGNUP("USER_SIGNUP", "회원가입이 완료되었습니다.", HttpStatus.CREATED.value()),
+    PROFILE_GET("PROFILE_GET", "회원 조회를 성공했습니다.", HttpStatus.OK.value()),
+
+    // 로그인 / 권한
+    SIGN_IN_SUCCESS("SIGN_IN_SUCCESS", "로그인에 성공했습니다.", HttpStatus.OK.value()),
+    TOKEN_REFRESHED("TOKEN_REFRESHED", "토큰이 갱신되었습니다.", HttpStatus.OK.value()),
+    SIGN_OUT_SUCCESS("SIGN_OUT_SUCCESS", "로그아웃이 완료되었습니다.", HttpStatus.OK.value()),
+    WITHDRAWAL_SUCCESS("WITHDRAWAL_SUCCESS", "회원 탈퇴가 완료되었습니다.", HttpStatus.OK.value());
+
+    private final String code;
+    private final String message;
+    private final int status;
+
+    /**
+     * 주어진 이름으로 SuccessCode 조회하며, 존재하지 않으면 Optional.empty()를 반환한다.
+     */
+    public static Optional<?> safeValueOf(final String name) {
+        try {
+            return Optional.of(SuccessCode.valueOf(name));
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+}
