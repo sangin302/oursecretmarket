@@ -132,29 +132,34 @@ if [ "$SUCCESS" = false ]; then
     exit 1
 fi
 
-# nginx 설정 업데이트 (Jenkins 환경에서는 nginx 재시작이 불필요할 수 있음)
-echo "🔧 nginx 설정 확인 중..."
+echo "🔧 nginx 설정 업데이트 중..."
 if [ -f "$(pwd)/nginx/frontend-${NEW_ENV}.conf" ]; then
     echo "✅ nginx 설정 파일 존재: $(pwd)/nginx/frontend-${NEW_ENV}.conf"
-    echo "📋 nginx 설정 내용:"
-    cat $(pwd)/nginx/frontend-${NEW_ENV}.conf | head -10
-    echo ""
-    echo "ℹ️ nginx 설정 업데이트는 수동으로 수행해야 할 수 있습니다."
     
-    # Jenkins 사용자가 sudo 권한이 없는 경우를 위한 처리
-    if [ -w "${NGINX_SITES_AVAILABLE}" ] 2>/dev/null; then
-        cp $(pwd)/nginx/frontend-${NEW_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
-        ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
-        echo "✅ nginx 설정 파일 복사 완료"
+    # sudo 권한으로 nginx 설정 업데이트
+    sudo cp $(pwd)/nginx/frontend-${NEW_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+    sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
+
+    if sudo nginx -t; then
+        sudo systemctl reload nginx
+        echo "✅ nginx 재로드 완료"
     else
-        echo "⚠️ nginx 설정 디렉토리에 쓰기 권한이 없습니다."
-        echo "   다음 명령을 수동으로 실행해주세요:"
-        echo "   sudo cp $(pwd)/nginx/frontend-${NEW_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}"
-        echo "   sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}"
-        echo "   sudo nginx -t && sudo systemctl reload nginx"
+        echo "❌ nginx 설정 테스트 실패"
+        # 롤백 로직
+        if [ "$CURRENT_ENV" != "" ]; then
+            sudo cp $(pwd)/nginx/frontend-${OLD_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+            sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
+            sudo systemctl reload nginx
+        fi
+
+        # 디버그 모드에서는 컨테이너를 유지
+        if [ "$DEBUG_MODE" != "true" ]; then
+            docker-compose -p frontend-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
+        fi
+        exit 1
     fi
 else
-    echo "⚠️ nginx 설정 파일이 없습니다. 스킵합니다."
+    echo "⚠️ nginx 설정 파일이 없습니다: $(pwd)/nginx/frontend-${NEW_ENV}.conf"
 fi
 
 # 최종 확인

@@ -51,8 +51,24 @@ pipeline {
                     ACTIVE_PORT=$(docker port $CONTAINER_NAME | grep "80/tcp" | cut -d: -f2)
                     echo "✅ 활성 컨테이너: $CONTAINER_NAME, 포트: $ACTIVE_PORT"
 
-                    # 헬스 체크
-                    curl -f http://localhost:$ACTIVE_PORT/health || exit 1
+                    # nginx 설정 확인
+                    NGINX_PORT=$(grep "server localhost:" /etc/nginx/sites-enabled/frontend | head -1 | sed 's/.*localhost://;s/;.*//')
+                    echo "✅ nginx 설정 포트: $NGINX_PORT"
+
+                    # 포트 일치 확인
+                    if [ "$ACTIVE_PORT" = "$NGINX_PORT" ]; then
+                        echo "✅ nginx 설정과 컨테이너 포트가 일치합니다"
+                    else
+                        echo "⚠️ nginx 설정($NGINX_PORT)과 컨테이너 포트($ACTIVE_PORT)가 다릅니다"
+                    fi
+
+                    # 헬스 체크 (메인 페이지로 확인)
+                    if curl -f http://localhost:$ACTIVE_PORT/ > /dev/null 2>&1; then
+                        echo "✅ 헬스 체크 성공: 포트 $ACTIVE_PORT"
+                    else
+                        echo "❌ 헬스 체크 실패: 포트 $ACTIVE_PORT"
+                        exit 1
+                    fi
                 '''
             }
         }

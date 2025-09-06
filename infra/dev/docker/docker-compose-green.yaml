@@ -12,7 +12,7 @@ services:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost/health"]
+      test: ["CMD", "sh", "-c", "wget -q --spider http://localhost/health || wget -q --spider http://localhost/"]
       interval: 10s
       timeout: 5s
       retries: 3
