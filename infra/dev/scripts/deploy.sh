@@ -8,7 +8,7 @@ echo "⏰ 시작 시간: $(date '+%Y-%m-%d %H:%M:%S')"
 # nginx 설정 파일 경로
 NGINX_SITES_AVAILABLE="/etc/nginx/sites-available"
 NGINX_SITES_ENABLED="/etc/nginx/sites-enabled"
-NGINX_SITE_NAME="fintech-osm"
+NGINX_SITE_NAME="fintech-osm.store"
 
 # 디버그 모드 설정 (실패 시 컨테이너 유지)
 DEBUG_MODE="${DEBUG_MODE:-false}"
@@ -225,8 +225,8 @@ fi
 
 # nginx 설정 업데이트
 echo "🔧 nginx 설정 업데이트 중..."
-if [ -f "$(pwd)/nginx/fintech-osm-${NEW_ENV}.conf" ]; then
-    sudo cp $(pwd)/nginx/fintech-osm-${NEW_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+if [ -f "$(pwd)/nginx/nginx-${NEW_ENV}.conf" ]; then
+    sudo cp $(pwd)/nginx/nginx-${NEW_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
     sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
 
     if sudo nginx -t; then
