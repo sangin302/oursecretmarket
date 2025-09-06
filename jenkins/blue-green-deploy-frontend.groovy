@@ -41,16 +41,18 @@ pipeline {
                     echo "🔍 Final deployment status:"
                     docker ps --format "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}" | grep frontend-
 
-                    # 활성 포트 확인
-                    ACTIVE_CONFIG=$(ls -l /etc/nginx/sites-enabled/ | grep frontend | awk '{print $9}')
-                    echo "✅ Active config: $ACTIVE_CONFIG"
+                    # 실행 중인 frontend 컨테이너의 포트 확인
+                    CONTAINER_NAME=$(docker ps --filter "name=frontend-" --format "{{.Names}}")
+                    if [ -z "$CONTAINER_NAME" ]; then
+                        echo "❌ 실행 중인 frontend 컨테이너가 없습니다"
+                        exit 1
+                    fi
+
+                    ACTIVE_PORT=$(docker port $CONTAINER_NAME | grep "80/tcp" | cut -d: -f2)
+                    echo "✅ 활성 컨테이너: $CONTAINER_NAME, 포트: $ACTIVE_PORT"
 
                     # 헬스 체크
-                    if [[ "$ACTIVE_CONFIG" == *"blue"* ]]; then
-                        curl -f http://localhost:3001/health || exit 1
-                    else
-                        curl -f http://localhost:3002/health || exit 1
-                    fi
+                    curl -f http://localhost:$ACTIVE_PORT/health || exit 1
                 '''
             }
         }
