@@ -17,16 +17,25 @@ public enum ErrorCode {
     INTERNAL_SERVER_ERROR("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
             HttpStatus.INTERNAL_SERVER_ERROR.value()),
 
-    // 유저 관련
+    // 회원 관련
     EMAIL_REQUIRED("EMAIL_REQUIRED", "이메일은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     EMAIL_DUPLICATED("EMAIL_DUPLICATED", "이미 사용 중인 이메일입니다.", HttpStatus.CONFLICT.value()),
     EMAIL_INVALID_FORMAT("EMAIL_INVALID_FORMAT", "유효하지 않은 이메일 형식입니다.", HttpStatus.BAD_REQUEST.value()),
+    NICKNAME_REQUIRED("NICKNAME_REQUIRED", "닉네임은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
+    NICKNAME_DUPLICATED("NICKNAME_DUPLICATED", "이미 사용 중인 닉네임입니다.", HttpStatus.CONFLICT.value()),
+    NICKNAME_INVALID_FORMAT("NICKNAME_INVALID_FORMAT", "유효하지 않은 닉네임 형식입니다.", HttpStatus.BAD_REQUEST.value()),
+    SCHOOL_NAME_INVALID_FORMAT("SCHOOL_NAME_INVALID_FORMAT", "유효하지 않은 학교명 형식입니다.", HttpStatus.BAD_REQUEST.value()),
+    SCHOOL_NAME_INVALID("SCHOOL_NAME_INVALID", "존재하지 않는 학교입니다. 검색 후 선택해주세요.", HttpStatus.BAD_REQUEST.value()),
+    NAME_REQUIRED("NAME_REQUIRED", "이름은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     PASSWORD_REQUIRED("PASSWORD_REQUIRED", "비밀번호는 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     PASSWORD_TOO_SHORT("PASSWORD_TOO_SHORT", "비밀번호는 최소 8자 이상 작성해야 합니다.", HttpStatus.BAD_REQUEST.value()),
     CONFIRM_PASSWORD_REQUIRED("CONFIRM_PASSWORD_REQUIRED", "비밀번호 확인은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
-    CONFIRM_PASSWORD_MISMATCH("CONFIRM_PASSWORD_MISMATCH", "비밀번호와 비밀번호 확인이 일치하지 않습니다.", HttpStatus.BAD_REQUEST.value()),
-    NICKNAME_REQUIRED("NICKNAME_REQUIRED", "닉네임은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
-    NICKNAME_DUPLICATED("NICKNAME_DUPLICATED", "이미 사용 중인 닉네임입니다.", HttpStatus.CONFLICT.value()),
+    CONFIRM_PASSWORD_MISMATCH("CONFIRM_PASSWORD_MISMATCH", "비밀번호가 일치하지 않습니다.", HttpStatus.BAD_REQUEST.value()),
+    GRADE_OUT_OF_RANGE("GRADE_OUT_OF_RANGE", "학년은 1~3 사이여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    CLASS_INVALID_FORMAT("CLASS_INVALID_FORMAT", "반 정보는 숫자 또는 문자로 입력해야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    AGREE_PRIVACY_REQUIRED("AGREE_PRIVACY_REQUIRED", "개인정보 수집·이용 동의는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    AGREE_TERMS_REQUIRED("AGREE_TERMS_REQUIRED", "서비스 이용약관 동의는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    IMAGE_URL_INVALID("IMAGE_URL_INVALID", "유효하지 않은 프로필 이미지 URL입니다.", HttpStatus.BAD_REQUEST.value()),
     USER_NOT_FOUND("USER_NOT_FOUND", "요청한 유저 정보를 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
 
     // 인증/인가 관련
@@ -34,7 +43,7 @@ public enum ErrorCode {
     INVALID_CREDENTIALS("INVALID_CREDENTIALS", "이메일 또는 비밀번호가 일치하지 않습니다.", HttpStatus.UNAUTHORIZED.value()),
     INVALID_TOKEN("INVALID_TOKEN", "토큰이 누락되었거나 형식이 잘못되었습니다.", HttpStatus.BAD_REQUEST.value()),
     REFRESH_TOKEN_INVALID("REFRESH_TOKEN_INVALID", "유효하지 않거나 만료된 리프레시 토큰입니다.", HttpStatus.UNAUTHORIZED.value()),
-    INSTAGRAM_TOKEN_INVALID("INSTAGRAM_TOKEN_INVALID", "유효하지 않은 인스타그램 토큰입니다.", HttpStatus.UNAUTHORIZED.value()),
+    INSTAGRAM_TOKEN_INVALID("KAKAO_TOKEN_INVALID", "유효하지 않은 카카오 토큰입니다.", HttpStatus.UNAUTHORIZED.value()),
     FORBIDDEN("FORBIDDEN", "접근 권한이 없습니다.", HttpStatus.FORBIDDEN.value()),
 
     // 리소스 관련
