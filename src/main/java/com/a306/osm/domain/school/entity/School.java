@@ -1,4 +1,4 @@
-package com.a306.osm.domain.school;
+package com.a306.osm.domain.school.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
