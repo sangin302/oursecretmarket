@@ -35,7 +35,7 @@ public enum ErrorCode {
     CLASS_INVALID_FORMAT("CLASS_INVALID_FORMAT", "반 정보는 숫자 또는 문자로 입력해야 합니다.", HttpStatus.BAD_REQUEST.value()),
     AGREE_PRIVACY_REQUIRED("AGREE_PRIVACY_REQUIRED", "개인정보 수집·이용 동의는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
     AGREE_TERMS_REQUIRED("AGREE_TERMS_REQUIRED", "서비스 이용약관 동의는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
-    IMAGE_URL_INVALID("IMAGE_URL_INVALID", "유효하지 않은 프로필 이미지 URL입니다.", HttpStatus.BAD_REQUEST.value()),
+    IMAGE_URL_INVALID("IMAGE_URL_INVALID", "유효하지 않은 이미지 URL입니다.", HttpStatus.BAD_REQUEST.value()),
     USER_NOT_FOUND("USER_NOT_FOUND", "요청한 유저 정보를 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
 
     // 인증/인가 관련
