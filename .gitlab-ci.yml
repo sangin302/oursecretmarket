@@ -16,7 +16,6 @@ test:
   image: node:${NODE_VERSION}-alpine
   tags:
     - docker
-    - nginx-test
   before_script:
     - npm ci --cache .npm --prefer-offline
   script:
