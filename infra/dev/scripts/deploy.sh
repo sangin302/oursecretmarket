@@ -8,7 +8,7 @@ echo "⏰ 시작 시간: $(date '+%Y-%m-%d %H:%M:%S')"
 # nginx 설정 파일 경로
 NGINX_SITES_AVAILABLE="/etc/nginx/sites-available"
 NGINX_SITES_ENABLED="/etc/nginx/sites-enabled"
-NGINX_SITE_NAME="fintech-osm.store"
+NGINX_SITE_NAME="fintech-osm"
 
 # 디버그 모드 설정 (실패 시 컨테이너 유지)
 DEBUG_MODE="${DEBUG_MODE:-false}"
@@ -29,7 +29,7 @@ fi
 # 환경 상태에 따른 처리
 if [ "$BLUE_RUNNING" = true ] && [ "$GREEN_RUNNING" = true ]; then
     echo "⚠️ 두 환경 모두 실행 중입니다. green 환경을 중지합니다..."
-    docker-compose -p fintech-osm-green -f docker/docker-compose-green.yaml down
+    docker compose -p fintech-osm-green -f docker/docker-compose-green.yaml down
     CURRENT_ENV="blue"
 elif [ "$BLUE_RUNNING" = true ]; then
     CURRENT_ENV="blue"
@@ -61,7 +61,7 @@ echo ""
 
 # 새로운 환경 시작 - 프로젝트 이름 지정
 echo "🎯 $NEW_ENV 환경 시작 중..."
-docker-compose -p fintech-osm-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml up -d
+docker compose -p fintech-osm-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml up -d
 
 # 컨테이너 시작 대기
 echo "⏳ 컨테이너 시작 대기중..."
@@ -214,10 +214,10 @@ if [ "$SUCCESS" = false ]; then
         echo "   - 로그 확인: docker logs fintech-osm-${NEW_ENV}"
         echo "   - 컨테이너 접속: docker exec -it fintech-osm-${NEW_ENV} bash"
         echo "   - 컨테이너 상태: docker inspect fintech-osm-${NEW_ENV}"
-        echo "   - 컨테이너 제거: docker-compose -p fintech-osm-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down"
+        echo "   - 컨테이너 제거: docker compose -p fintech-osm-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down"
     else
         echo "🔄 컨테이너를 제거합니다..."
-        docker-compose -p fintech-osm-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
+        docker compose -p fintech-osm-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
     fi
 
     exit 1
@@ -225,8 +225,8 @@ fi
 
 # nginx 설정 업데이트
 echo "🔧 nginx 설정 업데이트 중..."
-if [ -f "$(pwd)/nginx/nginx-${NEW_ENV}.conf" ]; then
-    sudo cp $(pwd)/nginx/nginx-${NEW_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+if [ -f "$(pwd)/nginx/fintech-osm-${NEW_ENV}.conf" ]; then
+    sudo cp $(pwd)/nginx/fintech-osm-${NEW_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
     sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
 
     if sudo nginx -t; then
@@ -243,7 +243,7 @@ if [ -f "$(pwd)/nginx/nginx-${NEW_ENV}.conf" ]; then
 
         # 디버그 모드에서는 컨테이너를 유지
         if [ "$DEBUG_MODE" != "true" ]; then
-            docker-compose -p fintech-osm-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
+            docker compose -p fintech-osm-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
         fi
         exit 1
     fi
@@ -263,7 +263,7 @@ fi
 if [ "$CURRENT_ENV" != "" ]; then
     echo "🛑 기존 $OLD_ENV 환경 중지 중..."
     sleep 10  # 트래픽 전환을 위한 대기
-    docker-compose -p fintech-osm-${OLD_ENV} -f docker/docker-compose-${OLD_ENV}.yaml down --remove-orphans || true
+    docker compose -p fintech-osm-${OLD_ENV} -f docker/docker-compose-${OLD_ENV}.yaml down --remove-orphans || true
 fi
 
 echo ""
