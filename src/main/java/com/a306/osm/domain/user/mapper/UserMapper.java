@@ -1,6 +1,7 @@
 package com.a306.osm.domain.user.mapper;
 
 import com.a306.osm.domain.user.dto.request.UserSignupRequest;
+import com.a306.osm.domain.user.dto.response.UserSignupResponse;
 import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import java.util.UUID;
@@ -25,4 +26,7 @@ public interface UserMapper {
     @Mapping(target = "boolActive", constant = "true")
     @Mapping(target = "boolBlocked", constant = "false")
     User fromSignupRequest(UserSignupRequest request, int schoolId, String encodedPassword);
+
+    @Mapping(source = "uuid", target = "userUuid")
+    UserSignupResponse toUserSignupResponse(User user);
 }
