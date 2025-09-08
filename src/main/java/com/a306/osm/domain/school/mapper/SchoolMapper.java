@@ -14,7 +14,7 @@ import org.mapstruct.ReportingPolicy;
 public interface SchoolMapper {
 
     @Mapping(source = "id", target = "schoolId")
-    @Mapping(source = "boolMiddle", target = "level", expression = "java(school.isBoolMiddle() ? \"MIDDLE\" : \"HIGH\")")
+    @Mapping(target = "level", expression = "java(school.isBoolMiddle() ? \"MIDDLE\" : \"HIGH\")")
     SchoolResponse toSchoolResponse(School school);
 
     List<SchoolResponse> toSchoolResponseList(List<School> schools);
