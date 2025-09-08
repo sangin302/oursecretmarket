@@ -29,7 +29,7 @@ fi
 # 환경 상태에 따른 처리
 if [ "$BLUE_RUNNING" = true ] && [ "$GREEN_RUNNING" = true ]; then
     echo "⚠️ 두 환경 모두 실행 중입니다. green 환경을 중지합니다..."
-    docker-compose -p frontend-green -f docker/docker-compose-green.yaml down
+    docker compose -p frontend-green -f docker/docker-compose-green.yaml down
     CURRENT_ENV="blue"
 elif [ "$BLUE_RUNNING" = true ]; then
     CURRENT_ENV="blue"
@@ -66,7 +66,7 @@ fi
 
 # 새로운 환경 시작
 echo "🎯 $NEW_ENV 환경 시작 중..."
-docker-compose -p frontend-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml up -d
+docker compose -p frontend-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml up -d
 
 # 컨테이너 시작 대기
 echo "⏳ 컨테이너 시작 대기중..."
@@ -126,7 +126,7 @@ if [ "$SUCCESS" = false ]; then
         echo "⚠️ 디버그 모드: 컨테이너를 유지합니다."
     else
         echo "🔄 컨테이너를 제거합니다..."
-        docker-compose -p frontend-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
+        docker compose -p frontend-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
     fi
 
     exit 1
@@ -154,7 +154,7 @@ if [ -f "$(pwd)/nginx/frontend-${NEW_ENV}.conf" ]; then
 
         # 디버그 모드에서는 컨테이너를 유지
         if [ "$DEBUG_MODE" != "true" ]; then
-            docker-compose -p frontend-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
+            docker compose -p frontend-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
         fi
         exit 1
     fi
@@ -174,7 +174,7 @@ fi
 if [ "$CURRENT_ENV" != "" ]; then
     echo "🛑 기존 $OLD_ENV 환경 중지 중..."
     sleep 10  # 트래픽 전환을 위한 대기
-    docker-compose -p frontend-${OLD_ENV} -f docker/docker-compose-${OLD_ENV}.yaml down --remove-orphans || true
+    docker compose -p frontend-${OLD_ENV} -f docker/docker-compose-${OLD_ENV}.yaml down --remove-orphans || true
 fi
 
 # 이미지 정리
