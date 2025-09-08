@@ -1,14 +1,16 @@
 package com.a306.osm.global.exception;
 
 import com.a306.osm.global.constants.ErrorCode;
-import com.a306.osm.global.constants.Messages;
 import com.a306.osm.global.dto.response.BaseResponse;
 import com.a306.osm.global.dto.response.ErrorResponse;
+import com.a306.osm.global.dto.response.ValidationErrorDetail;
+import com.a306.osm.global.dto.response.ValidationErrorResponse;
 import com.a306.osm.global.utils.PathUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -36,10 +38,14 @@ public class GlobalExceptionHandler {
      * @Valid, @Validated 유효성 검증 실패 처리
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<BaseResponse> handleValidationException(
-            final MethodArgumentNotValidException e) {
-        var details = extractFieldErrors(e);
-        return buildErrorResponse(ErrorCode.VALIDATION_ERROR, details);
+    public ResponseEntity<BaseResponse> handleMethodArgumentNotValidException(
+            final MethodArgumentNotValidException e, final HttpServletRequest request) {
+
+        List<FieldError> fieldErrors = e.getBindingResult().getFieldErrors();
+        List<ValidationErrorDetail> validationErrorDetails = getValidationErrorDetails(fieldErrors);
+
+        return buildErrorResponse(ErrorCode.VALIDATION_ERROR,
+                new ValidationErrorResponse(request.getRequestURI(), validationErrorDetails));
     }
 
     /**
@@ -78,6 +84,26 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * 필드 오류를 ValidationErrorDetail 목록으로 변환한다.
+     */
+    private List<ValidationErrorDetail> getValidationErrorDetails(final List<FieldError> fieldErrors) {
+        return fieldErrors.stream()
+                .map(error -> {
+                    String errorCodeString = error.getDefaultMessage();
+                    ErrorCode errorCode = ErrorCode.safeValueOf(errorCodeString)
+                            .orElse(ErrorCode.VALIDATION_ERROR);
+
+                    return new ValidationErrorDetail(
+                            error.getField(),
+                            String.valueOf(error.getRejectedValue()),
+                            errorCode.getCode(),
+                            errorCode.getMessage()
+                    );
+                })
+                .toList();
+    }
+
+    /**
      * 에러 응답 공통 생성 로직 - details 포함
      */
     private ResponseEntity<BaseResponse> buildErrorResponse(final ErrorCode code, final Object details) {
@@ -91,26 +117,6 @@ public class GlobalExceptionHandler {
     private ResponseEntity<BaseResponse> buildErrorResponse(final ErrorCode code) {
         var body = ErrorResponse.of(code.getCode(), code.getMessage(), code.getStatus());
         return ResponseEntity.status(code.getStatus()).body(body);
-    }
-
-    /**
-     * 필드 유효성 검증 오류 메시지 추출 및 ErrorCode에 해당하는 메시지가 있다면 변환
-     */
-    private Map<String, String> extractFieldErrors(final MethodArgumentNotValidException e) {
-        return e.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .collect(Collectors.toMap(
-                        FieldError::getField,
-                        error -> {
-                            String defaultMessage = Optional.ofNullable(error.getDefaultMessage())
-                                    .orElse(Messages.INVALID_INPUT.message());
-                            return ErrorCode.safeValueOf(defaultMessage)
-                                    .map(ErrorCode::getMessage)
-                                    .orElse(defaultMessage);
-                        },
-                        (first, second) -> first // 중복 필드는 첫 번째 메시지 유지
-                ));
     }
 
     /**
