@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Email;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -74,4 +75,26 @@ public class User extends BaseEntity {
 
     @Column(name = "school_id", columnDefinition = "SMALLINT", nullable = false)
     private int schoolId;
+
+    @Builder
+    public User(final UUID uuid, final String name, final String email, final String nickname, final String password,
+                final int grade, final String className, final String imageUrl, final int ssal,
+                final int accumulatedSsal, final Provider provider, final boolean boolBlocked, final int quizStreak,
+                final boolean boolActive, final int schoolId) {
+        this.uuid = uuid;
+        this.name = name;
+        this.email = email;
+        this.nickname = nickname;
+        this.password = password;
+        this.grade = grade;
+        this.className = className;
+        this.imageUrl = imageUrl;
+        this.ssal = ssal;
+        this.accumulatedSsal = accumulatedSsal;
+        this.provider = provider;
+        this.boolBlocked = boolBlocked;
+        this.quizStreak = quizStreak;
+        this.boolActive = boolActive;
+        this.schoolId = schoolId;
+    }
 }
