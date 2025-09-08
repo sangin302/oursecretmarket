@@ -1,5 +1,7 @@
 package com.a306.osm.domain.user.entity;
 
+import com.a306.osm.global.annotation.ExcludeFromLogging;
+import com.a306.osm.global.annotation.Sensitive;
 import com.a306.osm.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,6 +35,7 @@ public class User extends BaseEntity {
     @Column(name = "nickname", length = 30, nullable = false, unique = true)
     private String nickname;
 
+    @Sensitive
     @Column(name = "password", length = 64)
     private String password;
 
@@ -42,6 +45,7 @@ public class User extends BaseEntity {
     @Column(name = "class", length = 10, nullable = false)
     private String className;
 
+    @ExcludeFromLogging
     @Column(name = "image_url", length = 255)
     private String imageUrl;
 

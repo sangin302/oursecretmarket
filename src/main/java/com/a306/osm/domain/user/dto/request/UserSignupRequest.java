@@ -1,5 +1,6 @@
 package com.a306.osm.domain.user.dto.request;
 
+import com.a306.osm.global.annotation.Sensitive;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
@@ -27,11 +28,13 @@ public record UserSignupRequest(
         @Schema(description = "사용자 닉네임", example = "우갸갹")
         String nickname,
 
+        @Sensitive
         @NotBlank(message = "PASSWORD_REQUIRED")
         @Size(min = 8, message = "PASSWORD_TOO_SHORT")
         @Schema(description = "로그인용 비밀번호", example = "Abcdefg1!")
         String password,
 
+        @Sensitive
         @NotBlank(message = "CONFIRM_PASSWORD_REQUIRED")
         @Schema(description = "비밀번호 확인", example = "Abcdefg1!")
         String passwordConfirm,
