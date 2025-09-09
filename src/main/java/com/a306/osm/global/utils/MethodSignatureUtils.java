@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.StringJoiner;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 /**
  * 메서드 시그니처 정보를 처리하는 유틸리티 클래스
@@ -75,14 +76,9 @@ public final class MethodSignatureUtils {
     private static boolean isExcluded(final Annotation[] annotations) {
         return Arrays.stream(annotations).anyMatch(a ->
                 a.annotationType() == ExcludeFromLogging.class
+                        || a.annotationType()
+                        == AuthenticationPrincipal.class
         );
-
-        //Todo: Spring Security 적용 후 적용
-//        return Arrays.stream(annotations).anyMatch(a ->
-//                a.annotationType() == ExcludeFromLogging.class
-//                        || a.annotationType()
-//                        == AuthenticationPrincipal.class
-//        );
     }
 
     /**
