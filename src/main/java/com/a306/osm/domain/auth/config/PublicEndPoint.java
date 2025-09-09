@@ -14,6 +14,9 @@ public enum PublicEndPoint {
     SWAGGER_RESOURCES("/swagger-resources/**"),
     SWAGGER_WEBJARS("/webjars/**"),
 
+    // health-check
+    HEALTH_CHECK("/health-check"),
+
     // actuator
     ACTUATOR_HEALTH("/actuator/prometheus"),
 
