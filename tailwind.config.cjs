@@ -1,3 +1,4 @@
+// tailwind.config.cjs
 module.exports = {
   content: [
     './index.html',
@@ -11,10 +12,9 @@ module.exports = {
         brand: {
           point: { 500: '#C7E8D0' }, // bg-brand-point-500
           main: {
-            // bg-brand-main-400/500/700
-            400: '#92D4A4',
-            500: '#4CAC67',
-            700: '#2E673E',
+            400: '#92D4A4', // bg-brand-main-400
+            500: '#4CAC67', // bg-brand-main-500
+            700: '#2E673E', // bg-brand-main-700
           },
         },
         neutral: {
@@ -25,6 +25,12 @@ module.exports = {
         error: { 600: '#E60023' }, // bg-error-600
         border: '#E5E7EB', // border-border
         'bg-elev': '#F9FAFB', // bg-bg-elev
+      },
+      fontFamily: {
+        // 선택적으로 직접 지정할 유틸
+        bmjua: ['BMJUA', 'Apple SD Gothic Neo', 'Noto Sans KR', 'system-ui', 'sans-serif'],
+        // 기본 sans를 BMJUA로 덮어써서 앱 전체 기본 폰트로 사용
+        sans: ['BMJUA', 'Apple SD Gothic Neo', 'Noto Sans KR', 'system-ui', 'sans-serif'],
       },
     },
   },

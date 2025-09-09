@@ -1,1 +1,20 @@
 /* App.css */
+:root {
+  --navbar-h: 64px; /* 기본값, JavaScript에서 동적으로 업데이트됨 */
+}
+
+/* Utility classes */
+.pt-navbar {
+  padding-top: var(--navbar-h);
+}
+
+.h-screen-minus-navbar {
+  height: calc(100dvh - var(--navbar-h));
+}
+.min-h-screen-minus-navbar {
+  min-height: calc(100dvh - var(--navbar-h));
+}
+
+.top-navbar {
+  top: var(--navbar-h);
+}
