@@ -32,7 +32,6 @@ dependencies {
     implementation 'jakarta.validation:jakarta.validation-api:3.1.1'             // Jakarta Bean Validation API
 
     // 인증 및 인가
-    // Todo: Spring Security 적용 예정
     implementation 'org.springframework.boot:spring-boot-starter-security'      // 스프링 시큐리티 (인증 및 인가)
     implementation 'io.jsonwebtoken:jjwt-api:0.11.5'                           // JWT(JSON Web Token) 생성을 위한 API
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.16.0'        // JSON 데이터 바인딩
