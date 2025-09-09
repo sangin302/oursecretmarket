@@ -40,8 +40,7 @@ dependencies {
 
     // 데이터베이스 관련 의존성
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'       // JPA를 사용한 데이터 접근
-    // Todo: Redis 인프라 도입 후 적용
-//    implementation 'org.springframework.boot:spring-boot-starter-data-redis:3.5.3' // Redis 캐시 및 데이터 저장소 연동
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis:3.5.3' // Redis 캐시 및 데이터 저장소 연동
     runtimeOnly 'com.mysql:mysql-connector-j'                                    // MySQL 데이터베이스 드라이버
     runtimeOnly 'com.h2database:h2'                                              // 개발용 인메모리 데이터베이스
 
