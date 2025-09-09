@@ -9,7 +9,6 @@ test:
   image: gradle:8.5-jdk21
   tags:
     - docker  # Runner에 설정된 태그 추가
-    - nginx-test
   variables:
     SPRING_PROFILES_ACTIVE: test
   script:

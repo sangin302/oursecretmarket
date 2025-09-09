@@ -10,6 +10,10 @@ import org.springframework.http.HttpStatus;
 public enum SuccessCode {
 
     // 회원
+    PROFILE_IMAGE_UPLOAD_READY("PROFILE_IMAGE_UPLOAD_READY", "프로필 이미지 업로드를 위한 URL이 준비되었습니다.", HttpStatus.OK.value()),
+    EMAIL_AVAILABLE("EMAIL_AV1AILABLE", "사용 가능한 이메일입니다.", HttpStatus.OK.value()),
+    NICKNAME_AVAILABLE("NICKNAME_AVAILABLE", "사용 가능한 닉네임입니다.", HttpStatus.OK.value()),
+    SCHOOL_SEARCH_SUCCESS("SCHOOL_SEARCH_SUCCESS", "검색된 학교 목록입니다.", HttpStatus.OK.value()),
     USER_SIGNUP("USER_SIGNUP", "회원가입이 완료되었습니다.", HttpStatus.CREATED.value()),
     PROFILE_GET("PROFILE_GET", "회원 조회를 성공했습니다.", HttpStatus.OK.value()),
 
