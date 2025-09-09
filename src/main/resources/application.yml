@@ -32,6 +32,11 @@ logging:
     org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF # SQL 예외 로그
     org.hibernate.stat: OFF               # Hibernate 통계 로그
 
+jwt:
+  secret: VmVyeVZlcnlWZXJ5VmVyeVZlcnlWZXJ5VmVyeVZlcnlWZXJ5VmVyeVZlcnlWZXJ5VmVyeVZlcnlWZXJ5VmVyeVNVUEVSU0VDUkVUS0VZ
+  access-token-validity-in-seconds: 3600   # 1시간
+  refresh-token-validity-in-seconds: 604800 # 7일
+
 # ===================================================================
 # Redis 설정 (필요시 주석 해제하여 사용)
 # ===================================================================
