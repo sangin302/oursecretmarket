@@ -1,4 +1,4 @@
-package com.a306.osm.global.utils;
+package com.a306.osm.global.config.security;
 
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.dto.response.ErrorResponse;

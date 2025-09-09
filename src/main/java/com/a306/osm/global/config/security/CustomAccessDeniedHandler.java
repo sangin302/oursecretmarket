@@ -1,7 +1,6 @@
 package com.a306.osm.global.config.security;
 
 import com.a306.osm.global.constants.ErrorCode;
-import com.a306.osm.global.utils.ErrorResponseUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
