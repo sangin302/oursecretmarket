@@ -7,5 +7,6 @@ public record TokenRefreshRequest(
 
         @Sensitive
         @NotBlank(message = "리프레시 토큰은 필수 입력입니다.")
-        String refreshToken) {
+        String refreshToken
+) {
 }
