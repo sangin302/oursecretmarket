@@ -9,10 +9,10 @@ import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +23,7 @@ public class AuthServiceImpl implements AuthService {
 
     private static final String LOG_PREFIX = "[AuthService] ";
 
-    private final AuthenticationManagerBuilder authenticationManagerBuilder;
+    private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthRepository authRepository;
 
@@ -37,7 +37,8 @@ public class AuthServiceImpl implements AuthService {
                     request.email(), request.password());
 
             // 2. 실제 검증 (비밀번호 일치 확인)
-            Authentication authentication = authenticationManagerBuilder.getObject().authenticate(authenticationToken);
+            // AuthenticationManager가 UserDetailsService와 PasswordEncoder를 사용하여 인증 처리
+            Authentication authentication = authenticationManager.authenticate(authenticationToken);
             log.debug(LOG_PREFIX + "사용자 인증 성공: {}", authentication.getName());
 
             // 3. 인증 정보를 기반으로 JWT 생성
@@ -50,7 +51,7 @@ public class AuthServiceImpl implements AuthService {
 
             log.info(LOG_PREFIX + "로그인 성공: {}", request.email());
             return jwt;
-        } catch (BadCredentialsException e) {
+        } catch (AuthenticationException e) {
             log.warn(LOG_PREFIX + "로그인 실패: 이메일 또는 비밀번호 불일치 - {}", request.email());
             throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
         }
