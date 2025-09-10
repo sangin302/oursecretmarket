@@ -1,50 +1,62 @@
+// src/routes/Routes.tsx - Navbar 링크와 정확히 일치
 import { lazy, Suspense } from 'react';
 import { useRoutes } from 'react-router-dom';
 
-// 필요한 페이지들 (파일이 아직 없다면 우선 간단 스텁으로 만들어 두세요)
-const HomePage = lazy(() => import('../pages/HomePage'));
-// const ProductsList    = lazy(() => import('../pages/products/ProductsListPage'));
-// const ProductDetail   = lazy(() => import('../pages/products/ProductDetailPage'));
-// const ProductEdit     = lazy(() => import('../pages/products/ProductEditPage'));
-// const NewsList        = lazy(() => import('../pages/news/NewsListPage'));
-// const QuizPage        = lazy(() => import('../pages/QuizPage'));
-// const MyPage          = lazy(() => import('../pages/MyPage'));
-// const LoginPage       = lazy(() => import('../pages/LoginPage'));
-// const SignupPage      = lazy(() => import('../pages/SignupPage'));
-// const NotFoundPage    = lazy(() => import('../pages/NotFoundPage'));
+const HomePage = lazy(() => import('../pages/home/HomePage'));
+// const QuizPage = lazy(() => import('../pages/quiz/QuizPage'));
+const ProductsPage = lazy(() => import('../pages/products/ProductListPage'));
+// const NewsPage = lazy(() => import('../pages/news/NewsPage'));
+// const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
+// const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 export function AppRoutes() {
   const element = useRoutes([
+    // 홈 (Navbar "홈" 버튼 - 현재 제거됨)
     { path: '/', element: <HomePage /> },
-    // products: 목록/상세/수정
+
+    // // 퀴즈 (Navbar "퀴즈" 버튼)
     // {
-    //   path: '/products',
+    //   path: '/quiz',
+    //   element: <QuizPage />,
     //   children: [
-    //     { index: true, element: <ProductsList /> },
-    //     { path: ':productId', element: <ProductDetail /> },
-    //     { path: ':productId/edit', element: <ProductEdit /> },
+    //     { path: 'economics', element: lazy(() => import('../pages/quiz/EconomicsQuizPage')) },
+    //     { path: 'finance', element: lazy(() => import('../pages/quiz/FinanceQuizPage')) },
     //   ],
     // },
 
-    // // news: 목록
-    // { path: '/news', element: <NewsList /> },
+    // 상품 (Navbar "상품" 버튼)
+    {
+      path: '/products',
+      element: <ProductsPage />,
+      children: [
+        // { path: 'savings', element: lazy(() => import('../pages/products/SavingsPage')) },
+        // { path: 'deposits', element: lazy(() => import('../pages/products/DepositsPage')) },
+      ],
+    },
 
-    // // quiz
-    // { path: '/quiz', element: <QuizPage /> },
+    // 뉴스 (Navbar "뉴스" 버튼)
+    // {
+    //   path: '/news',
+    //   element: <NewsPage />,
+    //   children: [{ path: ':newsId', element: lazy(() => import('../pages/news/NewsDetailPage')) }],
+    // },
 
-    // // mypage
-    // { path: '/mypage', element: <MyPage /> },
-
-    // // auth
+    // 로그인 (Navbar "로그인" 버튼)
     // { path: '/login', element: <LoginPage /> },
-    // { path: '/signup', element: <SignupPage /> },
 
-    // // 기타
-    // { path: '/home', element: <Navigate to="/" replace /> },
+    // 404
     // { path: '*', element: <NotFoundPage /> },
   ]);
 
-  // suspense로 lazy 로딩 처리
-  // To do: 로딩 화면 개선
-  return <Suspense fallback={<div className="p-4">로딩 중…</div>}>{element}</Suspense>;
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen-minus-navbar flex items-center justify-center">
+          <div className="text-brand-main-500">로딩 중...</div>
+        </div>
+      }
+    >
+      {element}
+    </Suspense>
+  );
 }

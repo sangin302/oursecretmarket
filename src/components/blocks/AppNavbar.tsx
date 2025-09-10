@@ -4,6 +4,7 @@ import { useLoginStatusStore } from '../../features/auth/stores/login-status';
 import { useLayoutEffect, useRef } from 'react';
 import clsx from 'clsx';
 import { Button } from '../atoms/Button';
+import logoImage from '../../assets/logo.png';
 
 function formatNumber(n: number) {
   return n.toLocaleString('ko-KR');
@@ -15,8 +16,8 @@ export const AppNavbar: React.FC = () => {
 
   const NAV_LINKS = [
     { path: '/quiz', label: '퀴즈' },
-    { path: '/products', label: '상품' },
-    { path: '/news', label: '뉴스' },
+    { path: '/products', label: '장터 / 마니또' },
+    { path: '/news', label: '경제 뉴스' },
   ];
 
   useLayoutEffect(() => {
@@ -33,24 +34,16 @@ export const AppNavbar: React.FC = () => {
       ref={ref}
       role="navigation"
       aria-label="Global"
-      // className="fixed top-0 z-50 w-full bg-brand-point-500 pb-2 pt-4 shadow-[0_2px_10px_rgba(0,0,0,0.12)]"
       className="fixed top-0 z-50 w-full pb-2 pt-4"
-      // className="fixed top-5 z-50 mx-auto w-full max-w-6xl rounded-full border border-white/20 bg-brand-point-500 pb-2 pt-4 shadow-[0_4px_20px_rgba(0,0,0,0.15)] backdrop-blur-sm" // 위아래 여백 추가
     >
       {/* 좌 | 중 | 우 */}
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-2 px-4 py-2 md:gap-3 md:px-6 md:py-3">
         {/* Left: Logo / Brand */}
         <div className="flex justify-start">
           <div className="flex items-center">
-            <a
-              href="/"
-              className="grid h-9 w-9 place-items-center rounded-full bg-brand-main-500 text-base font-bold text-white md:h-10 md:w-10"
-            >
-              💰
+            <a href="/">
+              <img src={logoImage} alt="logo" className="h-24 w-auto" />
             </a>
-            <span className="ml-2 hidden text-lg font-extrabold text-brand-main-500 md:block">
-              우비장
-            </span>
           </div>
         </div>
 

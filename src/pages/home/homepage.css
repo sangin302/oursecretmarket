@@ -1,0 +1,64 @@
+/* homepage.css */
+.rf-fade-init {
+  opacity: 0;
+}
+.rf-fade-in {
+  opacity: 1;
+  transition: opacity 1s ease;
+}
+.rf-slide-fade-down-init {
+  opacity: 0;
+  transform: translateY(-30px);
+}
+.rf-slide-fade-down-in {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all 1s ease;
+}
+.rf-fade-slide-init {
+  opacity: 0;
+  transform: translateY(30px);
+}
+.rf-fade-slide-in {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all 0.8s ease;
+}
+
+.intro-stripe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform: translateY(0%);
+  animation: intro-wipe 0.9s ease forwards;
+}
+@keyframes intro-wipe {
+  0% {
+    transform: translateY(0%);
+  }
+  60% {
+    transform: translateY(-10%);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
+
+.intro-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: intro-fade 1s ease 0.3s forwards;
+}
+@keyframes intro-fade {
+  0% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
