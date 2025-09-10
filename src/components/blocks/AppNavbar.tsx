@@ -1,5 +1,5 @@
 // src/components/blocks/AppNavbar.tsx
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useLoginStatusStore } from '../../features/auth/stores/login-status';
 import { useLayoutEffect, useRef } from 'react';
 import clsx from 'clsx';
@@ -13,12 +13,7 @@ function formatNumber(n: number) {
 export const AppNavbar: React.FC = () => {
   const { user, logout } = useLoginStatusStore();
   const ref = useRef<HTMLElement>(null);
-
-  const NAV_LINKS = [
-    { path: '/quiz', label: '퀴즈' },
-    { path: '/products', label: '장터 / 마니또' },
-    { path: '/news', label: '경제 뉴스' },
-  ];
+  const location = useLocation();
 
   useLayoutEffect(() => {
     const update = () => {
@@ -29,6 +24,9 @@ export const AppNavbar: React.FC = () => {
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
+
+  const isProductsRoute = location.pathname.startsWith('/products');
+
   return (
     <nav
       ref={ref}
@@ -38,45 +36,102 @@ export const AppNavbar: React.FC = () => {
     >
       {/* 좌 | 중 | 우 */}
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-2 px-4 py-2 md:gap-3 md:px-6 md:py-3">
-        {/* Left: Logo / Brand */}
-        <div className="flex justify-start">
-          <div className="flex items-center">
-            <a href="/">
-              <img src={logoImage} alt="logo" className="h-24 w-auto" />
-            </a>
-          </div>
+        {/* Left: Logo */}
+        <div className="flex items-center">
+          <a href="/" aria-label="홈">
+            <img src={logoImage} alt="logo" className="h-24 w-auto" />
+          </a>
         </div>
 
-        {/* Center: Navigation Links (버튼 높이/폰트 크기 동일) */}
+        {/* Center: 네비게이션 (퀴즈 · 장터/마니또 · 경제 뉴스) */}
         <div className="flex justify-center">
           <ul className="flex items-center gap-2 md:gap-4">
-            {NAV_LINKS.map((link) => (
-              <li key={link.path}>
+            {/* 퀴즈 */}
+            <li>
+              <NavLink
+                to="/quiz"
+                className={({ isActive }) =>
+                  clsx(
+                    'inline-flex h-9 items-center rounded-full px-3.5 text-sm md:h-10 md:px-4 md:text-base',
+                    'font-extrabold transition-all duration-200 hover:scale-105 active:scale-95',
+                    isActive
+                      ? 'bg-brand-main-500 text-white shadow-md'
+                      : 'text-gray-600 hover:bg-brand-main-500/60 hover:text-white',
+                  )
+                }
+              >
+                퀴즈
+              </NavLink>
+            </li>
+
+            {/* 장터 / 마니또 */}
+            <li aria-label="장터 및 마니또">
+              <div
+                className={clsx(
+                  'inline-flex h-9 items-center rounded-full md:h-10',
+                  'text-base font-extrabold transition-all duration-200 md:text-lg',
+                  'hover:scale-105 active:scale-95',
+                  isProductsRoute
+                    ? 'bg-brand-main-500/15 text-brand-main-700 shadow-sm'
+                    : 'text-gray-600 hover:bg-brand-main-500/10',
+                )}
+              >
                 <NavLink
-                  to={link.path}
+                  to="/products/item"
+                  end={false}
                   className={({ isActive }) =>
                     clsx(
-                      // 높이 및 수직 정렬을 버튼과 동일하게
-                      'inline-flex h-9 items-center rounded-full px-3.5 md:h-10 md:px-5',
-                      'text-lg font-extrabold transition-all duration-200',
-                      'hover:scale-105 active:scale-95',
+                      'rounded-full px-3.5 py-1.5 md:px-5',
                       isActive
                         ? 'bg-brand-main-500 text-white shadow-md'
-                        : 'text-gray-600 hover:bg-brand-main-500/60 hover:text-white',
+                        : 'hover:bg-brand-main-500/60 hover:text-white',
                     )
                   }
                 >
-                  {link.label}
+                  장터
                 </NavLink>
-              </li>
-            ))}
+                <span className="px-1.5 text-gray-400">/</span>
+                <NavLink
+                  to="/products/manito"
+                  end={false}
+                  className={({ isActive }) =>
+                    clsx(
+                      'rounded-full px-3.5 py-1.5 md:px-5',
+                      isActive
+                        ? 'bg-brand-main-500 text-white shadow-md'
+                        : 'hover:bg-brand-main-500/60 hover:text-white',
+                    )
+                  }
+                >
+                  마니또
+                </NavLink>
+              </div>
+            </li>
+
+            {/* 경제 뉴스 */}
+            <li>
+              <NavLink
+                to="/news"
+                className={({ isActive }) =>
+                  clsx(
+                    'inline-flex h-9 items-center rounded-full px-3.5 text-sm md:h-10 md:px-4 md:text-base',
+                    'font-extrabold transition-all duration-200 hover:scale-105 active:scale-95',
+                    isActive
+                      ? 'bg-brand-main-500 text-white shadow-md'
+                      : 'text-gray-600 hover:bg-brand-main-500/60 hover:text-white',
+                  )
+                }
+              >
+                경제 뉴스
+              </NavLink>
+            </li>
           </ul>
         </div>
 
-        {/* Right: User Profile (Compact) */}
+        {/* Right: User Profile */}
         <div className="flex justify-end">
           <div className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-main-400/40 px-2 shadow-sm md:h-14 md:gap-4 md:px-3">
-            {/* (좌) 아바타 + 환영문구(넓은 화면에서만) */}
+            {/* 아바타 + 환영 */}
             <div className="flex h-full items-center gap-2 md:gap-3">
               <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow md:h-10 md:w-10">
                 {user?.avatarUrl ? (
@@ -89,8 +144,6 @@ export const AppNavbar: React.FC = () => {
                   <span className="text-base md:text-lg">🥚</span>
                 )}
               </div>
-
-              {/* 환영문구: lg 이상에서만 표시 */}
               <div className="hidden leading-tight lg:block">
                 <p className="text-xs font-extrabold text-brand-main-500 md:text-sm">
                   {user ? `${user.name} 님` : '게스트 님'}
@@ -101,14 +154,14 @@ export const AppNavbar: React.FC = () => {
               </div>
             </div>
 
-            {/* (중) 잔액 배지: lg 이상에서만 표시 */}
+            {/* 잔액 */}
             <div className="hidden h-10 items-center justify-center rounded-full bg-white/90 px-4 shadow-inner lg:inline-flex">
               <span className="text-lg font-extrabold text-brand-main-700 md:text-xl">
                 {formatNumber(user?.ssal ?? 0)} <span className="font-bold">쌀</span>
               </span>
             </div>
 
-            {/* (우) 버튼: 높이/글자 크기 기준 */}
+            {/* 인증 버튼 */}
             {user ? (
               <Button
                 onClick={logout}

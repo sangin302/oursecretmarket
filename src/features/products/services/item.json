@@ -1,0 +1,859 @@
+{
+    "code": "PRODUCT_LIST_SUCCESS",
+    "message": "상품 목록을 성공적으로 조회했습니다.",
+    "status": 200,
+    "data": {
+        "products": [
+            {
+                "id": 3001,
+                "name": "웹 개발 도서",
+                "text": "깨끗한 상태입니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3001_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "기타",
+                "price": 15500,
+                "isSold": false,
+                "createdAt": "2025-01-01T00:00:00Z",
+                "updatedAt": "2025-01-02T16:00:00Z",
+                "deletedAt": null,
+                "userId": 1000,
+                "boolActive": true
+            },
+            {
+                "id": 3002,
+                "name": "서프라이즈 데이",
+                "text": "조용히 행복을 전해요.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "도서",
+                "price": 700,
+                "isSold": false,
+                "createdAt": "2025-01-02T00:00:00Z",
+                "updatedAt": "2025-01-03T19:00:00Z",
+                "deletedAt": null,
+                "userId": 1001,
+                "boolActive": true
+            },
+            {
+                "id": 3003,
+                "name": "가방 고리",
+                "text": "깨끗한 상태입니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3003_1.jpg",
+                    "https://cdn.example.com/image3003_2.jpg"
+                ],
+                "type": "ITEM",
+                "category": "도서",
+                "price": 13000,
+                "isSold": false,
+                "createdAt": "2025-01-03T00:00:00Z",
+                "updatedAt": "2025-01-04T08:00:00Z",
+                "deletedAt": null,
+                "userId": 1002,
+                "boolActive": true
+            },
+            {
+                "id": 3004,
+                "name": "칭찬 릴레이",
+                "text": "익명으로 즐기는 이벤트!",
+                "imageUrl": [
+                    "https://cdn.example.com/image3004_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "기타",
+                "price": 4900,
+                "isSold": false,
+                "createdAt": "2025-01-04T00:00:00Z",
+                "updatedAt": "2025-01-05T13:00:00Z",
+                "deletedAt": null,
+                "userId": 1003,
+                "boolActive": true
+            },
+            {
+                "id": 3005,
+                "name": "영어 단어장",
+                "text": "거의 새것이에요.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 19000,
+                "isSold": false,
+                "createdAt": "2025-01-05T00:00:00Z",
+                "updatedAt": "2025-01-07T00:00:00Z",
+                "deletedAt": null,
+                "userId": 1004,
+                "boolActive": true
+            },
+            {
+                "id": 3006,
+                "name": "칭찬 릴레이",
+                "text": "익명으로 즐기는 이벤트!",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "도서",
+                "price": 3900,
+                "isSold": false,
+                "createdAt": "2025-01-06T00:00:00Z",
+                "updatedAt": "2025-01-07T14:00:00Z",
+                "deletedAt": null,
+                "userId": 1005,
+                "boolActive": true
+            },
+            {
+                "id": 3007,
+                "name": "이어폰",
+                "text": "선물용으로 좋아요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3007_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "기타",
+                "price": 26500,
+                "isSold": false,
+                "createdAt": "2025-01-07T00:00:00Z",
+                "updatedAt": "2025-01-07T05:00:00Z",
+                "deletedAt": null,
+                "userId": 1006,
+                "boolActive": true
+            },
+            {
+                "id": 3008,
+                "name": "마니또 비밀 미션",
+                "text": "익명으로 즐기는 이벤트!",
+                "imageUrl": [
+                    "https://cdn.example.com/image3008_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "기타",
+                "price": 2300,
+                "isSold": false,
+                "createdAt": "2025-01-08T00:00:00Z",
+                "updatedAt": "2025-01-09T21:00:00Z",
+                "deletedAt": null,
+                "userId": 1007,
+                "boolActive": true
+            },
+            {
+                "id": 3009,
+                "name": "체육복 상의",
+                "text": "한 번만 사용했습니다.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "기타",
+                "price": 18500,
+                "isSold": false,
+                "createdAt": "2025-01-09T00:00:00Z",
+                "updatedAt": "2025-01-10T00:00:00Z",
+                "deletedAt": null,
+                "userId": 1008,
+                "boolActive": true
+            },
+            {
+                "id": 3010,
+                "name": "칭찬 릴레이",
+                "text": "조용히 행복을 전해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3010_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "기타",
+                "price": 3900,
+                "isSold": false,
+                "createdAt": "2025-01-10T00:00:00Z",
+                "updatedAt": "2025-01-11T18:00:00Z",
+                "deletedAt": null,
+                "userId": 1009,
+                "boolActive": true
+            },
+            {
+                "id": 3011,
+                "name": "이어폰",
+                "text": "필기 조금 있습니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3011_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "기타",
+                "price": 17000,
+                "isSold": false,
+                "createdAt": "2025-01-11T00:00:00Z",
+                "updatedAt": "2025-01-11T17:00:00Z",
+                "deletedAt": null,
+                "userId": 1010,
+                "boolActive": true
+            },
+            {
+                "id": 3012,
+                "name": "랜덤 선물 뽑기",
+                "text": "즐겁게 참여해요.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 900,
+                "isSold": false,
+                "createdAt": "2025-01-12T00:00:00Z",
+                "updatedAt": "2025-01-12T02:00:00Z",
+                "deletedAt": null,
+                "userId": 1011,
+                "boolActive": true
+            },
+            {
+                "id": 3013,
+                "name": "영어 단어장",
+                "text": "필기 조금 있습니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3013_1.jpg",
+                    "https://cdn.example.com/image3013_2.jpg"
+                ],
+                "type": "ITEM",
+                "category": "기타",
+                "price": 22500,
+                "isSold": false,
+                "createdAt": "2025-01-13T00:00:00Z",
+                "updatedAt": "2025-01-14T21:00:00Z",
+                "deletedAt": null,
+                "userId": 1012,
+                "boolActive": true
+            },
+            {
+                "id": 3014,
+                "name": "익명 편지 이벤트",
+                "text": "누구나 참여 가능!",
+                "imageUrl": [
+                    "https://cdn.example.com/image3014_1.jpg",
+                    "https://cdn.example.com/image3014_2.jpg"
+                ],
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 4200,
+                "isSold": false,
+                "createdAt": "2025-01-14T00:00:00Z",
+                "updatedAt": "2025-01-14T08:00:00Z",
+                "deletedAt": null,
+                "userId": 1013,
+                "boolActive": true
+            },
+            {
+                "id": 3015,
+                "name": "이어폰",
+                "text": "한 번만 사용했습니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3015_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 8500,
+                "isSold": false,
+                "createdAt": "2025-01-15T00:00:00Z",
+                "updatedAt": "2025-01-15T08:00:00Z",
+                "deletedAt": null,
+                "userId": 1014,
+                "boolActive": true
+            },
+            {
+                "id": 3016,
+                "name": "깜짝 간식 교환",
+                "text": "간단히 참여 가능",
+                "imageUrl": [
+                    "https://cdn.example.com/image3016_1.jpg",
+                    "https://cdn.example.com/image3016_2.jpg"
+                ],
+                "type": "ITEM",
+                "category": "취미",
+                "price": 2900,
+                "isSold": false,
+                "createdAt": "2025-01-16T00:00:00Z",
+                "updatedAt": "2025-01-17T19:00:00Z",
+                "deletedAt": null,
+                "userId": 1015,
+                "boolActive": true
+            },
+            {
+                "id": 3017,
+                "name": "수학 문제집",
+                "text": "거의 새것이에요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3017_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "기타",
+                "price": 24000,
+                "isSold": false,
+                "createdAt": "2025-01-17T00:00:00Z",
+                "updatedAt": "2025-01-18T11:00:00Z",
+                "deletedAt": null,
+                "userId": 1016,
+                "boolActive": true
+            },
+            {
+                "id": 3018,
+                "name": "마니또 점심 함께하기",
+                "text": "팀워크 향상에 좋아요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3018_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "취미",
+                "price": 2100,
+                "isSold": false,
+                "createdAt": "2025-01-18T00:00:00Z",
+                "updatedAt": "2025-01-19T03:00:00Z",
+                "deletedAt": null,
+                "userId": 1017,
+                "boolActive": true
+            },
+            {
+                "id": 3019,
+                "name": "체육복 상의",
+                "text": "생활기스 약간 있어요.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "도서",
+                "price": 13000,
+                "isSold": false,
+                "createdAt": "2025-01-19T00:00:00Z",
+                "updatedAt": "2025-01-19T06:00:00Z",
+                "deletedAt": null,
+                "userId": 1018,
+                "boolActive": true
+            },
+            {
+                "id": 3020,
+                "name": "서프라이즈 데이",
+                "text": "익명으로 즐기는 이벤트!",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 3600,
+                "isSold": false,
+                "createdAt": "2025-01-20T00:00:00Z",
+                "updatedAt": "2025-01-21T10:00:00Z",
+                "deletedAt": null,
+                "userId": 1019,
+                "boolActive": true
+            },
+            {
+                "id": 3021,
+                "name": "볼펜 세트",
+                "text": "깨끗한 상태입니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3021_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "의류",
+                "price": 25000,
+                "isSold": false,
+                "createdAt": "2025-01-21T00:00:00Z",
+                "updatedAt": "2025-01-21T19:00:00Z",
+                "deletedAt": null,
+                "userId": 1020,
+                "boolActive": true
+            },
+            {
+                "id": 3022,
+                "name": "서프라이즈 데이",
+                "text": "미션 완료 시 보상!",
+                "imageUrl": [
+                    "https://cdn.example.com/image3022_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "기타",
+                "price": 4700,
+                "isSold": false,
+                "createdAt": "2025-01-22T00:00:00Z",
+                "updatedAt": "2025-01-22T04:00:00Z",
+                "deletedAt": null,
+                "userId": 1021,
+                "boolActive": true
+            },
+            {
+                "id": 3023,
+                "name": "미술 도구 세트",
+                "text": "필기 조금 있습니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3023_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "도서",
+                "price": 30000,
+                "isSold": false,
+                "createdAt": "2025-01-23T00:00:00Z",
+                "updatedAt": "2025-01-24T14:00:00Z",
+                "deletedAt": null,
+                "userId": 1022,
+                "boolActive": true
+            },
+            {
+                "id": 3024,
+                "name": "랜덤 선물 뽑기",
+                "text": "팀워크 향상에 좋아요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3024_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "도서",
+                "price": 1200,
+                "isSold": false,
+                "createdAt": "2025-01-24T00:00:00Z",
+                "updatedAt": "2025-01-25T18:00:00Z",
+                "deletedAt": null,
+                "userId": 1023,
+                "boolActive": true
+            },
+            {
+                "id": 3025,
+                "name": "이어폰",
+                "text": "필기 조금 있습니다.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "도서",
+                "price": 14000,
+                "isSold": false,
+                "createdAt": "2025-01-25T00:00:00Z",
+                "updatedAt": "2025-01-26T13:00:00Z",
+                "deletedAt": null,
+                "userId": 1024,
+                "boolActive": true
+            },
+            {
+                "id": 3026,
+                "name": "익명 편지 이벤트",
+                "text": "조용히 행복을 전해요.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "취미",
+                "price": 2600,
+                "isSold": false,
+                "createdAt": "2025-01-26T00:00:00Z",
+                "updatedAt": "2025-01-26T03:00:00Z",
+                "deletedAt": null,
+                "userId": 1025,
+                "boolActive": true
+            },
+            {
+                "id": 3027,
+                "name": "코딩 입문서",
+                "text": "필기 조금 있습니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3027_1.jpg",
+                    "https://cdn.example.com/image3027_2.jpg"
+                ],
+                "type": "ITEM",
+                "category": "도서",
+                "price": 11000,
+                "isSold": false,
+                "createdAt": "2025-01-27T00:00:00Z",
+                "updatedAt": "2025-01-28T18:00:00Z",
+                "deletedAt": null,
+                "userId": 1026,
+                "boolActive": true
+            },
+            {
+                "id": 3028,
+                "name": "깜짝 간식 교환",
+                "text": "친구에게 따뜻함을 전해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3028_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "취미",
+                "price": 1100,
+                "isSold": false,
+                "createdAt": "2025-01-28T00:00:00Z",
+                "updatedAt": "2025-01-29T06:00:00Z",
+                "deletedAt": null,
+                "userId": 1027,
+                "boolActive": true
+            },
+            {
+                "id": 3029,
+                "name": "수학 문제집",
+                "text": "거의 새것이에요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3029_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 19500,
+                "isSold": false,
+                "createdAt": "2025-01-29T00:00:00Z",
+                "updatedAt": "2025-01-30T05:00:00Z",
+                "deletedAt": null,
+                "userId": 1028,
+                "boolActive": true
+            },
+            {
+                "id": 3030,
+                "name": "서프라이즈 데이",
+                "text": "팀워크 향상에 좋아요.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "기타",
+                "price": 3200,
+                "isSold": false,
+                "createdAt": "2025-01-30T00:00:00Z",
+                "updatedAt": "2025-01-30T12:00:00Z",
+                "deletedAt": null,
+                "userId": 1029,
+                "boolActive": true
+            },
+            {
+                "id": 3031,
+                "name": "코딩 입문서",
+                "text": "생활기스 약간 있어요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3031_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 8500,
+                "isSold": false,
+                "createdAt": "2025-01-31T00:00:00Z",
+                "updatedAt": "2025-01-31T04:00:00Z",
+                "deletedAt": null,
+                "userId": 1030,
+                "boolActive": true
+            },
+            {
+                "id": 3032,
+                "name": "익명 편지 이벤트",
+                "text": "미션 완료 시 보상!",
+                "imageUrl": [
+                    "https://cdn.example.com/image3032_1.jpg",
+                    "https://cdn.example.com/image3032_2.jpg"
+                ],
+                "type": "ITEM",
+                "category": "도서",
+                "price": 3600,
+                "isSold": false,
+                "createdAt": "2025-02-01T00:00:00Z",
+                "updatedAt": "2025-02-03T00:00:00Z",
+                "deletedAt": null,
+                "userId": 1031,
+                "boolActive": true
+            },
+            {
+                "id": 3033,
+                "name": "미술 도구 세트",
+                "text": "깨끗한 상태입니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3033_1.jpg",
+                    "https://cdn.example.com/image3033_2.jpg"
+                ],
+                "type": "ITEM",
+                "category": "미용",
+                "price": 15000,
+                "isSold": false,
+                "createdAt": "2025-02-02T00:00:00Z",
+                "updatedAt": "2025-02-02T10:00:00Z",
+                "deletedAt": null,
+                "userId": 1032,
+                "boolActive": true
+            },
+            {
+                "id": 3034,
+                "name": "서프라이즈 데이",
+                "text": "팀워크 향상에 좋아요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3034_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "기타",
+                "price": 1700,
+                "isSold": false,
+                "createdAt": "2025-02-03T00:00:00Z",
+                "updatedAt": "2025-02-04T20:00:00Z",
+                "deletedAt": null,
+                "userId": 1033,
+                "boolActive": true
+            },
+            {
+                "id": 3035,
+                "name": "수학 문제집",
+                "text": "기초 지식을 다룹니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3035_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 8500,
+                "isSold": false,
+                "createdAt": "2025-02-04T00:00:00Z",
+                "updatedAt": "2025-02-05T10:00:00Z",
+                "deletedAt": null,
+                "userId": 1034,
+                "boolActive": true
+            },
+            {
+                "id": 3036,
+                "name": "마니또 비밀 미션",
+                "text": "미션 완료 시 보상!",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "취미",
+                "price": 4300,
+                "isSold": false,
+                "createdAt": "2025-02-05T00:00:00Z",
+                "updatedAt": "2025-02-06T08:00:00Z",
+                "deletedAt": null,
+                "userId": 1035,
+                "boolActive": true
+            },
+            {
+                "id": 3037,
+                "name": "웹 개발 도서",
+                "text": "포장 그대로 보관",
+                "imageUrl": [
+                    "https://cdn.example.com/image3037_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "의류",
+                "price": 25500,
+                "isSold": false,
+                "createdAt": "2025-02-06T00:00:00Z",
+                "updatedAt": "2025-02-07T01:00:00Z",
+                "deletedAt": null,
+                "userId": 1036,
+                "boolActive": true
+            },
+            {
+                "id": 3038,
+                "name": "비밀칭찬 DAY",
+                "text": "누구나 참여 가능!",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 2100,
+                "isSold": false,
+                "createdAt": "2025-02-07T00:00:00Z",
+                "updatedAt": "2025-02-08T13:00:00Z",
+                "deletedAt": null,
+                "userId": 1037,
+                "boolActive": true
+            },
+            {
+                "id": 3039,
+                "name": "체육복 상의",
+                "text": "관리 잘 했습니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3039_1.jpg",
+                    "https://cdn.example.com/image3039_2.jpg"
+                ],
+                "type": "ITEM",
+                "category": "의류",
+                "price": 28000,
+                "isSold": false,
+                "createdAt": "2025-02-08T00:00:00Z",
+                "updatedAt": "2025-02-08T15:00:00Z",
+                "deletedAt": null,
+                "userId": 1038,
+                "boolActive": true
+            },
+            {
+                "id": 3040,
+                "name": "마니또 비밀 미션",
+                "text": "익명으로 즐기는 이벤트!",
+                "imageUrl": [
+                    "https://cdn.example.com/image3040_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "도서",
+                "price": 4400,
+                "isSold": false,
+                "createdAt": "2025-02-09T00:00:00Z",
+                "updatedAt": "2025-02-11T00:00:00Z",
+                "deletedAt": null,
+                "userId": 1039,
+                "boolActive": true
+            },
+            {
+                "id": 3041,
+                "name": "이어폰",
+                "text": "선물용으로 좋아요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3041_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "의류",
+                "price": 18000,
+                "isSold": false,
+                "createdAt": "2025-02-10T00:00:00Z",
+                "updatedAt": "2025-02-10T13:00:00Z",
+                "deletedAt": null,
+                "userId": 1040,
+                "boolActive": true
+            },
+            {
+                "id": 3042,
+                "name": "감사 카드 만들기",
+                "text": "누구나 참여 가능!",
+                "imageUrl": [
+                    "https://cdn.example.com/image3042_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 4400,
+                "isSold": false,
+                "createdAt": "2025-02-11T00:00:00Z",
+                "updatedAt": "2025-02-11T10:00:00Z",
+                "deletedAt": null,
+                "userId": 1041,
+                "boolActive": true
+            },
+            {
+                "id": 3043,
+                "name": "체육복 상의",
+                "text": "거의 새것이에요.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "의류",
+                "price": 15000,
+                "isSold": false,
+                "createdAt": "2025-02-12T00:00:00Z",
+                "updatedAt": "2025-02-13T11:00:00Z",
+                "deletedAt": null,
+                "userId": 1042,
+                "boolActive": true
+            },
+            {
+                "id": 3044,
+                "name": "마니또 점심 함께하기",
+                "text": "서로를 응원해요.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 4300,
+                "isSold": false,
+                "createdAt": "2025-02-13T00:00:00Z",
+                "updatedAt": "2025-02-14T11:00:00Z",
+                "deletedAt": null,
+                "userId": 1043,
+                "boolActive": true
+            },
+            {
+                "id": 3045,
+                "name": "체육복 상의",
+                "text": "생활기스 약간 있어요.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3045_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "미용",
+                "price": 15000,
+                "isSold": false,
+                "createdAt": "2025-02-14T00:00:00Z",
+                "updatedAt": "2025-02-15T19:00:00Z",
+                "deletedAt": null,
+                "userId": 1044,
+                "boolActive": true
+            },
+            {
+                "id": 3046,
+                "name": "칭찬 릴레이",
+                "text": "익명으로 즐기는 이벤트!",
+                "imageUrl": [
+                    "https://cdn.example.com/image3046_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "취미",
+                "price": 2600,
+                "isSold": false,
+                "createdAt": "2025-02-15T00:00:00Z",
+                "updatedAt": "2025-02-16T03:00:00Z",
+                "deletedAt": null,
+                "userId": 1045,
+                "boolActive": true
+            },
+            {
+                "id": 3047,
+                "name": "이어폰",
+                "text": "관리 잘 했습니다.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "도서",
+                "price": 7000,
+                "isSold": false,
+                "createdAt": "2025-02-16T00:00:00Z",
+                "updatedAt": "2025-02-17T04:00:00Z",
+                "deletedAt": null,
+                "userId": 1046,
+                "boolActive": true
+            },
+            {
+                "id": 3048,
+                "name": "마니또 점심 함께하기",
+                "text": "누구나 참여 가능!",
+                "imageUrl": [
+                    "https://cdn.example.com/image3048_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "취미",
+                "price": 2800,
+                "isSold": false,
+                "createdAt": "2025-02-17T00:00:00Z",
+                "updatedAt": "2025-02-18T20:00:00Z",
+                "deletedAt": null,
+                "userId": 1047,
+                "boolActive": true
+            },
+            {
+                "id": 3049,
+                "name": "체육복 상의",
+                "text": "기초 지식을 다룹니다.",
+                "imageUrl": null,
+                "type": "ITEM",
+                "category": "학용품",
+                "price": 18000,
+                "isSold": false,
+                "createdAt": "2025-02-18T00:00:00Z",
+                "updatedAt": "2025-02-18T02:00:00Z",
+                "deletedAt": null,
+                "userId": 1048,
+                "boolActive": true
+            },
+            {
+                "id": 3050,
+                "name": "랜덤 선물 뽑기",
+                "text": "누구나 참여 가능!",
+                "imageUrl": [
+                    "https://cdn.example.com/image3050_1.jpg"
+                ],
+                "type": "ITEM",
+                "category": "도서",
+                "price": 4400,
+                "isSold": false,
+                "createdAt": "2025-02-19T00:00:00Z",
+                "updatedAt": "2025-02-19T06:00:00Z",
+                "deletedAt": null,
+                "userId": 1049,
+                "boolActive": true
+            },
+            {
+                "id": 3051,
+                "name": "미술 도구 세트",
+                "text": "깨끗한 상태입니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/image3051_1.jpg",
+                    "https://cdn.example.com/image3051_2.jpg"
+                ],
+                "type": "ITEM",
+                "category": "의류",
+                "price": 17500,
+                "isSold": false,
+                "createdAt": "2025-02-20T00:00:00Z",
+                "updatedAt": "2025-02-20T11:00:00Z",
+                "deletedAt": null,
+                "userId": 1050,
+                "boolActive": true
+            }
+        ],
+        "cursor": {
+            "current": "eyJpZCI6MzAwMSwiY3JlYXRlZEF0IjoiMjAyNS0wMS0wMVQwMDowMDowMFoifQ",
+            "next": "eyJpZCI6MzA1MSwiY3JlYXRlZEF0IjoiMjAyNS0wMi0yMVQwMDowMDowMFoifQ",
+            "hasNext": false
+        }
+    },
+    "timestamp": "2025-01-01T00:00:00Z"
+}

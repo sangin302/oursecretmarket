@@ -47,7 +47,7 @@ export const DropdownSelect: React.FC<Props> = ({
   const btnRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
-  // 🔸 메뉴 폭을 버튼 폭과 동기화
+  // 메뉴 폭을 버튼 폭과 동기화
   const [menuWidth, setMenuWidth] = useState<number | undefined>(undefined);
   const syncWidth = () => {
     if (btnRef.current) setMenuWidth(btnRef.current.offsetWidth);

@@ -1,10 +1,14 @@
 // src/routes/Routes.tsx - Navbar 링크와 정확히 일치
 import { lazy, Suspense } from 'react';
-import { useRoutes } from 'react-router-dom';
+import { Navigate, useRoutes } from 'react-router-dom';
+import ProductsLayout from '../pages/products/ProductsLayout';
+import ItemListPage from '../pages/products/ItemListPage';
+import ManitoListPage from '../pages/products/ManitoListPage';
 
 const HomePage = lazy(() => import('../pages/home/HomePage'));
 // const QuizPage = lazy(() => import('../pages/quiz/QuizPage'));
-const ProductsPage = lazy(() => import('../pages/products/ProductListPage'));
+// const ItemPage = lazy(() => import('../pages/products/ItemListPage'));
+// const ManitoPage = lazy(() => import('../pages/products/ManitoListPage'));
 // const NewsPage = lazy(() => import('../pages/news/NewsPage'));
 // const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 // const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
@@ -27,10 +31,11 @@ export function AppRoutes() {
     // 상품 (Navbar "상품" 버튼)
     {
       path: '/products',
-      element: <ProductsPage />,
+      element: <ProductsLayout />, // 검색창과 탭이 있는 레이아웃
       children: [
-        // { path: 'savings', element: lazy(() => import('../pages/products/SavingsPage')) },
-        // { path: 'deposits', element: lazy(() => import('../pages/products/DepositsPage')) },
+        { index: true, element: <Navigate to="item" replace /> }, // /products -> /products/item 리다이렉트
+        { path: 'item', element: <ItemListPage /> },
+        { path: 'manito', element: <ManitoListPage /> },
       ],
     },
 

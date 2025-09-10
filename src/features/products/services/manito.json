@@ -1,0 +1,867 @@
+{
+    "code": "PRODUCT_LIST_SUCCESS",
+    "message": "상품 목록을 성공적으로 조회했습니다.",
+    "status": 200,
+    "data": {
+        "products": [
+            {
+                "id": 5001,
+                "name": "수학 숙제 도와주기",
+                "text": "기초부터 차근차근 같이 해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5001_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 3000,
+                "isSold": false,
+                "createdAt": "2025-01-01T00:00:00Z",
+                "updatedAt": "2025-01-02T17:00:00Z",
+                "deletedAt": null,
+                "userId": 2000,
+                "boolActive": true
+            },
+            {
+                "id": 5002,
+                "name": "영어 회화 연습 파트너",
+                "text": "부담 없이 30~60분 진행해요.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "도서",
+                "price": 4200,
+                "isSold": false,
+                "createdAt": "2025-01-02T00:00:00Z",
+                "updatedAt": "2025-01-02T12:00:00Z",
+                "deletedAt": null,
+                "userId": 2001,
+                "boolActive": true
+            },
+            {
+                "id": 5003,
+                "name": "과학 실험 보조",
+                "text": "간단한 작업 위주로 도와드립니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5003_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 3200,
+                "isSold": false,
+                "createdAt": "2025-01-03T00:00:00Z",
+                "updatedAt": "2025-01-03T04:00:00Z",
+                "deletedAt": null,
+                "userId": 2002,
+                "boolActive": true
+            },
+            {
+                "id": 5004,
+                "name": "기말 스터디 리더",
+                "text": "구글 문서/슬라이드 사용 가능해요.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 4100,
+                "isSold": false,
+                "createdAt": "2025-01-04T00:00:00Z",
+                "updatedAt": "2025-01-06T06:00:00Z",
+                "deletedAt": null,
+                "userId": 2003,
+                "boolActive": true
+            },
+            {
+                "id": 5005,
+                "name": "포스터 디자인 도와주기",
+                "text": "맞춤 템플릿 제공해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5005_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "기타",
+                "price": 800,
+                "isSold": false,
+                "createdAt": "2025-01-05T00:00:00Z",
+                "updatedAt": "2025-01-05T07:00:00Z",
+                "deletedAt": null,
+                "userId": 2004,
+                "boolActive": true
+            },
+            {
+                "id": 5006,
+                "name": "학교 행사 사진 촬영",
+                "text": "촬영/편집 기본 툴 사용합니다.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "도서",
+                "price": 3100,
+                "isSold": false,
+                "createdAt": "2025-01-06T00:00:00Z",
+                "updatedAt": "2025-01-06T17:00:00Z",
+                "deletedAt": null,
+                "userId": 2005,
+                "boolActive": true
+            },
+            {
+                "id": 5007,
+                "name": "동아리 로고 제작",
+                "text": "온라인/오프라인 모두 가능해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5007_1.jpg",
+                    "https://cdn.example.com/manito/5007_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 1100,
+                "isSold": false,
+                "createdAt": "2025-01-07T00:00:00Z",
+                "updatedAt": "2025-01-08T15:00:00Z",
+                "deletedAt": null,
+                "userId": 2006,
+                "boolActive": true
+            },
+            {
+                "id": 5008,
+                "name": "영상 편집 도와주기",
+                "text": "자료 정리 깔끔하게 해드립니다.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 4100,
+                "isSold": false,
+                "createdAt": "2025-01-08T00:00:00Z",
+                "updatedAt": "2025-01-08T12:00:00Z",
+                "deletedAt": null,
+                "userId": 2007,
+                "boolActive": true
+            },
+            {
+                "id": 5009,
+                "name": "코딩 과제 페어",
+                "text": "친절히 안내해 드릴게요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5009_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "기타",
+                "price": 2500,
+                "isSold": false,
+                "createdAt": "2025-01-09T00:00:00Z",
+                "updatedAt": "2025-01-11T20:00:00Z",
+                "deletedAt": null,
+                "userId": 2008,
+                "boolActive": true
+            },
+            {
+                "id": 5010,
+                "name": "노트 필기 공유",
+                "text": "짧고 굵게 핵심만 도와드려요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5010_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 4900,
+                "isSold": false,
+                "createdAt": "2025-01-10T00:00:00Z",
+                "updatedAt": "2025-01-11T07:00:00Z",
+                "deletedAt": null,
+                "userId": 2009,
+                "boolActive": true
+            },
+            {
+                "id": 5011,
+                "name": "체육 훈련 보조",
+                "text": "기초부터 차근차근 같이 해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5011_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "기타",
+                "price": 2600,
+                "isSold": false,
+                "createdAt": "2025-01-11T00:00:00Z",
+                "updatedAt": "2025-01-13T19:00:00Z",
+                "deletedAt": null,
+                "userId": 2010,
+                "boolActive": true
+            },
+            {
+                "id": 5012,
+                "name": "음악 합주 세션 리더",
+                "text": "부담 없이 30~60분 진행해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5012_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 3700,
+                "isSold": false,
+                "createdAt": "2025-01-12T00:00:00Z",
+                "updatedAt": "2025-01-12T09:00:00Z",
+                "deletedAt": null,
+                "userId": 2011,
+                "boolActive": true
+            },
+            {
+                "id": 5013,
+                "name": "문학 토론 진행",
+                "text": "간단한 작업 위주로 도와드립니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5013_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "기타",
+                "price": 700,
+                "isSold": false,
+                "createdAt": "2025-01-13T00:00:00Z",
+                "updatedAt": "2025-01-15T14:00:00Z",
+                "deletedAt": null,
+                "userId": 2012,
+                "boolActive": true
+            },
+            {
+                "id": 5014,
+                "name": "과제 발표 자료 꾸미기",
+                "text": "구글 문서/슬라이드 사용 가능해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5014_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "도서",
+                "price": 4900,
+                "isSold": false,
+                "createdAt": "2025-01-14T00:00:00Z",
+                "updatedAt": "2025-01-15T16:00:00Z",
+                "deletedAt": null,
+                "userId": 2013,
+                "boolActive": true
+            },
+            {
+                "id": 5015,
+                "name": "PPT 템플릿 만들어주기",
+                "text": "맞춤 템플릿 제공해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5015_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 1000,
+                "isSold": false,
+                "createdAt": "2025-01-15T00:00:00Z",
+                "updatedAt": "2025-01-17T10:00:00Z",
+                "deletedAt": null,
+                "userId": 2014,
+                "boolActive": true
+            },
+            {
+                "id": 5016,
+                "name": "시험 기출 정리",
+                "text": "촬영/편집 기본 툴 사용합니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5016_1.jpg",
+                    "https://cdn.example.com/manito/5016_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 4900,
+                "isSold": false,
+                "createdAt": "2025-01-16T00:00:00Z",
+                "updatedAt": "2025-01-16T08:00:00Z",
+                "deletedAt": null,
+                "userId": 2015,
+                "boolActive": true
+            },
+            {
+                "id": 5017,
+                "name": "자소서 문장 다듬기",
+                "text": "온라인/오프라인 모두 가능해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5017_1.jpg",
+                    "https://cdn.example.com/manito/5017_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "도서",
+                "price": 5000,
+                "isSold": false,
+                "createdAt": "2025-01-17T00:00:00Z",
+                "updatedAt": "2025-01-19T09:00:00Z",
+                "deletedAt": null,
+                "userId": 2016,
+                "boolActive": true
+            },
+            {
+                "id": 5018,
+                "name": "독서 토론 진행",
+                "text": "자료 정리 깔끔하게 해드립니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5018_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "도서",
+                "price": 1500,
+                "isSold": true,
+                "createdAt": "2025-01-18T00:00:00Z",
+                "updatedAt": "2025-01-20T11:00:00Z",
+                "deletedAt": null,
+                "userId": 2017,
+                "boolActive": true
+            },
+            {
+                "id": 5019,
+                "name": "학급 신문 편집",
+                "text": "친절히 안내해 드릴게요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5019_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 2000,
+                "isSold": false,
+                "createdAt": "2025-01-19T00:00:00Z",
+                "updatedAt": "2025-01-20T12:00:00Z",
+                "deletedAt": null,
+                "userId": 2018,
+                "boolActive": true
+            },
+            {
+                "id": 5020,
+                "name": "포토샵 간단 보정",
+                "text": "짧고 굵게 핵심만 도와드려요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5020_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "기타",
+                "price": 4000,
+                "isSold": false,
+                "createdAt": "2025-01-20T00:00:00Z",
+                "updatedAt": "2025-01-22T09:00:00Z",
+                "deletedAt": null,
+                "userId": 2019,
+                "boolActive": true
+            },
+            {
+                "id": 5021,
+                "name": "블로그 글 첨삭",
+                "text": "기초부터 차근차근 같이 해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5021_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "도서",
+                "price": 5000,
+                "isSold": false,
+                "createdAt": "2025-01-21T00:00:00Z",
+                "updatedAt": "2025-01-23T22:00:00Z",
+                "deletedAt": null,
+                "userId": 2020,
+                "boolActive": true
+            },
+            {
+                "id": 5022,
+                "name": "스마트기기 세팅 도와주기",
+                "text": "부담 없이 30~60분 진행해요.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "취미",
+                "price": 1400,
+                "isSold": false,
+                "createdAt": "2025-01-22T00:00:00Z",
+                "updatedAt": "2025-01-24T00:00:00Z",
+                "deletedAt": null,
+                "userId": 2021,
+                "boolActive": true
+            },
+            {
+                "id": 5023,
+                "name": "프린트물 정리/제본",
+                "text": "간단한 작업 위주로 도와드립니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5023_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 3600,
+                "isSold": false,
+                "createdAt": "2025-01-23T00:00:00Z",
+                "updatedAt": "2025-01-24T05:00:00Z",
+                "deletedAt": null,
+                "userId": 2022,
+                "boolActive": true
+            },
+            {
+                "id": 5024,
+                "name": "교내 지도 제작",
+                "text": "구글 문서/슬라이드 사용 가능해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5024_1.jpg",
+                    "https://cdn.example.com/manito/5024_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 3100,
+                "isSold": false,
+                "createdAt": "2025-01-24T00:00:00Z",
+                "updatedAt": "2025-01-24T00:00:00Z",
+                "deletedAt": null,
+                "userId": 2023,
+                "boolActive": true
+            },
+            {
+                "id": 5025,
+                "name": "시간표 정리 봇 만들기",
+                "text": "맞춤 템플릿 제공해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5025_1.jpg",
+                    "https://cdn.example.com/manito/5025_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 3400,
+                "isSold": false,
+                "createdAt": "2025-01-25T00:00:00Z",
+                "updatedAt": "2025-01-25T16:00:00Z",
+                "deletedAt": null,
+                "userId": 2024,
+                "boolActive": true
+            },
+            {
+                "id": 5026,
+                "name": "벡터 일러스트 변환",
+                "text": "촬영/편집 기본 툴 사용합니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5026_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "기타",
+                "price": 3000,
+                "isSold": false,
+                "createdAt": "2025-01-26T00:00:00Z",
+                "updatedAt": "2025-01-28T02:00:00Z",
+                "deletedAt": null,
+                "userId": 2025,
+                "boolActive": true
+            },
+            {
+                "id": 5027,
+                "name": "연극 대본 리딩 도우미",
+                "text": "온라인/오프라인 모두 가능해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5027_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 900,
+                "isSold": false,
+                "createdAt": "2025-01-27T00:00:00Z",
+                "updatedAt": "2025-01-27T07:00:00Z",
+                "deletedAt": null,
+                "userId": 2026,
+                "boolActive": true
+            },
+            {
+                "id": 5028,
+                "name": "댄스 안무 복습 파트너",
+                "text": "자료 정리 깔끔하게 해드립니다.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 1100,
+                "isSold": false,
+                "createdAt": "2025-01-28T00:00:00Z",
+                "updatedAt": "2025-01-29T19:00:00Z",
+                "deletedAt": null,
+                "userId": 2027,
+                "boolActive": true
+            },
+            {
+                "id": 5029,
+                "name": "단체 UCC 자막 달기",
+                "text": "친절히 안내해 드릴게요.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "도서",
+                "price": 4400,
+                "isSold": false,
+                "createdAt": "2025-01-29T00:00:00Z",
+                "updatedAt": "2025-01-29T12:00:00Z",
+                "deletedAt": null,
+                "userId": 2028,
+                "boolActive": true
+            },
+            {
+                "id": 5030,
+                "name": "시험 범위 요약 노트",
+                "text": "짧고 굵게 핵심만 도와드려요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5030_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 4500,
+                "isSold": false,
+                "createdAt": "2025-01-30T00:00:00Z",
+                "updatedAt": "2025-02-01T00:00:00Z",
+                "deletedAt": null,
+                "userId": 2029,
+                "boolActive": true
+            },
+            {
+                "id": 5031,
+                "name": "라즈베리파이 기본 세팅",
+                "text": "기초부터 차근차근 같이 해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5031_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 1200,
+                "isSold": false,
+                "createdAt": "2025-01-31T00:00:00Z",
+                "updatedAt": "2025-02-02T12:00:00Z",
+                "deletedAt": null,
+                "userId": 2030,
+                "boolActive": true
+            },
+            {
+                "id": 5032,
+                "name": "아두이노 LED 프로젝트",
+                "text": "부담 없이 30~60분 진행해요.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 1400,
+                "isSold": false,
+                "createdAt": "2025-02-01T00:00:00Z",
+                "updatedAt": "2025-02-02T15:00:00Z",
+                "deletedAt": null,
+                "userId": 2031,
+                "boolActive": true
+            },
+            {
+                "id": 5033,
+                "name": "면접 연습 질문 파트너",
+                "text": "간단한 작업 위주로 도와드립니다.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "기타",
+                "price": 4900,
+                "isSold": true,
+                "createdAt": "2025-02-02T00:00:00Z",
+                "updatedAt": "2025-02-03T09:00:00Z",
+                "deletedAt": null,
+                "userId": 2032,
+                "boolActive": true
+            },
+            {
+                "id": 5034,
+                "name": "발표 스피치 코칭(기초)",
+                "text": "구글 문서/슬라이드 사용 가능해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5034_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "도서",
+                "price": 1400,
+                "isSold": false,
+                "createdAt": "2025-02-03T00:00:00Z",
+                "updatedAt": "2025-02-05T19:00:00Z",
+                "deletedAt": null,
+                "userId": 2033,
+                "boolActive": true
+            },
+            {
+                "id": 5035,
+                "name": "자료 조사 도와주기",
+                "text": "맞춤 템플릿 제공해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5035_1.jpg",
+                    "https://cdn.example.com/manito/5035_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 4900,
+                "isSold": false,
+                "createdAt": "2025-02-04T00:00:00Z",
+                "updatedAt": "2025-02-05T14:00:00Z",
+                "deletedAt": null,
+                "userId": 2034,
+                "boolActive": true
+            },
+            {
+                "id": 5036,
+                "name": "수업 프린트 디지털화",
+                "text": "촬영/편집 기본 툴 사용합니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5036_1.jpg",
+                    "https://cdn.example.com/manito/5036_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "도서",
+                "price": 1900,
+                "isSold": false,
+                "createdAt": "2025-02-05T00:00:00Z",
+                "updatedAt": "2025-02-05T21:00:00Z",
+                "deletedAt": null,
+                "userId": 2035,
+                "boolActive": true
+            },
+            {
+                "id": 5037,
+                "name": "문서 타이핑 대신하기",
+                "text": "온라인/오프라인 모두 가능해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5037_1.jpg",
+                    "https://cdn.example.com/manito/5037_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 2000,
+                "isSold": false,
+                "createdAt": "2025-02-06T00:00:00Z",
+                "updatedAt": "2025-02-07T04:00:00Z",
+                "deletedAt": null,
+                "userId": 2036,
+                "boolActive": true
+            },
+            {
+                "id": 5038,
+                "name": "엑셀 기본 함수 도와주기",
+                "text": "자료 정리 깔끔하게 해드립니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5038_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "기타",
+                "price": 2700,
+                "isSold": false,
+                "createdAt": "2025-02-07T00:00:00Z",
+                "updatedAt": "2025-02-08T01:00:00Z",
+                "deletedAt": null,
+                "userId": 2037,
+                "boolActive": true
+            },
+            {
+                "id": 5039,
+                "name": "포스터 출력 대행",
+                "text": "친절히 안내해 드릴게요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5039_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "도서",
+                "price": 1700,
+                "isSold": false,
+                "createdAt": "2025-02-08T00:00:00Z",
+                "updatedAt": "2025-02-10T12:00:00Z",
+                "deletedAt": null,
+                "userId": 2038,
+                "boolActive": true
+            },
+            {
+                "id": 5040,
+                "name": "행사 부스 운영 도우미",
+                "text": "짧고 굵게 핵심만 도와드려요.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "도서",
+                "price": 1000,
+                "isSold": false,
+                "createdAt": "2025-02-09T00:00:00Z",
+                "updatedAt": "2025-02-10T20:00:00Z",
+                "deletedAt": null,
+                "userId": 2039,
+                "boolActive": true
+            },
+            {
+                "id": 5041,
+                "name": "체험학습 사진 정리",
+                "text": "기초부터 차근차근 같이 해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5041_1.jpg",
+                    "https://cdn.example.com/manito/5041_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "도서",
+                "price": 1800,
+                "isSold": false,
+                "createdAt": "2025-02-10T00:00:00Z",
+                "updatedAt": "2025-02-11T01:00:00Z",
+                "deletedAt": null,
+                "userId": 2040,
+                "boolActive": true
+            },
+            {
+                "id": 5042,
+                "name": "캠프 참가 서류 정리",
+                "text": "부담 없이 30~60분 진행해요.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "도서",
+                "price": 4600,
+                "isSold": false,
+                "createdAt": "2025-02-11T00:00:00Z",
+                "updatedAt": "2025-02-13T13:00:00Z",
+                "deletedAt": null,
+                "userId": 2041,
+                "boolActive": true
+            },
+            {
+                "id": 5043,
+                "name": "학교 홈페이지 글 업로드",
+                "text": "간단한 작업 위주로 도와드립니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5043_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 3500,
+                "isSold": false,
+                "createdAt": "2025-02-12T00:00:00Z",
+                "updatedAt": "2025-02-14T01:00:00Z",
+                "deletedAt": null,
+                "userId": 2042,
+                "boolActive": true
+            },
+            {
+                "id": 5044,
+                "name": "슬라이드 아이콘 그려주기",
+                "text": "구글 문서/슬라이드 사용 가능해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5044_1.jpg",
+                    "https://cdn.example.com/manito/5044_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 3000,
+                "isSold": false,
+                "createdAt": "2025-02-13T00:00:00Z",
+                "updatedAt": "2025-02-14T18:00:00Z",
+                "deletedAt": null,
+                "userId": 2043,
+                "boolActive": true
+            },
+            {
+                "id": 5045,
+                "name": "학습 플래너 설계",
+                "text": "맞춤 템플릿 제공해요.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "취미",
+                "price": 1300,
+                "isSold": false,
+                "createdAt": "2025-02-14T00:00:00Z",
+                "updatedAt": "2025-02-14T20:00:00Z",
+                "deletedAt": null,
+                "userId": 2044,
+                "boolActive": true
+            },
+            {
+                "id": 5046,
+                "name": "스터디 모임 일정 관리",
+                "text": "촬영/편집 기본 툴 사용합니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5046_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 4400,
+                "isSold": false,
+                "createdAt": "2025-02-15T00:00:00Z",
+                "updatedAt": "2025-02-17T11:00:00Z",
+                "deletedAt": null,
+                "userId": 2045,
+                "boolActive": true
+            },
+            {
+                "id": 5047,
+                "name": "카드뉴스 기획",
+                "text": "온라인/오프라인 모두 가능해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5047_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 4000,
+                "isSold": true,
+                "createdAt": "2025-02-16T00:00:00Z",
+                "updatedAt": "2025-02-17T20:00:00Z",
+                "deletedAt": null,
+                "userId": 2046,
+                "boolActive": true
+            },
+            {
+                "id": 5048,
+                "name": "학급 SNS 썸네일 제작",
+                "text": "자료 정리 깔끔하게 해드립니다.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5048_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "취미",
+                "price": 3200,
+                "isSold": false,
+                "createdAt": "2025-02-17T00:00:00Z",
+                "updatedAt": "2025-02-17T13:00:00Z",
+                "deletedAt": null,
+                "userId": 2047,
+                "boolActive": true
+            },
+            {
+                "id": 5049,
+                "name": "이력카드 양식 만들어주기",
+                "text": "친절히 안내해 드릴게요.",
+                "imageUrl": null,
+                "type": "MANITO",
+                "category": "학용품",
+                "price": 2100,
+                "isSold": false,
+                "createdAt": "2025-02-18T00:00:00Z",
+                "updatedAt": "2025-02-19T03:00:00Z",
+                "deletedAt": null,
+                "userId": 2048,
+                "boolActive": true
+            },
+            {
+                "id": 5050,
+                "name": "전단지 배포 경로 짜기",
+                "text": "짧고 굵게 핵심만 도와드려요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5050_1.jpg"
+                ],
+                "type": "MANITO",
+                "category": "도서",
+                "price": 3900,
+                "isSold": false,
+                "createdAt": "2025-02-19T00:00:00Z",
+                "updatedAt": "2025-02-20T17:00:00Z",
+                "deletedAt": null,
+                "userId": 2049,
+                "boolActive": true
+            },
+            {
+                "id": 5051,
+                "name": "교내 행사 홍보문구 초안",
+                "text": "기초부터 차근차근 같이 해요.",
+                "imageUrl": [
+                    "https://cdn.example.com/manito/5051_1.jpg",
+                    "https://cdn.example.com/manito/5051_2.jpg"
+                ],
+                "type": "MANITO",
+                "category": "기타",
+                "price": 4700,
+                "isSold": false,
+                "createdAt": "2025-02-20T00:00:00Z",
+                "updatedAt": "2025-02-21T21:00:00Z",
+                "deletedAt": null,
+                "userId": 2050,
+                "boolActive": true
+            }
+        ],
+        "cursor": {
+            "current": "eyJpZCI6NTAwMSwiY3JlYXRlZEF0IjoiMjAyNS0wMS0wMVQwMDowMDowMFoifQ",
+            "next": null,
+            "hasNext": false
+        }
+    },
+    "timestamp": "2025-01-01T00:00:00Z"
+}

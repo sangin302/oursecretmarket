@@ -16,7 +16,6 @@ type InputTextProps = {
 const baseInputStyles =
   'border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 resize-none';
 
-
 const inputSizes = {
   sm: 'text-sm w-48 py-1 px-3',
   md: 'text-sm w-64 py-2 px-3 min-h-[6rem]', // 최소 높이 지정
@@ -24,8 +23,8 @@ const inputSizes = {
   xlg: 'text-sm w-full py-2 px-3 h-[20rem]',
 };
 
-const inputBorderRadius = 'rounded-full';       // input 위한 타원형
-const textareaBorderRadius = 'rounded-lg';   
+const inputBorderRadius = 'rounded-full'; // input 위한 타원형
+const textareaBorderRadius = 'rounded-lg';
 
 const InputText: React.FC<InputTextProps> = ({
   label = '',
@@ -40,7 +39,7 @@ const InputText: React.FC<InputTextProps> = ({
   return (
     <div className="flex flex-col">
       {showLabel && label && (
-        <label className="mb-1 font-semibold text-gray-700 select-none">{label}</label>
+        <label className="mb-1 select-none font-semibold text-gray-700">{label}</label>
       )}
       {size === 'md' || size === 'xlg' ? (
         <textarea
