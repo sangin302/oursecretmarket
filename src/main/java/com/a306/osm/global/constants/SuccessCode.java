@@ -21,7 +21,13 @@ public enum SuccessCode {
     SIGN_IN_SUCCESS("SIGN_IN_SUCCESS", "로그인에 성공했습니다.", HttpStatus.OK.value()),
     TOKEN_REFRESHED("TOKEN_REFRESHED", "토큰이 갱신되었습니다.", HttpStatus.OK.value()),
     SIGN_OUT_SUCCESS("SIGN_OUT_SUCCESS", "로그아웃이 완료되었습니다.", HttpStatus.OK.value()),
-    WITHDRAWAL_SUCCESS("WITHDRAWAL_SUCCESS", "회원 탈퇴가 완료되었습니다.", HttpStatus.OK.value());
+    WITHDRAWAL_SUCCESS("WITHDRAWAL_SUCCESS", "회원 탈퇴가 완료되었습니다.", HttpStatus.OK.value()),
+
+    // 퀴즈
+    QUIZ_START_SUCCESS("QUIZ_START_SUCCESS", "퀴즈를 시작합니다.", HttpStatus.OK.value()),
+    QUIZ_SUBMIT_SUCCESS("QUIZ_SUBMIT_SUCCESS", "퀴즈 결과가 제출되었습니다.", HttpStatus.OK.value()),
+    QUIZ_RECORD_SUCCESS("QUIZ_RECORD_SUCCESS", "퀴즈 점수 기록 조회가 완료되었습니다.", HttpStatus.OK.value()),
+    QUIZ_STREAK_SUCCESS("QUIZ_STREAK_SUCCESS", "매일 퀴즈 연속 풀이 기록 조회가 완료되었습니다.", HttpStatus.OK.value());
 
     private final String code;
     private final String message;
