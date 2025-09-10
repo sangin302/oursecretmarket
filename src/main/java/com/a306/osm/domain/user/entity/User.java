@@ -1,0 +1,104 @@
+package com.a306.osm.domain.user.entity;
+
+import com.a306.osm.global.annotation.ExcludeFromLogging;
+import com.a306.osm.global.annotation.Sensitive;
+import com.a306.osm.global.entity.BaseEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import java.time.LocalDateTime;
+import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "users")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class User extends BaseEntity {
+
+    @Column(name = "uuid", columnDefinition = "BINARY(16)", nullable = false, unique = true)
+    private UUID uuid;
+
+    @Column(name = "name", length = 50, nullable = false)
+    private String name;
+
+    @Email
+    @Column(name = "email", length = 100, nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "nickname", length = 30, nullable = false, unique = true)
+    private String nickname;
+
+    @Sensitive
+    @Column(name = "password", length = 64)
+    private String password;
+
+    @Column(name = "grade", columnDefinition = "TINYINT", nullable = false)
+    private int grade;
+
+    @Column(name = "class", length = 10, nullable = false)
+    private String className;
+
+    @ExcludeFromLogging
+    @Column(name = "image_url", length = 255)
+    private String imageUrl;
+
+    @Column(name = "ssal", nullable = false)
+    private int ssal;
+
+    @Column(name = "accumulated_ssal", nullable = false)
+    private int accumulatedSsal;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "provider")
+    private Provider provider;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
+    @Column(name = "bool_blocked", nullable = false)
+    private boolean boolBlocked;
+
+    @Column(name = "block_started_at")
+    private LocalDateTime blockStartedAt;
+
+    @Column(name = "block_expired_at")
+    private LocalDateTime blockExpiredAt;
+
+    @Column(name = "quiz_streak", columnDefinition = "SMALLINT", nullable = false)
+    private int quizStreak;
+
+    @Column(name = "bool_active", nullable = false)
+    private boolean boolActive;
+
+    @Column(name = "school_id", columnDefinition = "SMALLINT", nullable = false)
+    private int schoolId;
+
+    @Builder
+    public User(final UUID uuid, final String name, final String email, final String nickname, final String password,
+                final int grade, final String className, final String imageUrl, final int ssal,
+                final int accumulatedSsal, final Provider provider, final boolean boolBlocked, final int quizStreak,
+                final boolean boolActive, final int schoolId) {
+        this.uuid = uuid;
+        this.name = name;
+        this.email = email;
+        this.nickname = nickname;
+        this.password = password;
+        this.grade = grade;
+        this.className = className;
+        this.imageUrl = imageUrl;
+        this.ssal = ssal;
+        this.accumulatedSsal = accumulatedSsal;
+        this.provider = provider;
+        this.boolBlocked = boolBlocked;
+        this.quizStreak = quizStreak;
+        this.boolActive = boolActive;
+        this.schoolId = schoolId;
+    }
+}
