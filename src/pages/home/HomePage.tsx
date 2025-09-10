@@ -1,10 +1,11 @@
 // src/pages/HomePage.tsx
 import { useEffect, useMemo, useRef, useState } from 'react';
-import quizImage1 from '../assets/images/home/quiz_image1.png';
+import quizImage1 from '../../assets/images/home/quiz_image1.png';
+import './homepage.css';
 
 const BRAND_INTRO_COLORS = ['#C7E8D0', '#92D4A4', '#4CAC67', '#2E673E'];
 
-export default function HomePage() {
+export const HomePage: React.FC = () => {
   const section1 = useRef<HTMLDivElement | null>(null);
   const section2 = useRef<HTMLDivElement | null>(null);
   const section3 = useRef<HTMLDivElement | null>(null);
@@ -15,9 +16,34 @@ export default function HomePage() {
   const [sectionAnimations, setSectionAnimations] = useState<boolean[]>([false, false, false]);
   const [showMainContent, setShowMainContent] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
+  const [navbarHeight, setNavbarHeight] = useState(64); // 기본값
 
-  const getNavbarHeight = () =>
-    parseInt(getComputedStyle(document.documentElement).getPropertyValue('--navbar-h')) || 88;
+  // Navbar 높이 실시간 감지
+  useEffect(() => {
+    const updateNavbarHeight = () => {
+      const height =
+        parseInt(getComputedStyle(document.documentElement).getPropertyValue('--navbar-h')) || 64;
+      setNavbarHeight(height);
+    };
+
+    // 초기 설정
+    updateNavbarHeight();
+
+    // ResizeObserver로 navbar 높이 변화 감지
+    const observer = new ResizeObserver(updateNavbarHeight);
+    const navbar = document.querySelector('nav[role="navigation"]');
+    if (navbar) {
+      observer.observe(navbar);
+    }
+
+    // resize 이벤트로도 감지 (fallback)
+    window.addEventListener('resize', updateNavbarHeight);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateNavbarHeight);
+    };
+  }, []);
 
   // 인트로 타이밍
   useEffect(() => {
@@ -32,19 +58,18 @@ export default function HomePage() {
     return () => clearTimeout(t1);
   }, []);
 
-  // 섹션 스크롤
+  // 섹션 스크롤 - navbarHeight state 사용
   const scrollToSection = (index: number) => {
     if (index < 0 || index >= sectionRefs.length) return;
 
     const el = sectionRefs[index]?.current;
     if (!el) return;
 
-    // 첫 번째 섹션만 navbar 높이 고려
-    const offset = index === 0 ? getNavbarHeight() : 0;
     const elementTop = el.offsetTop;
+    const scrollTop = index === 0 ? elementTop - navbarHeight : elementTop;
 
     window.scrollTo({
-      top: elementTop - offset,
+      top: scrollTop,
       behavior: 'smooth',
     });
     setCurrentSection(index);
@@ -69,7 +94,7 @@ export default function HomePage() {
 
     window.addEventListener('wheel', onWheel, { passive: true });
     return () => window.removeEventListener('wheel', onWheel);
-  }, [currentSection, sectionRefs.length]);
+  }, [currentSection, sectionRefs.length, navbarHeight]);
 
   // 키보드 네비게이션
   useEffect(() => {
@@ -87,7 +112,7 @@ export default function HomePage() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentSection, sectionRefs.length]);
+  }, [currentSection, sectionRefs.length, navbarHeight]);
 
   // 화면 클릭
   useEffect(() => {
@@ -107,9 +132,9 @@ export default function HomePage() {
     };
     window.addEventListener('mousedown', onMouseDown);
     return () => window.removeEventListener('mousedown', onMouseDown);
-  }, [currentSection, sectionRefs.length]);
+  }, [currentSection, sectionRefs.length, navbarHeight]);
 
-  // IntersectionObserver
+  // IntersectionObserver - 첫 번째 섹션은 paddingTop을 고려
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -127,7 +152,11 @@ export default function HomePage() {
           }
         });
       },
-      { threshold: [0.3, 0.5, 0.7] },
+      {
+        threshold: [0.3, 0.5, 0.7],
+        // 첫 번째 섹션은 이미 패딩이 적용되어 있으므로 rootMargin 불필요
+        rootMargin: '0px',
+      },
     );
 
     sectionRefs.forEach((r) => r.current && observer.observe(r.current));
@@ -153,12 +182,11 @@ export default function HomePage() {
     <div className="w-full">
       {showIntro && <BrandIntro colors={BRAND_INTRO_COLORS} />}
 
-      {/* Section 1 - navbar 높이만큼 패딩 */}
+      {/* Section 1 - navbar 높이 고려한 컨테이너 */}
       <section
         ref={section1}
         data-section="0"
-        className="relative flex h-screen flex-col items-center justify-center bg-gradient-to-b from-white to-brand-point-500 px-6 text-center"
-        style={{ paddingTop: 'var(--navbar-h)' }}
+        className="relative flex min-h-[calc(100svh-var(--navbar-h,64px))] scroll-mt-[var(--navbar-h,64px)] flex-col items-center justify-center bg-gradient-to-b from-white to-brand-point-500 px-6 text-center"
       >
         <div className={showMainContent ? 'rf-slide-fade-down-in' : 'rf-slide-fade-down-init'}>
           <div className="mb-12">
@@ -197,14 +225,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 2 - 전체 화면 (navbar 무시) */}
+      {/* Section 2 - 전체 화면 높이 */}
       <section
         ref={section2}
         data-section="1"
         className="relative flex h-screen flex-col items-center justify-center gap-10 bg-gradient-to-b from-white to-brand-main-400/30 px-6 md:flex-row md:gap-80"
       >
         <div className={sectionAnimations[1] ? 'rf-fade-slide-in' : 'rf-fade-slide-init'}>
-          <div className="font-bmjua flex flex-col items-center text-center md:items-start md:text-left">
+          <div className="flex flex-col items-center text-center font-bmjua md:items-start md:text-left">
             <h2 className="mb-6 text-2xl font-normal md:text-4xl">
               상품과 은행을
               <br />
@@ -232,7 +260,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 3 - 전체 화면 (navbar 무시) */}
+      {/* Section 3 - 전체 화면 높이 */}
       <section
         ref={section3}
         data-section="2"
@@ -266,13 +294,11 @@ export default function HomePage() {
           <NextArrow index={2} />
         </div>
       </section>
-
-      <style>{css}</style>
     </div>
   );
-}
+};
 
-// BrandIntro 컴포넌트와 CSS는 동일
+// BrandIntro 컴포넌트
 function BrandIntro({ colors }: { colors: string[] }) {
   return (
     <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
@@ -294,34 +320,4 @@ function BrandIntro({ colors }: { colors: string[] }) {
   );
 }
 
-const css = `
-.rf-fade-init { opacity: 0; }
-.rf-fade-in { opacity: 1; transition: opacity 1s ease; }
-.rf-slide-fade-down-init { opacity: 0; transform: translateY(-30px); }
-.rf-slide-fade-down-in { opacity: 1; transform: translateY(0); transition: all 1s ease; }
-.rf-fade-slide-init { opacity: 0; transform: translateY(30px); }
-.rf-fade-slide-in { opacity: 1; transform: translateY(0); transition: all 0.8s ease; }
-
-.intro-stripe {
-  position: absolute;
-  top: 0; bottom: 0;
-  transform: translateY(0%);
-  animation: intro-wipe 0.9s ease forwards;
-}
-@keyframes intro-wipe {
-  0%   { transform: translateY(0%); }
-  60%  { transform: translateY(-10%); }
-  100% { transform: translateY(-100%); }
-}
-
-.intro-center {
-  position: absolute; inset: 0;
-  display: grid; place-items: center;
-  animation: intro-fade 1s ease 0.3s forwards;
-}
-@keyframes intro-fade {
-  0%   { opacity: 1; }
-  80%  { opacity: 1; }
-  100% { opacity: 0; }
-}
-`;
+export default HomePage;
