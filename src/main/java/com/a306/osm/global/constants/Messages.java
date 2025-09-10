@@ -14,7 +14,7 @@ public enum Messages {
 
     // 서버 URL 정보
     LOCAL_SERVER_URL("http://localhost:8080"),
-    PROD_SERVER_URL("https://api.fintech-osm.store"),
+    PROD_SERVER_URL("https://fintech-osm.store"),
 
     // 보안 인증 관련
     SECURITY_SCHEME_NAME("BearerAuthentication"),
