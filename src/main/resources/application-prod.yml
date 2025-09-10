@@ -63,4 +63,4 @@ management:
 # ===================================================================
 logging:
   level:
-    com.a306.osm: INFO
+    com.a306.osm: DEBUG
