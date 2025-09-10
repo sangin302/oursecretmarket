@@ -1,9 +1,16 @@
-import Page from "./pages/Page";
-
+// src/App.tsx
+import './App.css';
+import { AppNavbar } from './components/blocks/AppNavbar';
+import { AppRoutes } from './routes/Routes';
 
 function App() {
   return (
-    <Page />
+    <>
+      <div className="grid grid-rows-[auto_1fr]" style={{ height: '100dvh' }}>
+        <AppNavbar />
+        <AppRoutes />
+      </div>
+    </>
   );
 }
 
