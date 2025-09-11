@@ -88,11 +88,22 @@ public class JwtTokenProvider {
 
         Collection<? extends GrantedAuthority> authorities = Arrays.stream(
                         claims.get(AUTHORITIES_KEY, String.class).split(","))
+                .filter(s -> !s.trim().isEmpty())
                 .map(SimpleGrantedAuthority::new)
                 .toList();
 
         UserDetails principal = new User(claims.getSubject(), "", authorities);
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);
+    }
+
+    // 토큰에서 사용자 ID(Subject) 추출
+    public String getSubject(final String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .getSubject();
     }
 
     // 토큰의 유효성 및 만료일자 확인
