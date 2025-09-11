@@ -5,7 +5,7 @@ import ProductsLayout from '../pages/products/ProductsLayout';
 import ItemListPage from '../pages/products/ItemListPage';
 import ManitoListPage from '../pages/products/ManitoListPage';
 import ItemDetailPage from '../pages/products/ItemDetailPage';
-import NotFoundPage from '../pages/NotFouncPage';
+import NotFoundPage from '../pages/NotFoundPage';
 
 const HomePage = lazy(() => import('../pages/home/HomePage'));
 // const QuizPage = lazy(() => import('../pages/quiz/QuizPage'));

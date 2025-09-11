@@ -5,7 +5,7 @@ import type { Message } from '../../hooks/useItemDetail';
 import type { Deposit } from '../../hooks/useDepositsPagination';
 import ProductTab from './ProductTab';
 import QnaTab, { type RawComment } from './QnaTab';
-import commentsMock from '../../../products/services/comments-list.json'; 
+import commentsMock from '../../../products/services/comments-list.json';
 
 export default function ContentSection(props: {
   product: Product;
@@ -31,15 +31,31 @@ export default function ContentSection(props: {
   goTo: (pageIndex1Based: number) => void;
 }) {
   const {
-    product, tab, onTabChange,
-    deposits, depositStats, similarProducts, onSellTo,
-    currentPage, totalPages, hasPrev, hasNext, loading, goPrev, goNext, goTo,
+    product,
+    tab,
+    onTabChange,
+    deposits,
+    depositStats,
+    similarProducts,
+    onSellTo,
+    currentPage,
+    totalPages,
+    hasPrev,
+    hasNext,
+    loading,
+    goPrev,
+    goNext,
+    goTo,
   } = props;
 
   type CommentListResponse = {
-    code: string; message: string; status: number; data: RawComment[]; timestamp: string;
+    code: string;
+    message: string;
+    status: number;
+    data: RawComment[];
+    timestamp: string;
   };
-  
+
   const comments: RawComment[] = (commentsMock as CommentListResponse).data ?? [];
 
   return (
@@ -74,7 +90,7 @@ export default function ContentSection(props: {
             goTo={goTo}
           />
         ) : (
-            <QnaTab
+          <QnaTab
             comments={comments}
             onSubmitComment={(content, parentId) => {
               // TODO: POST /api/products/{id}/comments

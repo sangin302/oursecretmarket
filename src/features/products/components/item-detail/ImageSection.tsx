@@ -10,7 +10,13 @@ interface ImageSectionProps {
   onImageSelect: (index: number) => void;
 }
 
-export default function ImageSection({ product, images, activeImg, activeIdx, onImageSelect }: ImageSectionProps) {
+export default function ImageSection({
+  product,
+  images,
+  activeImg,
+  activeIdx,
+  onImageSelect,
+}: ImageSectionProps) {
   return (
     <section className="h-full">
       <div className="flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-3 shadow">
@@ -18,7 +24,9 @@ export default function ImageSection({ product, images, activeImg, activeIdx, on
           {activeImg ? (
             <img src={activeImg} alt={product.name} className="h-full w-full object-contain" />
           ) : (
-            <div className="grid h-full w-full place-items-center text-6xl text-neutral-500">🖼️</div>
+            <div className="grid h-full w-full place-items-center text-6xl text-neutral-500">
+              🖼️
+            </div>
           )}
         </div>
 
@@ -30,18 +38,28 @@ export default function ImageSection({ product, images, activeImg, activeIdx, on
                 onClick={() => onImageSelect(i)}
                 className={clsx(
                   'aspect-square overflow-hidden rounded-xl border bg-white',
-                  i === activeIdx ? 'ring-2 ring-brand-main-500' : 'hover:ring-2 hover:ring-brand-point-500',
+                  i === activeIdx
+                    ? 'ring-2 ring-brand-main-500'
+                    : 'hover:ring-2 hover:ring-brand-point-500',
                 )}
               >
-                <img src={src} alt={`${product.name} ${i + 1}`} className="h-full w-full object-cover" />
+                <img
+                  src={src}
+                  alt={`${product.name} ${i + 1}`}
+                  className="h-full w-full object-cover"
+                />
               </button>
             ))}
           </div>
         )}
 
         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <button className="rounded-full bg-brand-main-500/30 px-4 py-2 text-brand-main-700">싸피얼짱</button>
-          <button className="rounded-full bg-brand-main-500/30 px-4 py-2 text-brand-main-700">1학년 2반</button>
+          <button className="rounded-full bg-brand-main-500/30 px-4 py-2 text-brand-main-700">
+            싸피얼짱
+          </button>
+          <button className="rounded-full bg-brand-main-500/30 px-4 py-2 text-brand-main-700">
+            1학년 2반
+          </button>
         </div>
       </div>
     </section>
