@@ -35,7 +35,7 @@ public record UserSignupRequest(
         String password,
 
         @Sensitive
-        @NotBlank(message = "CONFIRM_PASSWORD_REQUIRED")
+        @NotBlank(message = "PASSWORD_CONFIRMED_REQUIRED")
         @Schema(description = "비밀번호 확인", example = "Abcdefg1!")
         String passwordConfirm,
 
