@@ -225,30 +225,79 @@ fi
 
 # nginx 설정 업데이트
 echo "🔧 nginx 설정 업데이트 중..."
-if [ -f "$(pwd)/nginx/fintech-osm-${NEW_ENV}.conf" ]; then
-    sudo cp $(pwd)/nginx/fintech-osm-${NEW_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+
+# nginx 설정 파일 경로 확인
+NGINX_CONFIG_FILE="nginx/nginx-${NEW_ENV}.conf"
+OLD_NGINX_CONFIG_FILE="nginx/nginx-${OLD_ENV}.conf"
+
+echo "🔍 nginx 설정 파일 경로 확인:"
+echo "   - 새 설정 파일: $NGINX_CONFIG_FILE"
+echo "   - 기존 설정 파일: $OLD_NGINX_CONFIG_FILE"
+echo "   - 현재 작업 디렉토리: $(pwd)"
+
+if [ -f "$NGINX_CONFIG_FILE" ]; then
+    echo "✅ nginx 설정 파일을 찾았습니다: $NGINX_CONFIG_FILE"
+    
+    # 기존 설정 백업 (롤백용)
+    if [ -f "${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}" ]; then
+        sudo cp ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME} ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}.backup
+        echo "✅ 기존 nginx 설정 백업 완료"
+    fi
+    
+    # 새 설정 적용
+    sudo cp $NGINX_CONFIG_FILE ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
     sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
 
+    # nginx 설정 테스트
     if sudo nginx -t; then
         sudo systemctl reload nginx
-        echo "✅ nginx 재로드 완료"
+        echo "✅ nginx 재로드 완료 (${NEW_ENV} 환경으로 전환)"
+        
+        # 전환 확인
+        ACTIVE_PORT=$(grep "server localhost:" ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME} | head -1 | awk -F: '{print $2}' | tr -d '; ')
+        echo "✅ 활성 포트: $ACTIVE_PORT"
     else
         echo "❌ nginx 설정 테스트 실패"
-        # 롤백
-        if [ "$CURRENT_ENV" != "" ]; then
-            sudo cp $(pwd)/nginx/fintech-osm-${OLD_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+        
+        # 롤백 처리
+        echo "🔄 nginx 설정 롤백 시작..."
+        if [ -f "${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}.backup" ]; then
+            sudo cp ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}.backup ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
             sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
-            sudo systemctl reload nginx
+            
+            if sudo nginx -t; then
+                sudo systemctl reload nginx
+                echo "✅ nginx 설정 롤백 완료"
+            else
+                echo "❌ nginx 설정 롤백도 실패!"
+            fi
+        elif [ "$CURRENT_ENV" != "" ] && [ -f "$OLD_NGINX_CONFIG_FILE" ]; then
+            sudo cp $OLD_NGINX_CONFIG_FILE ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+            sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
+            
+            if sudo nginx -t; then
+                sudo systemctl reload nginx
+                echo "✅ 이전 환경으로 nginx 설정 복구 완료"
+            else
+                echo "❌ nginx 설정 복구 실패!"
+            fi
         fi
 
         # 디버그 모드에서는 컨테이너를 유지
         if [ "$DEBUG_MODE" != "true" ]; then
+            echo "🔄 실패한 컨테이너 제거 중..."
             docker compose -p fintech-osm-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
         fi
         exit 1
     fi
 else
-    echo "⚠️ nginx 설정 파일이 없습니다. 스킵합니다."
+    echo "❌ nginx 설정 파일을 찾을 수 없습니다!"
+    echo "   확인 대상: $NGINX_CONFIG_FILE"
+    echo "   디렉토리 내용:"
+    ls -la nginx/ 2>/dev/null || echo "   nginx 디렉토리가 존재하지 않습니다."
+    
+    echo "⚠️ nginx 설정 업데이트를 건너뜁니다."
+    echo "⚠️ 수동으로 nginx 설정을 확인해주세요."
 fi
 
 # 최종 확인

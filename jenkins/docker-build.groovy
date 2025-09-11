@@ -54,7 +54,8 @@ pipeline {
     post {
         success {
             echo "🎉 Docker build completed successfully!"
-            // build job: 'fintech-osm-deploy', wait: false
+            echo "🚀 Starting Blue-Green deployment..."
+            // build job: 'BE-blue-green-deploy', wait: false
         }
         failure {
             echo "❌ Docker build failed!"
