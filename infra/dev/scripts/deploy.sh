@@ -235,9 +235,10 @@ fi
 # nginx 설정 업데이트
 echo "🔧 nginx 설정 업데이트 중..."
 
-# nginx 설정 파일 경로 확인
-NGINX_CONFIG_FILE="nginx/nginx-${NEW_ENV}.conf"
-OLD_NGINX_CONFIG_FILE="nginx/nginx-${OLD_ENV}.conf"
+# nginx 설정 파일 경로 확인 (절대경로 사용)
+CURRENT_DIR=$(pwd)
+NGINX_CONFIG_FILE="${CURRENT_DIR}/nginx/nginx-${NEW_ENV}.conf"
+OLD_NGINX_CONFIG_FILE="${CURRENT_DIR}/nginx/nginx-${OLD_ENV}.conf"
 
 echo "🔍 nginx 설정 파일 경로 확인:"
 echo "   - 새 설정 파일: $NGINX_CONFIG_FILE"
@@ -253,8 +254,9 @@ if [ -f "$NGINX_CONFIG_FILE" ]; then
         echo "✅ 기존 nginx 설정 백업 완료"
     fi
     
-    # 새 설정 적용
-    sudo cp $NGINX_CONFIG_FILE ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+    # 새 설정 적용 (절대경로 사용)
+    echo "🔧 복사 명령: sudo cp \"$NGINX_CONFIG_FILE\" ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}"
+    sudo cp "$NGINX_CONFIG_FILE" ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
     sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
 
     # nginx 설정 테스트
@@ -281,7 +283,7 @@ if [ -f "$NGINX_CONFIG_FILE" ]; then
                 echo "❌ nginx 설정 롤백도 실패!"
             fi
         elif [ "$CURRENT_ENV" != "" ] && [ -f "$OLD_NGINX_CONFIG_FILE" ]; then
-            sudo cp $OLD_NGINX_CONFIG_FILE ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+            sudo cp "$OLD_NGINX_CONFIG_FILE" ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
             sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
             
             if sudo nginx -t; then
