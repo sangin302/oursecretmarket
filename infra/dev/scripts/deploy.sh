@@ -248,12 +248,6 @@ echo "   - 현재 작업 디렉토리: $(pwd)"
 if [ -f "$NGINX_CONFIG_FILE" ]; then
     echo "✅ nginx 설정 파일을 찾았습니다: $NGINX_CONFIG_FILE"
     
-    # 기존 설정 백업 (롤백용)
-    if [ -f "${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}" ]; then
-        sudo cp ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME} ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}.backup
-        echo "✅ 기존 nginx 설정 백업 완료"
-    fi
-    
     # 새 설정 적용 (절대경로 사용)
     echo "🔧 복사 명령: sudo cp \"$NGINX_CONFIG_FILE\" ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}"
     sudo cp "$NGINX_CONFIG_FILE" ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
@@ -270,28 +264,19 @@ if [ -f "$NGINX_CONFIG_FILE" ]; then
     else
         echo "❌ nginx 설정 테스트 실패"
         
-        # 롤백 처리
-        echo "🔄 nginx 설정 롤백 시작..."
-        if [ -f "${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}.backup" ]; then
-            sudo cp ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}.backup ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
-            sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
-            
-            if sudo nginx -t; then
-                sudo systemctl reload nginx
-                echo "✅ nginx 설정 롤백 완료"
-            else
-                echo "❌ nginx 설정 롤백도 실패!"
-            fi
-        elif [ "$CURRENT_ENV" != "" ] && [ -f "$OLD_NGINX_CONFIG_FILE" ]; then
+        # 롤백: 이전 환경 설정으로 복구
+        if [ "$CURRENT_ENV" != "" ] && [ -f "$OLD_NGINX_CONFIG_FILE" ]; then
+            echo "🔄 이전 환경 설정으로 롤백 중..."
             sudo cp "$OLD_NGINX_CONFIG_FILE" ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
             sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
             
-            if sudo nginx -t; then
-                sudo systemctl reload nginx
+            if sudo nginx -t && sudo systemctl reload nginx; then
                 echo "✅ 이전 환경으로 nginx 설정 복구 완료"
             else
-                echo "❌ nginx 설정 복구 실패!"
+                echo "❌ nginx 설정 복구도 실패!"
             fi
+        else
+            echo "⚠️ 이전 환경 설정을 찾을 수 없어 롤백을 건너뜁니다."
         fi
 
         # 디버그 모드에서는 컨테이너를 유지
