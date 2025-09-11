@@ -1,23 +1,21 @@
 // src/features/products/components/SearchBox.tsx
 import React, { useState } from 'react';
 import type { ProductCategory } from '../types/products.model';
-
-type SearchCategory = {
-  label: string;
-  value: ProductCategory;
-};
+import { DropdownSelect, type Option } from '../../../components/blocks/DropdownSelect';
 
 type SearchBoxProps = {
   value: string;
   onChange: (value: string) => void;
   onSubmit: (value: string) => void;
-  onCategoryChange?: (category: ProductCategory) => void;
+  // ✅ '전체'(빈값)도 전달할 수 있도록 옵셔널 인자로 변경
+  onCategoryChange?: (category?: ProductCategory) => void;
   showCategoryFilter?: boolean;
   placeholder?: string;
   className?: string;
 };
 
-const categories: SearchCategory[] = [
+// DropdownSelect 옵션 (빈 문자열 = 전체)
+const categoryOptions: Option[] = [
   { label: '전체', value: '' },
   { label: '학용품', value: '학용품' },
   { label: '의류', value: '의류' },
@@ -36,25 +34,22 @@ const SearchBox: React.FC<SearchBoxProps> = ({
   placeholder = '검색어를 입력해주세요',
   className = '',
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<SearchCategory>(categories[0]);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  // ✅ DropdownSelect는 문자열 value를 사용
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
 
   const handleSearch = () => {
     onSubmit(value);
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSearch();
-    }
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') handleSearch();
   };
 
-  const handleCategorySelect = (category: SearchCategory) => {
-    setSelectedCategory(category);
-    setIsDropdownOpen(false);
-    if (onCategoryChange) {
-      onCategoryChange(category.value);
-    }
+  const handleCategorySelect = (v: string) => {
+    setSelectedCategory(v);
+    // 빈 문자열이면 카테고리 해제
+    if (!v) onCategoryChange?.(undefined);
+    else onCategoryChange?.(v as ProductCategory);
   };
 
   return (
@@ -67,69 +62,34 @@ const SearchBox: React.FC<SearchBoxProps> = ({
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          onKeyPress={handleKeyPress}
+          onKeyDown={handleKeyDown}
           placeholder={placeholder}
           className="w-full border-none bg-transparent text-sm text-gray-700 placeholder-gray-400 outline-none"
         />
       </div>
 
-      {/* 카테고리 드롭다운 - 조건부 렌더링 */}
+      {/* 카테고리 드롭다운 (DropdownSelect로 교체) */}
       {showCategoryFilter && (
         <>
-          {/* 구분선 */}
-          <div className="h-6 w-px bg-gray-300"></div>
-
-          {/* 카테고리 드롭다운 */}
-          <div className="relative">
-            <button
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="flex items-center gap-2 px-4 py-3 text-sm text-gray-700 transition-colors hover:text-gray-900"
-            >
-              <span>{selectedCategory.label}</span>
-              <svg
-                className={`h-4 w-4 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </button>
-
-            {/* 드롭다운 메뉴 */}
-            {isDropdownOpen && (
-              <div className="absolute right-0 top-full z-10 mt-2 w-32 rounded-lg border border-gray-200 bg-white shadow-lg">
-                {categories.map((category) => (
-                  <button
-                    key={category.value}
-                    onClick={() => handleCategorySelect(category)}
-                    className={`w-full px-4 py-2 text-left text-sm transition-colors first:rounded-t-lg last:rounded-b-lg hover:bg-gray-50 ${
-                      selectedCategory.value === category.value
-                        ? 'bg-green-50 text-green-700'
-                        : 'text-gray-700'
-                    }`}
-                  >
-                    {category.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* <div className="h-6 w-px bg-gray-300" /> */}
+          <DropdownSelect
+            options={categoryOptions}
+            value={selectedCategory}
+            onChange={handleCategorySelect}
+            className="px-2 py-1"
+            menuClassName=""
+          />
         </>
       )}
 
       {/* 구분선 */}
-      <div className="h-6 w-px bg-gray-300"></div>
+      {/* <div className="h-6 w-px bg-gray-300" /> */}
 
       {/* 검색 버튼 */}
       <button
         onClick={handleSearch}
         className="rounded-full p-3 text-green-600 transition-colors hover:bg-green-50 hover:text-green-700"
+        aria-label="검색"
       >
         <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -140,11 +100,6 @@ const SearchBox: React.FC<SearchBoxProps> = ({
           />
         </svg>
       </button>
-
-      {/* 배경 클릭시 드롭다운 닫기 */}
-      {isDropdownOpen && (
-        <div className="fixed inset-0 z-0" onClick={() => setIsDropdownOpen(false)}></div>
-      )}
     </div>
   );
 };
