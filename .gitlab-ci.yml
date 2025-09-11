@@ -16,5 +16,5 @@ test:
     - ./gradlew test
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == "be/master"
-    # - if: $CI_COMMIT_BRANCH == "be/develop"
+    #    - if: $CI_COMMIT_BRANCH == "be/master"
+    - if: $CI_COMMIT_BRANCH == "be/develop"

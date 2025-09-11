@@ -54,7 +54,6 @@ public class SwaggerConfig {
     private List<Server> createServers() {
         Server localServer = new Server().url(Messages.LOCAL_SERVER_URL.message());
         Server prodServer = new Server().url(Messages.PROD_SERVER_URL.message());
-        Server testServer = new Server().url(Messages.TEST_SERVER_URL.message());
-        return List.of(localServer, prodServer, testServer);
+        return List.of(localServer, prodServer);
     }
 }

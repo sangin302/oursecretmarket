@@ -11,6 +11,7 @@ import java.util.StringJoiner;
  * `@Sensitive`는 마스킹 처리, `@ExcludeFromLogging`은 로그 제외 처리를 수행하는 필드 전용 유틸리티 클래스입니다.
  */
 public final class MaskingUtils {
+
     private static final String NULL_TEXT = "null";
     private static final String FIELD_FORMAT = "%s=%s";
 
@@ -27,9 +28,24 @@ public final class MaskingUtils {
         }
 
         Class<?> clazz = target.getClass();
-        Field[] fields = clazz.getDeclaredFields();
+        // 파라미터가 단순 타입일 경우, 리플렉션 없이 바로 문자열로 변환
+        if (isSimpleType(clazz)) {
+            return String.valueOf(target);
+        }
 
+        Field[] fields = clazz.getDeclaredFields();
         return getString(target, clazz, fields);
+    }
+
+    /**
+     * 주어진 클래스가 단순 타입(Primitive, Wrapper, String)인지 확인합니다.
+     */
+    private static boolean isSimpleType(Class<?> clazz) {
+        return clazz.isPrimitive() ||
+                clazz.equals(String.class) ||
+                Number.class.isAssignableFrom(clazz) ||
+                clazz.equals(Boolean.class) ||
+                clazz.equals(Character.class);
     }
 
     /**
@@ -87,3 +103,4 @@ public final class MaskingUtils {
         return String.format(FIELD_FORMAT, key, value);
     }
 }
+

@@ -14,13 +14,11 @@ public class CustomUserDetails implements UserDetails {
     private final User user; // 실제 User 엔티티
     private final UUID uuid; // Spring Security에서 사용할 사용자 식별자 (UUID)
     private final String password; // Spring Security에서 사용할 비밀번호
-    private final String username; // Spring Security에서 사용할 사용자명 (여기서는 이메일)
 
     public CustomUserDetails(final User user) {
         this.user = user;
         this.uuid = user.getUuid();
         this.password = user.getPassword();
-        this.username = user.getEmail(); // 이메일을 Spring Security의 username으로 사용
     }
 
     @Override
@@ -36,7 +34,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public String getUsername() {
-        return this.username;
+        return this.uuid.toString(); // Spring Security의 username으로 uuid를 사용
     }
 
     @Override
@@ -46,7 +44,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return user.isBoolBlocked();
+        return !user.isBoolBlocked();
     }
 
     @Override
