@@ -54,7 +54,12 @@ pipeline {
     post {
         success {
             echo "🎉 Docker build completed successfully!"
+<<<<<<< HEAD
             echo "🚀 Blue-Green deployment will be triggered automatically by Jenkins pipeline configuration"
+=======
+            echo "🚀 Starting Blue-Green deployment..."
+            // build job: 'BE-blue-green-deploy', wait: false
+>>>>>>> c6f34af555333cf1a8d6149ea5ee2c57d6f67496
         }
         failure {
             echo "❌ Docker build failed!"
