@@ -31,7 +31,7 @@ public class UserController implements UserApi {
     @Override
     public ResponseEntity<? extends BaseResponse> signup(@Valid @RequestBody UserSignupRequest request) {
         UserSignupResponse response = userService.signup(request);
-        return ApiResponseFactory.success(SuccessCode.SIGN_IN_SUCCESS, response);
+        return ApiResponseFactory.success(SuccessCode.USER_SIGNUP, response);
     }
 
     @PostMapping("/emails")
