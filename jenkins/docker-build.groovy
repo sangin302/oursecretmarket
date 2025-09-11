@@ -54,7 +54,7 @@ pipeline {
     post {
         success {
             echo "🎉 Docker build completed successfully!"
-            // build job: 'fintech-osm-deploy', wait: false
+            echo "🚀 Blue-Green deployment will be triggered automatically by Jenkins pipeline configuration"
         }
         failure {
             echo "❌ Docker build failed!"
