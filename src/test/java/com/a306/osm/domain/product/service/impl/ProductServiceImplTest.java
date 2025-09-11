@@ -1,0 +1,337 @@
+package com.a306.osm.domain.product.service.impl;
+
+import static com.a306.osm.global.constants.ErrorCode.PRODUCT_ACCESS_DENIED;
+import static com.a306.osm.global.constants.ErrorCode.PRODUCT_CANNOT_DELETE;
+import static com.a306.osm.global.constants.ErrorCode.PRODUCT_CANNOT_MODIFY;
+import static com.a306.osm.global.constants.ErrorCode.PRODUCT_NOT_FOUND;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.times;
+import static org.mockito.BDDMockito.verify;
+import static org.mockito.Mockito.doNothing;
+
+import com.a306.osm.domain.product.dto.request.ProductCreateRequest;
+import com.a306.osm.domain.product.dto.request.ProductUpdateRequest;
+import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
+import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
+import com.a306.osm.domain.product.dto.response.DepositListResponse;
+import com.a306.osm.domain.product.dto.response.ProductListResponse;
+import com.a306.osm.domain.product.entity.Product;
+import com.a306.osm.domain.product.entity.ProductCategory;
+import com.a306.osm.domain.product.entity.ProductType;
+import com.a306.osm.domain.product.mapper.ProductMapper;
+import com.a306.osm.domain.product.repository.DepositRepository;
+import com.a306.osm.domain.product.repository.ProductRepository;
+import com.a306.osm.domain.product.validator.ProductValidator;
+import com.a306.osm.domain.user.entity.Provider;
+import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+@ExtendWith(MockitoExtension.class)
+class ProductServiceImplTest {
+
+    @InjectMocks
+    private ProductServiceImpl productService;
+
+    @Mock
+    private ProductRepository productRepository;
+    @Mock
+    private DepositRepository depositRepository;
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private ProductValidator productValidator;
+    @Mock
+    private ProductMapper productMapper;
+
+    @Test
+    void 상품등록을_성공한다() {
+        // given
+        int userId = 1;
+        ProductCreateRequest request = createProductCreateRequest();
+        User user = createUser(userId);
+        Product product = createProduct(1L, userId);
+        ProductCreateResponse response = createProductCreateResponse();
+
+        given(userRepository.findById(anyLong())).willReturn(Optional.of(user));
+        doNothing().when(productValidator).validatePrice(anyInt());
+        doNothing().when(productValidator).validateProfanity(any(), any());
+        doNothing().when(productValidator).validateImageUrls(any());
+        doNothing().when(productValidator).validateAdTier(any(), anyInt());
+        given(productRepository.save(any(Product.class))).willReturn(product);
+        given(productMapper.toProductCreateResponse(any(Product.class))).willReturn(response);
+
+        // when
+        ProductCreateResponse result = productService.createProduct(request, userId);
+
+        // then
+        assertThat(result).isNotNull();
+        verify(productValidator, times(1)).validatePrice(50000);
+        verify(productValidator, times(1)).validateProfanity("아이폰 13", "깨끗한 상태의 아이폰입니다");
+        verify(productRepository, times(1)).save(any(Product.class));
+    }
+
+    @Test
+    void 상품상세조회를_성공한다() {
+        // given
+        Long productId = 1L;
+        int userId = 1;
+        Product product = createProduct(productId, userId);
+        User seller = createUser(userId);
+        ProductDetailResponse response = createProductDetailResponse();
+
+        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+        given(userRepository.findById(anyLong())).willReturn(Optional.of(seller));
+        given(productMapper.toProductDetailResponse(any(Product.class), any(User.class))).willReturn(response);
+
+        // when
+        ProductDetailResponse result = productService.getProductDetail(productId);
+
+        // then
+        assertThat(result).isNotNull();
+        verify(productRepository, times(1)).findByIdAndBoolActiveTrue(productId);
+    }
+
+    @Test
+    void 존재하지않는_상품조회시_예외발생() {
+        // given
+        Long productId = 999L;
+        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> productService.getProductDetail(productId))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_NOT_FOUND);
+    }
+
+    @Test
+    void 다른사용자의_상품수정시_예외발생() {
+        // given
+        Long productId = 1L;
+        int ownerId = 1;
+        int requesterId = 2;
+        Product product = createProduct(productId, ownerId);
+        ProductUpdateRequest request = createProductUpdateRequest();
+
+        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+
+        // when & then
+        assertThatThrownBy(() -> productService.updateProduct(productId, request, requesterId))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_ACCESS_DENIED);
+    }
+
+    @Test
+    void 판매완료된_상품수정시_예외발생() {
+        // given
+        Long productId = 1L;
+        int userId = 1;
+        Product product = createProduct(productId, userId);
+        product.markAsSold(); // 판매 완료 상태로 변경
+        ProductUpdateRequest request = createProductUpdateRequest();
+
+        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+
+        // when & then
+        assertThatThrownBy(() -> productService.updateProduct(productId, request, userId))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_CANNOT_MODIFY);
+    }
+
+    @Test
+    void 예치금이_있는_상품삭제시_예외발생() {
+        // given
+        Long productId = 1L;
+        int userId = 1;
+        Product product = createProduct(productId, userId);
+
+        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+        given(depositRepository.existsActiveDepositsByProductId(productId.intValue())).willReturn(true);
+
+        // when & then
+        assertThatThrownBy(() -> productService.deleteProduct(productId, userId))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_CANNOT_DELETE);
+    }
+
+    @Test
+    void 상품삭제를_성공한다() {
+        // given
+        Long productId = 1L;
+        int userId = 1;
+        Product product = createProduct(productId, userId);
+
+        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+        given(depositRepository.existsActiveDepositsByProductId(productId.intValue())).willReturn(false);
+        given(productRepository.save(any(Product.class))).willReturn(product);
+
+        // when
+        productService.deleteProduct(productId, userId);
+
+        // then
+        verify(productRepository, times(1)).save(product);
+        assertThat(product.isBoolActive()).isFalse();
+        assertThat(product.getDeletedAt()).isNotNull();
+    }
+
+    @Test
+    void 예치금조회를_성공한다() {
+        // given
+        Long productId = 1L;
+        int userId = 1;
+        int page = 1;
+        int size = 20;
+        Product product = createProduct(productId, userId);
+        
+        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+        given(depositRepository.findActiveDepositsByProductId(eq(productId.intValue()), any())).willReturn(Page.empty());
+        given(depositRepository.getTotalAmountByProductId(productId.intValue())).willReturn(0);
+        given(productMapper.toDepositListResponse(any(), anyInt())).willReturn(createDepositListResponse());
+
+        // when
+        DepositListResponse result = productService.getDeposits(productId, page, size, userId);
+
+        // then
+        assertThat(result).isNotNull();
+        verify(productRepository, times(1)).findByIdAndBoolActiveTrue(productId);
+        verify(depositRepository, times(1)).findActiveDepositsByProductId(eq(productId.intValue()), any());
+        verify(depositRepository, times(1)).getTotalAmountByProductId(productId.intValue());
+    }
+
+    @Test
+    void 다른사용자의_예치금조회시_예외발생() {
+        // given
+        Long productId = 1L;
+        int ownerId = 1;
+        int requesterId = 2;
+        int page = 1;
+        int size = 20;
+        Product product = createProduct(productId, ownerId);
+
+        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+
+        // when & then
+        assertThatThrownBy(() -> productService.getDeposits(productId, page, size, requesterId))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_ACCESS_DENIED);
+    }
+
+    private ProductCreateRequest createProductCreateRequest() {
+        return new ProductCreateRequest(
+                "아이폰 13",
+                "깨끗한 상태의 아이폰입니다",
+                Collections.singletonList("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
+                "아이템",
+                "기타",
+                50000,
+                1
+        );
+    }
+
+    private ProductUpdateRequest createProductUpdateRequest() {
+        return new ProductUpdateRequest(
+                "아이폰 13 Pro",
+                "매우 깨끗한 상태의 아이폰입니다",
+                Collections.singletonList("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.jpg"),
+                "기타",
+                60000,
+                2
+        );
+    }
+
+    private Product createProduct(Long id, int userId) {
+        return Product.builder()
+                .name("아이폰 13")
+                .text("깨끗한 상태의 아이폰입니다")
+                .imageUrl(Collections.singletonList("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"))
+                .type(ProductType.ITEM)
+                .category(ProductCategory.ETC)
+                .price(50000)
+                .userId(userId)
+                .adTierId(1)
+                .build();
+    }
+
+    private User createUser(int userId) {
+        return User.builder()
+                .uuid(UUID.randomUUID())
+                .name("테스트사용자")
+                .email("test@example.com")
+                .nickname("testuser")
+                .password("encodedPassword")
+                .grade(1)
+                .className("1")
+                .imageUrl(null)
+                .ssal(1000)
+                .accumulatedSsal(1000)
+                .provider(Provider.LOCAL)
+                .boolBlocked(false)
+                .quizStreak(0)
+                .boolActive(true)
+                .schoolId(1)
+                .build();
+    }
+
+    private ProductCreateResponse createProductCreateResponse() {
+        return new ProductCreateResponse(
+                1L,
+                "아이폰 13",
+                "깨끗한 상태의 아이폰입니다",
+                Collections.singletonList("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
+                "아이템",
+                "기타",
+                50000,
+                1,
+                LocalDateTime.now()
+        );
+    }
+
+    private ProductDetailResponse createProductDetailResponse() {
+        ProductDetailResponse.SellerInfo sellerInfo = new ProductDetailResponse.SellerInfo(
+                1,
+                "testuser",
+                null
+        );
+        
+        return new ProductDetailResponse(
+                1L,
+                "아이폰 13",
+                "깨끗한 상태의 아이폰입니다",
+                Collections.singletonList("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
+                "아이템",
+                "기타",
+                50000,
+                false,
+                1,
+                sellerInfo,
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+    }
+
+    private DepositListResponse createDepositListResponse() {
+        ProductListResponse.PaginationInfo pagination = 
+                new ProductListResponse.PaginationInfo(
+                        1, 20, 0, 0, false, false);
+        
+        return new DepositListResponse(
+                Collections.emptyList(),
+                0,
+                pagination
+        );
+    }
+}
