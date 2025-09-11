@@ -1,4 +1,4 @@
-// src/components/blocks/Pagination/index.tsx
+// src/components/blocks/Pagination.tsx
 import React from 'react';
 
 interface PaginationProps {

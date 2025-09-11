@@ -1,0 +1,53 @@
+{
+    "code": "COMMENT_LIST_SUCCESS",
+    "message": "댓글 목록 조회가 완료되었습니다.",
+    "status": 200,
+    "data": [
+        {
+            "id": 1,
+            "parentId": null,
+            "depth": 0,
+            "groupOrder": 1,
+            "content": "10000원에 구매 희망합니다. 상태는 어떤가요?",
+            "author": {
+                "id": 10,
+                "nickname": "구매희망자1",
+                "grade": 2,
+                "className": "3반"
+            },
+            "createdAt": "2025-01-01T00:00:00Z",
+            "updatedAt": "2025-01-01T00:00:00Z"
+        },
+        {
+            "id": 2,
+            "parentId": 1,
+            "depth": 1,
+            "groupOrder": 2,
+            "content": "깨끗한 상태입니다.",
+            "author": {
+                "id": 5,
+                "nickname": "판매자",
+                "grade": 3,
+                "className": "1반"
+            },
+            "createdAt": "2025-01-01T01:00:00Z",
+            "updatedAt": "2025-01-01T01:00:00Z"
+        },
+        {
+            "id": 3,
+            "parentId": null,
+            "depth": 0,
+            "groupOrder": 3,
+            "content": "@구매희망자1 내일 거래 가능한가요?",
+            "author": {
+                "id": 5,
+                "nickname": "판매자",
+                "grade": 3,
+                "className": "1반"
+            },
+            "createdAt": "2025-01-01T02:00:00Z",
+            "updatedAt": "2025-01-01T02:00:00Z"
+        }
+    ],
+    "timestamp": "2025-01-01T00:00:00Z"
+}
