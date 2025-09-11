@@ -5,8 +5,8 @@ import clsx from 'clsx';
 export type RawComment = {
   id: number;
   parentId: number | null;
-  depth: number;        // 0: 루트, 1+: 대댓글 깊이
-  groupOrder: number;   // 정렬 기준(스레드 전체 순서)
+  depth: number; // 0: 루트, 1+: 대댓글 깊이
+  groupOrder: number; // 정렬 기준(스레드 전체 순서)
   content: string;
   author: {
     id: number;
@@ -60,10 +60,7 @@ export default function QnaTab({
   };
 
   return (
-    <div
-      className="flex h-full flex-col rounded-2xl border bg-white shadow"
-      style={{ minHeight }}
-    >
+    <div className="flex h-full flex-col rounded-2xl border bg-white shadow" style={{ minHeight }}>
       {/* 리스트 */}
       <div className="flex-1 overflow-y-auto p-4">
         {loading && !comments.length && (
@@ -84,14 +81,10 @@ export default function QnaTab({
           <ThreadItem
             key={node.id}
             node={node}
-            onToggleReply={() =>
-              setOpenReplyBox((s) => ({ ...s, [node.id]: !s[node.id] }))
-            }
+            onToggleReply={() => setOpenReplyBox((s) => ({ ...s, [node.id]: !s[node.id] }))}
             replyOpen={!!openReplyBox[node.id]}
             replyDraft={replyDrafts[node.id] ?? ''}
-            onChangeReply={(v) =>
-              setReplyDrafts((s) => ({ ...s, [node.id]: v }))
-            }
+            onChangeReply={(v) => setReplyDrafts((s) => ({ ...s, [node.id]: v }))}
             onSubmitReply={() => handleSubmitReply(node.id)}
           />
         ))}
@@ -113,7 +106,7 @@ export default function QnaTab({
               'rounded-full px-4 py-2 text-white shadow',
               newDraft.trim()
                 ? 'bg-brand-main-500 hover:brightness-95'
-                : 'bg-gray-300 cursor-not-allowed',
+                : 'cursor-not-allowed bg-gray-300',
             )}
             disabled={!newDraft.trim()}
           >
@@ -223,7 +216,7 @@ function ThreadItem({
                 'rounded-full px-3 py-2 text-xs font-extrabold text-white shadow',
                 replyDraft.trim()
                   ? 'bg-brand-main-500 hover:brightness-95'
-                  : 'bg-gray-300 cursor-not-allowed',
+                  : 'cursor-not-allowed bg-gray-300',
               )}
               disabled={!replyDraft.trim()}
             >

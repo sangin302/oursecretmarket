@@ -60,7 +60,8 @@ export default function ProductTab({
           <div className="text-xs text-neutral-500">
             {depositStats.count > 0 ? (
               <>
-                평균 <b className="text-emerald-700">{formatPrice(depositStats.avg)}</b> ssal · 범위 {formatPrice(depositStats.min)}–{formatPrice(depositStats.max)} ssal
+                평균 <b className="text-emerald-700">{formatPrice(depositStats.avg)}</b> ssal · 범위{' '}
+                {formatPrice(depositStats.min)}–{formatPrice(depositStats.max)} ssal
               </>
             ) : (
               '아직 제안이 없어요'
@@ -91,7 +92,12 @@ export default function ProductTab({
             <div className="text-xs text-neutral-500">
               이 카테고리 평균가&nbsp;
               <b className="text-emerald-700">
-                {formatPrice(Math.round(similarProducts.reduce((a, b) => a + (b.price ?? 0), 0) / similarProducts.length))}
+                {formatPrice(
+                  Math.round(
+                    similarProducts.reduce((a, b) => a + (b.price ?? 0), 0) /
+                      similarProducts.length,
+                  ),
+                )}
               </b>{' '}
               ssal
             </div>
@@ -101,7 +107,13 @@ export default function ProductTab({
         {similarProducts.length > 0 ? (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {similarProducts.map((p) => (
-              <ProductCard key={`sim-${p.id}`} name={p.name} text={p.text} price={p.price} imageUrl={p.imageUrl} />
+              <ProductCard
+                key={`sim-${p.id}`}
+                name={p.name}
+                text={p.text}
+                price={p.price}
+                imageUrl={p.imageUrl}
+              />
             ))}
           </div>
         ) : (

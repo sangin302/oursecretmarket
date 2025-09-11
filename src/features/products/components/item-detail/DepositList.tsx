@@ -25,7 +25,9 @@ export default function DepositList({
             className="flex h-16 items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/70 p-2 pl-3"
           >
             <div className="flex items-center gap-2">
-              <div className="grid h-8 w-8 place-items-center rounded-full bg-white text-neutral-400">👤</div>
+              <div className="grid h-8 w-8 place-items-center rounded-full bg-white text-neutral-400">
+                👤
+              </div>
               <div className="text-sm font-semibold text-emerald-800">{d.nickname}</div>
             </div>
 
@@ -45,8 +47,16 @@ export default function DepositList({
             </button>
           </div>
         ) : (
-          <div key={`placeholder-${idx}`} className="h-16 overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50/40">
-            <div className={clsx('h-full w-full rounded-2xl', loading ? 'animate-pulse bg-emerald-100/60' : 'bg-transparent')} />
+          <div
+            key={`placeholder-${idx}`}
+            className="h-16 overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50/40"
+          >
+            <div
+              className={clsx(
+                'h-full w-full rounded-2xl',
+                loading ? 'animate-pulse bg-emerald-100/60' : 'bg-transparent',
+              )}
+            />
           </div>
         ),
       )}

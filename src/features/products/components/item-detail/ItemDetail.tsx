@@ -10,19 +10,50 @@ import ContentSection from './ContentSection';
 
 // ---- 상세/리스트 정규화 (간단히 내부에 유지) ----
 type RawDetail = {
-  id: number; name: string; text: string | null; imageUrl?: string[];
-  type: 'ITEM' | 'MANITO' | string; category: string; price: number;
-  boolSold: boolean; adTierId?: number | null; createdAt: string; updatedAt: string;
-  deletedAt: string | null; userId: number; boolActive: boolean;
+  id: number;
+  name: string;
+  text: string | null;
+  imageUrl?: string[];
+  type: 'ITEM' | 'MANITO' | string;
+  category: string;
+  price: number;
+  boolSold: boolean;
+  adTierId?: number | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  userId: number;
+  boolActive: boolean;
 };
-type DetailResponse = { code: string; message: string; status: number; data: RawDetail; timestamp: string };
+type DetailResponse = {
+  code: string;
+  message: string;
+  status: number;
+  data: RawDetail;
+  timestamp: string;
+};
 
 type RawProduct = {
-  id: number; name: string; text: string; imageUrl: string[] | null; type: 'ITEM' | 'MANITO';
-  category: string; price: number; isSold: boolean; createdAt: string; updatedAt: string;
-  deletedAt: string | null; userId: number; boolActive: boolean;
+  id: number;
+  name: string;
+  text: string;
+  imageUrl: string[] | null;
+  type: 'ITEM' | 'MANITO';
+  category: string;
+  price: number;
+  isSold: boolean;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  userId: number;
+  boolActive: boolean;
 };
-type ListResponse = { code: string; message: string; status: number; data: { products: RawProduct[] } };
+type ListResponse = {
+  code: string;
+  message: string;
+  status: number;
+  data: { products: RawProduct[] };
+};
 
 function normalizeDetail(d: RawDetail): Product {
   return {
