@@ -1,5 +1,6 @@
 package com.a306.osm.domain.user.dto.request;
 
+import com.a306.osm.global.annotation.ExcludeFromLogging;
 import com.a306.osm.global.annotation.Sensitive;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
@@ -63,6 +64,7 @@ public record UserSignupRequest(
 
         // Todo: CDN 적용 후 정규표현식 업데이트
         // @Pattern(regexp = "^https://cdn/yourdomain\.com/.*$", message = "IMAGE_URL_INVALID")
+        @ExcludeFromLogging
         @Schema(description = "프로필 이미지 URL", example = "https://cdn.yourdomain.com/profile.jpg")
         String imageUrl
 ) {
