@@ -1,5 +1,7 @@
 package com.a306.osm.domain.user.validator;
 
+import static com.a306.osm.global.constants.ErrorCode.PASSWORD_CONFIRMATION_MISMATCH;
+
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
@@ -38,7 +40,7 @@ public class UserValidator {
         log.debug(LOG_PREFIX + "비밀번호 확인 일치 여부 검증 시작.");
         if (!password.equals(passwordConfirm)) {
             log.warn(LOG_PREFIX + "비밀번호가 일치하지 않습니다.");
-            throw new BusinessException(ErrorCode.CONFIRM_PASSWORD_MISMATCH);
+            throw new BusinessException(PASSWORD_CONFIRMATION_MISMATCH);
         }
         log.debug(LOG_PREFIX + "비밀번호 확인 일치 검증 성공.");
     }

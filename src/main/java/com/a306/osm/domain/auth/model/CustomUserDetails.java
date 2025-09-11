@@ -56,4 +56,8 @@ public class CustomUserDetails implements UserDetails {
     public boolean isEnabled() {
         return user.isBoolActive(); // 계정 활성화 여부 (true: 활성화)
     }
+
+    public Long getUserId() {
+        return user.getId();
+    }
 }
