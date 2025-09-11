@@ -1,15 +1,8 @@
 // src/features/products/types/products.model.ts
-// export type ProductType = 'ITEM' | 'MANITO';
 
-export enum ProductCategory {
-  '전체' = '',
-  '학용품' = '학용품',
-  '의류' = '의류',
-  '취미' = '취미',
-  '미용' = '미용',
-  '도서' = '도서',
-  '기타' = '기타',
-}
+import type { ProductCategory } from './enum/product.category.enum';
+import type { ProductType } from './enum/product.type.enum';
+
 export type ProductSort = 'created' | 'price' | 'updated';
 
 export interface Product {
@@ -19,7 +12,7 @@ export interface Product {
   price: number;
   imageUrl?: string[];
   category: ProductCategory;
-  type: string;
+  type: ProductType;
   createdAt: string;
   updatedAt: string;
   userId: string;
@@ -43,7 +36,7 @@ export interface CreateProductRequest {
   text: string;
   price: number;
   category: ProductCategory;
-  type: string;
+  type: ProductType;
   imageUrl?: string[];
 }
 

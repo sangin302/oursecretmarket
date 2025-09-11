@@ -1,13 +1,12 @@
 // src/features/products/components/SearchBox.tsx
-import React, { useState } from 'react';
-import type { ProductCategory } from '../types/products.model';
+import { useState } from 'react';
 import { DropdownSelect, type Option } from '../../../components/blocks/DropdownSelect';
+import type { ProductCategory } from '../types/enum/product.category.enum';
 
 type SearchBoxProps = {
   value: string;
   onChange: (value: string) => void;
   onSubmit: (value: string) => void;
-  // ✅ '전체'(빈값)도 전달할 수 있도록 옵셔널 인자로 변경
   onCategoryChange?: (category?: ProductCategory) => void;
   showCategoryFilter?: boolean;
   placeholder?: string;
@@ -34,7 +33,6 @@ const SearchBox: React.FC<SearchBoxProps> = ({
   placeholder = '검색어를 입력해주세요',
   className = '',
 }) => {
-  // ✅ DropdownSelect는 문자열 value를 사용
   const [selectedCategory, setSelectedCategory] = useState<string>('');
 
   const handleSearch = () => {
@@ -47,7 +45,6 @@ const SearchBox: React.FC<SearchBoxProps> = ({
 
   const handleCategorySelect = (v: string) => {
     setSelectedCategory(v);
-    // 빈 문자열이면 카테고리 해제
     if (!v) onCategoryChange?.(undefined);
     else onCategoryChange?.(v as ProductCategory);
   };
@@ -71,7 +68,6 @@ const SearchBox: React.FC<SearchBoxProps> = ({
       {/* 카테고리 드롭다운 (DropdownSelect로 교체) */}
       {showCategoryFilter && (
         <>
-          {/* <div className="h-6 w-px bg-gray-300" /> */}
           <DropdownSelect
             options={categoryOptions}
             value={selectedCategory}
@@ -81,9 +77,6 @@ const SearchBox: React.FC<SearchBoxProps> = ({
           />
         </>
       )}
-
-      {/* 구분선 */}
-      {/* <div className="h-6 w-px bg-gray-300" /> */}
 
       {/* 검색 버튼 */}
       <button

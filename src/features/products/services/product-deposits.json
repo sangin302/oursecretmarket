@@ -1,0 +1,66 @@
+{
+    "code": "SUCCESS",
+    "message": "예치금 목록",
+    "status": 200,
+    "timestamp": "2025-09-07T15:40:00Z",
+    "data": {
+        "productId": 123,
+        "boolSold": false,
+        "items": [
+            {
+                "id": 98761,
+                "nickName": "gonagi",
+                "depositAmount": 5000,
+                "boolProcessed": false,
+                "createdAt": "2025-09-07T14:58:10Z"
+            },
+            {
+                "id": 98760,
+                "nickName": "youngeun",
+                "depositAmount": 7000,
+                "boolProcessed": false,
+                "createdAt": "2025-09-07T14:41:02Z"
+            },
+            {
+                "id": 98759,
+                "nickName": "youngeun2",
+                "depositAmount": 7000,
+                "boolProcessed": false,
+                "createdAt": "2025-09-07T14:41:02Z"
+            },
+            {
+                "id": 98758,
+                "nickName": "youngeun3",
+                "depositAmount": 7000,
+                "boolProcessed": false,
+                "createdAt": "2025-09-07T14:41:02Z"
+            },
+            {
+                "id": 98757,
+                "nickName": "youngeun4",
+                "depositAmount": 7000,
+                "boolProcessed": false,
+                "createdAt": "2025-09-07T14:41:02Z"
+            },
+            {
+                "id": 98756,
+                "nickName": "youngeun5",
+                "depositAmount": 7000,
+                "boolProcessed": false,
+                "createdAt": "2025-09-07T14:41:02Z"
+            },
+            {
+                "id": 98755,
+                "nickName": "youngeun6",
+                "depositAmount": 7000,
+                "boolProcessed": false,
+                "createdAt": "2025-09-07T14:41:02Z"
+            }
+        ],
+        "pageInfo": {
+            "limit": 50,
+            "nextCursor": "eyJpZCI6OTg3NjB9",
+            "order": "desc"
+        }
+    }
+}

@@ -4,6 +4,8 @@ import { Navigate, useRoutes } from 'react-router-dom';
 import ProductsLayout from '../pages/products/ProductsLayout';
 import ItemListPage from '../pages/products/ItemListPage';
 import ManitoListPage from '../pages/products/ManitoListPage';
+import ItemDetailPage from '../pages/products/ItemDetailPage';
+import NotFoundPage from '../pages/NotFouncPage';
 
 const HomePage = lazy(() => import('../pages/home/HomePage'));
 // const QuizPage = lazy(() => import('../pages/quiz/QuizPage'));
@@ -38,6 +40,8 @@ export function AppRoutes() {
         { path: 'manito', element: <ManitoListPage /> },
       ],
     },
+    { path: '/products/item/:productId', element: <ItemDetailPage /> },
+    { path: '/products/manito/:productId', element: <ItemDetailPage /> },
 
     // 뉴스 (Navbar "뉴스" 버튼)
     // {
@@ -50,7 +54,7 @@ export function AppRoutes() {
     // { path: '/login', element: <LoginPage /> },
 
     // 404
-    // { path: '*', element: <NotFoundPage /> },
+    { path: '*', element: <NotFoundPage /> },
   ]);
 
   return (
