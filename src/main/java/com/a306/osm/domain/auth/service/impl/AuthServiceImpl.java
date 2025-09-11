@@ -5,6 +5,7 @@ import com.a306.osm.domain.auth.jwt.Jwt;
 import com.a306.osm.domain.auth.jwt.JwtTokenProvider;
 import com.a306.osm.domain.auth.repository.AuthRepository;
 import com.a306.osm.domain.auth.service.AuthService;
+import com.a306.osm.domain.auth.service.CustomUserDetailsService;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,7 @@ public class AuthServiceImpl implements AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthRepository authRepository;
+    private final CustomUserDetailsService customUserDetailsService;
 
     @Override
     @Transactional
@@ -68,11 +71,16 @@ public class AuthServiceImpl implements AuthService {
         }
 
         // 2. 토큰에서 사용자 정보(ID) 가져오기
-        Authentication authentication = jwtTokenProvider.getAuthentication(refreshToken);
-        String userUuid = authentication.getName();
+        String userUuid = jwtTokenProvider.getSubject(refreshToken);
         log.debug(LOG_PREFIX + "Refresh Token 소유자 확인: {}", userUuid);
 
-        // 3. Repository에 저장된 Refresh Token과 일치하는지 확인
+        // 3. 사용자 정보(UserDetails) 로드 및 Authentication 객체 생성
+        UserDetails userDetails = customUserDetailsService.loadUserByUsername(userUuid);
+        log.debug(LOG_PREFIX + "사용자 정보(UserDetails) 로드 완료: {}", userUuid);
+        Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, "",
+                userDetails.getAuthorities());
+
+        // 4. Repository에 저장된 Refresh Token과 일치하는지 확인
         String storedRefreshToken = authRepository.findRefreshTokenByUserUuid(userUuid)
                 .orElseThrow(() -> {
                     log.warn(LOG_PREFIX + "토큰 재발급 실패: 저장된 Refresh Token 없음 - 사용자 UUID: {}", userUuid);
@@ -84,11 +92,11 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException(ErrorCode.REFRESH_TOKEN_INVALID);
         }
 
-        // 4. 새로운 JWT(Access + Refresh) 생성
+        // 5. 새로운 JWT(Access + Refresh) 생성
         Jwt newJwt = jwtTokenProvider.generateJwt(authentication);
         log.debug(LOG_PREFIX + "새로운 JWT 생성 완료: {}", userUuid);
 
-        // 5. Repository의 Refresh Token 정보 업데이트 (토큰 회전)
+        // 6. Repository의 Refresh Token 정보 업데이트 (토큰 회전)
         authRepository.saveRefreshToken(userUuid, newJwt.getRefreshToken());
         log.debug(LOG_PREFIX + "새로운 Refresh Token 저장 완료: {}", userUuid);
 
