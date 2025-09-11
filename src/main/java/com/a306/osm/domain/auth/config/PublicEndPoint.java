@@ -25,8 +25,12 @@ public enum PublicEndPoint {
     AUTH_TOKEN("/api/auth/token"),
 
     // users
-    USERS("/api/users"),
+    USERS_SIGNUP("/api/users"),
+    USERS_EMAIL_CHECK("/api/users/emails"),
+    USERS_NICKNAME_CHECK("/api/users/nicknames"),
     USERS_SCHOOLS("/api/users/schools/**");
+    // Todo: 추후 CDN 변경
+    // USERS_PROFILE_IMAGE_UPLOAD_URL("/api/users/profile-image/upload-url"),
 
     private final String path;
 
