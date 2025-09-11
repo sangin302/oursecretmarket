@@ -15,8 +15,6 @@ import com.a306.osm.domain.user.mapper.UserMapper;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.domain.user.service.UserService;
 import com.a306.osm.domain.user.validator.UserValidator;
-import com.a306.osm.global.constants.ErrorCode;
-import com.a306.osm.global.exception.BusinessException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,19 +49,22 @@ public class UserServiceImpl implements UserService {
         log.debug(LOG_PREFIX + "회원가입 유효성 검증 통과: {}", request.email());
 
         // 2. 학교 ID 조회
-        School school = schoolRepository.findByName(request.schoolName())
-                .orElseThrow(() -> {
-                    log.warn(LOG_PREFIX + "존재하지 않는 학교: {}", request.schoolName());
-                    return new BusinessException(ErrorCode.SCHOOL_NAME_INVALID);
-                });
-        log.debug(LOG_PREFIX + "학교 정보 조회 완료: {}", school.getName());
+        // Todo: School 구현 후 적용 예정
+//        School school = schoolRepository.findByName(request.schoolName())
+//                .orElseThrow(() -> {
+//                    log.warn(LOG_PREFIX + "존재하지 않는 학교: {}", request.schoolName());
+//                    return new BusinessException(ErrorCode.SCHOOL_NAME_INVALID);
+//                });
+//        log.debug(LOG_PREFIX + "학교 정보 조회 완료: {}", school.getName());
+        int schoolId = 1; // 임시 학교 ID
 
         // 3. 비밀번호 암호화
         String encodedPassword = passwordEncoder.encode(request.password());
         log.debug(LOG_PREFIX + "비밀번호 암호화 완료");
 
         // 4. User 엔티티 생성 및 저장
-        User user = userMapper.fromSignupRequest(request, school.getId(), encodedPassword);
+        // Todo: School 구현 후 적용 예정
+        User user = userMapper.fromSignupRequest(request, schoolId, encodedPassword);
         User savedUser = userRepository.save(user);
         log.debug(LOG_PREFIX + "사용자 정보 저장 완료: {}", savedUser.getUuid());
 
