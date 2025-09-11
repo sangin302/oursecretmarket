@@ -20,6 +20,10 @@ public enum PublicEndPoint {
     // actuator
     ACTUATOR_HEALTH("/actuator/prometheus"),
 
+    // auth
+    AUTH_SIGN_IN("/api/auth/sign-in"),
+    AUTH_TOKEN("/api/auth/token"),
+
     // users
     USERS("/api/users"),
     USERS_SCHOOLS("/api/users/schools/**");

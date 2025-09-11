@@ -31,7 +31,7 @@ public class SecurityConfig {
 
     private static final List<String> ALLOWED_ORIGIN_PATTERNS = List.of(
             "https://fintech-osm.store",
-            "https://*.fintech-osm.store",
+            "https://api.fintech-osm.store",
             "http://localhost:3000",
             "http://127.0.0.1:3000"
     );

@@ -5,11 +5,13 @@ import static com.a306.osm.global.constants.Messages.LOG_EXCEPTION_PREFIX;
 import static com.a306.osm.global.constants.Messages.LOG_START_PREFIX;
 import static com.a306.osm.global.constants.Messages.LOG_UNSUPPORTED_LEVEL;
 
+import com.a306.osm.global.exception.BusinessException;
 import com.a306.osm.global.utils.TimestampUtils;
 import java.util.Objects;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.logging.LogLevel;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,7 +21,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class LogTrace {
 
-    // 로그 메시지 패턴 상수 
+    // 로그 메시지 패턴 상수
     private static final String MESSAGE_PATTERN = "[%s] %s%s";
     private static final String COMPLETE_MESSAGE_PATTERN = "[%s] %s%s time=%dms%s";
     private static final String EXCEPTION_FORMAT = " ex=%s";
@@ -74,7 +76,7 @@ public class LogTrace {
                 Objects.isNull(e) ? LOG_COMPLETE_PREFIX.message() : LOG_EXCEPTION_PREFIX.message();
         String formattedSpace = formatSpace(prefix, traceId.getLevel());
         String exceptionMessage = Optional.ofNullable(e)
-                .map(ex -> String.format(EXCEPTION_FORMAT, ex.getMessage()))
+                .map(ex -> String.format(EXCEPTION_FORMAT, ex.getClass().getSimpleName())) // 예외 클래스 이름만 출력
                 .orElse("");
 
         return String.format(COMPLETE_MESSAGE_PATTERN,
@@ -89,6 +91,18 @@ public class LogTrace {
      * 로그 레벨에 따라 적절한 로깅을 수행합니다.
      */
     private void logByLevel(final LogLevel level, final String message, final Exception e) {
+        // BusinessException 또는 AuthenticationException은 예상된 예외이므로 StackTrace 없이 메시지만 로깅
+        if (e instanceof BusinessException || e instanceof AuthenticationException) {
+            switch (level) {
+                case LogLevel.TRACE -> log.trace(message);
+                case LogLevel.DEBUG -> log.debug(message);
+                case LogLevel.INFO -> log.info(message);
+                default -> log.warn(LOG_UNSUPPORTED_LEVEL.message(), level);
+            }
+            return;
+        }
+
+        // 그 외 예상치 못한 예외는 StackTrace와 함께 로깅
         switch (level) {
             case LogLevel.TRACE -> log.trace(message, e);
             case LogLevel.DEBUG -> log.debug(message, e);
