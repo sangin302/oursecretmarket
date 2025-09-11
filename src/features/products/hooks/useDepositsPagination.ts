@@ -62,6 +62,7 @@ export function useDepositsPagination(productId?: string) {
   const [nextCursor, setNextCursor] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
 
+  // 초기 로드
   useEffect(() => {
     if (!productId) return;
     let alive = true;
@@ -85,7 +86,7 @@ export function useDepositsPagination(productId?: string) {
   const allLoaded = useMemo(() => pages.flat(), [pages]);
   const loadedUiPages = Math.ceil(allLoaded.length / UI_PAGE_SIZE);
   const hasMoreServer = Boolean(nextCursor);
-  const totalPages = Math.max(1, loadedUiPages + (hasMoreServer ? 1 : 0));
+  const totalPages = Math.max(1, loadedUiPages);
 
   const pageItems = useMemo(() => {
     if (!allLoaded.length) return [];
@@ -96,17 +97,20 @@ export function useDepositsPagination(productId?: string) {
   const hasPrev = uiPage > 1;
   const hasNext = uiPage < loadedUiPages || hasMoreServer;
 
-  const loadNextPage = useCallback(async () => {
-    if (!productId || !nextCursor || loading) return;
+  const loadNextPage = useCallback(async (): Promise<boolean> => {
+    if (!productId || !nextCursor || loading) return false;
     setLoading(true);
     try {
       const { items, nextCursor: nc } = await fetchDepositsPage(productId, nextCursor);
+
       if (!items.length) {
+        // 더 없음
         setNextCursor(undefined);
-        return;
+        return false;
       }
       setPages((prev) => [...prev, items]);
       setNextCursor(nc);
+      return true;
     } finally {
       setLoading(false);
     }
@@ -122,21 +126,30 @@ export function useDepositsPagination(productId?: string) {
       return;
     }
     if (hasMoreServer) {
-      await loadNextPage();
-      setUiPage((p) => p + 1);
+      const added = await loadNextPage();
+      if (added) {
+        setUiPage((p) => p + 1);
+      }
+      // added가 false면(더 없음) uiPage 증가하지 않음 → 페이지 일관성 유지
     }
   }, [uiPage, loadedUiPages, hasMoreServer, loadNextPage]);
 
   const goTo = useCallback(
     async (pageIndex1Based: number) => {
+      // 현재 로드된 범위 안이면 바로 이동
       if (pageIndex1Based <= loadedUiPages) {
         setUiPage(pageIndex1Based);
         return;
       }
+
+      // "로드된 마지막 + 1"만 허용하고 서버에서 추가 로드
       if (pageIndex1Based === loadedUiPages + 1 && hasMoreServer) {
-        await loadNextPage();
-        setUiPage(pageIndex1Based);
+        const added = await loadNextPage();
+        if (added) setUiPage(pageIndex1Based);
+        return;
       }
+
+      // 그 외 범위는 무시(> totalPages 같은 클릭 방지)
     },
     [loadedUiPages, hasMoreServer, loadNextPage],
   );
