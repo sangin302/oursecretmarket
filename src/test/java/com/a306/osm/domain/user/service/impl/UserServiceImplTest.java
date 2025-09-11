@@ -1,6 +1,7 @@
 package com.a306.osm.domain.user.service.impl;
 
 import static com.a306.osm.global.constants.ErrorCode.EMAIL_DUPLICATED;
+import static com.a306.osm.global.constants.ErrorCode.PASSWORD_CONFIRMATION_MISMATCH;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -54,7 +55,10 @@ class UserServiceImplTest {
         UserSignupRequest request = createSignupRequest("test@test.com", "nickname", "Test School");
         School school = mock(School.class);
         User user = User.builder().email(request.email()).nickname(request.nickname()).build();
-        User savedUser = User.builder().uuid(UUID.randomUUID()).email(request.email()).nickname(request.nickname())
+        User savedUser = User.builder()
+                .uuid(UUID.randomUUID())
+                .email(request.email())
+                .nickname(request.nickname())
                 .build();
         UserSignupResponse response = new UserSignupResponse(savedUser.getUuid());
 
@@ -117,6 +121,24 @@ class UserServiceImplTest {
                 .isInstanceOf(BusinessException.class)
                 .hasFieldOrPropertyWithValue("errorCode", EMAIL_DUPLICATED);
 
+        verify(schoolRepository, times(0)).findByName(anyString());
+        verify(userRepository, times(0)).save(any(User.class));
+    }
+
+    @Test
+    void 비밀번호가_일치하지_않으면_회원가입이_실패한다() {
+        // given
+        UserSignupRequest request = createSignupRequest("test@test.com", "nickname", "Test School");
+
+        doThrow(new BusinessException(PASSWORD_CONFIRMATION_MISMATCH))
+                .when(userValidator).validatePasswordConfirmation(request.password(), request.passwordConfirm());
+
+        // when & then
+        assertThatThrownBy(() -> userService.signup(request))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", PASSWORD_CONFIRMATION_MISMATCH);
+
+        verify(userValidator, times(0)).validateDuplicateEmail(anyString());
         verify(schoolRepository, times(0)).findByName(anyString());
         verify(userRepository, times(0)).save(any(User.class));
     }
