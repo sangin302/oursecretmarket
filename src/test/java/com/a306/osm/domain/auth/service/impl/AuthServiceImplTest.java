@@ -10,15 +10,21 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.never;
 import static org.mockito.BDDMockito.times;
 import static org.mockito.BDDMockito.verify;
+import static org.mockito.Mockito.doReturn;
 
 import com.a306.osm.domain.auth.dto.request.SignInRequest;
 import com.a306.osm.domain.auth.jwt.Jwt;
 import com.a306.osm.domain.auth.jwt.JwtTokenProvider;
+import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.auth.repository.AuthRepository;
+import com.a306.osm.domain.auth.service.CustomUserDetailsService;
+import com.a306.osm.domain.user.entity.Provider;
+import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import java.util.Collections;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -47,6 +53,9 @@ class AuthServiceImplTest {
     @Mock
     private AuthRepository authRepository;
 
+    @Mock
+    private CustomUserDetailsService customUserDetailsService;
+
     @Nested
     @DisplayName("로그인")
     class SignIn {
@@ -57,7 +66,7 @@ class AuthServiceImplTest {
             // given
             SignInRequest request = new SignInRequest("test@test.com", "password");
             Authentication mockAuthentication = new UsernamePasswordAuthenticationToken(
-                    "user-uuid-1234", null, Collections.singleton(new SimpleGrantedAuthority("ROLE_USER")));
+                    "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11", null, Collections.singleton(new SimpleGrantedAuthority("ROLE_USER")));
             Jwt mockJwt = Jwt.builder().accessToken("acc").refreshToken("ref").build();
 
             given(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).willReturn(
@@ -70,7 +79,7 @@ class AuthServiceImplTest {
             // then
             assertThat(result).isNotNull();
             assertThat(result.getAccessToken()).isEqualTo("acc");
-            verify(authRepository, times(1)).saveRefreshToken(eq("user-uuid-1234"), eq("ref"));
+            verify(authRepository, times(1)).saveRefreshToken(eq("a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"), eq("ref"));
         }
 
         @Test
@@ -100,17 +109,38 @@ class AuthServiceImplTest {
         void 토큰_재발급_성공() {
             // given
             String refreshToken = "valid-refresh-token";
-            String userUuid = "user-uuid-1234";
-            Authentication mockAuthentication = new UsernamePasswordAuthenticationToken(userUuid, null);
+            String userUuid = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
+            // Create a mock User and CustomUserDetails
+            User mockUser = User.builder()
+                    .uuid(UUID.fromString(userUuid))
+                    .name("Test User")
+                    .email("test@example.com")
+                    .nickname("testuser")
+                    .password("encodedPassword")
+                    .grade(1)
+                    .className("1")
+                    .imageUrl(null)
+                    .ssal(0)
+                    .accumulatedSsal(0)
+                    .provider(Provider.LOCAL)
+                    .boolBlocked(false)
+                    .quizStreak(0)
+                    .boolActive(true)
+                    .schoolId(1)
+                    .build();
+            CustomUserDetails mockUserDetails = new CustomUserDetails(mockUser);
+            Authentication mockAuthentication = new UsernamePasswordAuthenticationToken(mockUserDetails, null,
+                    Collections.emptyList());
             Jwt newMockJwt = Jwt.builder()
                     .accessToken("new-acc")
                     .refreshToken("new-ref")
                     .build();
 
             given(jwtTokenProvider.validateToken(refreshToken)).willReturn(true);
-            given(jwtTokenProvider.getAuthentication(refreshToken)).willReturn(mockAuthentication);
+            given(jwtTokenProvider.getSubject(refreshToken)).willReturn(userUuid);
+            given(customUserDetailsService.loadUserByUsername(userUuid)).willReturn(mockUserDetails);
             given(authRepository.findRefreshTokenByUserUuid(userUuid)).willReturn(Optional.of(refreshToken));
-            given(jwtTokenProvider.generateJwt(mockAuthentication)).willReturn(newMockJwt);
+            doReturn(newMockJwt).when(jwtTokenProvider).generateJwt(any(Authentication.class));
 
             // when
             Jwt result = authService.reissueToken(refreshToken);
@@ -139,11 +169,30 @@ class AuthServiceImplTest {
         void 토큰_재발급_실패_저장소에_없는_토큰() {
             // given
             String unseenToken = "unseen-token";
-            String userUuid = "user-uuid-1234";
-            Authentication mockAuthentication = new UsernamePasswordAuthenticationToken(userUuid, null);
+            String userUuid = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
+            // Create a mock User and CustomUserDetails
+            User mockUser = User.builder()
+                    .uuid(UUID.fromString(userUuid))
+                    .name("Test User")
+                    .email("test@example.com")
+                    .nickname("testuser")
+                    .password("encodedPassword")
+                    .grade(1)
+                    .className("1")
+                    .imageUrl(null)
+                    .ssal(0)
+                    .accumulatedSsal(0)
+                    .provider(Provider.LOCAL)
+                    .boolBlocked(false)
+                    .quizStreak(0)
+                    .boolActive(true)
+                    .schoolId(1)
+                    .build();
+            CustomUserDetails mockUserDetails = new CustomUserDetails(mockUser);
 
             given(jwtTokenProvider.validateToken(unseenToken)).willReturn(true);
-            given(jwtTokenProvider.getAuthentication(unseenToken)).willReturn(mockAuthentication);
+            given(jwtTokenProvider.getSubject(unseenToken)).willReturn(userUuid);
+            given(customUserDetailsService.loadUserByUsername(userUuid)).willReturn(mockUserDetails);
             given(authRepository.findRefreshTokenByUserUuid(userUuid)).willReturn(Optional.empty());
 
             // when & then
@@ -158,11 +207,30 @@ class AuthServiceImplTest {
             // given
             String requestToken = "request-token";
             String storedToken = "stored-token";
-            String userUuid = "user-uuid-1234";
-            Authentication mockAuthentication = new UsernamePasswordAuthenticationToken(userUuid, null);
+            String userUuid = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
+            // Create a mock User and CustomUserDetails
+            User mockUser = User.builder()
+                    .uuid(UUID.fromString(userUuid))
+                    .name("Test User")
+                    .email("test@example.com")
+                    .nickname("testuser")
+                    .password("encodedPassword")
+                    .grade(1)
+                    .className("1")
+                    .imageUrl(null)
+                    .ssal(0)
+                    .accumulatedSsal(0)
+                    .provider(Provider.LOCAL)
+                    .boolBlocked(false)
+                    .quizStreak(0)
+                    .boolActive(true)
+                    .schoolId(1)
+                    .build();
+            CustomUserDetails mockUserDetails = new CustomUserDetails(mockUser);
 
             given(jwtTokenProvider.validateToken(requestToken)).willReturn(true);
-            given(jwtTokenProvider.getAuthentication(requestToken)).willReturn(mockAuthentication);
+            given(jwtTokenProvider.getSubject(requestToken)).willReturn(userUuid);
+            given(customUserDetailsService.loadUserByUsername(userUuid)).willReturn(mockUserDetails);
             given(authRepository.findRefreshTokenByUserUuid(userUuid)).willReturn(Optional.of(storedToken));
 
             // when & then
@@ -180,7 +248,7 @@ class AuthServiceImplTest {
         @DisplayName("성공")
         void 로그아웃_성공() {
             // given
-            String userUuid = "user-uuid-1234";
+            String userUuid = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
             Authentication mockAuthentication = new UsernamePasswordAuthenticationToken(userUuid, null);
 
             // when
