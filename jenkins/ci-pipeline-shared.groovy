@@ -21,40 +21,36 @@ pipeline {
         stage('Setup Python Environment') {
             steps {
                 echo "🐍 Setting up Python environment in Docker container"
-                dir('AI') {
-                    sh '''
-                        pip install --upgrade pip
-                        pip install -r requirements.txt
-                        echo "✅ Python dependencies installed"
-                    '''
-                }
+                sh '''
+                    pip install --upgrade pip
+                    pip install -r requirements.txt
+                    echo "✅ Python dependencies installed"
+                '''
             }
         }
 
         stage('Run Tests') {
             steps {
                 echo "🧪 Running AI service tests"
-                dir('AI') {
-                    sh '''
-                        python -m pytest tests/ -v --tb=short
-                        echo "✅ Tests completed"
-                    '''
-                }
+                sh '''
+                    cd AI
+                    python -m pytest tests/ -v --tb=short
+                    echo "✅ Tests completed"
+                '''
             }
         }
 
         stage('Copy to Shared Directory') {
             steps {
                 echo "📤 Copying AI service artifacts to shared directory"
-                dir('AI') {
-                    sh '''
-                        mkdir -p ${SHARED_DIR}
-                        rm -rf ${SHARED_DIR}/*
-                        
-                        # Python 소스코드 및 설정 파일 복사
-                        cp -r app/ ${SHARED_DIR}/
-                        cp requirements.txt ${SHARED_DIR}/
-                        cp Dockerfile ${SHARED_DIR}/
+                sh '''
+                    mkdir -p ${SHARED_DIR}
+                    rm -rf ${SHARED_DIR}/*
+                    
+                    # Python 소스코드 및 설정 파일 복사
+                    cp -r AI/app/ ${SHARED_DIR}/
+                    cp requirements.txt ${SHARED_DIR}/
+                    cp Dockerfile ${SHARED_DIR}/
 
 cat > ${SHARED_DIR}/build-info.txt << EOF
 BUILD_DATE=$(date)
@@ -64,9 +60,8 @@ GIT_COMMIT=${GIT_COMMIT}
 PYTHON_VERSION=${PYTHON_VERSION}
 SERVICE_TYPE=ai-service
 EOF
-                        echo "✅ AI service artifacts copied successfully"
-                    '''
-                }
+                    echo "✅ AI service artifacts copied successfully"
+                '''
             }
         }
 
