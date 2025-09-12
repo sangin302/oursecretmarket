@@ -1,0 +1,26 @@
+stages:
+  - test
+
+default:
+  image:
+    name: python:3.11-slim
+    # GitLab Runner 버전(18.3.1) 에서는 pull_policy: if-not-present 옵션을 지원하지 않음
+    # pull_policy: if-not-present
+
+AI:run-test:
+  stage: test
+  tags:
+    - docker  # Runner에 설정된 태그 추가
+  before_script:
+    - cd $CI_PROJECT_DIR
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - python -m pytest tests/ -v
+  rules:
+    # merge request 파이프라인일 때 실행
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    # ai/* 브랜치 push 일 때 실행
+    - if: $CI_COMMIT_BRANCH =~ /^ai\//
+    # ai/develop 브랜치 push 일 때 실행
+    - if: $CI_COMMIT_BRANCH == "ai/develop"
