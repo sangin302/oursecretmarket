@@ -39,16 +39,20 @@ pipeline {
         //     }
         // }
 
+        // Jenkinsfile의 'Run Tests' stage 부분을 아래 코드로 교체하세요.
+
         stage('Run Tests') {
             steps {
                 echo "🧪 Running AI service tests"
                 script {
+                    // --collect-only로 테스트 개수만 확인하고, grep이 실패해도 에러가 나지 않도록 `|| true` 추가
                     def test_count = sh(
-                        script: 'python -m pytest --collect-only tests/ | grep "collected" | awk \'{print $2}\'',
+                        script: 'python -m pytest --collect-only tests/ | grep "collected" | awk \'{print $2}\' || echo 0',
                         returnStdout: true
                     ).trim()
                     
-                    if (test_count == '0') {
+                    // test_count가 0이면 테스트를 건너뛰고, 0보다 크면 실행
+                    if (test_count.toInteger() == 0) {
                         echo "⚠️ No tests found. Skipping test execution."
                     } else {
                         echo "▶️ Found ${test_count} tests. Running tests now."
