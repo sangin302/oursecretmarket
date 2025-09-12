@@ -12,15 +12,12 @@ AI:run-test:
   tags:
     - docker  # Runner에 설정된 태그 추가
   before_script:
-    - cd $CI_PROJECT_DIR/AI
+    - cd $CI_PROJECT_DIR
     - pip install --upgrade pip
     - pip install -r requirements.txt
   script:
     - python -m pytest tests/ -v
   rules:
-    # - changes:
-    #     - .gitlab-ci.yml
-    #   when: never
     # merge request 파이프라인일 때 실행
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     # ai/* 브랜치 push 일 때 실행
