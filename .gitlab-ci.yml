@@ -17,8 +17,12 @@ AI:run-test:
   script:
     - python -m pytest tests/ -v
   rules:
-    - changes:
-        - .gitlab-ci.yml
-      when: never
-    - if: '($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "ai/develop") || $CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH =~ /^ai\//'
+    # - changes:
+    #     - .gitlab-ci.yml
+    #   when: never
+    # merge request 파이프라인일 때 실행
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    # ai/* 브랜치 push 일 때 실행
+    - if: $CI_COMMIT_BRANCH =~ /^ai\//
+    # ai/develop 브랜치 push 일 때 실행
+    - if: $CI_COMMIT_BRANCH == "ai/develop"
