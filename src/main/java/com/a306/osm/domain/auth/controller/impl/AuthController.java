@@ -19,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -52,19 +53,25 @@ public class AuthController implements AuthApi {
     /**
      * Access Token을 재발급합니다.
      *
+     * @param authHeader   Authorization 헤더에 담긴 만료된 Access Token
      * @param refreshToken @CookieValue를 통해 쿠키에서 추출한 Refresh Token
      * @return 새로운 Access Token을 Body에, 갱신된 Refresh Token을 HttpOnly 쿠키에 담아 반환합니다.
      */
     @PostMapping("/token")
     public ResponseEntity<? extends BaseResponse> reissueToken(
+            @RequestHeader("Authorization") final String authHeader,
             @CookieValue("refreshToken") final String refreshToken) {
-        // 1. 서비스 레이어 호출하여 토큰 재발급
-        Jwt newJwt = authService.reissueToken(refreshToken);
-        // 2. 갱신된 Refresh Token으로 쿠키 생성
+
+        // 1. "Bearer " 접두사 제거
+        String accessToken = authHeader.substring(7);
+
+        // 2. 서비스 레이어 호출하여 토큰 재발급
+        Jwt newJwt = authService.reissueToken(accessToken, refreshToken);
+        // 3. 갱신된 Refresh Token으로 쿠키 생성
         ResponseCookie cookie = cookieUtil.createRefreshTokenCookie(newJwt.getRefreshToken());
-        // 3. 응답 DTO 매핑
+        // 4. 응답 DTO 매핑
         TokenRefreshResponse data = authMapper.toTokenRefreshResponse(newJwt);
-        // 4. 갱신된 쿠키를 포함한 성공 응답 반환
+        // 5. 갱신된 쿠키를 포함한 성공 응답 반환
         return ApiResponseFactory.success(SuccessCode.TOKEN_REFRESHED, data, cookie);
     }
 

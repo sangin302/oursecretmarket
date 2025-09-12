@@ -84,8 +84,9 @@ public interface AuthApi {
 
     @Operation(
             summary = "토큰 재발급",
-            description = "HttpOnly 쿠키에 담긴 유효한 Refresh Token을 사용하여 새로운 Access Token을 발급받고, Refresh Token을 갱신하여 쿠키로 전달합니다.",
+            description = "만료된 Access Token과 유효한 Refresh Token(쿠키)을 사용하여 새로운 Access Token을 발급받고, Refresh Token을 갱신하여 쿠키로 전달합니다.",
             parameters = {
+                    @Parameter(in = ParameterIn.HEADER, name = "Authorization", description = "만료된 Access Token (Bearer 포함)", required = true, schema = @Schema(type = "string")),
                     @Parameter(in = ParameterIn.COOKIE, name = "refreshToken", description = "리프레시 토큰", required = true, schema = @Schema(type = "string"))
             },
             responses = {
@@ -119,7 +120,7 @@ public interface AuthApi {
             }
     )
     @ApiInternalServerError
-    ResponseEntity<? extends BaseResponse> reissueToken(String refreshToken);
+    ResponseEntity<? extends BaseResponse> reissueToken(String authHeader, String refreshToken);
 
     @Operation(
             summary = "로그아웃",
