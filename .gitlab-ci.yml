@@ -1,0 +1,22 @@
+stages:
+  - test
+
+default:
+  image:
+    name: python:3.11-slim
+    pull_policy: if-not-present
+
+AI:run-test:
+  stage: test
+  before_script:
+    - cd $CI_PROJECT_DIR/AI
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - python -m pytest tests/ -v
+  rules:
+    - changes:
+        - .gitlab-ci.yml
+      when: never
+    - if: '($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "ai/develop") && $CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH =~ /^ai\//'
