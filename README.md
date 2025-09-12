@@ -15,9 +15,11 @@ app/
 │   ├── news_crawler/           # 뉴스 크롤링 모듈
 │   │   ├── __init__.py
 │   │   ├── router.py           # /api/v1/news/* 엔드포인트
-│   │   ├── service.py          # RSS 수집, 콘텐츠 추출, 요약 비즈니스 로직
+│   │   ├── service.py          # RSS 수집, 콘텐츠 추출, TextRank 요약 비즈니스 로직
 │   │   ├── models.py           # 뉴스 관련 데이터베이스 모델
-│   │   └── schemas.py          # 뉴스 관련 API 스키마
+│   │   ├── schemas.py          # 뉴스 관련 API 스키마
+│   │   ├── interfaces.py       # 서비스 인터페이스 정의 (Protocol)
+│   │   └── validators.py       # 요청 데이터 검증 로직
 │   ├── quiz_generator/         # 퀴즈 생성 AI 모듈
 │   │   ├── __init__.py
 │   │   ├── router.py           # /api/v1/quiz/* 엔드포인트
@@ -57,8 +59,10 @@ app/
 
 ### 1. 뉴스 크롤링 AI 서비스 (`/api/v1/news/`)
 - **RSS 피드 수집**: 서울경제신문의 증권, 부동산, 경제 섹션 자동 수집
-- **콘텐츠 추출**: 웹페이지에서 제목, 본문, 이미지 등 핵심 콘텐츠 추출
-- **텍스트 요약**: TextRank 알고리즘을 활용한 뉴스 요약
+- **콘텐츠 추출**: Trafilatura를 활용한 정확한 뉴스 본문 추출
+- **지능적 요약**: TextRank 알고리즘 기반 핵심 문장 추출 (백업: 단순 요약)
+- **독립 요약 API**: 임의 텍스트에 대한 TextRank/Simple 요약 제공
+- **성공률 모니터링**: TextRank 요약 성공률 실시간 추적
 - **자동 스케줄링**: 정해진 시간에 자동 실행
 - **수동 실행**: API를 통한 즉시 크롤링 실행
 
@@ -114,6 +118,11 @@ pip install -r requirements.txt
 
 # 환경변수 설정 후 실행
 python app/main.py
+
+# TextRank 요약 기능 테스트
+curl -X POST "http://localhost:8000/api/v1/news/summarize" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "긴 텍스트를 여기에 입력하세요...", "method": "textrank"}'
 ```
 
 
@@ -125,9 +134,10 @@ python app/main.py
 
 ### 뉴스 크롤링 서비스
 - `GET /api/v1/news/health` - 뉴스 서비스 헬스체크
-- `POST /api/v1/news/crawl` - 수동 크롤링 실행 및 DB 저장
+- `POST /api/v1/news/crawl` - 수동 크롤링 실행 및 DB 저장 (TextRank 성공률 포함)
 - `GET /api/v1/news/articles` - 수집된 기사 조회
 - `GET /api/v1/news/articles/{article_id}` - 특정 기사 상세 조회
+- `POST /api/v1/news/summarize` - 텍스트 요약 API (TextRank/Simple 선택 가능)
 
 ### 퀴즈 생성 서비스
 - `GET /api/v1/quiz/health` - 퀴즈 서비스 헬스체크
