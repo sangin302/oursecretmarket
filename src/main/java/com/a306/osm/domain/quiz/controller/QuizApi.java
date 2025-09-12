@@ -1,0 +1,121 @@
+package com.a306.osm.domain.quiz.controller;
+
+import com.a306.osm.domain.auth.model.CustomUserDetails;
+import com.a306.osm.domain.quiz.dto.request.QuizResultsRequest;
+import com.a306.osm.domain.quiz.dto.response.DailyQuizResponse;
+import com.a306.osm.domain.quiz.dto.response.QuizResultsResponse;
+import com.a306.osm.global.config.swagger.annotation.ApiInternalServerError;
+import com.a306.osm.global.dto.response.BaseResponse;
+import com.a306.osm.global.dto.response.ErrorResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.RequestBody;
+
+@Tag(name = "Quiz API", description = "퀴즈 관련 API")
+public interface QuizApi {
+
+    @Operation(
+            summary = "일일 퀴즈 조회",
+            description = "오늘의 퀴즈 10문제를 조회합니다.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "일일 퀴즈 조회 성공", content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = DailyQuizResponse.class),
+                            examples = @ExampleObject(name = "DailyQuizSuccess", summary = "일일 퀴즈 조회 성공 예시", value = """
+                                    {
+                                      "code": "DAILY_QUIZ_SUCCESS",
+                                      "message": "일일 퀴즈 조회가 완료되었습니다.",
+                                      "status": 200,
+                                      "data": {
+                                        "quizzes": [
+                                          {
+                                            "quizId": 17,
+                                            "question": "GDP는 OOOOO의 영어 약자이다.",
+                                            "type": "SUBJECTIVE",
+                                            "ssal": 10000,
+                                            "answer": "국내총생산",
+                                            "choiceList": null,
+                                            "explanation": "GDP는 국내총생산의 영어 약자입니다.",
+                                            "newsId": 1
+                                          }
+                                        ],
+                                        "totalQuizzes": 10
+                                      },
+                                      "timestamp": "2025-09-11T12:00:00Z"
+                                    }
+                                    """
+                            )))
+            }
+    )
+    @ApiInternalServerError
+    ResponseEntity<? extends BaseResponse> getDailyQuiz(
+            @AuthenticationPrincipal final CustomUserDetails userDetails
+    );
+
+    @Operation(
+            summary = "퀴즈 결과 제출",
+            description = "풀이한 퀴즈 10문제의 결과를 제출합니다.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "퀴즈 제출 성공", content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = QuizResultsResponse.class),
+                            examples = @ExampleObject(name = "QuizSubmitSuccess", summary = "퀴즈 제출 성공 예시", value = """
+                                    {
+                                      "code": "QUIZ_SUBMIT_SUCCESS",
+                                      "message": "퀴즈 제출이 완료되었습니다.",
+                                      "status": 200,
+                                      "data": {
+                                        "totalEarnedSsal": 80000,
+                                        "correctCount": 8,
+                                        "totalCount": 10
+                                      },
+                                      "timestamp": "2025-09-11T12:30:00Z"
+                                    }
+                                    """
+                            ))),
+                    @ApiResponse(responseCode = "400", description = "입력값 유효성 검증 실패", content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponse.class),
+                            examples = @ExampleObject(name = "QuizValidationFail", summary = "퀴즈 제출 유효성 검증 실패 예시", value = """
+                                    {
+                                      "code": "VALIDATION_FAILED",
+                                      "message": "입력값이 유효하지 않습니다.",
+                                      "status": 400,
+                                      "timestamp": "2025-09-11T12:31:00Z",
+                                      "data": {
+                                        "path": "/api/quiz/submit",
+                                        "errors": [
+                                          {
+                                            "field": "results",
+                                            "code": "QUIZ_RESULTS_SIZE_INVALID",
+                                            "reason": "퀴즈 결과는 반드시 10개여야 합니다.",
+                                            "rejectedValue": null
+                                          }
+                                        ]
+                                      }
+                                    }
+                                    """
+                            ))),
+                    @ApiResponse(responseCode = "404", description = "퀴즈를 찾을 수 없음", content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponse.class),
+                            examples = @ExampleObject(name = "QuizNotFound", summary = "퀴즈 존재하지 않음 예시", value = """
+                                    {
+                                      "code": "QUIZ_NOT_FOUND",
+                                      "message": "퀴즈가 존재하지 않습니다.",
+                                      "status": 404,
+                                      "timestamp": "2025-09-11T12:32:00Z"
+                                    }
+                                    """
+                            )))
+            }
+    )
+    @ApiInternalServerError
+    ResponseEntity<? extends BaseResponse> submitQuiz(
+            @Valid @RequestBody QuizResultsRequest request,
+            @AuthenticationPrincipal final CustomUserDetails userDetails
+    );
+}
