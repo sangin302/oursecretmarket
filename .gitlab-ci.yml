@@ -5,11 +5,11 @@ default:
   image:
     name: python:3.11-slim
     pull_policy: if-not-present
-  tags:
-    - docker  # Runner에 설정된 태그 추가
-    
+
 AI:run-test:
   stage: test
+  tags:
+    - docker  # Runner에 설정된 태그 추가
   before_script:
     - cd $CI_PROJECT_DIR/AI
     - pip install --upgrade pip
