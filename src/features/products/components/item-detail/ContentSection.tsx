@@ -4,8 +4,10 @@ import type { Product } from '../../types/products.model';
 import type { Message } from '../../hooks/useItemDetail';
 import type { Deposit } from '../../hooks/useDepositsPagination';
 import ProductTab from './ProductTab';
-import QnaTab, { type RawComment } from './QnaTab';
+
 import commentsMock from '../../../products/services/comments-list.json';
+import QnaTab from '../comments/QnaTab';
+import type { RawComment } from '../../types/comment.model';
 
 export default function ContentSection(props: {
   product: Product;
