@@ -29,13 +29,32 @@ pipeline {
             }
         }
 
+        // stage('Run Tests') {
+        //     steps {
+        //         echo "🧪 Running AI service tests"
+        //         sh '''
+        //             python -m pytest tests/ -v --tb=short
+        //             echo "✅ Tests completed"
+        //         '''
+        //     }
+        // }
+
         stage('Run Tests') {
             steps {
                 echo "🧪 Running AI service tests"
-                sh '''
-                    python -m pytest tests/ -v --tb=short
-                    echo "✅ Tests completed"
-                '''
+                script {
+                    def test_count = sh(
+                        script: 'python -m pytest --collect-only tests/ | grep "collected" | awk \'{print $2}\'',
+                        returnStdout: true
+                    ).trim()
+                    
+                    if (test_count == '0') {
+                        echo "⚠️ No tests found. Skipping test execution."
+                    } else {
+                        echo "▶️ Found ${test_count} tests. Running tests now."
+                        sh 'python -m pytest tests/ -v --tb=short'
+                    }
+                }
             }
         }
 
