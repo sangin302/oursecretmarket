@@ -1,0 +1,23 @@
+spring:
+  security:
+    oauth2:
+      client:
+        # OAuth2 인증 제공자(카카오)에 대한 설정 정보를 포함합니다.
+        provider:
+          kakao:
+            authorization-uri: ${OAUTH2_KAKAO_AUTHORIZATION_URI}
+            token-uri: ${OAUTH2_KAKAO_TOKEN_URI}
+            user-info-uri: ${OAUTH2_KAKAO_USER_INFO_URI}
+            user-name-attribute: id
+        # 클라이언트 애플리케이션(Spring Boot)에 대한 설정을 포함합니다.
+        registration:
+          kakao:
+            client-id: ${OAUTH2_KAKAO_CLIENT_ID}
+            client-secret: ${OAUTH2_KAKAO_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            client-authentication-method: POST
+            client-name: Kakao
+            scope:
+              - name
+              - profile_nickname
+              - account_email
