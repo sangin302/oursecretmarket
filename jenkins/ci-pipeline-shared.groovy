@@ -45,17 +45,17 @@ pipeline {
             steps {
                 echo "🧪 Running AI service tests"
                 script {
-                    // --collect-only로 테스트 개수만 확인하고, grep이 실패해도 에러가 나지 않도록 `|| true` 추가
-                    def test_count = sh(
-                        script: 'python -m pytest --collect-only tests/ | grep "collected" | awk \'{print $2}\' || echo 0',
+                    // head -n 1을 추가하여 첫번째 결과만 사용하고, || echo 0으로 예외 상황 방어
+                    def test_count_str = sh(
+                        script: 'python -m pytest --collect-only tests/ | grep "collected" | head -n 1 | awk \'{print $2}\' || echo 0',
                         returnStdout: true
                     ).trim()
-                    
-                    // test_count가 0이면 테스트를 건너뛰고, 0보다 크면 실행
-                    if (test_count.toInteger() == 0) {
+
+                    // 문자열을 정수로 변환하여 비교
+                    if (test_count_str.toInteger() == 0) {
                         echo "⚠️ No tests found. Skipping test execution."
                     } else {
-                        echo "▶️ Found ${test_count} tests. Running tests now."
+                        echo "▶️ Found ${test_count_str} tests. Running tests now."
                         sh 'python -m pytest tests/ -v --tb=short'
                     }
                 }
