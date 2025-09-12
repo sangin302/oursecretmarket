@@ -1,5 +1,7 @@
 package com.a306.osm.domain.auth.jwt;
 
+import com.a306.osm.domain.auth.model.CustomUserDetails;
+import com.a306.osm.domain.auth.service.CustomUserDetailsService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
@@ -18,8 +20,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -32,12 +32,15 @@ public class JwtTokenProvider {
     private final Key key;
     private final long accessTokenValidityInMilliseconds;
     private final long refreshTokenValidityInMilliseconds;
+    private final CustomUserDetailsService customUserDetailsService;
 
-    public JwtTokenProvider(final JwtProperties jwtProperties) {
+    public JwtTokenProvider(final JwtProperties jwtProperties,
+                            final CustomUserDetailsService customUserDetailsService) {
         byte[] keyBytes = Decoders.BASE64.decode(jwtProperties.secret());
         this.key = Keys.hmacShaKeyFor(keyBytes);
         this.accessTokenValidityInMilliseconds = jwtProperties.accessTokenValidityInSeconds() * 1000;
         this.refreshTokenValidityInMilliseconds = jwtProperties.refreshTokenValidityInSeconds() * 1000;
+        this.customUserDetailsService = customUserDetailsService;
     }
 
     public Jwt generateJwt(final Authentication authentication) {
@@ -92,7 +95,9 @@ public class JwtTokenProvider {
                 .map(SimpleGrantedAuthority::new)
                 .toList();
 
-        UserDetails principal = new User(claims.getSubject(), "", authorities);
+        // CustomUserDetails를 사용하여 인증 정보 생성
+        String username = claims.getSubject();
+        CustomUserDetails principal = (CustomUserDetails) customUserDetailsService.loadUserByUsername(username);
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);
     }
 
