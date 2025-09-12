@@ -3,8 +3,10 @@ import { lazy, Suspense } from 'react';
 import { useRoutes } from 'react-router-dom';
 
 const HomePage = lazy(() => import('../pages/home/HomePage'));
-// const QuizPage = lazy(() => import('../pages/quiz/QuizPage'));
+const QuizMainPage = lazy(() => import('../../src/pages/quizpage/QuizMainPage'));
+const QuizSolvePage = lazy(() => import('../../src/pages/quizpage/QuizSolvePage'));
 const ProductsPage = lazy(() => import('../pages/products/ProductListPage'));
+
 // const NewsPage = lazy(() => import('../pages/news/NewsPage'));
 // const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 // const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
@@ -14,15 +16,16 @@ export function AppRoutes() {
     // 홈 (Navbar "홈" 버튼 - 현재 제거됨)
     { path: '/', element: <HomePage /> },
 
-    // // 퀴즈 (Navbar "퀴즈" 버튼)
-    // {
-    //   path: '/quiz',
-    //   element: <QuizPage />,
-    //   children: [
-    //     { path: 'economics', element: lazy(() => import('../pages/quiz/EconomicsQuizPage')) },
-    //     { path: 'finance', element: lazy(() => import('../pages/quiz/FinanceQuizPage')) },
-    //   ],
-    // },
+    // 퀴즈 (Navbar "퀴즈" 버튼)
+    {
+      path: '/quiz',
+      element: <QuizMainPage />,
+      children: [
+        // { path: 'solve', element: <QuizSolvePage /> },
+        //   { path: 'finance', element: lazy(() => import('../pages/quiz/FinanceQuizPage')) },
+      ],
+    },
+    { path: '/quiz/solve', element: <QuizSolvePage /> },
 
     // 상품 (Navbar "상품" 버튼)
     {
