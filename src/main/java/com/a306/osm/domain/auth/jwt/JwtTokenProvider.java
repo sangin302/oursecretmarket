@@ -114,6 +114,15 @@ public class JwtTokenProvider {
                 .getSubject();
     }
 
+    // 만료된 토큰에서 사용자 ID(Subject) 추출
+    public String getSubjectFromExpiredToken(final String token) {
+        try {
+            return getSubject(token);
+        } catch (ExpiredJwtException e) {
+            return e.getClaims().getSubject();
+        }
+    }
+
     // 토큰의 유효성 및 만료일자 확인
     public boolean validateToken(final String token) {
         try {
