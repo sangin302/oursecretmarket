@@ -4,7 +4,8 @@ stages:
 default:
   image:
     name: python:3.11-slim
-    pull_policy: if-not-present
+    # GitLab Runner 버전(18.3.1) 에서는 pull_policy: if-not-present 옵션을 지원하지 않음
+    # pull_policy: if-not-present
 
 AI:run-test:
   stage: test
