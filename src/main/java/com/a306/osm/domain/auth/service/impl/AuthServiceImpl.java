@@ -7,6 +7,7 @@ import com.a306.osm.domain.auth.repository.AuthRepository;
 import com.a306.osm.domain.auth.service.AuthService;
 import com.a306.osm.domain.auth.service.CustomUserDetailsService;
 import com.a306.osm.domain.auth.validator.AuthValidator;
+import com.a306.osm.global.annotation.Sensitive;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
@@ -64,7 +65,8 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public Jwt reissueToken(final String accessToken, final String refreshToken) {
+    public Jwt reissueToken(@Sensitive final String accessToken,
+                            @Sensitive final String refreshToken) {
         log.info(LOG_PREFIX + "토큰 재발급 시도");
 
         // 1. Validator를 통해 모든 토큰 검증을 위임하고, 검증된 사용자 UUID를 받음

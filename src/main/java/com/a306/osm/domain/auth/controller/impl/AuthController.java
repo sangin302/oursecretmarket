@@ -7,6 +7,7 @@ import com.a306.osm.domain.auth.dto.response.TokenRefreshResponse;
 import com.a306.osm.domain.auth.jwt.Jwt;
 import com.a306.osm.domain.auth.mapper.AuthMapper;
 import com.a306.osm.domain.auth.service.AuthService;
+import com.a306.osm.global.annotation.Sensitive;
 import com.a306.osm.global.constants.SuccessCode;
 import com.a306.osm.global.dto.response.ApiResponseFactory;
 import com.a306.osm.global.dto.response.BaseResponse;
@@ -59,8 +60,8 @@ public class AuthController implements AuthApi {
      */
     @PostMapping("/token")
     public ResponseEntity<? extends BaseResponse> reissueToken(
-            @RequestHeader("Authorization") final String authHeader,
-            @CookieValue("refreshToken") final String refreshToken) {
+            @Sensitive @RequestHeader("Authorization") final String authHeader,
+            @Sensitive @CookieValue("refreshToken") final String refreshToken) {
 
         // 1. "Bearer " 접두사 제거
         String accessToken = authHeader.substring(7);
