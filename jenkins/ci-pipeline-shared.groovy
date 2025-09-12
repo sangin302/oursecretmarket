@@ -33,7 +33,6 @@ pipeline {
             steps {
                 echo "🧪 Running AI service tests"
                 sh '''
-                    cd AI
                     python -m pytest tests/ -v --tb=short
                     echo "✅ Tests completed"
                 '''
@@ -48,7 +47,7 @@ pipeline {
                     rm -rf ${SHARED_DIR}/*
                     
                     # Python 소스코드 및 설정 파일 복사
-                    cp -r AI/app/ ${SHARED_DIR}/
+                    cp -r app/ ${SHARED_DIR}/
                     cp requirements.txt ${SHARED_DIR}/
                     cp Dockerfile ${SHARED_DIR}/
 

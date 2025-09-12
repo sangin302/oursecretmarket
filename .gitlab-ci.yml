@@ -20,5 +20,5 @@ AI:run-test:
     - changes:
         - .gitlab-ci.yml
       when: never
-    - if: '($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "ai/develop") && $CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "ai/develop") || $CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH =~ /^ai\//'
