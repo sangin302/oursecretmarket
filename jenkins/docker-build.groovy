@@ -9,6 +9,7 @@ pipeline {
     environment {
         IMAGE_NAME = "${params.SERVICE_NAME}:latest"
         SHARED_DIR = "${params.SHARED_WORKSPACE}/${params.SERVICE_NAME}"
+        MYSQL_DSN = credentials('ai-env-file')
     }
 
     stages {
@@ -88,8 +89,8 @@ pipeline {
                     sh '''
                         echo "🏥 Quick AI service container health check"
                         
-                        # 임시 포트에서 컨테이너 실행
-                        CONTAINER_ID=$(docker run -d -p 8099:8000 ${IMAGE_NAME})
+                        # 임시 포트에서 컨테이너 실행 (환경변수 전달)
+                        CONTAINER_ID=$(docker run -d -p 8099:8000 -e MYSQL_DSN="${MYSQL_DSN}" ${IMAGE_NAME})
                         echo "📋 Started container: $CONTAINER_ID"
                         
                         # 컨테이너 시작 대기
