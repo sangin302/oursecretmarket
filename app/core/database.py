@@ -21,8 +21,8 @@ db_host = os.getenv("DB_HOST")
 db_port = os.getenv("DB_PORT")
 db_name = os.getenv("DB_NAME")
 
-# 비밀번호에 포함될 수 있는 특수문자를 URL 인코딩 처리
-encoded_password = quote_plus(db_password) if db_password else ''
+# # 비밀번호에 포함될 수 있는 특수문자를 URL 인코딩 처리
+# encoded_password = quote_plus(db_password) if db_password else ''
 
 # 데이터베이스 URL 조합
 DATABASE_URL = (
