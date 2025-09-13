@@ -7,3 +7,12 @@ class NewsNotFoundException(Exception):
 
 class CrawlingFailedException(Exception):
     pass
+
+class RSSFeedException(Exception):
+    pass
+
+class InvalidCategoryException(Exception):
+    pass
+
+class ValidationException(Exception):
+    pass
