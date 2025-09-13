@@ -1,5 +1,10 @@
 pipeline {
-    agent any
+    agent {
+        docker {
+            image 'python:3.11-slim'
+            args '--name ai-ci-${BUILD_NUMBER}'
+        }
+    }
 
     parameters {
         string(name: 'BRANCH_NAME', defaultValue: 'ai/develop', description: '빌드할 브랜치')
@@ -15,17 +20,10 @@ pipeline {
     stages {
         stage('Setup Python Environment') {
             steps {
-                echo "🐍 Setting up Python environment on Jenkins host"
+                echo "🐍 Setting up Python environment in Docker container"
                 sh '''
-                    # Python 버전 확인
-                    python3 --version || { echo "❌ Python3 not found"; exit 1; }
-                    
-                    # pip 확인 (python3 -m pip 사용)
-                    python3 -m pip --version || { echo "❌ pip module not found"; exit 1; }
-                    
-                    # 의존성 설치
-                    python3 -m pip install --user --upgrade pip
-                    python3 -m pip install --user -r requirements.txt
+                    pip install --upgrade pip
+                    pip install -r requirements.txt
                     echo "✅ Python dependencies installed"
                 '''
             }
@@ -49,7 +47,7 @@ pipeline {
                 script {
                     // head -n 1을 추가하여 첫번째 결과만 사용하고, || echo 0으로 예외 상황 방어
                     def test_count_str = sh(
-                        script: 'python3 -m pytest --collect-only tests/ | grep "collected" | head -n 1 | awk \'{print $2}\' || echo 0',
+                        script: 'python -m pytest --collect-only tests/ | grep "collected" | head -n 1 | awk \'{print $2}\' || echo 0',
                         returnStdout: true
                     ).trim()
 
@@ -58,7 +56,7 @@ pipeline {
                         echo "⚠️ No tests found. Skipping test execution."
                     } else {
                         echo "▶️ Found ${test_count_str} tests. Running tests now."
-                        sh 'python3 -m pytest tests/ -v --tb=short'
+                        sh 'python -m pytest tests/ -v --tb=short'
                     }
                 }
             }
@@ -84,6 +82,11 @@ GIT_COMMIT=${GIT_COMMIT}
 PYTHON_VERSION=${PYTHON_VERSION}
 SERVICE_TYPE=ai-service
 EOF
+                    
+                    # 권한 수정: Docker 빌드 단계에서 jenkins 유저가 접근할 수 있도록 설정
+                    echo "🔧 Setting permissions for jenkins user access:"
+                    chown -R jenkins:jenkins ${SHARED_DIR}/ || echo "chown failed, but continuing..."
+                    chmod -R 755 ${SHARED_DIR}/ || echo "chmod failed, but continuing..."
                     
                     # 복사 결과 검증
                     echo "🔍 Verifying copied files:"
