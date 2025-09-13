@@ -14,9 +14,20 @@ load_dotenv()
 # Base 클래스
 Base = declarative_base()
 
-# 데이터베이스 URL (환경변수에서 가져오기)
-DATABASE_URL = os.getenv(
-    "MYSQL_DSN"
+# 변경: 개별 환경 변수에서 데이터베이스 정보 가져오기
+db_username = os.getenv("DB_USERNAME")
+db_password = os.getenv("DB_PASSWORD")
+db_host = os.getenv("DB_HOST")
+db_port = os.getenv("DB_PORT")
+db_name = os.getenv("DB_NAME")
+
+# 비밀번호에 포함될 수 있는 특수문자를 URL 인코딩 처리
+encoded_password = quote_plus(db_password) if db_password else ''
+
+# 데이터베이스 URL 조합
+DATABASE_URL = (
+    f"mysql+pymysql://{db_username}:{encoded_password}@"
+    f"{db_host}:{db_port}/{db_name}?charset=utf8mb4"
 )
 
 # 엔진 생성
