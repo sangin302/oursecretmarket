@@ -17,8 +17,8 @@ pipeline {
             steps {
                 echo "🐍 Setting up Python environment on Jenkins host"
                 sh '''
-                    python3 -m pip install --user --upgrade pip
-                    python3 -m pip install --user -r requirements.txt
+                    python3.11 -m pip install --user --upgrade pip
+                    python3.11 -m pip install --user -r requirements.txt
                     echo "✅ Python dependencies installed"
                 '''
             }
@@ -42,7 +42,7 @@ pipeline {
                 script {
                     // head -n 1을 추가하여 첫번째 결과만 사용하고, || echo 0으로 예외 상황 방어
                     def test_count_str = sh(
-                        script: 'python3 -m pytest --collect-only tests/ | grep "collected" | head -n 1 | awk \'{print $2}\' || echo 0',
+                        script: 'python3.11 -m pytest --collect-only tests/ | grep "collected" | head -n 1 | awk \'{print $2}\' || echo 0',
                         returnStdout: true
                     ).trim()
 
@@ -51,7 +51,7 @@ pipeline {
                         echo "⚠️ No tests found. Skipping test execution."
                     } else {
                         echo "▶️ Found ${test_count_str} tests. Running tests now."
-                        sh 'python3 -m pytest tests/ -v --tb=short'
+                        sh 'python3.11 -m pytest tests/ -v --tb=short'
                     }
                 }
             }
