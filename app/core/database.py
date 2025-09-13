@@ -26,7 +26,7 @@ db_name = os.getenv("DB_NAME")
 
 # 데이터베이스 URL 조합
 DATABASE_URL = (
-    f"mysql+pymysql://{db_username}:{encoded_password}@"
+    f"mysql+pymysql://{db_username}:{db_password}@"
     f"{db_host}:{db_port}/{db_name}?charset=utf8mb4"
 )
 
