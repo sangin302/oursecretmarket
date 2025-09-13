@@ -2,7 +2,7 @@ pipeline {
     agent {
         docker {
             image 'python:3.11-slim'
-            args '-u root --name ai-ci-${BUILD_NUMBER}'
+            args '-u jenkins --name ai-ci-${BUILD_NUMBER}'
         }
     }
 
@@ -83,7 +83,7 @@ PYTHON_VERSION=${PYTHON_VERSION}
 SERVICE_TYPE=ai-service
 EOF
                     
-                    # 복사 결과 검증 추가
+                    # 복사 결과 검증
                     echo "🔍 Verifying copied files:"
                     ls -la ${SHARED_DIR}/
                     
