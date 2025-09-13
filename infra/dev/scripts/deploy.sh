@@ -29,7 +29,7 @@ fi
 # 환경 상태에 따른 처리
 if [ "$BLUE_RUNNING" = true ] && [ "$GREEN_RUNNING" = true ]; then
     echo "⚠️ 두 환경 모두 실행 중입니다. green 환경을 중지합니다..."
-    docker compose -p ai-service-green -f infra/dev/docker/docker-compose-green.yaml down
+    docker compose -p ai-service-green -f docker/docker-compose-green.yaml down
     CURRENT_ENV="blue"
 elif [ "$BLUE_RUNNING" = true ]; then
     CURRENT_ENV="blue"
@@ -61,7 +61,7 @@ echo ""
 
 # 새로운 환경 시작 - 프로젝트 이름 지정
 echo "🎯 $NEW_ENV 환경 시작 중..."
-docker compose -p ai-service-${NEW_ENV} -f infra/dev/docker/docker-compose-${NEW_ENV}.yaml up -d
+docker compose -p ai-service-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml up -d
 
 # 컨테이너 시작 대기
 echo "⏳ 컨테이너 시작 대기중..."
@@ -223,10 +223,10 @@ if [ "$SUCCESS" = false ]; then
         echo "   - 로그 확인: docker logs ai-service-${NEW_ENV}"
         echo "   - 컨테이너 접속: docker exec -it ai-service-${NEW_ENV} bash"
         echo "   - 컨테이너 상태: docker inspect ai-service-${NEW_ENV}"
-        echo "   - 컨테이너 제거: docker compose -p ai-service-${NEW_ENV} -f infra/dev/docker/docker-compose-${NEW_ENV}.yaml down"
+        echo "   - 컨테이너 제거: docker compose -p ai-service-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down"
     else
         echo "🔄 컨테이너를 제거합니다..."
-        docker compose -p ai-service-${NEW_ENV} -f infra/dev/docker/docker-compose-${NEW_ENV}.yaml down
+        docker compose -p ai-service-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
     fi
 
     exit 1
@@ -282,7 +282,7 @@ if [ -f "$NGINX_CONFIG_FILE" ]; then
         # 디버그 모드에서는 컨테이너를 유지
         if [ "$DEBUG_MODE" != "true" ]; then
             echo "🔄 실패한 컨테이너 제거 중..."
-            docker compose -p ai-service-${NEW_ENV} -f infra/dev/docker/docker-compose-${NEW_ENV}.yaml down
+            docker compose -p ai-service-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
         fi
         exit 1
     fi
@@ -313,7 +313,7 @@ if [ "$CURRENT_ENV" != "" ]; then
     echo "🔍 기존 컨테이너 상태 확인:"
     docker ps --filter "name=ai-service-${OLD_ENV}" --format "table {{.Names}}\t{{.Status}}"
     
-    docker compose -p ai-service-${OLD_ENV} -f infra/dev/docker/docker-compose-${OLD_ENV}.yaml down --remove-orphans || true
+    docker compose -p ai-service-${OLD_ENV} -f docker/docker-compose-${OLD_ENV}.yaml down --remove-orphans || true
     
     echo "✅ 기존 $OLD_ENV 환경 정리 완료"
     
