@@ -1,10 +1,5 @@
 pipeline {
-    agent {
-        docker {
-            image 'python:3.11-slim'
-            args '-u jenkins --name ai-ci-${BUILD_NUMBER}'
-        }
-    }
+    agent any
 
     parameters {
         string(name: 'BRANCH_NAME', defaultValue: 'ai/develop', description: '빌드할 브랜치')
@@ -20,10 +15,17 @@ pipeline {
     stages {
         stage('Setup Python Environment') {
             steps {
-                echo "🐍 Setting up Python environment in Docker container"
+                echo "🐍 Setting up Python environment on Jenkins host"
                 sh '''
-                    pip install --upgrade pip
-                    pip install -r requirements.txt
+                    # Python 버전 확인
+                    python3 --version || { echo "❌ Python3 not found"; exit 1; }
+                    
+                    # pip 확인/설치
+                    pip3 --version || { echo "❌ pip3 not found"; exit 1; }
+                    
+                    # 의존성 설치
+                    pip3 install --user --upgrade pip
+                    pip3 install --user -r requirements.txt
                     echo "✅ Python dependencies installed"
                 '''
             }
@@ -47,7 +49,7 @@ pipeline {
                 script {
                     // head -n 1을 추가하여 첫번째 결과만 사용하고, || echo 0으로 예외 상황 방어
                     def test_count_str = sh(
-                        script: 'python -m pytest --collect-only tests/ | grep "collected" | head -n 1 | awk \'{print $2}\' || echo 0',
+                        script: 'python3 -m pytest --collect-only tests/ | grep "collected" | head -n 1 | awk \'{print $2}\' || echo 0',
                         returnStdout: true
                     ).trim()
 
@@ -56,7 +58,7 @@ pipeline {
                         echo "⚠️ No tests found. Skipping test execution."
                     } else {
                         echo "▶️ Found ${test_count_str} tests. Running tests now."
-                        sh 'python -m pytest tests/ -v --tb=short'
+                        sh 'python3 -m pytest tests/ -v --tb=short'
                     }
                 }
             }
