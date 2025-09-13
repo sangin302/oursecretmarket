@@ -20,12 +20,12 @@ pipeline {
                     # Python 버전 확인
                     python3 --version || { echo "❌ Python3 not found"; exit 1; }
                     
-                    # pip 확인/설치
-                    pip3 --version || { echo "❌ pip3 not found"; exit 1; }
+                    # pip 확인 (python3 -m pip 사용)
+                    python3 -m pip --version || { echo "❌ pip module not found"; exit 1; }
                     
                     # 의존성 설치
-                    pip3 install --user --upgrade pip
-                    pip3 install --user -r requirements.txt
+                    python3 -m pip install --user --upgrade pip
+                    python3 -m pip install --user -r requirements.txt
                     echo "✅ Python dependencies installed"
                 '''
             }
