@@ -82,7 +82,27 @@ GIT_COMMIT=${GIT_COMMIT}
 PYTHON_VERSION=${PYTHON_VERSION}
 SERVICE_TYPE=ai-service
 EOF
-                    echo "✅ AI service artifacts copied successfully"
+                    
+                    # 복사 결과 검증 추가
+                    echo "🔍 Verifying copied files:"
+                    ls -la ${SHARED_DIR}/
+                    
+                    if [ ! -d "${SHARED_DIR}/app" ]; then
+                        echo "❌ Failed to copy app/ directory"
+                        exit 1
+                    fi
+                    
+                    if [ ! -f "${SHARED_DIR}/requirements.txt" ]; then
+                        echo "❌ Failed to copy requirements.txt"
+                        exit 1
+                    fi
+                    
+                    if [ ! -f "${SHARED_DIR}/Dockerfile" ]; then
+                        echo "❌ Failed to copy Dockerfile"
+                        exit 1
+                    fi
+                    
+                    echo "✅ All required files copied and verified successfully"
                 '''
             }
         }
