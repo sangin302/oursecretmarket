@@ -14,15 +14,19 @@ load_dotenv()
 # Base 클래스
 Base = declarative_base()
 
-# 변경: 개별 환경 변수에서 데이터베이스 정보 가져오기
-db_username = os.getenv("DB_USERNAME")
-db_password = os.getenv("DB_PASSWORD")
-db_host = os.getenv("DB_HOST")
-db_port = os.getenv("DB_PORT")
-db_name = os.getenv("DB_NAME")
+# 개별 환경 변수에서 데이터베이스 정보 가져오기 (기본값 포함)
+db_username = os.getenv("DB_USERNAME", "root")
+db_password = os.getenv("DB_PASSWORD", "")
+db_host = os.getenv("DB_HOST", "localhost")
+db_port = os.getenv("DB_PORT", "3306")
+db_name = os.getenv("DB_NAME", "test_db")
 
-# # 비밀번호에 포함될 수 있는 특수문자를 URL 인코딩 처리
-# encoded_password = quote_plus(db_password) if db_password else ''
+# 환경 확인을 위한 디버깅 로그 (운영환경에서는 제거 가능)
+print(f"🔍 Database connection info:")
+print(f"   - DB_HOST: {db_host}")
+print(f"   - DB_PORT: {db_port}")
+print(f"   - DB_NAME: {db_name}")
+print(f"   - DB_USERNAME: {db_username}")
 
 # 데이터베이스 URL 조합
 DATABASE_URL = (

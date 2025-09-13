@@ -9,7 +9,6 @@ pipeline {
     environment {
         IMAGE_NAME = "${params.SERVICE_NAME}:latest"
         SHARED_DIR = "${params.SHARED_WORKSPACE}/${params.SERVICE_NAME}"
-        MYSQL_DSN = credentials('ai-env-file')
     }
 
     stages {
@@ -86,46 +85,54 @@ pipeline {
         stage('Verify AI Service Image') {
             steps {
                 script {
-                    sh '''
-                        echo "🏥 Quick AI service container health check"
-                        
-                        # 임시 포트에서 컨테이너 실행 (환경변수 전달)
-                        CONTAINER_ID=$(docker run -d -p 8099:8000 -e MYSQL_DSN="${MYSQL_DSN}" ${IMAGE_NAME})
-                        echo "📋 Started container: $CONTAINER_ID"
-                        
-                        # 컨테이너 시작 대기
-                        echo "⏳ Waiting for AI service to start..."
-                        sleep 15
-                        
-                        # 헬스체크 수행
-                        if curl -f http://localhost:8099/health; then
-                            echo "✅ AI service health check passed"
-                            HEALTH_STATUS="healthy"
-                        else
-                            echo "⚠️ Health check failed, checking root endpoint..."
-                            if curl -f http://localhost:8099/; then
-                                echo "✅ Root endpoint responded, AI service is running"
-                                HEALTH_STATUS="running"
+                    withCredentials([file(credentialsId: 'ai-env-file', variable: 'ENV_FILE')]) {
+                        sh '''
+                            echo "🏥 Quick AI service container health check"
+                            
+                            # .env 파일을 컨테이너에서 사용할 수 있도록 복사
+                            cp "${ENV_FILE}" .env.docker
+                            
+                            # 임시 포트에서 컨테이너 실행 (.env 파일을 마운트)
+                            CONTAINER_ID=$(docker run -d -p 8099:8000 --env-file .env.docker ${IMAGE_NAME})
+                            echo "📋 Started container: $CONTAINER_ID"
+                            
+                            # 컨테이너 시작 대기
+                            echo "⏳ Waiting for AI service to start..."
+                            sleep 15
+                            
+                            # 헬스체크 수행
+                            if curl -f http://localhost:8099/health; then
+                                echo "✅ AI service health check passed"
+                                HEALTH_STATUS="healthy"
                             else
-                                echo "❌ AI service not responding"
-                                HEALTH_STATUS="failed"
+                                echo "⚠️ Health check failed, checking root endpoint..."
+                                if curl -f http://localhost:8099/; then
+                                    echo "✅ Root endpoint responded, AI service is running"
+                                    HEALTH_STATUS="running"
+                                else
+                                    echo "❌ AI service not responding"
+                                    HEALTH_STATUS="failed"
+                                fi
                             fi
-                        fi
-                        
-                        # 컨테이너 로그 확인
-                        echo "📋 AI service container logs:"
-                        docker logs $CONTAINER_ID --tail 20
-                        
-                        # 테스트 컨테이너 정리
-                        docker stop $CONTAINER_ID
-                        docker rm $CONTAINER_ID
-                        
-                        # 헬스체크 실패 시 빌드 실패 처리
-                        if [ "$HEALTH_STATUS" = "failed" ]; then
-                            echo "❌ AI service verification failed"
-                            exit 1
-                        fi
-                    '''
+                            
+                            # 컨테이너 로그 확인
+                            echo "📋 AI service container logs:"
+                            docker logs $CONTAINER_ID --tail 20
+                            
+                            # 테스트 컨테이너 정리
+                            docker stop $CONTAINER_ID
+                            docker rm $CONTAINER_ID
+                            
+                            # .env 임시 파일 정리
+                            rm -f .env.docker
+                            
+                            # 헬스체크 실패 시 빌드 실패 처리
+                            if [ "$HEALTH_STATUS" = "failed" ]; then
+                                echo "❌ AI service verification failed"
+                                exit 1
+                            fi
+                        '''
+                    }
                 }
             }
         }
