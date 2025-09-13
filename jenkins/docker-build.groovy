@@ -15,9 +15,26 @@ pipeline {
         stage('Copy AI Service Artifacts') {
             steps {
                 sh '''
+                    echo "🔍 Debugging shared workspace:"
+                    echo "Expected path: ${SHARED_DIR}"
+                    echo "Current user: $(whoami)"
+                    echo "Current working directory: $(pwd)"
+                    
+                    echo "📂 Checking shared workspace root:"
+                    ls -la ${SHARED_WORKSPACE} || echo "Shared workspace root not found"
+                    
+                    echo "📂 Checking service directory:"
+                    ls -la ${SHARED_DIR} || echo "Service directory not found"
+                    
+                    echo "📂 Checking /tmp structure:"
+                    ls -la /tmp/ | grep shared || echo "No shared directory in /tmp"
+                    
                     if [ ! -d "${SHARED_DIR}/app" ]; then
                         echo "❌ No app directory found in shared workspace"
                         echo "📋 Expected AI service artifacts: app/, requirements.txt, Dockerfile"
+                        echo "🔍 Full system debug:"
+                        find /tmp -name "*ai-service*" -type d 2>/dev/null || echo "No ai-service directories found anywhere in /tmp"
+                        find /tmp -name "app" -type d 2>/dev/null | head -5 || echo "No app directories found in /tmp"
                         exit 1
                     fi
                     
