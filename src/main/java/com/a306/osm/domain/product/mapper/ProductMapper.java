@@ -1,69 +1,82 @@
 package com.a306.osm.domain.product.mapper;
 
 import com.a306.osm.domain.product.dto.response.CategoryListResponse;
-import com.a306.osm.domain.product.dto.response.DepositListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
-import com.a306.osm.domain.product.entity.Deposit;
+import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
+import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.utils.ImageUtils;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.ReportingPolicy;
 import org.springframework.data.domain.Page;
-import org.springframework.stereotype.Component;
 
-@Component
-@RequiredArgsConstructor
-public class ProductMapper {
+/**
+ * Product 도메인의 Entity와 DTO 간 변환을 담당하는 MapStruct 매퍼
+ *
+ * @Mapping 어노테이션 사용 정책:
+ * - 단순 Entity ↔ DTO 변환: @Mapping으로 명시적 매핑
+ * - 복잡한 로직 (enum 배열, 조건부 변환): default method 사용
+ * - 헬퍼 메소드: private default method 사용
+ */
+@Mapper(
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        uses = {UserRepository.class}
+)
+public interface ProductMapper {
 
-    public ProductCreateResponse toProductCreateResponse(final Product product) {
-        return new ProductCreateResponse(
-                product.getId(),
-                product.getName(),
-                product.getText(),
-                product.getImageUrl(),
-                product.getType().getDescription(),
-                product.getCategory().getDescription(),
-                product.getPrice(),
-                product.getAdTierId(),
-                product.getCreatedAt()
-        );
-    }
+    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
+    @Mapping(target = "productId", source = "id")
+    @Mapping(target = "images", source = "imageUrl")
+    ProductCreateResponse toProductCreateResponse(Product product);
 
-    public ProductDetailResponse toProductDetailResponse(final Product product, final User seller) {
-        final ProductDetailResponse.SellerInfo sellerInfo = new ProductDetailResponse.SellerInfo(
+    @Mapping(target = "productId", source = "product.id")
+    @Mapping(target = "name", source = "product.name")
+    @Mapping(target = "text", source = "product.text")
+    @Mapping(target = "images", source = "product.imageUrl")
+    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
+    @Mapping(target = "price", source = "product.price")
+    @Mapping(target = "boolSold", source = "product.boolSold")
+    @Mapping(target = "adTierId", source = "product.adTierId")
+    @Mapping(target = "seller", expression = "java(mapSellerInfo(seller))")
+    @Mapping(target = "createdAt", source = "product.createdAt")
+    @Mapping(target = "updatedAt", source = "product.updatedAt")
+    ProductDetailResponse toProductDetailResponse(Product product, User seller);
+
+
+    default ProductDetailResponse.SellerInfo mapSellerInfo(User seller) {
+        return new ProductDetailResponse.SellerInfo(
                 seller.getId().intValue(),
                 seller.getNickname(),
                 seller.getImageUrl()
         );
-
-        return new ProductDetailResponse(
-                product.getId(),
-                product.getName(),
-                product.getText(),
-                product.getImageUrl(),
-                product.getType().getDescription(),
-                product.getCategory().getDescription(),
-                product.getPrice(),
-                product.isBoolSold(),
-                product.getAdTierId(),
-                sellerInfo,
-                product.getCreatedAt(),
-                product.getUpdatedAt()
-        );
     }
 
-    public ProductListResponse toProductListResponse(final Page<Product> productPage) {
-        final List<ProductListResponse.ProductSummary> productSummaries = productPage.getContent()
-                .stream()
+    @Mapping(target = "products", expression = "java(mapProductSummaries(productPage.getContent()))")
+    @Mapping(target = "pagination", expression = "java(mapProductPaginationInfo(productPage))")
+    ProductListResponse toProductListResponse(Page<Product> productPage);
+
+    // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
+    default List<ProductListResponse.ProductSummary> mapProductSummaries(List<Product> products) {
+        return products.stream()
                 .map(this::toProductSummary)
                 .collect(Collectors.toList());
+    }
 
-        final ProductListResponse.PaginationInfo pagination = new ProductListResponse.PaginationInfo(
+    // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
+    default ProductListResponse.PaginationInfo mapProductPaginationInfo(Page<Product> productPage) {
+        return new ProductListResponse.PaginationInfo(
                 productPage.getNumber() + 1, // Page는 0-based, 응답은 1-based
                 productPage.getSize(),
                 productPage.getTotalElements(),
@@ -71,11 +84,9 @@ public class ProductMapper {
                 productPage.hasNext(),
                 productPage.hasPrevious()
         );
-
-        return new ProductListResponse(productSummaries, pagination);
     }
 
-    public CategoryListResponse toCategoryListResponse() {
+    default CategoryListResponse toCategoryListResponse() {
         final List<CategoryListResponse.CategoryInfo> categories = Arrays.stream(ProductCategory.values())
                 .map(category -> new CategoryListResponse.CategoryInfo(
                         category.name(),
@@ -86,44 +97,56 @@ public class ProductMapper {
         return new CategoryListResponse(categories);
     }
 
-    public DepositListResponse toDepositListResponse(final Page<Deposit> depositPage, final int totalAmount) {
-        final List<DepositListResponse.DepositInfo> depositInfos = depositPage.getContent()
-                .stream()
-                .map(deposit -> new DepositListResponse.DepositInfo(
-                        deposit.getId(),
-                        deposit.getUserId(),
-                        "예치자" + deposit.getUserId(), // 실제로는 User 조회 필요
-                        deposit.getAmount(),
-                        deposit.getCreatedAt()
-                ))
-                .collect(Collectors.toList());
 
-        final ProductListResponse.PaginationInfo pagination = new ProductListResponse.PaginationInfo(
+    @Mapping(target = "productId", source = "id")
+    @Mapping(target = "name", source = "name")
+    @Mapping(target = "thumbnailImage", expression = "java(getThumbnailImage(product.getImageUrl()))")
+    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
+    @Mapping(target = "price", source = "price")
+    @Mapping(target = "boolSold", source = "boolSold")
+    @Mapping(target = "adTierId", source = "adTierId")
+    @Mapping(target = "createdAt", source = "createdAt")
+    ProductListResponse.ProductSummary toProductSummary(Product product);
+
+    @Mapping(target = "deposits", expression = "java(mapDepositInfos(depositPage.getContent(), userRepository))")
+    @Mapping(target = "totalAmount", source = "totalAmount")
+    @Mapping(target = "pagination", expression = "java(mapPaginationInfo(depositPage))")
+    DepositListResponse toDepositListResponse(Page<Deposit> depositPage, int totalAmount, UserRepository userRepository);
+
+    // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
+    default String getThumbnailImage(String imageUrl) {
+        final List<String> imageList = ImageUtils.stringToImageList(imageUrl);
+        return imageList.isEmpty() ? null : imageList.get(0);
+    }
+
+    // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
+    default List<DepositListResponse.DepositInfo> mapDepositInfos(List<Deposit> deposits, UserRepository userRepository) {
+        return deposits.stream()
+                .map(deposit -> {
+                    final User user = userRepository.findById((long) deposit.getUserId()).orElse(null);
+                    final String nickname = user != null ? user.getNickname() : "알 수 없음";
+
+                    return new DepositListResponse.DepositInfo(
+                            deposit.getId(),
+                            deposit.getUserId(),
+                            nickname,
+                            deposit.getPrice(),
+                            deposit.getCreatedAt()
+                    );
+                })
+                .collect(Collectors.toList());
+    }
+
+    // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
+    default ProductListResponse.PaginationInfo mapPaginationInfo(Page<Deposit> depositPage) {
+        return new ProductListResponse.PaginationInfo(
                 depositPage.getNumber() + 1, // Page는 0-based, 응답은 1-based
                 depositPage.getSize(),
                 depositPage.getTotalElements(),
                 depositPage.getTotalPages(),
                 depositPage.hasNext(),
                 depositPage.hasPrevious()
-        );
-
-        return new DepositListResponse(depositInfos, totalAmount, pagination);
-    }
-
-    private ProductListResponse.ProductSummary toProductSummary(final Product product) {
-        final String thumbnailImage = product.getImageUrl() != null && !product.getImageUrl().isEmpty() 
-                ? product.getImageUrl().get(0) : null;
-
-        return new ProductListResponse.ProductSummary(
-                product.getId(),
-                product.getName(),
-                thumbnailImage,
-                product.getType().getDescription(),
-                product.getCategory().getDescription(),
-                product.getPrice(),
-                product.isBoolSold(),
-                product.getAdTierId(),
-                product.getCreatedAt()
         );
     }
 }

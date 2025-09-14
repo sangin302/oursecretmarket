@@ -47,15 +47,22 @@ public class ProductValidator {
      * 이미지 URL들이 유효한 S3 또는 CloudFront URL인지 검증합니다.
      * Frontend에서 이미 업로드된 이미지 URL의 유효성을 검사합니다.
      *
-     * @param imageUrls 검증할 이미지 URL 목록
+     * @param imageUrls 쉼표로 구분된 이미지 URL 문자열
      */
-    public void validateImageUrls(final java.util.List<String> imageUrls) {
-        if (imageUrls == null || imageUrls.isEmpty()) {
+    public void validateImageUrls(final String imageUrls) {
+        if (imageUrls == null || imageUrls.trim().isEmpty()) {
             return;
         }
 
-        for (String url : imageUrls) {
-            if (!isValidImageUrl(url)) {
+        String[] urls = imageUrls.split(",");
+
+        if (urls.length > 3) {
+            throw new BusinessException(ErrorCode.PRODUCT_IMAGES_TOO_MANY);
+        }
+
+        for (String url : urls) {
+            String trimmedUrl = url.trim();
+            if (!trimmedUrl.isEmpty() && !isValidImageUrl(trimmedUrl)) {
                 throw new BusinessException(ErrorCode.PRODUCT_IMAGE_URL_INVALID);
             }
         }
