@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class CustomUserDetailsService implements UserDetailsService {
 
-    private static final String LOG_PREFIX = "[인증디버그] ";
+    private static final String LOG_PREFIX = "[CustomUserDetailsService] ";
     private final UserRepository userRepository;
 
     @Override
