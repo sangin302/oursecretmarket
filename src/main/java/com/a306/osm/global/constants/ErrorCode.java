@@ -100,6 +100,29 @@ public enum ErrorCode {
     PRICE_MIN_INVALID("PRICE_MIN_INVALID", "최소 가격은 0원 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     PRICE_MAX_INVALID("PRICE_MAX_INVALID", "최대 가격은 0원 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
 
+    // 예치금 관련
+    DEPOSIT_NOT_FOUND("DEPOSIT_NOT_FOUND", "요청한 예치금을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
+    DEPOSIT_ALREADY_EXISTS("DEPOSIT_ALREADY_EXISTS", "이미 해당 상품에 예치금을 등록하셨습니다.", HttpStatus.BAD_REQUEST.value()),
+    DEPOSIT_ACCESS_DENIED("DEPOSIT_ACCESS_DENIED", "해당 예치금에 대한 권한이 없습니다.", HttpStatus.FORBIDDEN.value()),
+    DEPOSIT_ALREADY_PROCESSED("DEPOSIT_ALREADY_PROCESSED", "이미 처리된 예치금입니다.", HttpStatus.CONFLICT.value()),
+    DEPOSIT_PRICE_REQUIRED("DEPOSIT_PRICE_REQUIRED", "예치금은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
+    DEPOSIT_PRICE_TOO_LOW("DEPOSIT_PRICE_TOO_LOW", "예치금은 100원 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    DEPOSIT_PRICE_INVALID_UNIT("DEPOSIT_PRICE_INVALID_UNIT", "예치금은 10원 단위여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    PRODUCT_ALREADY_SOLD("PRODUCT_ALREADY_SOLD", "이미 판매된 상품입니다.", HttpStatus.BAD_REQUEST.value()),
+    PRODUCT_NOT_ACTIVE("PRODUCT_NOT_ACTIVE", "비활성 상품입니다.", HttpStatus.GONE.value()),
+    INSUFFICIENT_SSAL("INSUFFICIENT_SSAL", "쌀이 부족합니다.", HttpStatus.BAD_REQUEST.value()),
+    USER_BLOCKED("USER_BLOCKED", "정지된 사용자입니다.", HttpStatus.FORBIDDEN.value()),
+    FINAL_PRICE_TOO_LOW("FINAL_PRICE_TOO_LOW", "최종 가격은 100원 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    FINAL_PRICE_INVALID_UNIT("FINAL_PRICE_INVALID_UNIT", "최종 가격은 10원 단위여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+
+    // 거래 내역 관련
+    TRADE_HISTORY_NOT_FOUND("TRADE_HISTORY_NOT_FOUND", "요청한 거래 내역을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
+    TRADE_HISTORY_ACCESS_DENIED("TRADE_HISTORY_ACCESS_DENIED", "해당 거래 내역에 대한 권한이 없습니다.", HttpStatus.FORBIDDEN.value()),
+    INVALID_DATE_RANGE("INVALID_DATE_RANGE", "시작 일시는 종료 일시보다 이전이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_DATE_FORMAT("INVALID_DATE_FORMAT", "올바르지 않은 날짜 형식입니다. (yyyy-MM-dd)", HttpStatus.BAD_REQUEST.value()),
+    INVALID_PERIOD_FORMAT("INVALID_PERIOD_FORMAT", "올바르지 않은 조회 기간입니다. (day, week, month, year)", HttpStatus.BAD_REQUEST.value()),
+    INVALID_TRADE_PRICE("INVALID_TRADE_PRICE", "거래 금액은 0이 될 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
+
     // 외부 서비스 통신 관련
     EXTERNAL_SERVICE_ERROR("EXTERNAL_SERVICE_ERROR", "외부 서비스 연동 중 오류가 발생했습니다.",
             HttpStatus.INTERNAL_SERVER_ERROR.value());
