@@ -7,18 +7,19 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
-import java.util.List;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "products")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+/**
+ * image_url은 배열 형태로 받지 말고, String 형태로 받아야 하나? String으로 받기로 했다.
+ * jpa의 create drop으로 설정했으니, entity class에서 table enum 속성값 설정을 하면 되는건가?
+ */
 public class Product extends BaseEntity {
 
     @Column(name = "name", length = 100, nullable = false)
@@ -27,9 +28,8 @@ public class Product extends BaseEntity {
     @Column(name = "text", length = 255, nullable = false)
     private String text;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "image_url")
-    private List<String> imageUrl;
+    @Column(name = "image_url", length = 750, nullable = false)
+    private String imageUrl;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
@@ -51,14 +51,14 @@ public class Product extends BaseEntity {
     @Column(name = "bool_active", nullable = false)
     private boolean boolActive;
 
-    @Column(name = "ad_tier_id", columnDefinition = "TINYINT")
+    @Column(name = "ad_tier_id", columnDefinition = "MEDIUMINT")
     private Integer adTierId;
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
     @Builder
-    public Product(final String name, final String text, final List<String> imageUrl, final ProductType type,
+    public Product(final String name, final String text, final String imageUrl, final ProductType type,
                    final ProductCategory category, final int price, final int userId, final Integer adTierId) {
         this.name = name;
         this.text = text;
@@ -72,7 +72,7 @@ public class Product extends BaseEntity {
         this.boolActive = true;
     }
 
-    public void updateProduct(final String name, final String text, final List<String> imageUrl,
+    public void updateProduct(final String name, final String text, final String imageUrl,
                               final ProductCategory category, final int price, final Integer adTierId) {
         this.name = name;
         this.text = text;
