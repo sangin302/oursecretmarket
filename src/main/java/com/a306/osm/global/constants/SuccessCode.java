@@ -31,7 +31,12 @@ public enum SuccessCode {
     PRODUCT_UPDATE_SUCCESS("PRODUCT_UPDATE_SUCCESS", "상품이 성공적으로 수정되었습니다.", HttpStatus.OK.value()),
     PRODUCT_DELETE_SUCCESS("PRODUCT_DELETE_SUCCESS", "상품이 성공적으로 삭제되었습니다.", HttpStatus.OK.value()),
     CATEGORY_LIST_SUCCESS("CATEGORY_LIST_SUCCESS", "카테고리 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
-    DEPOSIT_LIST_SUCCESS("DEPOSIT_LIST_SUCCESS", "예치금 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value());
+    DEPOSIT_LIST_SUCCESS("DEPOSIT_LIST_SUCCESS", "예치금 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+
+    // 예치금
+    DEPOSIT_CREATE_SUCCESS("DEPOSIT_CREATE_SUCCESS", "예치금이 등록되었습니다.", HttpStatus.CREATED.value()),
+    DEPOSIT_CANCEL_SUCCESS("DEPOSIT_CANCEL_SUCCESS", "예치금이 취소되었습니다.", HttpStatus.OK.value()),
+    DEPOSIT_COMPLETE_SUCCESS("DEPOSIT_COMPLETE_SUCCESS", "거래가 성공적으로 체결되었습니다.", HttpStatus.OK.value());
 
     private final String code;
     private final String message;
@@ -40,7 +45,7 @@ public enum SuccessCode {
     /**
      * 주어진 이름으로 SuccessCode 조회하며, 존재하지 않으면 Optional.empty()를 반환한다.
      */
-    public static Optional<?> safeValueOf(final String name) {
+    public static Optional<SuccessCode> safeValueOf(final String name) {
         try {
             return Optional.of(SuccessCode.valueOf(name));
         } catch (Exception e) {
