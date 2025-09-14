@@ -8,7 +8,7 @@ import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.dto.response.CategoryListResponse;
-import com.a306.osm.domain.product.dto.response.DepositListResponse;
+import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 
 public interface ProductService {
 

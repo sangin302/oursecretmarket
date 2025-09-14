@@ -5,16 +5,16 @@ import com.a306.osm.domain.product.dto.request.ProductListRequest;
 import com.a306.osm.domain.product.dto.request.ProductSearchRequest;
 import com.a306.osm.domain.product.dto.request.ProductUpdateRequest;
 import com.a306.osm.domain.product.dto.response.CategoryListResponse;
-import com.a306.osm.domain.product.dto.response.DepositListResponse;
+import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
-import com.a306.osm.domain.product.entity.Deposit;
+import com.a306.osm.domain.deposit.entity.Deposit;
+import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.mapper.ProductMapper;
-import com.a306.osm.domain.product.repository.DepositRepository;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.service.ProductService;
 import com.a306.osm.domain.product.validator.ProductValidator;
@@ -204,9 +204,9 @@ public class ProductServiceImpl implements ProductService {
         
         final PageRequest pageRequest = PageRequest.of(page - 1, size); // 1-based를 0-based로 변환
         final Page<Deposit> depositPage = depositRepository.findActiveDepositsByProductId(productId.intValue(), pageRequest);
-        final int totalAmount = depositRepository.getTotalAmountByProductId(productId.intValue());
-        
-        return productMapper.toDepositListResponse(depositPage, totalAmount);
+        final int totalAmount = depositRepository.getTotalPriceByProductId(productId.intValue());
+
+        return productMapper.toDepositListResponse(depositPage, totalAmount, userRepository);
     }
 
     private Product getProductById(final Long productId) {
@@ -221,9 +221,9 @@ public class ProductServiceImpl implements ProductService {
 
     private void deductSsalForAdTier(final User user, final int adTierId) {
         final int requiredSsal = switch (adTierId) {
-            case 1 -> 100; // Premium
-            case 2 -> 50;  // Basic
-            case 3 -> 20;  // Light
+            case 1 -> 100000; // Premium
+            case 2 -> 70000;  // Basic
+            case 3 -> 50000;  // Light
             default -> 0;
         };
         
