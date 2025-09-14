@@ -16,13 +16,13 @@ import com.a306.osm.domain.product.dto.request.ProductCreateRequest;
 import com.a306.osm.domain.product.dto.request.ProductUpdateRequest;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
-import com.a306.osm.domain.product.dto.response.DepositListResponse;
+import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.mapper.ProductMapper;
-import com.a306.osm.domain.product.repository.DepositRepository;
+import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.validator.ProductValidator;
 import com.a306.osm.domain.user.entity.Provider;
@@ -199,8 +199,8 @@ class ProductServiceImplTest {
         
         given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
         given(depositRepository.findActiveDepositsByProductId(eq(productId.intValue()), any())).willReturn(Page.empty());
-        given(depositRepository.getTotalAmountByProductId(productId.intValue())).willReturn(0);
-        given(productMapper.toDepositListResponse(any(), anyInt())).willReturn(createDepositListResponse());
+        given(depositRepository.getTotalPriceByProductId(productId.intValue())).willReturn(0);
+        given(productMapper.toDepositListResponse(any(Page.class), anyInt(), any(UserRepository.class))).willReturn(createDepositListResponse());
 
         // when
         DepositListResponse result = productService.getDeposits(productId, page, size, userId);
@@ -209,7 +209,7 @@ class ProductServiceImplTest {
         assertThat(result).isNotNull();
         verify(productRepository, times(1)).findByIdAndBoolActiveTrue(productId);
         verify(depositRepository, times(1)).findActiveDepositsByProductId(eq(productId.intValue()), any());
-        verify(depositRepository, times(1)).getTotalAmountByProductId(productId.intValue());
+        verify(depositRepository, times(1)).getTotalPriceByProductId(productId.intValue());
     }
 
     @Test
@@ -234,7 +234,7 @@ class ProductServiceImplTest {
         return new ProductCreateRequest(
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
-                Collections.singletonList("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
+                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
                 "아이템",
                 "기타",
                 50000,
@@ -246,7 +246,7 @@ class ProductServiceImplTest {
         return new ProductUpdateRequest(
                 "아이폰 13 Pro",
                 "매우 깨끗한 상태의 아이폰입니다",
-                Collections.singletonList("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.jpg"),
+                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.jpg",
                 "기타",
                 60000,
                 2
@@ -257,7 +257,7 @@ class ProductServiceImplTest {
         return Product.builder()
                 .name("아이폰 13")
                 .text("깨끗한 상태의 아이폰입니다")
-                .imageUrl(Collections.singletonList("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"))
+                .imageUrl("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg")
                 .type(ProductType.ITEM)
                 .category(ProductCategory.ETC)
                 .price(50000)
@@ -275,7 +275,7 @@ class ProductServiceImplTest {
                 .password("encodedPassword")
                 .grade(1)
                 .className("1")
-                .imageUrl(null)
+                .imageUrl("")
                 .ssal(1000)
                 .accumulatedSsal(1000)
                 .provider(Provider.LOCAL)
@@ -291,7 +291,7 @@ class ProductServiceImplTest {
                 1L,
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
-                Collections.singletonList("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
+                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
                 "아이템",
                 "기타",
                 50000,
@@ -311,7 +311,7 @@ class ProductServiceImplTest {
                 1L,
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
-                Collections.singletonList("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
+                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
                 "아이템",
                 "기타",
                 50000,
