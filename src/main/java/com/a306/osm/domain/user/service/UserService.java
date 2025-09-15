@@ -7,6 +7,8 @@ import com.a306.osm.domain.user.dto.request.UserSignupRequest;
 import com.a306.osm.domain.user.dto.response.ProfileImageUploadUrlResponse;
 import com.a306.osm.domain.user.dto.response.SchoolListResponse;
 import com.a306.osm.domain.user.dto.response.UserSignupResponse;
+import com.a306.osm.domain.user.dto.response.UserSummaryResponse;
+import org.springframework.security.core.Authentication;
 
 public interface UserService {
 
@@ -47,4 +49,12 @@ public interface UserService {
      * @return 생성된 사용자의 UUID가 담긴 응답 DTO
      */
     UserSignupResponse signup(UserSignupRequest request);
+
+    /**
+     * 로그인된 사용자의 정보 요약을 조회합니다.
+     *
+     * @param authentication 인증 정보
+     * @return 사용자의 닉네임과 누적 쌀이 담긴 응답 DTO
+     */
+    UserSummaryResponse getUserSummary(Authentication authentication);
 }
