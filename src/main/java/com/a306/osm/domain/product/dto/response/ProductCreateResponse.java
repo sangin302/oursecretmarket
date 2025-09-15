@@ -1,0 +1,34 @@
+package com.a306.osm.domain.product.dto.response;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
+public record ProductCreateResponse(
+
+        @Schema(description = "상품 ID", example = "1")
+        Long productId,
+
+        @Schema(description = "상품명", example = "아이폰 13")
+        String name,
+
+        @Schema(description = "상품 설명", example = "깨끗한 상태의 아이폰입니다")
+        String text,
+
+        @Schema(description = "상품 이미지 URL (쉼표로 구분)", example = "https://cdn.example.com/products/image1.jpg,https://cdn.example.com/products/image2.jpg")
+        String images,
+
+        @Schema(description = "상품 타입", example = "아이템")
+        String type,
+
+        @Schema(description = "상품 카테고리", example = "기타")
+        String category,
+
+        @Schema(description = "상품 가격", example = "50000")
+        int price,
+
+        @Schema(description = "광고 티어 ID", example = "1")
+        Integer adTierId,
+
+        @Schema(description = "등록 일시", example = "2025-01-01T00:00:00Z")
+        LocalDateTime createdAt
+) {
+}

@@ -1,5 +1,6 @@
 package com.a306.osm.domain.user.service;
 
+import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.user.dto.request.EmailValidationRequest;
 import com.a306.osm.domain.user.dto.request.NicknameValidationRequest;
 import com.a306.osm.domain.user.dto.request.ProfileImageUploadUrlRequest;
@@ -7,6 +8,8 @@ import com.a306.osm.domain.user.dto.request.UserSignupRequest;
 import com.a306.osm.domain.user.dto.response.ProfileImageUploadUrlResponse;
 import com.a306.osm.domain.user.dto.response.SchoolListResponse;
 import com.a306.osm.domain.user.dto.response.UserSignupResponse;
+import com.a306.osm.domain.user.dto.response.UserSummaryResponse;
+
 
 public interface UserService {
 
@@ -47,4 +50,12 @@ public interface UserService {
      * @return 생성된 사용자의 UUID가 담긴 응답 DTO
      */
     UserSignupResponse signup(UserSignupRequest request);
+
+    /**
+     * 로그인된 사용자의 정보 요약을 조회합니다.
+     *
+     * @param userDetails 인증 정보
+     * @return 사용자의 닉네임과 누적 쌀이 담긴 응답 DTO
+     */
+    UserSummaryResponse getUserSummary(CustomUserDetails userDetails);
 }

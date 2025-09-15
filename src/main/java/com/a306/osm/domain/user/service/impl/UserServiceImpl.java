@@ -1,5 +1,6 @@
 package com.a306.osm.domain.user.service.impl;
 
+import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.school.mapper.SchoolMapper;
 import com.a306.osm.domain.school.repository.SchoolRepository;
@@ -10,14 +11,17 @@ import com.a306.osm.domain.user.dto.request.UserSignupRequest;
 import com.a306.osm.domain.user.dto.response.ProfileImageUploadUrlResponse;
 import com.a306.osm.domain.user.dto.response.SchoolListResponse;
 import com.a306.osm.domain.user.dto.response.UserSignupResponse;
+import com.a306.osm.domain.user.dto.response.UserSummaryResponse;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.mapper.UserMapper;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.domain.user.service.UserService;
 import com.a306.osm.domain.user.validator.UserValidator;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -106,5 +110,13 @@ public class UserServiceImpl implements UserService {
         );
         log.info(LOG_PREFIX + "프로필 이미지 업로드 URL 생성 완료");
         return response;
+    }
+
+    @Override
+    public UserSummaryResponse getUserSummary(CustomUserDetails userDetails) {
+        log.info(LOG_PREFIX + "사용자 정보 요약 조회 시도: {}", userDetails.getUsername());
+        User user = userDetails.getUser();
+        log.debug(LOG_PREFIX + "사용자 정보 조회 완료: {}", user.getNickname());
+        return userMapper.toUserSummaryResponse(user);
     }
 }

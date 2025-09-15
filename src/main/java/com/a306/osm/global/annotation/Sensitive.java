@@ -9,6 +9,6 @@ import java.lang.annotation.Target;
  * 해당 필드가 민감 정보일 경우, 로그 출력 시 마스킹 처리되도록 지정합니다.
  */
 @Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.FIELD)
+@Target({ElementType.FIELD, ElementType.PARAMETER})
 public @interface Sensitive {
 }

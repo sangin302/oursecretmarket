@@ -1,7 +1,6 @@
 package com.a306.osm.domain.auth.controller;
 
 import com.a306.osm.domain.auth.dto.request.SignInRequest;
-import com.a306.osm.domain.auth.dto.request.TokenRefreshRequest;
 import com.a306.osm.domain.auth.dto.response.SignInResponse;
 import com.a306.osm.domain.auth.dto.response.TokenRefreshResponse;
 import com.a306.osm.global.config.swagger.annotation.ApiInternalServerError;
@@ -9,6 +8,9 @@ import com.a306.osm.global.config.swagger.annotation.ApiUnauthorizedError;
 import com.a306.osm.global.dto.response.BaseResponse;
 import com.a306.osm.global.dto.response.ErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,23 +26,24 @@ public interface AuthApi {
 
     @Operation(
             summary = "사용자 로그인",
-            description = "이메일과 비밀번호를 사용하여 로그인하고, 성공 시 Access/Refresh 토큰을 발급합니다.",
+            description = "이메일과 비밀번호를 사용하여 로그인하고, 성공 시 AccessToken을 발급하고 RefreshToken을 HttpOnly 쿠키로 설정합니다.",
             responses = {
-                    @ApiResponse(responseCode = "200", description = "로그인 성공", content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = SignInResponse.class),
-                            examples = @ExampleObject(name = "SignInSuccess", summary = "로그인 성공 예시", value = """
-                                    {
-                                      "code": "SIGN_IN_SUCCESS",
-                                      "message": "로그인에 성공했습니다.",
-                                      "status": 200,
-                                      "data": {
-                                        "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-                                        "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                                      },
-                                      "timestamp": "2025-09-07T13:12:00Z"
-                                    }
-                                    """
-                            ))),
+                    @ApiResponse(responseCode = "200", description = "로그인 성공",
+                            headers = @Header(name = "Set-Cookie", description = "리프레시 토큰을 담은 HttpOnly 쿠키", schema = @Schema(type = "string")),
+                            content = @Content(mediaType = "application/json",
+                                    schema = @Schema(implementation = SignInResponse.class),
+                                    examples = @ExampleObject(name = "SignInSuccess", summary = "로그인 성공 예시", value = """
+                                            {
+                                              "code": "SIGN_IN_SUCCESS",
+                                              "message": "로그인에 성공했습니다.",
+                                              "status": 200,
+                                              "data": {
+                                                "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                                              },
+                                              "timestamp": "2025-09-07T13:12:00Z"
+                                            }
+                                            """
+                                    ))),
                     @ApiResponse(responseCode = "400", description = "입력값 유효성 검증 실패", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(name = "SignInValidationFail", summary = "로그인 유효성 검증 실패 예시", value = """
@@ -81,23 +84,28 @@ public interface AuthApi {
 
     @Operation(
             summary = "토큰 재발급",
-            description = "유효한 Refresh Token을 사용하여 새로운 Access Token과 Refresh Token을 발급받습니다.",
+            description = "만료된 Access Token과 유효한 Refresh Token(쿠키)을 사용하여 새로운 Access Token을 발급받고, Refresh Token을 갱신하여 쿠키로 전달합니다.",
+            parameters = {
+                    @Parameter(in = ParameterIn.HEADER, name = "Authorization", description = "만료된 Access Token (Bearer 포함)", required = true, schema = @Schema(type = "string")),
+                    @Parameter(in = ParameterIn.COOKIE, name = "refreshToken", description = "리프레시 토큰", required = true, schema = @Schema(type = "string"))
+            },
             responses = {
-                    @ApiResponse(responseCode = "200", description = "토큰 재발급 성공", content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = TokenRefreshResponse.class),
-                            examples = @ExampleObject(name = "TokenRefreshSuccess", summary = "토큰 재발급 성공 예시", value = """
-                                    {
-                                      "code": "TOKEN_REFRESHED",
-                                      "message": "토큰이 갱신되었습니다.",
-                                      "status": 200,
-                                      "data": {
-                                        "accessToken": "eyNewAccessToken...",
-                                        "refreshToken": "eyNewRefreshToken..."
-                                      },
-                                      "timestamp": "2025-09-07T13:12:00Z"
-                                    }
-                                    """
-                            ))),
+                    @ApiResponse(responseCode = "200", description = "토큰 재발급 성공",
+                            headers = @Header(name = "Set-Cookie", description = "새로운 리프레시 토큰을 담은 HttpOnly 쿠키", schema = @Schema(type = "string")),
+                            content = @Content(mediaType = "application/json",
+                                    schema = @Schema(implementation = TokenRefreshResponse.class),
+                                    examples = @ExampleObject(name = "TokenRefreshSuccess", summary = "토큰 재발급 성공 예시", value = """
+                                            {
+                                              "code": "TOKEN_REFRESHED",
+                                              "message": "토큰이 갱신되었습니다.",
+                                              "status": 200,
+                                              "data": {
+                                                "accessToken": "eyNewAccessToken..."
+                                              },
+                                              "timestamp": "2025-09-07T13:12:00Z"
+                                            }
+                                            """
+                                    ))),
                     @ApiResponse(responseCode = "401", description = "유효하지 않거나 만료된 리프레시 토큰", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(name = "TokenRefreshFail", summary = "토큰 재발급 실패 예시", value = """
@@ -112,23 +120,25 @@ public interface AuthApi {
             }
     )
     @ApiInternalServerError
-    ResponseEntity<? extends BaseResponse> reissueToken(@Valid @RequestBody TokenRefreshRequest request);
+    ResponseEntity<? extends BaseResponse> reissueToken(String authHeader, String refreshToken);
 
     @Operation(
             summary = "로그아웃",
-            description = "서버에 저장된 Refresh Token을 무효화하여 현재 세션을 종료시킵니다. Authorization 헤더에 Access Token이 필요합니다.",
+            description = "서버에 저장된 Refresh Token을 무효화하고 클라이언트의 Refresh Token 쿠키를 만료시킵니다. Authorization 헤더에 Access Token이 필요합니다.",
             responses = {
-                    @ApiResponse(responseCode = "200", description = "로그아웃 성공", content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = BaseResponse.class),
-                            examples = @ExampleObject(name = "SignOutSuccess", summary = "로그아웃 성공 예시", value = """
-                                    {
-                                      "code": "SIGN_OUT_SUCCESS",
-                                      "message": "로그아웃이 완료되었습니다.",
-                                      "status": 200,
-                                      "timestamp": "2025-09-07T13:12:00Z"
-                                    }
-                                    """
-                            )))
+                    @ApiResponse(responseCode = "200", description = "로그아웃 성공",
+                            headers = @Header(name = "Set-Cookie", description = "만료된 리프레시 토큰 쿠키", schema = @Schema(type = "string")),
+                            content = @Content(mediaType = "application/json",
+                                    schema = @Schema(implementation = BaseResponse.class),
+                                    examples = @ExampleObject(name = "SignOutSuccess", summary = "로그아웃 성공 예시", value = """
+                                            {
+                                              "code": "SIGN_OUT_SUCCESS",
+                                              "message": "로그아웃이 완료되었습니다.",
+                                              "status": 200,
+                                              "timestamp": "2025-09-07T13:12:00Z"
+                                            }
+                                            """
+                                    )))
             }
     )
     @ApiUnauthorizedError

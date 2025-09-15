@@ -10,7 +10,6 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.never;
 import static org.mockito.BDDMockito.times;
 import static org.mockito.BDDMockito.verify;
-import static org.mockito.Mockito.doReturn;
 
 import com.a306.osm.domain.auth.dto.request.SignInRequest;
 import com.a306.osm.domain.auth.jwt.Jwt;
@@ -18,12 +17,11 @@ import com.a306.osm.domain.auth.jwt.JwtTokenProvider;
 import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.auth.repository.AuthRepository;
 import com.a306.osm.domain.auth.service.CustomUserDetailsService;
-import com.a306.osm.domain.user.entity.Provider;
+import com.a306.osm.domain.auth.validator.AuthValidator;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import java.util.Collections;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -56,6 +54,9 @@ class AuthServiceImplTest {
     @Mock
     private CustomUserDetailsService customUserDetailsService;
 
+    @Mock
+    private AuthValidator authValidator;
+
     @Nested
     @DisplayName("로그인")
     class SignIn {
@@ -66,7 +67,8 @@ class AuthServiceImplTest {
             // given
             SignInRequest request = new SignInRequest("test@test.com", "password");
             Authentication mockAuthentication = new UsernamePasswordAuthenticationToken(
-                    "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11", null, Collections.singleton(new SimpleGrantedAuthority("ROLE_USER")));
+                    "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11", null,
+                    Collections.singleton(new SimpleGrantedAuthority("ROLE_USER")));
             Jwt mockJwt = Jwt.builder().accessToken("acc").refreshToken("ref").build();
 
             given(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).willReturn(
@@ -108,135 +110,54 @@ class AuthServiceImplTest {
         @DisplayName("성공")
         void 토큰_재발급_성공() {
             // given
+            String accessToken = "expired-access-token";
             String refreshToken = "valid-refresh-token";
             String userUuid = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
-            // Create a mock User and CustomUserDetails
-            User mockUser = User.builder()
-                    .uuid(UUID.fromString(userUuid))
-                    .name("Test User")
-                    .email("test@example.com")
-                    .nickname("testuser")
-                    .password("encodedPassword")
-                    .grade(1)
-                    .className("1")
-                    .imageUrl(null)
-                    .ssal(0)
-                    .accumulatedSsal(0)
-                    .provider(Provider.LOCAL)
-                    .boolBlocked(false)
-                    .quizStreak(0)
-                    .boolActive(true)
-                    .schoolId(1)
-                    .build();
+
+            User mockUser = User.builder().uuid(UUID.fromString(userUuid)).build();
             CustomUserDetails mockUserDetails = new CustomUserDetails(mockUser);
-            Authentication mockAuthentication = new UsernamePasswordAuthenticationToken(mockUserDetails, null,
-                    Collections.emptyList());
+
             Jwt newMockJwt = Jwt.builder()
                     .accessToken("new-acc")
                     .refreshToken("new-ref")
                     .build();
 
-            given(jwtTokenProvider.validateToken(refreshToken)).willReturn(true);
-            given(jwtTokenProvider.getSubject(refreshToken)).willReturn(userUuid);
+            // 1. Validator가 검증에 성공하고 사용자 UUID를 반환하는 상황을 가정
+            given(authValidator.validateRefreshToken(accessToken, refreshToken)).willReturn(userUuid);
+            // 2. 사용자 정보 로딩 및 새 토큰 생성이 정상적으로 동작하는 상황을 가정
             given(customUserDetailsService.loadUserByUsername(userUuid)).willReturn(mockUserDetails);
-            given(authRepository.findRefreshTokenByUserUuid(userUuid)).willReturn(Optional.of(refreshToken));
-            doReturn(newMockJwt).when(jwtTokenProvider).generateJwt(any(Authentication.class));
+            given(jwtTokenProvider.generateJwt(any(Authentication.class))).willReturn(newMockJwt);
 
             // when
-            Jwt result = authService.reissueToken(refreshToken);
+            Jwt result = authService.reissueToken(accessToken, refreshToken);
 
             // then
             assertThat(result).isNotNull();
             assertThat(result.getAccessToken()).isEqualTo("new-acc");
+            // 새로운 리프레시 토큰이 저장소에 저장되었는지 확인
             verify(authRepository, times(1)).saveRefreshToken(eq(userUuid), eq("new-ref"));
         }
 
         @Test
-        @DisplayName("실패 - 유효하지 않은 토큰")
-        void 토큰_재발급_실패_유효하지_않은_토큰() {
+        @DisplayName("실패 - 토큰 검증 실패")
+        void 토큰_재발급_실패_토큰_검증_실패() {
             // given
-            String invalidToken = "invalid-token";
-            given(jwtTokenProvider.validateToken(invalidToken)).willReturn(false);
+            String accessToken = "invalid-access-token";
+            String refreshToken = "invalid-refresh-token";
+
+            // Validator가 검증에 실패하여 예외를 던지는 상황을 가정
+            given(authValidator.validateRefreshToken(accessToken, refreshToken))
+                    .willThrow(new BusinessException(REFRESH_TOKEN_INVALID));
 
             // when & then
-            assertThatThrownBy(() -> authService.reissueToken(invalidToken))
+            assertThatThrownBy(() -> authService.reissueToken(accessToken, refreshToken))
                     .isInstanceOf(BusinessException.class)
                     .hasFieldOrPropertyWithValue("errorCode", REFRESH_TOKEN_INVALID);
-        }
 
-        @Test
-        @DisplayName("실패 - 저장소에 없는 토큰")
-        void 토큰_재발급_실패_저장소에_없는_토큰() {
-            // given
-            String unseenToken = "unseen-token";
-            String userUuid = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
-            // Create a mock User and CustomUserDetails
-            User mockUser = User.builder()
-                    .uuid(UUID.fromString(userUuid))
-                    .name("Test User")
-                    .email("test@example.com")
-                    .nickname("testuser")
-                    .password("encodedPassword")
-                    .grade(1)
-                    .className("1")
-                    .imageUrl(null)
-                    .ssal(0)
-                    .accumulatedSsal(0)
-                    .provider(Provider.LOCAL)
-                    .boolBlocked(false)
-                    .quizStreak(0)
-                    .boolActive(true)
-                    .schoolId(1)
-                    .build();
-            CustomUserDetails mockUserDetails = new CustomUserDetails(mockUser);
-
-            given(jwtTokenProvider.validateToken(unseenToken)).willReturn(true);
-            given(jwtTokenProvider.getSubject(unseenToken)).willReturn(userUuid);
-            given(customUserDetailsService.loadUserByUsername(userUuid)).willReturn(mockUserDetails);
-            given(authRepository.findRefreshTokenByUserUuid(userUuid)).willReturn(Optional.empty());
-
-            // when & then
-            assertThatThrownBy(() -> authService.reissueToken(unseenToken))
-                    .isInstanceOf(BusinessException.class)
-                    .hasFieldOrPropertyWithValue("errorCode", REFRESH_TOKEN_INVALID);
-        }
-
-        @Test
-        @DisplayName("실패 - 저장된 토큰과 불일치")
-        void 토큰_재발급_실패_저장된_토큰과_불일치() {
-            // given
-            String requestToken = "request-token";
-            String storedToken = "stored-token";
-            String userUuid = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
-            // Create a mock User and CustomUserDetails
-            User mockUser = User.builder()
-                    .uuid(UUID.fromString(userUuid))
-                    .name("Test User")
-                    .email("test@example.com")
-                    .nickname("testuser")
-                    .password("encodedPassword")
-                    .grade(1)
-                    .className("1")
-                    .imageUrl(null)
-                    .ssal(0)
-                    .accumulatedSsal(0)
-                    .provider(Provider.LOCAL)
-                    .boolBlocked(false)
-                    .quizStreak(0)
-                    .boolActive(true)
-                    .schoolId(1)
-                    .build();
-            CustomUserDetails mockUserDetails = new CustomUserDetails(mockUser);
-
-            given(jwtTokenProvider.validateToken(requestToken)).willReturn(true);
-            given(jwtTokenProvider.getSubject(requestToken)).willReturn(userUuid);
-            given(customUserDetailsService.loadUserByUsername(userUuid)).willReturn(mockUserDetails);
-            given(authRepository.findRefreshTokenByUserUuid(userUuid)).willReturn(Optional.of(storedToken));
-
-            // when & then
-            assertThatThrownBy(() -> authService.reissueToken(requestToken))
-                    .isInstanceOf(BusinessException.class)
-                    .hasFieldOrPropertyWithValue("errorCode", REFRESH_TOKEN_INVALID);
+            // 검증 실패 시, 이후 로직(사용자 정보 로드, 토큰 생성 등)이 호출되지 않았는지 확인
+            verify(customUserDetailsService, never()).loadUserByUsername(anyString());
+            verify(jwtTokenProvider, never()).generateJwt(any(Authentication.class));
+            verify(authRepository, never()).saveRefreshToken(anyString(), anyString());
         }
     }
 

@@ -33,7 +33,9 @@ public class SecurityConfig {
             "https://fintech-osm.store",
             "https://api.fintech-osm.store",
             "http://localhost:3000",
-            "http://127.0.0.1:3000"
+            "http://127.0.0.1:3000",
+            "http://localhost:5173",
+            "http://127.0.0.1:5173"
     );
 
     private final JwtTokenProvider jwtTokenProvider;
