@@ -1,0 +1,57 @@
+package com.a306.osm.domain.trade.entity;
+
+import com.a306.osm.global.entity.BaseEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "trade_histories")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class TradeHistory extends BaseEntity {
+
+    @Column(name = "price", columnDefinition = "MEDIUMINT", nullable = false)
+    private int price;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "enum", nullable = false)
+    private TradeType tradeType;
+
+    @Column(name = "user_id", columnDefinition = "MEDIUMINT", nullable = false)
+    private int userId;
+
+    @Column(name = "product_id", columnDefinition = "MEDIUMINT")
+    private Integer productId;
+
+    @Column(name = "deposit_id", columnDefinition = "MEDIUMINT")
+    private Integer depositId;
+
+    @Builder
+    public TradeHistory(final int price, final TradeType tradeType, final int userId,
+                       final Integer productId, final Integer depositId) {
+        this.price = price;
+        this.tradeType = tradeType;
+        this.userId = userId;
+        this.productId = productId;
+        this.depositId = depositId;
+    }
+
+    public boolean isIncome() {
+        return price > 0;
+    }
+
+    public boolean isExpense() {
+        return price < 0;
+    }
+
+    public int getAbsoluteAmount() {
+        return Math.abs(price);
+    }
+}
