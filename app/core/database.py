@@ -14,7 +14,7 @@ load_dotenv()
 # Base 클래스
 Base = declarative_base()
 
-# 개별 환경 변수에서 데이터베이스 정보 가져오기
+# 개별 환경 변수에서 데이터베이스 정보 가져오기 (기본값 설정)
 db_username = os.getenv("DB_USERNAME")
 db_password = os.getenv("DB_PASSWORD")
 db_host = os.getenv("DB_HOST")

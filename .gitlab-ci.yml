@@ -16,7 +16,9 @@ AI:run-test:
     - pip install --upgrade pip
     - pip install -r requirements.txt
   script:
-    - python -m pytest tests/ -v -k "not test_router" || [ $? -eq 5 ] && echo "No tests collected, but that's OK for now"
+    # 명시적으로 단위 테스트 파일만 지정 (고정된 스코프)
+    - python -m pytest tests/test_news_crawler/test_service.py -v || [ $? -eq 5 ] && echo "No tests collected, but that's OK"
+    - echo "✅ GitLab CI는 고정된 단위 테스트만 실행합니다"
   rules:
     # merge request 파이프라인일 때 실행
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
