@@ -14,6 +14,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 
+import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.school.repository.SchoolRepository;
 import com.a306.osm.domain.user.dto.request.UserSignupRequest;
 import com.a306.osm.domain.user.dto.response.UserSignupResponse;
@@ -143,49 +144,30 @@ class UserServiceImplTest {
     @Test
     void 내_정보_요약_조회를_성공한다() {
         // given
-        String testEmail = "test@test.com";
         String nickname = "테스트유저";
         int accumulatedSsal = 1000;
 
-        Authentication authentication = mock(Authentication.class);
         User user = User.builder()
-                .email(testEmail)
-                .nickname(nickname)
-                .accumulatedSsal(accumulatedSsal)
-                .build();
+            .uuid(UUID.randomUUID())
+            .email("test@test.com")
+            .nickname(nickname)
+            .accumulatedSsal(accumulatedSsal)
+            .build();
+        CustomUserDetails userDetails = new CustomUserDetails(user);
         UserSummaryResponse expectedResponse = new UserSummaryResponse(nickname, accumulatedSsal);
 
-        given(authentication.getName()).willReturn(testEmail);
-        given(userRepository.findByEmail(testEmail)).willReturn(Optional.of(user));
         given(userMapper.toUserSummaryResponse(user)).willReturn(expectedResponse);
 
         // when
-        UserSummaryResponse actualResponse = userService.getUserSummary(authentication);
+        UserSummaryResponse actualResponse = userService.getUserSummary(userDetails);
 
         // then
         assertThat(actualResponse).isNotNull();
         assertThat(actualResponse.nickname()).isEqualTo(nickname);
         assertThat(actualResponse.accumulatedSsal()).isEqualTo(accumulatedSsal);
-        verify(userRepository, times(1)).findByEmail(testEmail);
         verify(userMapper, times(1)).toUserSummaryResponse(user);
-    }
-
-    @Test
-    void 존재하지_않는_사용자면_내_정보_요약_조회시_실패한다() {
-        // given
-        String testEmail = "notfound@test.com";
-        Authentication authentication = mock(Authentication.class);
-
-        given(authentication.getName()).willReturn(testEmail);
-        given(userRepository.findByEmail(testEmail)).willReturn(Optional.empty());
-
-        // when & then
-        assertThatThrownBy(() -> userService.getUserSummary(authentication))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", ErrorCode.USER_NOT_FOUND);
-
-        verify(userRepository, times(1)).findByEmail(testEmail);
-        verify(userMapper, times(0)).toUserSummaryResponse(any(User.class));
+        verify(userRepository, times(0)).findByEmail(anyString()); // DB 조회가 없는지 확인
+        verify(userRepository, times(0)).findByUuid(any(UUID.class)); // DB 조회가 없는지 확인
     }
 
     private UserSignupRequest createSignupRequest(String email, String nickname, String schoolName) {

@@ -1,5 +1,6 @@
 package com.a306.osm.domain.user.service.impl;
 
+import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.school.mapper.SchoolMapper;
 import com.a306.osm.domain.school.repository.SchoolRepository;
@@ -16,12 +17,11 @@ import com.a306.osm.domain.user.mapper.UserMapper;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.domain.user.service.UserService;
 import com.a306.osm.domain.user.validator.UserValidator;
-import com.a306.osm.global.constants.ErrorCode;
-import com.a306.osm.global.exception.BusinessException;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.Authentication;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -113,18 +113,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserSummaryResponse getUserSummary(Authentication authentication) {
-        String email = authentication.getName();
-        log.info(LOG_PREFIX + "사용자 정보 요약 조회 시도: {}", email);
-
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> {
-                    log.warn(LOG_PREFIX + "사용자를 찾을 수 없음: {}", email);
-                    return new BusinessException(ErrorCode.USER_NOT_FOUND);
-                });
-
+    public UserSummaryResponse getUserSummary(CustomUserDetails userDetails) {
+        log.info(LOG_PREFIX + "사용자 정보 요약 조회 시도: {}", userDetails.getUsername());
+        User user = userDetails.getUser();
         log.debug(LOG_PREFIX + "사용자 정보 조회 완료: {}", user.getNickname());
-
         return userMapper.toUserSummaryResponse(user);
     }
 }

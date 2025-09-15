@@ -1,5 +1,6 @@
 package com.a306.osm.domain.user.controller;
 
+import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.user.dto.request.EmailValidationRequest;
 import com.a306.osm.domain.user.dto.request.NicknameValidationRequest;
 import com.a306.osm.domain.user.dto.request.UserSignupRequest;
@@ -18,7 +19,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -243,25 +244,23 @@ public interface UserApi {
                     @ApiResponse(responseCode = "200", description = "회원 정보 요약 조회 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = SuccessResponse.class),
                             examples = @ExampleObject(name = "UserSummarySuccess", summary = "회원 정보 요약 조회 성공 예시", value = """
-                                                    {
-                                                      "code": "USERS_SUMMARY_SUCCESS",
-                                                      "message": "회원 정보 요약 조회가 완료되었습니다.",
-                                                      "status": 200,
-                                                      "data": {
-                                                        "nickname": "우갸갹",
-                                                        "accumulated_ssal": 10000
-                                                      },
-                                                      "timestamp": "2025-09-15T10:00:00Z"
-                                                    }
-                                                    '''
-                                            )))
+                                    {
+                                        "code": "USERS_SUMMARY_SUCCESS",
+                                        "message": "회원 정보 요약 조회가 완료되었습니다.",
+                                        "status": 200,
+                                        "data": {
+                                          "nickname": "우갸갹"
+                                          "accumulatedSsal": 10000,
+                                        },
+                                        "timestamp": "2025-09-15T10:00:00Z"
+                                    }
                                     """
                             )))
             }
     )
     @ApiUnauthorizedError
     @ApiInternalServerError
-    ResponseEntity<? extends BaseResponse> getUserSummary(Authentication authentication);
+    ResponseEntity<? extends BaseResponse> getUserSummary(@AuthenticationPrincipal CustomUserDetails userDetails);
 
     /***   // Todo: 추후 CDN 변경
      *     @Operation(summary = "프로필 이미지 업로드 URL 생성",

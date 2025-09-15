@@ -1,5 +1,6 @@
 package com.a306.osm.domain.user.service;
 
+import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.user.dto.request.EmailValidationRequest;
 import com.a306.osm.domain.user.dto.request.NicknameValidationRequest;
 import com.a306.osm.domain.user.dto.request.ProfileImageUploadUrlRequest;
@@ -8,7 +9,7 @@ import com.a306.osm.domain.user.dto.response.ProfileImageUploadUrlResponse;
 import com.a306.osm.domain.user.dto.response.SchoolListResponse;
 import com.a306.osm.domain.user.dto.response.UserSignupResponse;
 import com.a306.osm.domain.user.dto.response.UserSummaryResponse;
-import org.springframework.security.core.Authentication;
+
 
 public interface UserService {
 
@@ -53,8 +54,8 @@ public interface UserService {
     /**
      * 로그인된 사용자의 정보 요약을 조회합니다.
      *
-     * @param authentication 인증 정보
+     * @param userDetails 인증 정보
      * @return 사용자의 닉네임과 누적 쌀이 담긴 응답 DTO
      */
-    UserSummaryResponse getUserSummary(Authentication authentication);
+    UserSummaryResponse getUserSummary(CustomUserDetails userDetails);
 }
