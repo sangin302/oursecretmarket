@@ -1,5 +1,7 @@
 package com.a306.osm.domain.auth.jwt;
 
+import com.a306.osm.domain.auth.model.CustomUserDetails;
+import com.a306.osm.domain.auth.service.CustomUserDetailsService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
@@ -12,14 +14,13 @@ import java.security.Key;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -32,12 +33,15 @@ public class JwtTokenProvider {
     private final Key key;
     private final long accessTokenValidityInMilliseconds;
     private final long refreshTokenValidityInMilliseconds;
+    private final CustomUserDetailsService customUserDetailsService;
 
-    public JwtTokenProvider(final JwtProperties jwtProperties) {
+    public JwtTokenProvider(final JwtProperties jwtProperties,
+                            final CustomUserDetailsService customUserDetailsService) {
         byte[] keyBytes = Decoders.BASE64.decode(jwtProperties.secret());
         this.key = Keys.hmacShaKeyFor(keyBytes);
         this.accessTokenValidityInMilliseconds = jwtProperties.accessTokenValidityInSeconds() * 1000;
         this.refreshTokenValidityInMilliseconds = jwtProperties.refreshTokenValidityInSeconds() * 1000;
+        this.customUserDetailsService = customUserDetailsService;
     }
 
     public Jwt generateJwt(final Authentication authentication) {
@@ -61,6 +65,7 @@ public class JwtTokenProvider {
         return Jwts.builder()
                 .setSubject(authentication.getName())
                 .claim(AUTHORITIES_KEY, authorities)
+                .claim("jti", UUID.randomUUID().toString())
                 .signWith(key, SignatureAlgorithm.HS512)
                 .setExpiration(validity)
                 .compact();
@@ -73,6 +78,7 @@ public class JwtTokenProvider {
 
         return Jwts.builder()
                 .setSubject(authentication.getName()) // Access Token 재발급 시 사용자 식별을 위해 필요
+                .claim("jti", UUID.randomUUID().toString())
                 .signWith(key, SignatureAlgorithm.HS512)
                 .setExpiration(validity)
                 .compact();
@@ -92,7 +98,9 @@ public class JwtTokenProvider {
                 .map(SimpleGrantedAuthority::new)
                 .toList();
 
-        UserDetails principal = new User(claims.getSubject(), "", authorities);
+        // CustomUserDetails를 사용하여 인증 정보 생성
+        String username = claims.getSubject();
+        CustomUserDetails principal = (CustomUserDetails) customUserDetailsService.loadUserByUsername(username);
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);
     }
 
@@ -104,6 +112,15 @@ public class JwtTokenProvider {
                 .parseClaimsJws(token)
                 .getBody()
                 .getSubject();
+    }
+
+    // 만료된 토큰에서 사용자 ID(Subject) 추출
+    public String getSubjectFromExpiredToken(final String token) {
+        try {
+            return getSubject(token);
+        } catch (ExpiredJwtException e) {
+            return e.getClaims().getSubject();
+        }
     }
 
     // 토큰의 유효성 및 만료일자 확인

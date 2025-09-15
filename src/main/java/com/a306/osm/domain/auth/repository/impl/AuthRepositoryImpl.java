@@ -1,6 +1,7 @@
 package com.a306.osm.domain.auth.repository.impl;
 
 import com.a306.osm.domain.auth.repository.AuthRepository;
+import com.a306.osm.global.annotation.Sensitive;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
@@ -18,12 +19,12 @@ public class AuthRepositoryImpl implements AuthRepository {
     private long refreshTokenValidityInSeconds;
 
     @Override
-    public void saveRefreshToken(String userUuid, String refreshToken) {
+    public void saveRefreshToken(String userUuid, @Sensitive String refreshToken) {
         redisTemplate.opsForValue().set(
-            userUuid,
-            refreshToken,
-            refreshTokenValidityInSeconds,
-            TimeUnit.SECONDS
+                userUuid,
+                refreshToken,
+                refreshTokenValidityInSeconds,
+                TimeUnit.SECONDS
         );
     }
 

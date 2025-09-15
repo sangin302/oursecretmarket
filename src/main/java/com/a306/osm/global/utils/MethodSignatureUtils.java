@@ -1,6 +1,7 @@
 package com.a306.osm.global.utils;
 
 import com.a306.osm.global.annotation.ExcludeFromLogging;
+import com.a306.osm.global.annotation.Sensitive;
 import com.a306.osm.global.constants.Messages;
 import java.lang.annotation.Annotation;
 import java.util.Arrays;
@@ -60,10 +61,16 @@ public final class MethodSignatureUtils {
                 continue;
             }
 
-            boolean excluded = isExcluded(parameterAnnotations[i]);
-            String argString = excluded
-                    ? Messages.LOG_EXCLUDED_VALUE.message()
-                    : convertArgToString(arg);
+            Annotation[] annotations = parameterAnnotations[i];
+            String argString;
+
+            if (isExcluded(annotations)) {
+                argString = Messages.LOG_EXCLUDED_VALUE.message();
+            } else if (isSensitive(annotations)) {
+                argString = Messages.LOG_MASKED_VALUE.message();
+            } else {
+                argString = convertArgToString(arg);
+            }
 
             joiner.add(String.format(PARAMETER_FORMAT, parameterNames[i], argString));
         }
@@ -77,6 +84,13 @@ public final class MethodSignatureUtils {
         return Arrays.stream(annotations).anyMatch(a ->
                 a.annotationType() == ExcludeFromLogging.class || a.annotationType() == AuthenticationPrincipal.class
         );
+    }
+
+    /**
+     * 주어진 파라미터에 @Sensitive 어노테이션이 있는지 검사합니다.
+     */
+    private static boolean isSensitive(final Annotation[] annotations) {
+        return Arrays.stream(annotations).anyMatch(a -> a.annotationType() == Sensitive.class);
     }
 
     /**
