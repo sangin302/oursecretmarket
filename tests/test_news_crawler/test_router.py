@@ -13,9 +13,15 @@ from app.modules.news_crawler.models import Article
 from app.modules.news_crawler.schemas import CrawlResponse
 
 import os
-os.environ["SCHED_HOUR"] = "17"
-os.environ["SCHED_MINUTE"] = "20"
-os.environ["MYSQL_DSN"] = "mysql+pymysql://gonagi:a306osm!@host.docker.internal:3306/fintech-osm?charset=utf8mb4"
+# 테스트용 기본값 설정 (GitLab CI/CD Variables에서 실제 값 주입)
+os.environ.setdefault("SCHED_HOUR", "6")
+os.environ.setdefault("SCHED_MINUTE", "30")
+os.environ.setdefault("MYSQL_DSN", "sqlite:///test.db")
+os.environ.setdefault("DB_HOST", "localhost")
+os.environ.setdefault("DB_PORT", "3306")
+os.environ.setdefault("DB_NAME", "test_db")
+os.environ.setdefault("DB_USERNAME", "test")
+os.environ.setdefault("DB_PASSWORD", "test")
 
 @pytest.fixture
 def client():
