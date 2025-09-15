@@ -37,13 +37,13 @@ public interface ProductMapper {
     @Mapping(target = "type", expression = "java(product.getType().getDescription())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "productId", source = "id")
-    @Mapping(target = "images", source = "imageUrl")
+    @Mapping(target = "images", expression = "java(convertImageUrlToArray(product.getImageUrl()))")
     ProductCreateResponse toProductCreateResponse(Product product);
 
     @Mapping(target = "productId", source = "product.id")
     @Mapping(target = "name", source = "product.name")
     @Mapping(target = "text", source = "product.text")
-    @Mapping(target = "images", source = "product.imageUrl")
+    @Mapping(target = "images", expression = "java(convertImageUrlToArray(product.getImageUrl()))")
     @Mapping(target = "type", expression = "java(product.getType().getDescription())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "price", source = "product.price")
@@ -148,5 +148,14 @@ public interface ProductMapper {
                 depositPage.hasNext(),
                 depositPage.hasPrevious()
         );
+    }
+
+    // 쉼표로 구분된 이미지 URL 문자열을 배열로 변환하는 헬퍼 메서드
+    default String[] convertImageUrlToArray(String imageUrl) {
+        if (imageUrl == null || imageUrl.trim().isEmpty()) {
+            return new String[0];
+        }
+        final List<String> imageList = ImageUtils.stringToImageList(imageUrl);
+        return imageList.toArray(new String[0]);
     }
 }

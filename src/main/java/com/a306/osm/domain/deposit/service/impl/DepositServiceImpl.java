@@ -11,6 +11,7 @@ import com.a306.osm.domain.deposit.service.DepositService;
 import com.a306.osm.domain.deposit.validator.DepositValidator;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.repository.ProductRepository;
+import com.a306.osm.domain.trade.service.TradeHistoryService;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
@@ -31,8 +32,7 @@ public class DepositServiceImpl implements DepositService {
     private final UserRepository userRepository;
     private final DepositValidator depositValidator;
     private final DepositMapper depositMapper;
-    // Todo: 거래 내역 서비스 추가 필요
-    //    private final TradeHistoryService tradeHistoryService;
+    private final TradeHistoryService tradeHistoryService;
 
     @Override
     @Transactional
@@ -121,14 +121,14 @@ public class DepositServiceImpl implements DepositService {
         product.markAsSold();
         productRepository.save(product);
 
-        // Todo: 9. 거래 내역 생성
-//        tradeHistoryService.createItemTradeHistories(
-//                deposit.getProductId(),
-//                deposit.getUserId(),
-//                userId,
-//                request.finalPrice(),
-//                deposit.getId().intValue()
-//        );
+        // 9. 거래 내역 생성
+        tradeHistoryService.createItemTradeHistories(
+                deposit.getProductId(),
+                deposit.getUserId(),
+                userId,
+                request.finalPrice(),
+                deposit.getId().intValue()
+        );
 
         log.info("거래 체결 완료 - 예치금: {}", request.depositId());
         return depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, request.finalPrice());
