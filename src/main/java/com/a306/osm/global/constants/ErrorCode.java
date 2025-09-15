@@ -57,6 +57,15 @@ public enum ErrorCode {
     // 비즈니스 로직 관련
     DUPLICATE_RESOURCE("DUPLICATE_RESOURCE", "이미 존재하는 리소스입니다.", HttpStatus.CONFLICT.value()),
 
+    // 퀴즈 관련
+    QUIZ_NOT_STARTED("QUIZ_NOT_STARTED", "퀴즈를 먼저 시작해주세요.", HttpStatus.BAD_REQUEST.value()),
+    USER_INPUT_INVALID_LENGTH("USER_INPUT_INVALID_LENGTH", "답변은 최소 1자에서 최대 50자 이내여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    USER_INPUT_BLANK("USER_INPUT_BLANK", "답변은 공백만 입력할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
+    QUIZ_NOT_FOUND("QUIZ_NOT_FOUND", "퀴즈가 존재하지 않습니다.", HttpStatus.NOT_FOUND.value()),
+    QUIZ_ALREADY_TAKEN("QUIZ_ALREADY_TAKEN", "오늘 이미 퀴즈를 풀었습니다.", HttpStatus.CONFLICT.value()),
+    QUIZ_ALREADY_SUBMITTED("QUIZ_ALREADY_SUBMITTED", "이미 제출된 퀴즈입니다.", HttpStatus.CONFLICT.value()),
+    QUIZ_RESULTS_SIZE_INVALID("QUIZ_RESULTS_SIZE_INVALID", "퀴즈 결과는 반드시 10개여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+
     // 파일 처리 관련
     FILE_NOT_FOUND("FILE_NOT_FOUND", "해당 파일이 존재하지 않습니다.", HttpStatus.NOT_FOUND.value()),
     FILE_READ_ERROR("FILE_READ_ERROR", "해당 파일을 읽을 수 없습니다", HttpStatus.INTERNAL_SERVER_ERROR.value()),

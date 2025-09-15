@@ -24,6 +24,12 @@ public enum SuccessCode {
     SIGN_OUT_SUCCESS("SIGN_OUT_SUCCESS", "로그아웃이 완료되었습니다.", HttpStatus.OK.value()),
     WITHDRAWAL_SUCCESS("WITHDRAWAL_SUCCESS", "회원 탈퇴가 완료되었습니다.", HttpStatus.OK.value()),
 
+    // 퀴즈
+    QUIZ_START_SUCCESS("QUIZ_START_SUCCESS", "퀴즈를 시작합니다.", HttpStatus.OK.value()),
+    QUIZ_SUBMIT_SUCCESS("QUIZ_SUBMIT_SUCCESS", "퀴즈 결과가 제출되었습니다.", HttpStatus.OK.value()),
+    QUIZ_RECORD_SUCCESS("QUIZ_RECORD_SUCCESS", "퀴즈 점수 기록 조회가 완료되었습니다.", HttpStatus.OK.value()),
+    QUIZ_STREAK_SUCCESS("QUIZ_STREAK_SUCCESS", "매일 퀴즈 연속 풀이 기록 조회가 완료되었습니다.", HttpStatus.OK.value()),
+
     // 상품
     PRODUCT_CREATE_SUCCESS("PRODUCT_CREATE_SUCCESS", "상품이 성공적으로 등록되었습니다.", HttpStatus.CREATED.value()),
     PRODUCT_LIST_SUCCESS("PRODUCT_LIST_SUCCESS", "상품 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),

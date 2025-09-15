@@ -1,0 +1,37 @@
+package com.a306.osm.domain.quiz.mapper;
+
+import com.a306.osm.domain.quiz.dto.request.QuizResult;
+import com.a306.osm.domain.quiz.dto.response.DailyQuizResponse;
+import com.a306.osm.domain.quiz.dto.response.QuizWithNews;
+import com.a306.osm.domain.quiz.entity.Quiz;
+import com.a306.osm.domain.quiz.entity.QuizAnswer;
+import com.a306.osm.domain.quiz.entity.QuizType;
+import java.time.LocalDate;
+import java.util.List;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.ReportingPolicy;
+
+@Mapper(
+        componentModel = "spring",
+        imports = { QuizType.class, LocalDate.class },
+        unmappedTargetPolicy = ReportingPolicy.IGNORE
+)
+public interface QuizMapper {
+
+    @Mapping(source = "id", target = "quizId")
+    QuizWithNews toQuizWithNews(Quiz quiz);
+    
+    List<QuizWithNews> toQuizWithNews(List<Quiz> quizzes);
+
+    @Mapping(source = "result.earnedSsal", target = "earnSsal")
+    @Mapping(target = "solvedAt", expression = "java(LocalDate.now())")
+    @Mapping(source = "userId", target = "userId")
+    QuizAnswer toQuizAnswer(QuizResult result, Long userId);
+
+    default List<QuizAnswer> toQuizAnswersList(List<QuizResult> results, Long userId) {
+        return results.stream()
+                .map(result -> toQuizAnswer(result, userId))
+                .toList();
+    }
+}
