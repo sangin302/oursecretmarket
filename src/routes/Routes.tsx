@@ -6,9 +6,11 @@ const HomePage = lazy(() => import('../pages/home/HomePage'));
 const QuizMainPage = lazy(() => import('../../src/pages/quizpage/QuizMainPage'));
 const QuizSolvePage = lazy(() => import('../../src/pages/quizpage/QuizSolvePage'));
 const ProductsPage = lazy(() => import('../pages/products/ProductListPage'));
+const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
+const SignupPage = lazy(() => import('../pages/auth/SignupPage'));
 
 // const NewsPage = lazy(() => import('../pages/news/NewsPage'));
-// const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
+
 // const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 export function AppRoutes() {
@@ -26,6 +28,8 @@ export function AppRoutes() {
       ],
     },
     { path: '/quiz/solve', element: <QuizSolvePage /> },
+    { path: '/login', element: <LoginPage /> },
+    { path: '/signup', element: <SignupPage /> },
 
     // 상품 (Navbar "상품" 버튼)
     {

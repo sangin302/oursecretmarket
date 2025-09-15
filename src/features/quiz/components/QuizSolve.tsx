@@ -130,8 +130,12 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
 
   // 쌀 애니메이션 상태
   const [riceAnimationKey, setRiceAnimationKey] = useState(0);
-  const [fallingRice, setFallingRice] = useState<{id: number; x: number; delay: number; rotation: number}[]>([]);
-  const [accumulatedRice, setAccumulatedRice] = useState<{id: number; x: number; y: number; size: number}[]>([]);
+  const [fallingRice, setFallingRice] = useState<
+    { id: number; x: number; delay: number; rotation: number }[]
+  >([]);
+  const [accumulatedRice, setAccumulatedRice] = useState<
+    { id: number; x: number; y: number; size: number }[]
+  >([]);
 
   const intervalRef = useRef<number | null>(null);
 
@@ -153,24 +157,24 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
     if (answeredCount === 0) {
       setFallingRice([]);
       setAccumulatedRice([]);
-      setRiceAnimationKey(prev => prev + 1);
+      setRiceAnimationKey((prev) => prev + 1);
       return;
     }
-    const newRice = Array.from({length: 6}, (_,i) => ({
-      id: Date.now() + i + riceAnimationKey*100,
+    const newRice = Array.from({ length: 6 }, (_, i) => ({
+      id: Date.now() + i + riceAnimationKey * 100,
       x: Math.random() * 80 + 10,
       delay: Math.random() * 800,
-      rotation: Math.random()*180-90
+      rotation: Math.random() * 180 - 90,
     }));
     setFallingRice(newRice);
     setTimeout(() => setFallingRice([]), 2000);
-    setRiceAnimationKey(prev => prev + 1);
+    setRiceAnimationKey((prev) => prev + 1);
 
-    const accRice = Array.from({length: Math.min(answeredCount * 2, 15)}, (_,i) => ({
-      id: Date.now() + i + riceAnimationKey*1000,
+    const accRice = Array.from({ length: Math.min(answeredCount * 2, 15) }, (_, i) => ({
+      id: Date.now() + i + riceAnimationKey * 1000,
       x: Math.random() * 80 + 5,
       y: Math.random() * 50 + 5,
-      size: Math.random() * 1 + 1
+      size: Math.random() * 1 + 1,
     }));
     setAccumulatedRice(accRice);
   }, [answeredCount, riceAnimationKey]);
@@ -268,7 +272,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
     setIsFinished(false);
     setCurrentIndex(0);
     setSelectedAnswers({});
-    };
+  };
 
   // 퀴즈 완료 시 결과 컴포넌트 렌더링
   if (isFinished) {
@@ -295,10 +299,15 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
         {/* 왼쪽: 학습 현황 + 쌀 보상 */}
         <div className="flex w-[280px] min-w-[260px] max-w-[300px] flex-col gap-4">
           {/* 학습 현황 카드 */}
-          <div className="rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100 p-6 shadow-lg border border-emerald-200">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-emerald-500 rounded-lg">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100 p-6 shadow-lg">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="rounded-lg bg-emerald-500 p-2">
+                <svg
+                  className="h-5 w-5 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -310,9 +319,9 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
               <h3 className="text-lg font-bold text-emerald-800">학습 현황</h3>
             </div>
             {/* Circular Progress */}
-            <div className="flex items-center justify-center mb-6">
-              <div className="relative w-24 h-24">
-                <svg className="w-24 h-24 transform -rotate-90" viewBox="0 0 100 100">
+            <div className="mb-6 flex items-center justify-center">
+              <div className="relative h-24 w-24">
+                <svg className="h-24 w-24 -rotate-90 transform" viewBox="0 0 100 100">
                   <circle
                     cx="50"
                     cy="50"
@@ -342,47 +351,54 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
             </div>
             {/* Progress Stats */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 bg-white/70 rounded-lg">
+              <div className="flex items-center justify-between rounded-lg bg-white/70 p-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                  <div className="h-2 w-2 rounded-full bg-emerald-500"></div>
                   <span className="text-sm font-medium text-emerald-700">완료 문제</span>
                 </div>
                 <span className="text-sm font-bold text-emerald-800">
                   {answeredCount} / {questions.length}
                 </span>
               </div>
-              <div className="flex items-center justify-between p-3 bg-white/70 rounded-lg">
+              <div className="flex items-center justify-between rounded-lg bg-white/70 p-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <div className="h-2 w-2 rounded-full bg-blue-500"></div>
                   <span className="text-sm font-medium text-emerald-700">학습 시간</span>
                 </div>
-                <span className="text-sm font-bold text-emerald-800">{formatTime(elapsedSeconds)}</span>
+                <span className="text-sm font-bold text-emerald-800">
+                  {formatTime(elapsedSeconds)}
+                </span>
               </div>
             </div>
           </div>
           {/* 쌀 보상 카드 */}
-          <div className="rounded-xl bg-gradient-to-br from-amber-50 to-orange-100 p-6 shadow-lg border border-amber-200 relative overflow-hidden">
-            <div className="absolute inset-0 pointer-events-none z-20">
+          <div className="relative overflow-hidden rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-100 p-6 shadow-lg">
+            <div className="pointer-events-none absolute inset-0 z-20">
               {fallingRice.map((rice) => (
                 <div
                   key={`${rice.id}-${riceAnimationKey}`}
-                  className="absolute w-2 h-2 bg-gradient-to-br from-amber-200 to-amber-400 rounded-full shadow-sm"
+                  className="absolute h-2 w-2 rounded-full bg-gradient-to-br from-amber-200 to-amber-400 shadow-sm"
                   style={{
                     left: `${rice.x}%`,
-                    top: "-10px",
-                    animationName: "fall",
-                    animationDuration: "2s",
+                    top: '-10px',
+                    animationName: 'fall',
+                    animationDuration: '2s',
                     animationDelay: `${rice.delay}ms`,
-                    animationFillMode: "forwards",
-                    animationTimingFunction: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+                    animationFillMode: 'forwards',
+                    animationTimingFunction: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
                     transform: `rotate(${rice.rotation}deg)`,
                   }}
                 />
               ))}
             </div>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-amber-500 rounded-lg">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="rounded-lg bg-amber-500 p-2">
+                <svg
+                  className="h-5 w-5 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -393,14 +409,14 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
               </div>
               <h3 className="text-lg font-bold text-amber-800">쌀 보상</h3>
             </div>
-            <div className="flex items-center justify-center mb-4">
+            <div className="mb-4 flex items-center justify-center">
               <div className="relative">
-                <div className="relative w-20 h-24 bg-gradient-to-b from-amber-100 to-amber-200 rounded-b-2xl border-2 border-amber-300 overflow-hidden">
+                <div className="relative h-24 w-20 overflow-hidden rounded-b-2xl border-2 border-amber-300 bg-gradient-to-b from-amber-100 to-amber-200">
                   <div className="absolute inset-0 z-10">
                     {accumulatedRice.map((rice) => (
                       <div
                         key={rice.id}
-                        className="absolute bg-gradient-to-br from-amber-200 to-amber-400 rounded-full animate-pulse"
+                        className="absolute animate-pulse rounded-full bg-gradient-to-br from-amber-200 to-amber-400"
                         style={{
                           left: `${rice.x}%`,
                           bottom: `${rice.y}%`,
@@ -422,7 +438,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                       {Array.from({ length: Math.min(answeredCount * 6, 30) }).map((_, i) => (
                         <div
                           key={i}
-                          className="absolute bg-white rounded-full animate-pulse"
+                          className="absolute animate-pulse rounded-full bg-white"
                           style={{
                             width: `${2 + (i % 3)}px`,
                             height: `${2 + (i % 3)}px`,
@@ -436,22 +452,22 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                     </div>
                     <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-t from-amber-400 to-transparent opacity-80"></div>
                   </div>
-                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-16 h-4 bg-amber-600 rounded-t-lg border-2 border-amber-700">
-                    <div className="absolute top-1 left-1/2 transform -translate-x-1/2 w-8 h-1 bg-amber-800 rounded-full"></div>
+                  <div className="absolute -top-2 left-1/2 h-4 w-16 -translate-x-1/2 transform rounded-t-lg border-2 border-amber-700 bg-amber-600">
+                    <div className="absolute left-1/2 top-1 h-1 w-8 -translate-x-1/2 transform rounded-full bg-amber-800"></div>
                   </div>
-                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-xs font-bold text-amber-800 bg-white/80 px-2 py-1 rounded">
+                  <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform rounded bg-white/80 px-2 py-1 text-xs font-bold text-amber-800">
                     쌀
                   </div>
                 </div>
-                <div className="absolute -top-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center animate-bounce">
+                <div className="absolute -right-1 -top-1 flex h-6 w-6 animate-bounce items-center justify-center rounded-full bg-emerald-500">
                   <span className="text-xs font-bold text-white">{answeredCount}</span>
                 </div>
                 {answeredCount > 0 && (
                   <>
-                    <div className="absolute -top-2 -left-2 text-yellow-400 animate-ping">✨</div>
+                    <div className="absolute -left-2 -top-2 animate-ping text-yellow-400">✨</div>
                     <div
-                      className="absolute -bottom-1 -right-2 text-yellow-400 animate-ping"
-                      style={{ animationDelay: "0.5s" }}
+                      className="absolute -bottom-1 -right-2 animate-ping text-yellow-400"
+                      style={{ animationDelay: '0.5s' }}
                     >
                       ✨
                     </div>
@@ -460,10 +476,12 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
               </div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-amber-800 mb-1">{calculateEstimatedRice().toLocaleString()}</div>
+              <div className="mb-1 text-2xl font-bold text-amber-800">
+                {calculateEstimatedRice().toLocaleString()}
+              </div>
               <div className="text-sm text-amber-600">예상 획득 쌀</div>
             </div>
-            <div className="mt-4 bg-amber-200 rounded-full h-2 overflow-hidden">
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-amber-200">
               <div
                 className="h-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-500 ease-out"
                 style={{ width: `${(answeredCount / questions.length) * 100}%` }}
@@ -471,7 +489,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
             </div>
             {answeredCount > 0 && (
               <div className="mt-3 text-center">
-                <div className="text-xs text-amber-700 font-medium">
+                <div className="text-xs font-medium text-amber-700">
                   🌾 쌀 {answeredCount}개 수확 완료!
                 </div>
               </div>
