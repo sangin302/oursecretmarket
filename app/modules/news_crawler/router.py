@@ -14,7 +14,7 @@ from .schemas import CrawlRequest, CrawlResponse, ArticleResponse, HealthRespons
 from .service import NewsCrawlerService
 from .validators import NewsValidator
 
-router = APIRouter(prefix="/api/v1/news", tags=["news"])
+router = APIRouter(tags=["news"])
 
 
 @router.get("/health", response_model=HealthResponse)

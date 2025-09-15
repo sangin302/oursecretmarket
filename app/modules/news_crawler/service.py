@@ -32,6 +32,13 @@ FEEDS = [
     ("https://www.sedaily.com/rss/economy", "경제"),
 ]
 
+# 카테고리 매핑 (한국어 → 영어)
+CATEGORY_MAPPING = {
+    "증권": "SECURITIES",
+    "부동산": "REAL_ESTATES", 
+    "경제": "ECONOMIES"
+}
+
 logger = logging.getLogger(__name__)
 
 # 한국어 처리: KSS 사용
@@ -402,6 +409,12 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                 if data.get("news_date") and data["news_date"].tzinfo:
                     data["news_date"] = data["news_date"].astimezone(pytz.UTC).replace(tzinfo=None)
                 
+                # 카테고리 한국어 → 영어 변환
+                if data.get("category") and data["category"] in CATEGORY_MAPPING:
+                    original_category = data["category"]
+                    data["category"] = CATEGORY_MAPPING[data["category"]]
+                    logger.info(f"카테고리 변환: {original_category} → {data['category']}")
+                
                 # 중복 체크 (news_url 기준)
                 existing = db.query(Article).filter(
                     Article.news_url == data["news_url"]
@@ -412,6 +425,7 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                     db.add(article)
                     db.commit()
                     saved_count += 1
+                    logger.info(f"기사 저장 성공: {data['title'][:30]}... (카테고리: {data['category']})")
                 
             except Exception as e:
                 logger.error(f"Failed to save article: {e}")

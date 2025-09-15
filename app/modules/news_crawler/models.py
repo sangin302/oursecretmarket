@@ -19,7 +19,7 @@ class Article(Base):
     body = Column(Text, nullable=False, comment='뉴스 원문')
     summary = Column(String(100), nullable=False, comment='AI로 요약한 결과')
     news_date = Column(DateTime, nullable=False, comment='뉴스 일자')
-    category = Column(Enum('증권', '부동산', '경제', name='news_category'), nullable=False, comment='뉴스 타입')
+    category = Column(Enum('SECURITIES', 'REAL_ESTATES', 'ECONOMIES', name='news_category'), nullable=False, comment='뉴스 타입')
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow, comment='생성 일시')
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow, comment='수정 일시')
     
