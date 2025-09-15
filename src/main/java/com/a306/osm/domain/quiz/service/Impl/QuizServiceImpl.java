@@ -55,26 +55,33 @@ public class QuizServiceImpl implements QuizService {
 
         // TODO: user ssal, accumulatedSsal, quizStreak 업데이트
 
-        // 결과 사이즈 유효성 검증
-        quizValidator.validateResultsSize(request);
-        log.debug(LOG_PREFIX + "퀴즈 결과 사이즈 검증 완료");
-
         // 각 결과에 대한 유효성 검증
+        validateQuizResults(request);
+
+        // 퀴즈 답변 매핑 및 저장
+        saveQuizAnswers(request, userId);
+
+        // 응답 데이터 계산 및 반환
+        return calculateQuizResultsResponse(request);
+    }
+
+    // TODO: 퀴즈 ID를 반복문으로 검증하는 부분을 QuizValidator에 일괄 검증 메서드로 분리하기
+    private void validateQuizResults(QuizResultsRequest request) {
         for (QuizResult result : request.results()) {
             quizValidator.validateQuizExistence(result.quizId());
-            quizValidator.validateUserAnswer(result.userAnswer());
         }
         log.debug(LOG_PREFIX + "퀴즈 결과 개별 유효성 검증 완료");
+    }
 
-        // DTO를 엔티티로 변환
+    private void saveQuizAnswers(QuizResultsRequest request, Long userId) {
         List<QuizAnswer> quizAnswers = quizMapper.toQuizAnswersList(request.results(), userId);
         log.debug(LOG_PREFIX + "퀴즈 결과 DTO 매핑 완료");
 
-        // 저장
         quizAnswerRepository.saveAll(quizAnswers);
         log.debug(LOG_PREFIX + "퀴즈 결과 저장 완료: {}건", quizAnswers.size());
+    }
 
-        // 응답 데이터 계산
+    private QuizResultsResponse calculateQuizResultsResponse(QuizResultsRequest request) {
         int totalEarnedSsal = request.results().stream()
                 .mapToInt(QuizResult::earnedSsal)
                 .sum();
