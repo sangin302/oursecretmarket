@@ -16,6 +16,7 @@ public enum SuccessCode {
     SCHOOL_SEARCH_SUCCESS("SCHOOL_SEARCH_SUCCESS", "검색된 학교 목록입니다.", HttpStatus.OK.value()),
     USER_SIGNUP("USER_SIGNUP", "회원가입이 완료되었습니다.", HttpStatus.CREATED.value()),
     PROFILE_GET("PROFILE_GET", "회원 조회를 성공했습니다.", HttpStatus.OK.value()),
+    USERS_SUMMARY_SUCCESS("USERS_SUMMARY_SUCCESS", "회원 정보 요약 조회가 완료되었습니다.", HttpStatus.OK.value()),
 
     // 로그인 / 권한
     SIGN_IN_SUCCESS("SIGN_IN_SUCCESS", "로그인에 성공했습니다.", HttpStatus.OK.value()),

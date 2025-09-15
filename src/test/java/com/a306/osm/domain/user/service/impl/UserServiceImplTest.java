@@ -12,21 +12,27 @@ import static org.mockito.BDDMockito.times;
 import static org.mockito.BDDMockito.verify;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 
+import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.school.repository.SchoolRepository;
 import com.a306.osm.domain.user.dto.request.UserSignupRequest;
 import com.a306.osm.domain.user.dto.response.UserSignupResponse;
+import com.a306.osm.domain.user.dto.response.UserSummaryResponse;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.mapper.UserMapper;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.domain.user.validator.UserValidator;
+import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
@@ -133,6 +139,35 @@ class UserServiceImplTest {
         verify(userValidator, times(0)).validateDuplicateEmail(anyString());
         verify(schoolRepository, times(0)).findByName(anyString());
         verify(userRepository, times(0)).save(any(User.class));
+    }
+
+    @Test
+    void 내_정보_요약_조회를_성공한다() {
+        // given
+        String nickname = "테스트유저";
+        int accumulatedSsal = 1000;
+
+        User user = User.builder()
+            .uuid(UUID.randomUUID())
+            .email("test@test.com")
+            .nickname(nickname)
+            .accumulatedSsal(accumulatedSsal)
+            .build();
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+        UserSummaryResponse expectedResponse = new UserSummaryResponse(nickname, accumulatedSsal);
+
+        given(userMapper.toUserSummaryResponse(user)).willReturn(expectedResponse);
+
+        // when
+        UserSummaryResponse actualResponse = userService.getUserSummary(userDetails);
+
+        // then
+        assertThat(actualResponse).isNotNull();
+        assertThat(actualResponse.nickname()).isEqualTo(nickname);
+        assertThat(actualResponse.accumulatedSsal()).isEqualTo(accumulatedSsal);
+        verify(userMapper, times(1)).toUserSummaryResponse(user);
+        verify(userRepository, times(0)).findByEmail(anyString()); // DB 조회가 없는지 확인
+        verify(userRepository, times(0)).findByUuid(any(UUID.class)); // DB 조회가 없는지 확인
     }
 
     private UserSignupRequest createSignupRequest(String email, String nickname, String schoolName) {
