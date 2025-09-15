@@ -20,6 +20,8 @@ import org.mapstruct.ReportingPolicy;
 public interface QuizMapper {
 
     @Mapping(source = "id", target = "quizId")
+    QuizWithNews toQuizWithNews(Quiz quiz);
+    
     List<QuizWithNews> toQuizWithNews(List<Quiz> quizzes);
 
     @Mapping(source = "result.earnedSsal", target = "earnSsal")
