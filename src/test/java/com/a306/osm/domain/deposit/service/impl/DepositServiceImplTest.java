@@ -1,0 +1,236 @@
+package com.a306.osm.domain.deposit.service.impl;
+
+import static com.a306.osm.global.constants.ErrorCode.DEPOSIT_ACCESS_DENIED;
+import static com.a306.osm.global.constants.ErrorCode.DEPOSIT_ALREADY_EXISTS;
+import static com.a306.osm.global.constants.ErrorCode.DEPOSIT_NOT_FOUND;
+import static com.a306.osm.global.constants.ErrorCode.INSUFFICIENT_SSAL;
+import static com.a306.osm.global.constants.ErrorCode.PRODUCT_ACCESS_DENIED;
+import static com.a306.osm.global.constants.ErrorCode.PRODUCT_ALREADY_SOLD;
+import static com.a306.osm.global.constants.ErrorCode.PRODUCT_NOT_FOUND;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.verify;
+
+import com.a306.osm.domain.deposit.dto.request.DepositCompleteRequest;
+import com.a306.osm.domain.deposit.dto.request.DepositCreateRequest;
+import com.a306.osm.domain.deposit.dto.response.DepositCompleteResponse;
+import com.a306.osm.domain.deposit.dto.response.DepositCreateResponse;
+import com.a306.osm.domain.deposit.entity.Deposit;
+import com.a306.osm.domain.deposit.mapper.DepositMapper;
+import com.a306.osm.domain.deposit.repository.DepositRepository;
+import com.a306.osm.domain.deposit.validator.DepositValidator;
+import com.a306.osm.domain.product.entity.Product;
+import com.a306.osm.domain.product.entity.ProductCategory;
+import com.a306.osm.domain.product.entity.ProductType;
+import com.a306.osm.domain.product.repository.ProductRepository;
+import com.a306.osm.domain.user.entity.Provider;
+import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+@ExtendWith(MockitoExtension.class)
+class DepositServiceImplTest {
+
+    @InjectMocks
+    private DepositServiceImpl depositService;
+
+    @Mock
+    private DepositRepository depositRepository;
+
+    @Mock
+    private ProductRepository productRepository;
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private DepositValidator depositValidator;
+
+    @Mock
+    private DepositMapper depositMapper;
+
+    @Test
+    @DisplayName("예치금 등록 성공")
+    void createDeposit_Success() {
+        // given
+        final DepositCreateRequest request = new DepositCreateRequest(1L, 5000);
+        final int userId = 123;
+
+        final Product product = createTestProduct();
+        final User user = createTestUser(userId, 10000);
+        final Deposit savedDeposit = createTestDeposit(1L, userId, 5000);
+        final DepositCreateResponse expectedResponse = createTestDepositCreateResponse();
+
+        given(productRepository.findByIdAndBoolActiveTrue(1L)).willReturn(Optional.of(product));
+        given(userRepository.findById(123L)).willReturn(Optional.of(user));
+        given(depositRepository.save(any(Deposit.class))).willReturn(savedDeposit);
+        given(depositMapper.toDepositCreateResponse(savedDeposit, user)).willReturn(expectedResponse);
+
+        // when
+        final DepositCreateResponse response = depositService.createDeposit(request, userId);
+
+        // then
+        assertThat(response).isNotNull();
+        verify(depositValidator).validateProductForDeposit(product);
+        verify(depositValidator).validateUserForDeposit(user, 5000);
+        verify(depositValidator).validateDuplicateDeposit(userId, 1);
+        verify(depositRepository).save(any(Deposit.class));
+    }
+
+    @Test
+    @DisplayName("예치금 등록 실패 - 존재하지 않는 상품")
+    void createDeposit_ProductNotFound() {
+        // given
+        final DepositCreateRequest request = new DepositCreateRequest(999L, 5000);
+        final int userId = 123;
+
+        given(productRepository.findByIdAndBoolActiveTrue(999L)).willReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> depositService.createDeposit(request, userId))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining(PRODUCT_NOT_FOUND.getMessage());
+    }
+
+    @Test
+    @DisplayName("예치금 취소 성공")
+    void cancelDeposit_Success() {
+        // given
+        final Long depositId = 1L;
+        final int userId = 123;
+
+        final Deposit deposit = createTestDeposit(depositId, userId, 5000);
+        final User user = createTestUser(userId, 5000);
+
+        given(depositRepository.findByIdAndBoolProcessedFalse(depositId)).willReturn(Optional.of(deposit));
+        given(userRepository.findById(123L)).willReturn(Optional.of(user));
+
+        // when
+        depositService.cancelDeposit(depositId, userId);
+
+        // then
+        verify(depositValidator).validateDepositOwner(deposit, userId);
+        verify(depositRepository).delete(deposit);
+    }
+
+    @Test
+    @DisplayName("거래 체결 성공")
+    void completeDeposit_Success() {
+        // given
+        final DepositCompleteRequest request = new DepositCompleteRequest(1L, 5000);
+        final int sellerId = 456;
+
+        final Deposit deposit = createTestDeposit(1L, 123, 5000);
+        final Product product = createTestProductWithOwner(sellerId);
+        final User buyer = createTestUser(123, 0);
+        final User seller = createTestUser(sellerId, 10000);
+        final DepositCompleteResponse expectedResponse = createTestDepositCompleteResponse();
+
+        given(depositRepository.findByIdAndBoolProcessedFalse(1L)).willReturn(Optional.of(deposit));
+        given(productRepository.findByIdAndBoolActiveTrue(1L)).willReturn(Optional.of(product));
+        given(userRepository.findById(123L)).willReturn(Optional.of(buyer));
+        given(userRepository.findById(456L)).willReturn(Optional.of(seller));
+        given(depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, 5000)).willReturn(expectedResponse);
+
+        // when
+        final DepositCompleteResponse response = depositService.completeDeposit(request, sellerId);
+
+        // then
+        assertThat(response).isNotNull();
+        verify(depositValidator).validateSellerAuthority(product, sellerId);
+        verify(depositRepository).save(deposit);
+        verify(productRepository).save(product);
+    }
+
+    private Product createTestProduct() {
+        return Product.builder()
+                .name("테스트 상품")
+                .text("테스트 설명")
+                .imageUrl("")
+                .type(ProductType.ITEM)
+                .category(ProductCategory.ETC)
+                .price(10000)
+                .userId(456)
+                .adTierId(null)
+                .build();
+    }
+
+    private Product createTestProductWithOwner(final int ownerId) {
+        return Product.builder()
+                .name("테스트 상품")
+                .text("테스트 설명")
+                .imageUrl("")
+                .type(ProductType.ITEM)
+                .category(ProductCategory.ETC)
+                .price(10000)
+                .userId(ownerId)
+                .adTierId(null)
+                .build();
+    }
+
+    private User createTestUser(final int userId, final int ssal) {
+        return User.builder()
+                .uuid(UUID.randomUUID())
+                .name("테스트 사용자")
+                .email("test@example.com")
+                .nickname("testnick")
+                .password("password")
+                .grade(3)
+                .className("1")
+                .imageUrl("")
+                .ssal(ssal)
+                .accumulatedSsal(ssal)
+                .provider(Provider.LOCAL)
+                .boolBlocked(false)
+                .quizStreak(0)
+                .boolActive(true)
+                .schoolId(1)
+                .build();
+    }
+
+    private Deposit createTestDeposit(final Long id, final int userId, final int price) {
+        final Deposit deposit = Deposit.builder()
+                .productId(1)
+                .userId(userId)
+                .price(price)
+                .build();
+
+        // ID는 reflection으로 설정하거나 테스트용 생성자 필요
+        return deposit;
+    }
+
+    private DepositCreateResponse createTestDepositCreateResponse() {
+        final DepositCreateResponse.DepositInfo depositInfo = new DepositCreateResponse.DepositInfo(
+                1L, 1L, 5000, false, LocalDateTime.now()
+        );
+        final DepositCreateResponse.WalletSnapshot walletSnapshot = new DepositCreateResponse.WalletSnapshot(
+                10000, 5000, 5000
+        );
+        return new DepositCreateResponse(depositInfo, walletSnapshot);
+    }
+
+    private DepositCompleteResponse createTestDepositCompleteResponse() {
+        final DepositCompleteResponse.UserInfo buyer = new DepositCompleteResponse.UserInfo(123, "구매자");
+        final DepositCompleteResponse.UserInfo seller = new DepositCompleteResponse.UserInfo(456, "판매자");
+        final DepositCompleteResponse.TradeInfo trade = new DepositCompleteResponse.TradeInfo(
+                1L, 5000, LocalDateTime.now(), buyer, seller
+        );
+        final DepositCompleteResponse.ProductInfo productInfo = new DepositCompleteResponse.ProductInfo(
+                1L, "테스트 상품", true
+        );
+        return new DepositCompleteResponse(trade, productInfo);
+    }
+}

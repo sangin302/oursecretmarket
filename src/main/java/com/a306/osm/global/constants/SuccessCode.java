@@ -21,7 +21,22 @@ public enum SuccessCode {
     SIGN_IN_SUCCESS("SIGN_IN_SUCCESS", "로그인에 성공했습니다.", HttpStatus.OK.value()),
     TOKEN_REFRESHED("TOKEN_REFRESHED", "토큰이 갱신되었습니다.", HttpStatus.OK.value()),
     SIGN_OUT_SUCCESS("SIGN_OUT_SUCCESS", "로그아웃이 완료되었습니다.", HttpStatus.OK.value()),
-    WITHDRAWAL_SUCCESS("WITHDRAWAL_SUCCESS", "회원 탈퇴가 완료되었습니다.", HttpStatus.OK.value());
+    WITHDRAWAL_SUCCESS("WITHDRAWAL_SUCCESS", "회원 탈퇴가 완료되었습니다.", HttpStatus.OK.value()),
+
+    // 상품
+    PRODUCT_CREATE_SUCCESS("PRODUCT_CREATE_SUCCESS", "상품이 성공적으로 등록되었습니다.", HttpStatus.CREATED.value()),
+    PRODUCT_LIST_SUCCESS("PRODUCT_LIST_SUCCESS", "상품 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+    PRODUCT_SEARCH_SUCCESS("PRODUCT_SEARCH_SUCCESS", "상품 검색을 성공적으로 완료했습니다.", HttpStatus.OK.value()),
+    PRODUCT_DETAIL_SUCCESS("PRODUCT_DETAIL_SUCCESS", "상품 상세 정보를 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+    PRODUCT_UPDATE_SUCCESS("PRODUCT_UPDATE_SUCCESS", "상품이 성공적으로 수정되었습니다.", HttpStatus.OK.value()),
+    PRODUCT_DELETE_SUCCESS("PRODUCT_DELETE_SUCCESS", "상품이 성공적으로 삭제되었습니다.", HttpStatus.OK.value()),
+    CATEGORY_LIST_SUCCESS("CATEGORY_LIST_SUCCESS", "카테고리 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+    DEPOSIT_LIST_SUCCESS("DEPOSIT_LIST_SUCCESS", "예치금 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+
+    // 예치금
+    DEPOSIT_CREATE_SUCCESS("DEPOSIT_CREATE_SUCCESS", "예치금이 등록되었습니다.", HttpStatus.CREATED.value()),
+    DEPOSIT_CANCEL_SUCCESS("DEPOSIT_CANCEL_SUCCESS", "예치금이 취소되었습니다.", HttpStatus.OK.value()),
+    DEPOSIT_COMPLETE_SUCCESS("DEPOSIT_COMPLETE_SUCCESS", "거래가 성공적으로 체결되었습니다.", HttpStatus.OK.value());
 
     private final String code;
     private final String message;
@@ -30,7 +45,7 @@ public enum SuccessCode {
     /**
      * 주어진 이름으로 SuccessCode 조회하며, 존재하지 않으면 Optional.empty()를 반환한다.
      */
-    public static Optional<?> safeValueOf(final String name) {
+    public static Optional<SuccessCode> safeValueOf(final String name) {
         try {
             return Optional.of(SuccessCode.valueOf(name));
         } catch (Exception e) {
