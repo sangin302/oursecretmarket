@@ -5,9 +5,6 @@ import com.a306.osm.global.annotation.Sensitive;
 public record TokenRefreshResponse(
 
         @Sensitive
-        String accessToken,
-
-        @Sensitive
-        String refreshToken
+        String accessToken
 ) {
 }
