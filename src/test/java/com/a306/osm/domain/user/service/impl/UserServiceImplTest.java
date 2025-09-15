@@ -12,21 +12,26 @@ import static org.mockito.BDDMockito.times;
 import static org.mockito.BDDMockito.verify;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 
 import com.a306.osm.domain.school.repository.SchoolRepository;
 import com.a306.osm.domain.user.dto.request.UserSignupRequest;
 import com.a306.osm.domain.user.dto.response.UserSignupResponse;
+import com.a306.osm.domain.user.dto.response.UserSummaryResponse;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.mapper.UserMapper;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.domain.user.validator.UserValidator;
+import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
@@ -133,6 +138,54 @@ class UserServiceImplTest {
         verify(userValidator, times(0)).validateDuplicateEmail(anyString());
         verify(schoolRepository, times(0)).findByName(anyString());
         verify(userRepository, times(0)).save(any(User.class));
+    }
+
+    @Test
+    void 내_정보_요약_조회를_성공한다() {
+        // given
+        String testEmail = "test@test.com";
+        String nickname = "테스트유저";
+        int accumulatedSsal = 1000;
+
+        Authentication authentication = mock(Authentication.class);
+        User user = User.builder()
+                .email(testEmail)
+                .nickname(nickname)
+                .accumulatedSsal(accumulatedSsal)
+                .build();
+        UserSummaryResponse expectedResponse = new UserSummaryResponse(nickname, accumulatedSsal);
+
+        given(authentication.getName()).willReturn(testEmail);
+        given(userRepository.findByEmail(testEmail)).willReturn(Optional.of(user));
+        given(userMapper.toUserSummaryResponse(user)).willReturn(expectedResponse);
+
+        // when
+        UserSummaryResponse actualResponse = userService.getUserSummary(authentication);
+
+        // then
+        assertThat(actualResponse).isNotNull();
+        assertThat(actualResponse.nickname()).isEqualTo(nickname);
+        assertThat(actualResponse.accumulatedSsal()).isEqualTo(accumulatedSsal);
+        verify(userRepository, times(1)).findByEmail(testEmail);
+        verify(userMapper, times(1)).toUserSummaryResponse(user);
+    }
+
+    @Test
+    void 존재하지_않는_사용자면_내_정보_요약_조회시_실패한다() {
+        // given
+        String testEmail = "notfound@test.com";
+        Authentication authentication = mock(Authentication.class);
+
+        given(authentication.getName()).willReturn(testEmail);
+        given(userRepository.findByEmail(testEmail)).willReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> userService.getUserSummary(authentication))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", ErrorCode.USER_NOT_FOUND);
+
+        verify(userRepository, times(1)).findByEmail(testEmail);
+        verify(userMapper, times(0)).toUserSummaryResponse(any(User.class));
     }
 
     private UserSignupRequest createSignupRequest(String email, String nickname, String schoolName) {
