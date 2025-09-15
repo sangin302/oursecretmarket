@@ -99,8 +99,8 @@ async def startup_event():
     
     try:
         # 스케줄러 시작
-        hour = int(os.getenv("SCHED_HOUR", "6"))
-        minute = int(os.getenv("SCHED_MINUTE", "30"))
+        hour = int(os.getenv("SCHED_HOUR"))
+        minute = int(os.getenv("SCHED_MINUTE"))
         
         scheduler.add_job(
             run_scheduled_crawl,
