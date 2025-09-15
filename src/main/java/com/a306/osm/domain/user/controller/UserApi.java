@@ -244,16 +244,16 @@ public interface UserApi {
                     @ApiResponse(responseCode = "200", description = "회원 정보 요약 조회 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = SuccessResponse.class),
                             examples = @ExampleObject(name = "UserSummarySuccess", summary = "회원 정보 요약 조회 성공 예시", value = """
-                                    {
-                                        "code": "USERS_SUMMARY_SUCCESS",
-                                        "message": "회원 정보 요약 조회가 완료되었습니다.",
-                                        "status": 200,
-                                        "data": {
-                                          "nickname": "우갸갹"
-                                          "accumulatedSsal": 10000,
-                                        },
-                                        "timestamp": "2025-09-15T10:00:00Z"
-                                    }
+                                        {
+                                          "code": "USERS_SUMMARY_SUCCESS",
+                                          "message": "회원 정보 요약 조회가 완료되었습니다.",
+                                          "status": 200,
+                                          "data": {
+                                            "nickname": "우갸갹",
+                                            "accumulatedSsal": 10000
+                                          },
+                                          "timestamp": "2025-09-15T10:00:00Z"
+                                        }
                                     """
                             )))
             }
