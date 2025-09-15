@@ -6,6 +6,7 @@ import com.a306.osm.domain.user.dto.request.NicknameValidationRequest;
 import com.a306.osm.domain.user.dto.request.UserSignupRequest;
 import com.a306.osm.domain.user.dto.response.SchoolListResponse;
 import com.a306.osm.domain.user.dto.response.UserSignupResponse;
+import com.a306.osm.domain.user.dto.response.UserSummaryResponse;
 import com.a306.osm.domain.user.service.UserService;
 import com.a306.osm.global.constants.SuccessCode;
 import com.a306.osm.global.dto.response.ApiResponseFactory;
@@ -13,6 +14,7 @@ import com.a306.osm.global.dto.response.BaseResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -55,6 +57,13 @@ public class UserController implements UserApi {
     public ResponseEntity<? extends BaseResponse> searchSchools(@RequestParam("name") final String schoolName) {
         SchoolListResponse response = userService.searchSchools(schoolName);
         return ApiResponseFactory.success(SuccessCode.SCHOOL_SEARCH_SUCCESS, response);
+    }
+
+    @GetMapping("/me/summary")
+    @Override
+    public ResponseEntity<? extends BaseResponse> getUserSummary(Authentication authentication) {
+        UserSummaryResponse response = userService.getUserSummary(authentication);
+        return ApiResponseFactory.success(SuccessCode.USERS_SUMMARY_SUCCESS, response);
     }
 
     /***   // Todo: 추후 CDN 변경
