@@ -1,0 +1,31 @@
+package com.a306.osm.domain.deposit.repository;
+
+import com.a306.osm.domain.deposit.entity.Deposit;
+import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface DepositRepository extends JpaRepository<Deposit, Long> {
+
+    @Query("SELECT d FROM Deposit d WHERE d.productId = :productId AND d.boolProcessed = false ORDER BY d.createdAt DESC")
+    Page<Deposit> findActiveDepositsByProductId(@Param("productId") int productId, Pageable pageable);
+
+    @Query("SELECT COUNT(d) > 0 FROM Deposit d WHERE d.productId = :productId AND d.boolProcessed = false")
+    boolean existsActiveDepositsByProductId(@Param("productId") int productId);
+
+    @Query("SELECT COALESCE(SUM(d.price), 0) FROM Deposit d WHERE d.productId = :productId AND d.boolProcessed = false")
+    int getTotalPriceByProductId(@Param("productId") int productId);
+
+    boolean existsByUserIdAndProductIdAndBoolProcessedFalse(int userId, int productId);
+
+    Optional<Deposit> findByIdAndBoolProcessedFalse(Long id);
+
+    @Query("SELECT d FROM Deposit d WHERE d.userId = :userId AND d.boolProcessed = false ORDER BY d.createdAt DESC")
+    Page<Deposit> findUserActiveDeposits(@Param("userId") int userId, Pageable pageable);
+
+    @Query("SELECT COUNT(d) FROM Deposit d WHERE d.productId = :productId AND d.boolProcessed = false")
+    long countActiveDepositsByProductId(@Param("productId") int productId);
+}
