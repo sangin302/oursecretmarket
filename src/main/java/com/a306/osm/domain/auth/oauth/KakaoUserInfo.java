@@ -2,6 +2,7 @@ package com.a306.osm.domain.auth.oauth;
 
 import com.a306.osm.domain.user.entity.Provider;
 import java.util.Map;
+import java.util.Objects;
 
 public class KakaoUserInfo extends OAuth2UserInfo {
 
@@ -26,12 +27,12 @@ public class KakaoUserInfo extends OAuth2UserInfo {
 
     @Override
     public String getName() {
-        return (String) getProfile().get("nickname");
+        return getFromMap(getProfile(), "nickname");
     }
 
     @Override
     public String getImageUrl() {
-        return (String) getProfile().get("profile_image_url");
+        return getFromMap(getProfile(), "profile_image_url");
     }
 
     private Map<String, Object> getKakaoAccount() {
@@ -39,6 +40,14 @@ public class KakaoUserInfo extends OAuth2UserInfo {
     }
 
     private Map<String, Object> getProfile() {
-        return (Map<String, Object>) getKakaoAccount().get("profile");
+        Map<String, Object> kakaoAccount = getKakaoAccount();
+        return getFromMap(kakaoAccount, "profile");
+    }
+
+    private <T> T getFromMap(Map<String, Object> map, String key) {
+        if (Objects.isNull(map)) {
+            return null;
+        }
+        return (T) map.get(key);
     }
 }
