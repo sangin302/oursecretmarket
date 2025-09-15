@@ -19,5 +19,5 @@ spring:
             client-name: Kakao
             scope:
               - name
-              - profile_nickname
               - account_email
+              - profile_image
