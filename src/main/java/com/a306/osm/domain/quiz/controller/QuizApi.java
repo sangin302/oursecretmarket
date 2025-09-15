@@ -5,6 +5,7 @@ import com.a306.osm.domain.quiz.dto.request.QuizResultsRequest;
 import com.a306.osm.domain.quiz.dto.response.DailyQuizResponse;
 import com.a306.osm.domain.quiz.dto.response.QuizResultsResponse;
 import com.a306.osm.global.config.swagger.annotation.ApiInternalServerError;
+import com.a306.osm.global.config.swagger.annotation.ApiUnauthorizedError;
 import com.a306.osm.global.dto.response.BaseResponse;
 import com.a306.osm.global.dto.response.ErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -53,6 +54,7 @@ public interface QuizApi {
                             )))
             }
     )
+    @ApiUnauthorizedError
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getDailyQuiz(
             @AuthenticationPrincipal final CustomUserDetails userDetails
@@ -113,6 +115,7 @@ public interface QuizApi {
                             )))
             }
     )
+    @ApiUnauthorizedError
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> submitQuiz(
             @Valid @RequestBody QuizResultsRequest request,

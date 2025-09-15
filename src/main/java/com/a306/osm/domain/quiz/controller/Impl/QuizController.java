@@ -41,13 +41,6 @@ public class QuizController implements QuizApi {
             @AuthenticationPrincipal final CustomUserDetails userDetails
     ) {
         log.debug(LOG_PREFIX + "일일 퀴즈 요청 - userDetails: {}", userDetails);
-        Authentication authenticationPrincipal = SecurityContextHolder.getContext().getAuthentication();
-        log.debug(LOG_PREFIX + "SecurityContext - authenticationPrincipal: {}", authenticationPrincipal);
-        
-        if (userDetails == null) {
-            log.error(LOG_PREFIX + "UserDetails가 null입니다 - 인증 실패");
-            throw new RuntimeException("인증 정보를 찾을 수 없습니다.");
-        }
 
         Long userId = userDetails.getUserId();
         log.debug(LOG_PREFIX + "사용자 ID 추출 완료: {}", userId);
