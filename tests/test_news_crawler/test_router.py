@@ -12,6 +12,10 @@ from app.core.database import get_db
 from app.modules.news_crawler.models import Article
 from app.modules.news_crawler.schemas import CrawlResponse
 
+import os
+os.environ["SCHED_HOUR"] = "17"
+os.environ["SCHED_MINUTE"] = "20"
+os.environ["MYSQL_DSN"] = "mysql+pymysql://gonagi:a306osm!@host.docker.internal:3306/fintech-osm?charset=utf8mb4"
 
 @pytest.fixture
 def client():
