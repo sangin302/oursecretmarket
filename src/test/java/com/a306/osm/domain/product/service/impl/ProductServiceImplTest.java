@@ -235,8 +235,8 @@ class ProductServiceImplTest {
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
                 "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
-                "아이템",
-                "기타",
+                "ITEM",
+                "OTHERS",
                 50000,
                 1
         );
@@ -247,7 +247,7 @@ class ProductServiceImplTest {
                 "아이폰 13 Pro",
                 "매우 깨끗한 상태의 아이폰입니다",
                 "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.jpg",
-                "기타",
+                "OTHERS",
                 60000,
                 2
         );
@@ -259,7 +259,7 @@ class ProductServiceImplTest {
                 .text("깨끗한 상태의 아이폰입니다")
                 .imageUrl("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg")
                 .type(ProductType.ITEM)
-                .category(ProductCategory.ETC)
+                .category(ProductCategory.OTHERS)
                 .price(50000)
                 .userId(userId)
                 .adTierId(1)
@@ -292,8 +292,8 @@ class ProductServiceImplTest {
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
                 "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
-                "아이템",
-                "기타",
+                "ITEM",
+                "OTHERS",
                 50000,
                 1,
                 LocalDateTime.now()
@@ -312,8 +312,8 @@ class ProductServiceImplTest {
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
                 "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
-                "아이템",
-                "기타",
+                "ITEM",
+                "OTHERS",
                 50000,
                 false,
                 1,

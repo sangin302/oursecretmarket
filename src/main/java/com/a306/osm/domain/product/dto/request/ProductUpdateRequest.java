@@ -25,7 +25,7 @@ public record ProductUpdateRequest(
 
         @NotBlank(message = "PRODUCT_CATEGORY_REQUIRED")
         @Pattern(regexp = "^(STATIONERY|CLOTHING|HOBBIES|BEAUTY|BOOKS|OTHERS)$", message = "PRODUCT_CATEGORY_INVALID")
-        @Schema(description = "상품 카테고리", example = "기타", allowableValues = {"STATIONERY", "CLOTHING", "HOBBIES", "BEAUTY", "BOOKS", "OTHERS"})
+        @Schema(description = "상품 카테고리", example = "OTHERS", allowableValues = {"STATIONERY", "CLOTHING", "HOBBIES", "BEAUTY", "BOOKS", "OTHERS"})
         String category,
 
         @NotNull(message = "PRODUCT_PRICE_REQUIRED")

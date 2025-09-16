@@ -241,12 +241,12 @@ public class ProductServiceImpl implements ProductService {
 
     private String convertCategoryToEnum(final String category) {
         return switch (category) {
-            case "학용품" -> "SCHOOL_SUPPLIES";
+            case "학용품" -> "STATIONERY";
             case "의류" -> "CLOTHING";
             case "취미" -> "HOBBY";
             case "미용" -> "BEAUTY";
             case "도서" -> "BOOKS";
-            case "기타" -> "ETC";
+            case "기타" -> "OTHERS";
             default -> category;
         };
     }
