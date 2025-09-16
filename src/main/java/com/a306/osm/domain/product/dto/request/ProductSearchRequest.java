@@ -23,12 +23,12 @@ public record ProductSearchRequest(
         @Schema(description = "페이지당 항목 수 (1-100)", example = "20", defaultValue = "20")
         Integer size,
 
-        @Pattern(regexp = "^(학용품|의류|취미|미용|도서|기타)$", message = "PRODUCT_CATEGORY_INVALID")
-        @Schema(description = "카테고리 필터", example = "기타", allowableValues = {"학용품", "의류", "취미", "미용", "도서", "기타"})
+        @Pattern(regexp = "^(STATIONERY|CLOTHING|HOBBIES|BEAUTY|BOOKS|OTHERS)$", message = "PRODUCT_CATEGORY_INVALID")
+        @Schema(description = "카테고리 필터", example = "OTHERS", allowableValues = {"STATIONERY", "CLOTHING", "HOBBIES", "BEAUTY", "BOOKS", "OTHERS"})
         String category,
 
-        @Pattern(regexp = "^(마니또|아이템)$", message = "PRODUCT_TYPE_INVALID")
-        @Schema(description = "상품 타입 필터", example = "아이템", allowableValues = {"마니또", "아이템"})
+        @Pattern(regexp = "^(MANITO|ITEM)$", message = "PRODUCT_TYPE_INVALID")
+        @Schema(description = "상품 타입 필터", example = "ITEM", allowableValues = {"MANITO", "ITEM"})
         String type,
 
         @Min(value = 0, message = "PRICE_MIN_INVALID")

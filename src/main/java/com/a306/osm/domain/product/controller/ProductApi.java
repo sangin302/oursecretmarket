@@ -437,28 +437,28 @@ public interface ProductApi {
                                       "data": {
                                         "categories": [
                                           {
-                                            "code": "SCHOOL_SUPPLIES",
-                                            "name": "학용품"
+                                            "code": "STATIONERY",
+                                            "name": "STATIONERY"
                                           },
                                           {
                                             "code": "CLOTHING",
-                                            "name": "의류"
+                                            "name": "CLOTHING"
                                           },
                                           {
                                             "code": "HOBBIES",
-                                            "name": "취미"
+                                            "name": "HOBBIES"
                                           },
                                           {
                                             "code": "BEAUTY",
-                                            "name": "미용"
+                                            "name": "BEAUTY"
                                           },
                                           {
                                             "code": "BOOKS",
-                                            "name": "도서"
+                                            "name": "BOOKS"
                                           },
                                           {
-                                            "code": "ETC",
-                                            "name": "기타"
+                                            "code": "OTHERS",
+                                            "name": "OTHERS"
                                           }
                                         ]
                                       },

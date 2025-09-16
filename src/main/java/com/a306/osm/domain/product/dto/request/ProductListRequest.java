@@ -16,8 +16,8 @@ public record ProductListRequest(
         @Schema(description = "페이지당 항목 수 (1-100)", example = "20", defaultValue = "20")
         Integer size,
 
-        @Pattern(regexp = "^(학용품|의류|취미|미용|도서|기타)$", message = "PRODUCT_CATEGORY_INVALID")
-        @Schema(description = "카테고리 필터", example = "기타", allowableValues = {"학용품", "의류", "취미", "미용", "도서", "기타"})
+        @Pattern(regexp = "^(STATIONERY|CLOTHING|HOBBIES|BEAUTY|BOOKS|OTHERS)$", message = "PRODUCT_CATEGORY_INVALID")
+        @Schema(description = "카테고리 필터", example = "기타", allowableValues = {"STATIONERY", "CLOTHING", "HOBBIES", "BEAUTY", "BOOKS", "OTHERS"})
         String category,
 
         @Schema(description = "판매 상태 필터 (true: 판매완료, false: 판매중)", example = "false")

@@ -29,8 +29,8 @@ public record ProductCreateRequest(
         String type,
 
         @NotBlank(message = "PRODUCT_CATEGORY_REQUIRED")
-        @Pattern(regexp = "^(학용품|의류|취미|미용|도서|기타)$", message = "PRODUCT_CATEGORY_INVALID")
-        @Schema(description = "상품 카테고리", example = "기타", allowableValues = {"학용품", "의류", "취미", "미용", "도서", "기타"})
+        @Pattern(regexp = "^(STATIONERY|CLOTHING|HOBBIES|BEAUTY|BOOKS|OTHERS)$", message = "PRODUCT_CATEGORY_INVALID")
+        @Schema(description = "상품 카테고리", example = "기타", allowableValues = {"STATIONERY", "CLOTHING", "HOBBIES", "BEAUTY", "BOOKS", "OTHERS"})
         String category,
 
         @NotNull(message = "PRODUCT_PRICE_REQUIRED")
@@ -38,7 +38,7 @@ public record ProductCreateRequest(
         @Schema(description = "상품 가격 (100원 이상, 10원 단위)", example = "50000")
         Integer price,
 
-        @Schema(description = "광고 티어 ID (1: Premium, 2: Basic, 3: Light)", example = "1")
+        @Schema(description = "광고 티어 ID (1: PREMIUM, 2: BASIC, 3: LITE)", example = "1")
         Integer adTierId
 ) {
 }

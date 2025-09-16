@@ -157,7 +157,7 @@ class ProductValidatorTest {
     @Test
     void Premium_광고티어에_충분한_쌀이_있으면_성공한다() {
         // given
-        Integer adTierId = 1; // Premium
+        Integer adTierId = 1; // PREMIUM
         int userSsal = 1000;
 
         // when & then
@@ -167,7 +167,7 @@ class ProductValidatorTest {
     @Test
     void Basic_광고티어에_충분한_쌀이_있으면_성공한다() {
         // given
-        Integer adTierId = 2; // Basic
+        Integer adTierId = 2; // BASIC
         int userSsal = 100;
 
         // when & then
@@ -177,7 +177,7 @@ class ProductValidatorTest {
     @Test
     void Light_광고티어에_충분한_쌀이_있으면_성공한다() {
         // given
-        Integer adTierId = 3; // Light
+        Integer adTierId = 3; // LITE
         int userSsal = 50;
 
         // when & then
@@ -199,7 +199,7 @@ class ProductValidatorTest {
     @Test
     void Premium_광고티어에_쌀이_부족하면_예외발생() {
         // given
-        Integer adTierId = 1; // Premium (requires 100)
+        Integer adTierId = 1; // PREMIUM (requires 100)
         int userSsal = 50;
 
         // when & then
@@ -211,7 +211,7 @@ class ProductValidatorTest {
     @Test
     void Basic_광고티어에_쌀이_부족하면_예외발생() {
         // given
-        Integer adTierId = 2; // Basic (requires 50)
+        Integer adTierId = 2; // BASIC (requires 50)
         int userSsal = 30;
 
         // when & then
@@ -223,7 +223,7 @@ class ProductValidatorTest {
     @Test
     void Light_광고티어에_쌀이_부족하면_예외발생() {
         // given
-        Integer adTierId = 3; // Light (requires 20)
+        Integer adTierId = 3; // LITE (requires 20)
         int userSsal = 10;
 
         // when & then
