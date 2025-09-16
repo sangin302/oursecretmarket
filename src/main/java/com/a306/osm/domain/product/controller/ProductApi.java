@@ -36,7 +36,7 @@ public interface ProductApi {
     @Operation(
             summary = "상품 등록",
             description = "새로운 상품을 등록합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "201", description = "상품 등록 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ProductCreateResponse.class),
@@ -285,7 +285,7 @@ public interface ProductApi {
     @Operation(
             summary = "상품 수정",
             description = "등록한 상품 정보를 수정합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "상품 수정 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ProductDetailResponse.class),
@@ -370,7 +370,7 @@ public interface ProductApi {
     @Operation(
             summary = "상품 삭제",
             description = "등록한 상품을 삭제합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "상품 삭제 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = SuccessResponse.class),
@@ -473,7 +473,7 @@ public interface ProductApi {
     @Operation(
             summary = "예치금 조회",
             description = "상품의 예치금 목록을 조회합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "예치금 조회 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = DepositListResponse.class),
