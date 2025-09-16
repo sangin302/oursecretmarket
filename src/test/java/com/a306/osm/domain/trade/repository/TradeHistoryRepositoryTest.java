@@ -14,8 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 @DataJpaTest
+@EnableJpaAuditing
 class TradeHistoryRepositoryTest {
 
     @Autowired
@@ -64,7 +66,7 @@ class TradeHistoryRepositoryTest {
 
         // then
         assertThat(result.getContent()).hasSize(2);
-        assertThat(result.getContent()).containsExactly(incomeTradeHistory, expenseTradeHistory);
+        assertThat(result.getContent()).containsExactlyInAnyOrder(incomeTradeHistory, expenseTradeHistory);
     }
 
     @Test

@@ -67,13 +67,13 @@ class TradeServiceImplTest {
         int userId = 1;
         int page = 1;
         int size = 20;
-        Product product = createProduct(1L, userId);
+        Product product = createProduct(1, userId);
         Page<Product> productPage = new PageImpl<>(List.of(product));
         SalesHistoryResponse response = createSalesHistoryResponse();
 
         given(tradeHistoryRepository.findSalesProductsByUserId(eq(userId), any(Pageable.class)))
                 .willReturn(productPage);
-        given(tradeMapper.toSalesHistoryResponse(any(Page.class), eq(userId)))
+        given(tradeMapper.toSalesHistoryResponse(any(Page.class), eq(userId), any(DepositRepository.class)))
                 .willReturn(response);
 
         // when
@@ -82,7 +82,7 @@ class TradeServiceImplTest {
         // then
         assertThat(result).isNotNull();
         verify(tradeHistoryRepository, times(1)).findSalesProductsByUserId(eq(userId), any());
-        verify(tradeMapper, times(1)).toSalesHistoryResponse(productPage, userId);
+        verify(tradeMapper, times(1)).toSalesHistoryResponse(productPage, userId, depositRepository);
     }
 
     @Test
@@ -91,13 +91,13 @@ class TradeServiceImplTest {
         int userId = 1;
         int page = 1;
         int size = 20;
-        Deposit deposit = createDeposit(1L, userId);
+        Deposit deposit = createDeposit(1, userId);
         Page<Deposit> depositPage = new PageImpl<>(List.of(deposit));
         PurchasesHistoryResponse response = createPurchasesHistoryResponse();
 
         given(tradeHistoryRepository.findPurchasesByUserId(eq(userId), any(Pageable.class)))
                 .willReturn(depositPage);
-        given(tradeMapper.toPurchasesHistoryResponse(any(Page.class)))
+        given(tradeMapper.toPurchasesHistoryResponse(any(Page.class), any(ProductRepository.class)))
                 .willReturn(response);
 
         // when
@@ -106,24 +106,24 @@ class TradeServiceImplTest {
         // then
         assertThat(result).isNotNull();
         verify(tradeHistoryRepository, times(1)).findPurchasesByUserId(eq(userId), any());
-        verify(tradeMapper, times(1)).toPurchasesHistoryResponse(depositPage);
+        verify(tradeMapper, times(1)).toPurchasesHistoryResponse(depositPage, productRepository);
     }
 
     @Test
     void 거래상세조회를_성공한다() {
         // given
-        Long tradeId = 1L;
+        Integer tradeId = 1;
         int userId = 1;
         TradeHistory tradeHistory = createTradeHistory(tradeId, userId);
-        Product product = createProduct(1L, userId);
-        Deposit deposit = createDeposit(1L, userId);
+        Product product = createProduct(1, userId);
+        Deposit deposit = createDeposit(1, userId);
         User user = createUser(userId);
         TradeDetailResponse response = createTradeDetailResponse();
 
         given(tradeHistoryRepository.findById(tradeId)).willReturn(Optional.of(tradeHistory));
-        given(productRepository.findById(anyLong())).willReturn(Optional.of(product));
-        given(depositRepository.findById(anyLong())).willReturn(Optional.of(deposit));
-        given(userRepository.findById(anyLong())).willReturn(Optional.of(user));
+        given(productRepository.findById(anyInt())).willReturn(Optional.of(product));
+        given(depositRepository.findById(anyInt())).willReturn(Optional.of(deposit));
+        given(userRepository.findById(anyInt())).willReturn(Optional.of(user));
         given(tradeMapper.toTradeDetailResponse(any(), any(), any(), any(), any())).willReturn(response);
 
         // when
@@ -138,7 +138,7 @@ class TradeServiceImplTest {
     @Test
     void 존재하지않는_거래상세조회시_예외발생() {
         // given
-        Long tradeId = 999L;
+        Integer tradeId = 999;
         int userId = 1;
 
         given(tradeHistoryRepository.findById(tradeId)).willReturn(Optional.empty());
@@ -158,7 +158,7 @@ class TradeServiceImplTest {
         String category = "도서";
         TradeStatisticsApiResponse response = createTradeStatisticsResponse();
 
-        given(tradeMapper.toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any()))
+        given(tradeMapper.toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any(), any(TradeHistoryRepository.class)))
                 .willReturn(response);
 
         // when
@@ -167,23 +167,23 @@ class TradeServiceImplTest {
         // then
         assertThat(result).isNotNull();
         verify(tradeValidator, times(1)).validateStatisticsParameters(period, type, category);
-        verify(tradeMapper, times(1)).toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any());
+        verify(tradeMapper, times(1)).toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any(), any(TradeHistoryRepository.class));
     }
 
-    private Product createProduct(Long id, int userId) {
+    private Product createProduct(int id, int userId) {
         return Product.builder()
                 .name("아이폰 13")
                 .text("깨끗한 상태의 아이폰입니다")
-                .imageUrl("https://example.com/image.jpg")
+                .imageUrls(List.of("https://example.com/image.jpg"))
                 .type(ProductType.ITEM)
-                .category(ProductCategory.ETC)
+                .category(ProductCategory.OTHERS)
                 .price(50000)
                 .userId(userId)
                 .adTierId(1)
                 .build();
     }
 
-    private Deposit createDeposit(Long id, int userId) {
+    private Deposit createDeposit(Integer id, int userId) {
         final Deposit deposit = Deposit.builder()
                 .price(50000)
                 .userId(userId)
@@ -193,7 +193,7 @@ class TradeServiceImplTest {
         return deposit;
     }
 
-    private TradeHistory createTradeHistory(Long id, int userId) {
+    private TradeHistory createTradeHistory(Integer id, int userId) {
         return TradeHistory.builder()
                 .price(50000)
                 .tradeType(TradeType.ITEM)
@@ -233,7 +233,7 @@ class TradeServiceImplTest {
 
     private TradeDetailResponse createTradeDetailResponse() {
         return new TradeDetailResponse(
-                1L, 50000, "아이템", LocalDateTime.now(), LocalDateTime.now(), 1,
+                1, 50000, "아이템", LocalDateTime.now(), LocalDateTime.now(), 1,
                 null, null, null
         );
     }
