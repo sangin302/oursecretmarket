@@ -124,7 +124,53 @@ public interface TradeApi {
     @Operation(summary = "거래 상세 조회", description = "특정 거래의 상세 정보를 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "거래 상세 조회 성공",
-                    content = @Content(schema = @Schema(implementation = TradeDetailResponse.class))),
+                    content = @Content(schema = @Schema(implementation = TradeDetailResponse.class),
+                    examples = @ExampleObject(value = """
+                        {
+                          "code": "TRADE_DETAIL_SUCCESS",
+                          "message": "거래 상세 조회가 완료되었습니다.",
+                          "status": 200,
+                          "data": {
+                            "id": 5001,
+                            "price": 15000,
+                            "type": "아이템",
+                            "createdAt": "2024-12-31T15:00:00Z",
+                            "updatedAt": "2025-01-01T10:00:00Z",
+                            "userId": 1002,
+                            "product": {
+                              "id": 2001,
+                              "name": "수학 문제집",
+                              "text": "고등학교 1학년 수학 문제집입니다. 거의 새 상품입니다.",
+                              "imageUrl": ["https://cdn.example.com/image1.jpg", "https://cdn.example.com/image2.jpg"],
+                              "category": "도서",
+                              "sellerId": 1001
+                            },
+                            "deposit": {
+                              "id": 3001,
+                              "price": 15000,
+                              "boolProcessed": true,
+                              "createdAt": "2024-12-31T15:00:00Z",
+                              "processedAt": "2025-01-01T10:00:00Z",
+                              "buyerId": 1002
+                            },
+                            "participants": {
+                              "seller": {
+                                "id": 1001,
+                                "nickname": "책판매자",
+                                "grade": 2,
+                                "className": "3"
+                              },
+                              "buyer": {
+                                "id": 1002,
+                                "nickname": "수학러버",
+                                "grade": 1,
+                                "className": "2"
+                              }
+                            }
+                          },
+                          "timestamp": "2025-01-01T00:00:00Z"
+                        }
+                        """))),
             @ApiResponse(responseCode = "403", description = "접근 권한 없음",
                     content = @Content(schema = @Schema(implementation = BaseResponse.class),
                     examples = @ExampleObject(value = """
@@ -153,7 +199,107 @@ public interface TradeApi {
     @Operation(summary = "거래 통계 조회", description = "사용자의 거래 통계 정보를 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "거래 통계 조회 성공",
-                    content = @Content(schema = @Schema(implementation = TradeStatisticsApiResponse.class))),
+                    content = @Content(schema = @Schema(implementation = TradeStatisticsApiResponse.class),
+                    examples = @ExampleObject(value = """
+                        {
+                          "code": "TRADE_STATISTICS_API_SUCCESS",
+                          "message": "거래 통계 조회가 완료되었습니다.",
+                          "status": 200,
+                          "data": {
+                            "summary": {
+                              "totalTrades": 48,
+                              "totalVolume": 720000,
+                              "averagePrice": 15000,
+                              "completionRate": 85.4
+                            },
+                            "byType": [
+                              {
+                                "type": "아이템",
+                                "count": 35,
+                                "volume": 525000,
+                                "averagePrice": 15000
+                              },
+                              {
+                                "type": "마니또",
+                                "count": 13,
+                                "volume": 195000,
+                                "averagePrice": 15000
+                              }
+                            ],
+                            "byCategory": [
+                              {
+                                "category": "도서",
+                                "count": 18,
+                                "volume": 270000,
+                                "averagePrice": 15000
+                              },
+                              {
+                                "category": "학용품",
+                                "count": 12,
+                                "volume": 180000,
+                                "averagePrice": 15000
+                              },
+                              {
+                                "category": "의류",
+                                "count": 8,
+                                "volume": 120000,
+                                "averagePrice": 15000
+                              },
+                              {
+                                "category": "기타",
+                                "count": 10,
+                                "volume": 150000,
+                                "averagePrice": 15000
+                              }
+                            ],
+                            "timeline": [
+                              {
+                                "date": "2024-12-25",
+                                "count": 8,
+                                "volume": 120000
+                              },
+                              {
+                                "date": "2024-12-26",
+                                "count": 12,
+                                "volume": 180000
+                              },
+                              {
+                                "date": "2024-12-27",
+                                "count": 15,
+                                "volume": 225000
+                              },
+                              {
+                                "date": "2024-12-28",
+                                "count": 13,
+                                "volume": 195000
+                              }
+                            ],
+                            "priceDistribution": [
+                              {
+                                "range": "10,000원 미만",
+                                "count": 8,
+                                "percentage": 16.7
+                              },
+                              {
+                                "range": "10,000원 ~ 20,000원",
+                                "count": 28,
+                                "percentage": 58.3
+                              },
+                              {
+                                "range": "20,000원 ~ 30,000원",
+                                "count": 10,
+                                "percentage": 20.8
+                              },
+                              {
+                                "range": "30,000원 이상",
+                                "count": 2,
+                                "percentage": 4.2
+                              }
+                            ]
+                          },
+                          "timestamp": "2025-01-01T00:00:00Z"
+                        }
+                        """))),
             @ApiResponse(responseCode = "400", description = "잘못된 요청",
                     content = @Content(schema = @Schema(implementation = BaseResponse.class),
                     examples = @ExampleObject(value = """
