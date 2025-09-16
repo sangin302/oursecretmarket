@@ -27,11 +27,7 @@ interface QuizEndProps {
   onBack: () => void;
 }
 
-const quizStats = (
-  correctCount: number,
-  totalRice: number,
-  timeText: string
-) => [
+const quizStats = (correctCount: number, totalRice: number, timeText: string) => [
   {
     label: '총 맞은 개수',
     value: `${correctCount}`,
@@ -52,11 +48,7 @@ const quizStats = (
   },
 ];
 
-export const QuizEnd: React.FC<QuizEndProps> = ({
-  questions,
-  selectedAnswers,
-  elapsedSeconds,
-}) => {
+export const QuizEnd: React.FC<QuizEndProps> = ({ questions, selectedAnswers, elapsedSeconds }) => {
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
@@ -67,24 +59,23 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
   const RICE_PER_CORRECT_SHORT = 10000;
 
   const getIsCorrect = (q: QuestionType, answer: number | string) => {
-    if (q.type === 'multiple')
-      return typeof answer === 'number' && answer === q.correctAnswerIndex;
+    if (q.type === 'multiple') return typeof answer === 'number' && answer === q.correctAnswerIndex;
     else
       return (
-        typeof answer === 'string' &&
-        answer.trim().toLowerCase() === q.correctAnswer.toLowerCase()
+        typeof answer === 'string' && answer.trim().toLowerCase() === q.correctAnswer.toLowerCase()
       );
   };
 
   const correctCount = questions.reduce(
     (acc, q, idx) => acc + (getIsCorrect(q, selectedAnswers[idx]) ? 1 : 0),
-    0
+    0,
   );
-  const totalRice = questions.reduce((acc, q, idx) =>
-    getIsCorrect(q, selectedAnswers[idx])
-      ? acc + (q.type === 'multiple' ? RICE_PER_CORRECT_MULTIPLE : RICE_PER_CORRECT_SHORT)
-      : acc,
-    0
+  const totalRice = questions.reduce(
+    (acc, q, idx) =>
+      getIsCorrect(q, selectedAnswers[idx])
+        ? acc + (q.type === 'multiple' ? RICE_PER_CORRECT_MULTIPLE : RICE_PER_CORRECT_SHORT)
+        : acc,
+    0,
   );
   const stats = quizStats(correctCount, totalRice, formatTime(elapsedSeconds));
 
@@ -123,7 +114,7 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
       ></div>
 
       {/* 카드 영역 */}
-      <div className="relative z-10 mx-auto max-w-3xl mb-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div className="relative z-10 mx-auto mb-12 grid max-w-3xl grid-cols-1 gap-6 md:grid-cols-3">
         {stats.map((stat) => (
           <div
             key={stat.label}
@@ -138,45 +129,66 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
       </div>
 
       {/* 중앙 퀴즈 완료/결과 박스 */}
-      <div className="relative w-full max-w-md border-2 rounded-xl p-8 mx-auto text-center"
-           style={{ borderColor: '#22c55e', boxShadow: "0 6px 24px 0 rgba(34,197,94,0.08)" }}>
-        <h2 className="font-bold text-3xl mb-8 text-emerald-600 tracking-tight">퀴즈 완료</h2>
-        <div className="flex flex-col gap-4 items-center mb-8">
+      <div
+        className="relative mx-auto w-full max-w-md rounded-xl border-2 p-8 text-center"
+        style={{ borderColor: '#22c55e', boxShadow: '0 6px 24px 0 rgba(34,197,94,0.08)' }}
+      >
+        <h2 className="mb-8 text-3xl font-bold tracking-tight text-emerald-600">퀴즈 완료</h2>
+        <div className="mb-8 flex flex-col items-center gap-4">
           {/* pill 스타일 */}
-          <div className="rounded-full bg-gray-50 px-7 py-3 font-bold text-emerald-700 text-lg shadow border border-emerald-200">
-            총 정답 개수 <span className="font-bold text-emerald-600">{correctCount}/{questions.length}개</span>
+          <div className="rounded-full border border-emerald-200 bg-gray-50 px-7 py-3 text-lg font-bold text-emerald-700 shadow">
+            총 정답 개수{' '}
+            <span className="font-bold text-emerald-600">
+              {correctCount}/{questions.length}개
+            </span>
           </div>
-          <div className="rounded-full bg-gray-50 px-7 py-3 font-bold text-amber-700 text-lg shadow border border-amber-200">
+          <div className="rounded-full border border-amber-200 bg-gray-50 px-7 py-3 text-lg font-bold text-amber-700 shadow">
             획득 가능 마일리지 <span className="font-bold">{totalRice.toLocaleString()}</span>
           </div>
         </div>
         <div>
-          <div className="font-bold text-emerald-600 mb-3 text-left text-base">문제별 결과</div>
-          <div className="flex gap-4 justify-center">
+          <div className="mb-3 text-left text-base font-bold text-emerald-600">문제별 결과</div>
+          <div className="flex justify-center gap-4">
             {questions.map((q, idx) => {
               const correct = getIsCorrect(q, selectedAnswers[idx]);
               return (
                 <div
                   key={idx}
-                  className="w-12 h-12 border-2 border-emerald-300 rounded-lg relative flex flex-col items-center justify-center bg-white"
+                  className="relative flex h-12 w-12 flex-col items-center justify-center rounded-lg border-2 border-emerald-300 bg-white"
                   style={{ boxShadow: '0 2px 8px rgba(34,197,94,0.09)' }}
                 >
                   <span className="absolute left-1 top-1 text-xs text-gray-400">{q.num}</span>
                   {correct ? (
-                    <svg width="28" height="28" viewBox="0 0 20 20" className="absolute inset-2" fill="none">
-                      <path d="M4 10L9 15L16 6"
-                            stroke="#22c55e"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"/>
+                    <svg
+                      width="28"
+                      height="28"
+                      viewBox="0 0 20 20"
+                      className="absolute inset-2"
+                      fill="none"
+                    >
+                      <path
+                        d="M4 10L9 15L16 6"
+                        stroke="#22c55e"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   ) : (
-                    <svg width="28" height="28" viewBox="0 0 20 20" className="absolute inset-2" fill="none">
-                      <path d="M5 5L15 15M15 5L5 15"
-                            stroke="#ef4444"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"/>
+                    <svg
+                      width="28"
+                      height="28"
+                      viewBox="0 0 20 20"
+                      className="absolute inset-2"
+                      fill="none"
+                    >
+                      <path
+                        d="M5 5L15 15M15 5L5 15"
+                        stroke="#ef4444"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   )}
                 </div>
@@ -185,8 +197,7 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
           </div>
         </div>
         {/* 하단 버튼 */}
-        <div className="mt-10 flex gap-3 justify-center">
-        </div>
+        <div className="mt-10 flex justify-center gap-3"></div>
       </div>
     </div>
   );
