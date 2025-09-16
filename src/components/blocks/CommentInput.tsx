@@ -13,7 +13,7 @@ const CommentInput: React.FC<CommentInputProps> = ({
   onSubmit,
   placeholder = '댓글을 입력하세요',
   buttonText = '등록',
-  size = 'md'
+  size = 'md',
 }) => {
   const [content, setContent] = useState('');
 
@@ -31,9 +31,7 @@ const CommentInput: React.FC<CommentInputProps> = ({
     }
   };
 
-  const inputClasses = size === 'sm' 
-    ? 'px-3 py-2 text-sm' 
-    : 'px-4 py-2';
+  const inputClasses = size === 'sm' ? 'px-3 py-2 text-sm' : 'px-4 py-2';
 
   return (
     <div className="flex items-center gap-2">
@@ -44,10 +42,7 @@ const CommentInput: React.FC<CommentInputProps> = ({
         placeholder={placeholder}
         className={`flex-1 rounded-full border border-border outline-none focus:ring-2 focus:ring-emerald-300 ${inputClasses}`}
       />
-      <ActionButton 
-        onClick={handleSubmit} 
-        disabled={!content.trim()}
-      >
+      <ActionButton onClick={handleSubmit} disabled={!content.trim()}>
         {buttonText}
       </ActionButton>
     </div>

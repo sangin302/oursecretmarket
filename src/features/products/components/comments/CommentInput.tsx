@@ -25,7 +25,7 @@ const CommentItem: React.FC<CommentItemProps> = ({
   toggleReply,
   onSubmitReply,
   onEditComment,
-  onDeleteComment
+  onDeleteComment,
 }) => {
   const [editing, setEditing] = useState(false);
   const isReply = depth > 0;
@@ -50,7 +50,7 @@ const CommentItem: React.FC<CommentItemProps> = ({
       <div className="mb-2 rounded-xl border bg-white p-3 shadow-sm">
         {/* Header */}
         <div className="mb-1 flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex min-w-0 items-center gap-2">
             <Avatar nickname={node.author.nickname} />
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold text-neutral-900">
@@ -108,11 +108,7 @@ const CommentItem: React.FC<CommentItemProps> = ({
         {/* Reply Input */}
         {replyOpen && (
           <div className="mt-3">
-            <CommentInput
-              onSubmit={handleSubmitReply}
-              placeholder="답글을 입력하세요"
-              size="sm"
-            />
+            <CommentInput onSubmit={handleSubmitReply} placeholder="답글을 입력하세요" size="sm" />
           </div>
         )}
       </div>

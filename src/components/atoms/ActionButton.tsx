@@ -17,20 +17,20 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   variant = 'primary',
   size = 'sm',
   disabled = false,
-  className = ''
+  className = '',
 }) => {
   const variantClasses = {
-    primary: disabled 
-      ? 'cursor-not-allowed bg-gray-300 text-white' 
+    primary: disabled
+      ? 'cursor-not-allowed bg-gray-300 text-white'
       : 'bg-emerald-500 text-white hover:brightness-95',
     secondary: 'bg-gray-200 text-gray-700 hover:bg-gray-300',
-    ghost: 'text-emerald-600 hover:bg-emerald-50'
+    ghost: 'text-emerald-600 hover:bg-emerald-50',
   };
 
   const sizeClasses = {
     xs: 'px-2 py-1 text-xs',
     sm: 'px-3 py-1.5 text-xs font-extrabold',
-    md: 'px-4 py-2 text-sm'
+    md: 'px-4 py-2 text-sm',
   };
 
   return (
@@ -41,7 +41,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
         'rounded-full shadow transition-all',
         variantClasses[variant],
         sizeClasses[size],
-        className
+        className,
       )}
     >
       {children}

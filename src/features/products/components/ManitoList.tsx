@@ -3,6 +3,7 @@ import { useManitoList } from '../hooks/useManitoList';
 import ProductCard from './ProductCard';
 import Pagination from '../../../components/blocks/Pagination';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '../../../components/atoms/Button';
 
 export function ManitoList() {
   const navigate = useNavigate();
@@ -20,6 +21,9 @@ export function ManitoList() {
     handleNext,
   } = useManitoList();
 
+  // const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const isLoggedIn = true;
+
   return (
     <div>
       {/* 검색 결과 정보 */}
@@ -28,11 +32,30 @@ export function ManitoList() {
           마니또 <span className="font-semibold text-emerald-600">{count}개</span>
           {query && <span> • &quot;{query}&quot; 검색결과</span>}
         </div>
-        {totalPages > 1 && (
-          <div className="text-xs text-gray-400">
-            {currentPage} / {totalPages} 페이지
-          </div>
-        )}
+
+        {/* 오른쪽 영역: 버튼 + 페이지 표시를 '같은' 컨테이너로 묶기 */}
+        <div className="flex items-center gap-3">
+          {isLoggedIn && (
+            <div className="relative inline-flex">
+              <Button
+                type="button"
+                onClick={() => navigate('/products/manito/create')}
+                variant="primary"
+                rounded="full"
+                size="md"
+                title="마니또 글쓰기"
+              >
+                마니또 글쓰기
+              </Button>
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="text-xs text-gray-400">
+              {currentPage} / {totalPages} 페이지
+            </div>
+          )}
+        </div>
       </div>
 
       {/* 광고 섹션 */}

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { ProductCard } from './ProductCard';
 import Pagination from '../../../components/blocks/Pagination';
 import { useItemList } from '../hooks/useItemList';
+// import { useAuthStore } from '../../../shared/stores/useAuthStore';
+import { Button } from '../../../components/atoms/Button';
 
 export function ItemList() {
   const navigate = useNavigate();
@@ -21,6 +23,9 @@ export function ItemList() {
     handleNext,
   } = useItemList();
 
+  // const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const isLoggedIn = true;
+
   return (
     <div>
       {/* 검색 결과 정보 */}
@@ -30,11 +35,29 @@ export function ItemList() {
           {query && <span> • &quot;{query}&quot; 검색결과</span>}
           {category && <span> • {category} 카테고리</span>}
         </div>
-        {totalPages > 1 && (
-          <div className="text-xs text-gray-400">
-            {currentPage} / {totalPages} 페이지
-          </div>
-        )}
+
+        <div className="flex items-center gap-3">
+          {isLoggedIn && (
+            <div className="relative inline-flex">
+              <Button
+                type="button"
+                onClick={() => navigate('/products/item/create')}
+                variant="primary"
+                rounded="full"
+                size="md"
+                title="물건 팔기"
+              >
+                물건 팔기
+              </Button>
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="text-xs text-gray-400">
+              {currentPage} / {totalPages} 페이지
+            </div>
+          )}
+        </div>
       </div>
 
       {/* 광고 섹션 */}

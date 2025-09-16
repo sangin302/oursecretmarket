@@ -10,6 +10,7 @@ type InputTextProps = {
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   placeholder?: string;
   disabled?: boolean;
+  inputMode?: string;
   className?: string;
 };
 
@@ -34,6 +35,7 @@ const InputText: React.FC<InputTextProps> = ({
   onChange,
   placeholder = '',
   disabled = false,
+  inputMode = '',
   className = '',
 }) => {
   return (
@@ -47,6 +49,7 @@ const InputText: React.FC<InputTextProps> = ({
           onChange={onChange}
           placeholder={placeholder}
           disabled={disabled}
+          inputMode={inputMode as any}
           className={`${baseInputStyles} ${textareaBorderRadius} ${inputSizes[size]} ${className}`}
           rows={size === 'md' ? 4 : 6}
         />
@@ -57,6 +60,7 @@ const InputText: React.FC<InputTextProps> = ({
           onChange={onChange}
           placeholder={placeholder}
           disabled={disabled}
+          inputMode={inputMode as any}
           className={`${baseInputStyles} ${inputBorderRadius} ${inputSizes[size]} ${className}`}
         />
       )}

@@ -23,12 +23,12 @@ const IconButton: React.FC<IconButtonProps> = ({
   const variantClasses = {
     edit: 'text-emerald-600 hover:bg-emerald-50',
     delete: 'text-rose-600 hover:bg-rose-50',
-    default: 'text-gray-600 hover:bg-gray-50'
+    default: 'text-gray-600 hover:bg-gray-50',
   };
 
   const sizeClasses = {
     sm: 'p-1',
-    md: 'p-1.5'
+    md: 'p-1.5',
   };
 
   return (
@@ -38,7 +38,7 @@ const IconButton: React.FC<IconButtonProps> = ({
         'rounded-full transition-colors',
         variantClasses[variant],
         sizeClasses[size],
-        className
+        className,
       )}
       {...props}
     >

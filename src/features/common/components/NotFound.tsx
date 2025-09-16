@@ -5,9 +5,7 @@ export function NotFound() {
   const navigate = useNavigate();
 
   return (
-    <main
-      className="grid w-full min-h-[calc(100dvh-var(--navbar-h))] place-items-center bg-gradient-to-b from-white to-brand-main-500"
-    >
+    <main className="grid min-h-[calc(100dvh-var(--navbar-h))] w-full place-items-center bg-gradient-to-b from-white to-brand-main-500">
       {/* 내용 컨테이너 */}
       <section className="w-full max-w-3xl px-4 text-center">
         <h1 className="mb-2 text-3xl font-extrabold text-neutral-900">404 Not Found</h1>

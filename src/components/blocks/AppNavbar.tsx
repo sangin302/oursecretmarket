@@ -1,6 +1,6 @@
 // src/components/blocks/AppNavbar.tsx
 import { NavLink, useLocation } from 'react-router-dom';
-import { useLoginStatusStore } from '../../features/auth/stores/login-status';
+import { useLoginStatusStore } from '../../features/auth/stores/useLoginInfoStore';
 import { useLayoutEffect, useRef } from 'react';
 import clsx from 'clsx';
 import { Button } from '../atoms/Button';

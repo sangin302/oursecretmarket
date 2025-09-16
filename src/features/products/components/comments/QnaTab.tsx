@@ -1,11 +1,10 @@
 // src/features/products/components/QnaTab.tsx
 import React, { useMemo } from 'react';
-import type { RawComment } from '../item-detail/QnaTab';
+import type { RawComment } from '../../types/comment.model';
 import { useCommentReplies } from '../../hooks/useCommentReplies';
 import { buildCommentTree } from '../../../../shared/utils/commentUtils';
 import CommentInput from '../../../../components/blocks/CommentInput';
 import CommentItem from './CommentInput';
-
 
 interface QnaTabProps {
   comments: RawComment[];
@@ -22,7 +21,7 @@ const QnaTab: React.FC<QnaTabProps> = ({
   onEditComment,
   onDeleteComment,
   minHeight = 560,
-  loading = false
+  loading = false,
 }) => {
   const { isReplyOpen, toggleReply } = useCommentReplies();
   const tree = useMemo(() => buildCommentTree(comments), [comments]);
@@ -36,10 +35,7 @@ const QnaTab: React.FC<QnaTabProps> = ({
   };
 
   return (
-    <div
-      className="flex h-full flex-col rounded-2xl border bg-white shadow"
-      style={{ minHeight }}
-    >
+    <div className="flex h-full flex-col rounded-2xl border bg-white shadow" style={{ minHeight }}>
       {/* Comments List */}
       <div className="flex-1 overflow-y-auto p-4">
         {loading && !comments.length && (

@@ -16,12 +16,12 @@ type SearchBoxProps = {
 // DropdownSelect 옵션 (빈 문자열 = 전체)
 const categoryOptions: Option[] = [
   { label: '전체', value: '' },
-  { label: '학용품', value: '학용품' },
-  { label: '의류', value: '의류' },
-  { label: '취미', value: '취미' },
-  { label: '미용', value: '미용' },
-  { label: '도서', value: '도서' },
-  { label: '기타', value: '기타' },
+  { label: '학용품', value: 'STATIONERY' },
+  { label: '의류', value: 'CLOTHING' },
+  { label: '취미', value: 'HOBBIES' },
+  { label: '미용', value: 'BEAUTY' },
+  { label: '도서', value: 'BOOKS' },
+  { label: '기타', value: 'OTHERS' },
 ];
 
 const SearchBox: React.FC<SearchBoxProps> = ({

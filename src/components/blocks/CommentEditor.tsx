@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import ActionButton from '../atoms/ActionButton';
 
-
 interface CommentEditorProps {
   initialContent: string;
   onSave: (content: string) => void;
@@ -16,7 +15,7 @@ const CommentEditor: React.FC<CommentEditorProps> = ({
   onSave,
   onCancel,
   placeholder = '내용을 입력하세요',
-  rows = 3
+  rows = 3,
 }) => {
   const [content, setContent] = useState(initialContent);
 

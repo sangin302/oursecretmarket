@@ -37,7 +37,19 @@ export interface CreateProductRequest {
   price: number;
   category: ProductCategory;
   type: ProductType;
-  imageUrl?: string[];
+  images?: string;
+}
+
+export interface CreateProductResponse {
+  productId: number;
+  name: string;
+  text: string;
+  images?: string[];
+  type: ProductType;
+  category: ProductCategory;
+  price: number;
+  adTierId: number;
+  createdAt: string;
 }
 
 export interface UpdateProductRequest extends Partial<CreateProductRequest> {

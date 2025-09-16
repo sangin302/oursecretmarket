@@ -1,11 +1,15 @@
 // src/routes/Routes.tsx - Navbar 링크와 정확히 일치
-import { lazy, Suspense } from 'react';
-import { Navigate, useRoutes } from 'react-router-dom';
+import { lazy, Suspense, type JSX } from 'react';
+import { Navigate, useRoutes, useLocation } from 'react-router-dom';
 import ProductsLayout from '../pages/products/ProductsLayout';
 import ItemListPage from '../pages/products/ItemListPage';
 import ManitoListPage from '../pages/products/ManitoListPage';
 import ItemDetailPage from '../pages/products/ItemDetailPage';
 import NotFoundPage from '../pages/NotFoundPage';
+import LoginPage from '../pages/auth/LoginPage';
+import { useAuthStore } from '../shared/stores/useAuthStore';
+import ItemCreatePage from '../pages/products/ItemCreatePage';
+import ManitoCreatePage from '../pages/products/ManitoCreatePage';
 
 const HomePage = lazy(() => import('../pages/home/HomePage'));
 // const QuizPage = lazy(() => import('../pages/quiz/QuizPage'));
@@ -14,6 +18,27 @@ const HomePage = lazy(() => import('../pages/home/HomePage'));
 // const NewsPage = lazy(() => import('../pages/news/NewsPage'));
 // const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 // const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
+
+// ── Route Guards
+function Protected({ children }: { children: JSX.Element }) {
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const hasToken = !!localStorage.getItem('accessToken');
+  const location = useLocation();
+
+  if (!isLoggedIn && !hasToken) {
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  }
+  return children;
+}
+
+function GuestOnly({ children }: { children: JSX.Element }) {
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const hasToken = !!localStorage.getItem('accessToken');
+  if (isLoggedIn || hasToken) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+}
 
 export function AppRoutes() {
   const element = useRoutes([
@@ -33,15 +58,49 @@ export function AppRoutes() {
     // 상품 (Navbar "상품" 버튼)
     {
       path: '/products',
-      element: <ProductsLayout />, // 검색창과 탭이 있는 레이아웃
+      element: (
+        <Protected>
+          <ProductsLayout />
+        </Protected>
+      ), // 검색창과 탭이 있는 레이아웃
       children: [
         { index: true, element: <Navigate to="item" replace /> }, // /products -> /products/item 리다이렉트
         { path: 'item', element: <ItemListPage /> },
         { path: 'manito', element: <ManitoListPage /> },
       ],
     },
-    { path: '/products/item/:productId', element: <ItemDetailPage /> },
-    { path: '/products/manito/:productId', element: <ItemDetailPage /> },
+    {
+      path: '/products/item/:productId',
+      element: (
+        <Protected>
+          <ItemDetailPage />
+        </Protected>
+      ),
+    },
+    {
+      path: '/products/manito/:productId',
+      element: (
+        <Protected>
+          <ItemDetailPage />
+        </Protected>
+      ),
+    },
+    {
+      path: '/products/item/create',
+      element: (
+        <Protected>
+          <ItemCreatePage />
+        </Protected>
+      ),
+    },
+    {
+      path: '/products/manito/create',
+      element: (
+        <Protected>
+          <ManitoCreatePage />
+        </Protected>
+      ),
+    },
 
     // 뉴스 (Navbar "뉴스" 버튼)
     // {
@@ -50,8 +109,18 @@ export function AppRoutes() {
     //   children: [{ path: ':newsId', element: lazy(() => import('../pages/news/NewsDetailPage')) }],
     // },
 
+    // 회원가입 (Navbar "회원가입" 버튼)
+    // { path: '/signup', element: <SignupPage /> },
+
     // 로그인 (Navbar "로그인" 버튼)
-    // { path: '/login', element: <LoginPage /> },
+    {
+      path: '/login',
+      element: (
+        <GuestOnly>
+          <LoginPage />
+        </GuestOnly>
+      ),
+    },
 
     // 404
     { path: '*', element: <NotFoundPage /> },
