@@ -60,7 +60,7 @@ class MonitoringService:
         
         # 성능 임계값
         self.thresholds = {
-            "max_response_time": 30.0,  # 30초
+            "max_response_time": 90.0,  # 90초 (GMS 응답 시간에 맞춰 조정)
             "min_success_rate": 0.8,    # 80%
             "max_error_rate": 0.2       # 20%
         }
