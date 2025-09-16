@@ -17,41 +17,170 @@ import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.utils.ImageUtils;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.ReportingPolicy;
 import org.springframework.data.domain.Page;
-import org.springframework.stereotype.Component;
 
-@Component
-@RequiredArgsConstructor
-public class TradeMapper {
+/**
+ * Trade 도메인의 Entity와 DTO 간 변환을 담당하는 MapStruct 매퍼
+ *
+ * @Mapping 어노테이션 사용 정책:
+ * - 단순 Entity ↔ DTO 변환: @Mapping으로 명시적 매핑
+ * - 복잡한 로직 (통계 계산, 집계 데이터): default method 사용
+ * - 헬퍼 메소드: private default method 사용
+ */
+@Mapper(
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        uses = {TradeHistoryRepository.class, ProductRepository.class, DepositRepository.class}
+)
+public interface TradeMapper {
 
-    private final TradeHistoryRepository tradeHistoryRepository;
-    private final ProductRepository productRepository;
-    private final DepositRepository depositRepository;
+    @Mapping(target = "sales", expression = "java(mapSalesInfo(salesProducts.getContent(), userId, depositRepository))")
+    @Mapping(target = "pagination", expression = "java(mapPaginationInfo(salesProducts))")
+    SalesHistoryResponse toSalesHistoryResponse(Page<Product> salesProducts, int userId, DepositRepository depositRepository);
 
-    public SalesHistoryResponse toSalesHistoryResponse(final Page<Product> salesProducts, final int userId) {
-        final List<SalesHistoryResponse.SaleInfo> sales = salesProducts.getContent().stream()
-                .map(product -> toSaleInfo(product, userId))
-                .toList();
+    @Mapping(target = "purchases", expression = "java(mapPurchasesInfo(purchases.getContent(), productRepository))")
+    @Mapping(target = "pagination", expression = "java(mapPaginationInfo(purchases))")
+    PurchasesHistoryResponse toPurchasesHistoryResponse(Page<Deposit> purchases, ProductRepository productRepository);
 
-        final ProductListResponse.PaginationInfo pagination = new ProductListResponse.PaginationInfo(
-                salesProducts.getNumber() + 1,
-                salesProducts.getSize(),
-                (int) salesProducts.getTotalElements(),
-                salesProducts.getTotalPages(),
-                salesProducts.hasPrevious(),
-                salesProducts.hasNext()
-        );
+    @Mapping(target = "id", source = "tradeHistory.id")
+    @Mapping(target = "price", source = "tradeHistory.price")
+    @Mapping(target = "type", expression = "java(tradeHistory.getTradeType().getDescription())")
+    @Mapping(target = "createdAt", source = "tradeHistory.createdAt")
+    @Mapping(target = "updatedAt", source = "tradeHistory.updatedAt")
+    @Mapping(target = "userId", source = "tradeHistory.userId")
+    @Mapping(target = "product", expression = "java(mapProductInfo(product))")
+    @Mapping(target = "deposit", expression = "java(mapDepositInfo(deposit))")
+    @Mapping(target = "participants", expression = "java(mapParticipantsInfo(seller, buyer))")
+    TradeDetailResponse toTradeDetailResponse(TradeHistory tradeHistory, Product product, Deposit deposit, User seller, User buyer);
 
-        return new SalesHistoryResponse(sales, pagination);
+    default TradeStatisticsApiResponse toTradeStatisticsApiResponse(int userId, LocalDateTime startDate, LocalDateTime endDate,
+                                                                  TradeType tradeTypeFilter, ProductCategory categoryFilter,
+                                                                  TradeHistoryRepository tradeHistoryRepository) {
+        // 기본 통계 계산
+        long totalTrades = tradeHistoryRepository.countTotalTradesByUserId(userId, startDate, endDate);
+        long totalVolume = tradeHistoryRepository.sumTotalVolumeByUserId(userId, startDate, endDate);
+        int averagePrice = totalTrades > 0 ? (int) (totalVolume / totalTrades) : 0;
+        double completionRate = calculateCompletionRate(userId, startDate, endDate, tradeHistoryRepository);
+
+        TradeStatisticsApiResponse.SummaryInfo summary =
+                new TradeStatisticsApiResponse.SummaryInfo(totalTrades, totalVolume, averagePrice, completionRate);
+
+        // 타입별 통계
+        List<TradeStatisticsApiResponse.TypeStatistics> byType = calculateTypeStatistics(userId, startDate, endDate, tradeHistoryRepository);
+
+        // 카테고리별 통계
+        List<TradeStatisticsApiResponse.CategoryStatistics> byCategory = calculateCategoryStatistics(userId, startDate, endDate, tradeHistoryRepository);
+
+        // 시간대별 통계
+        List<TradeStatisticsApiResponse.TimelineStatistics> timeline = calculateTimelineStatistics(userId, startDate, endDate, tradeHistoryRepository);
+
+        // 가격 분포
+        List<TradeStatisticsApiResponse.PriceDistribution> priceDistribution = calculatePriceDistribution(userId, startDate, endDate, tradeHistoryRepository);
+
+        return new TradeStatisticsApiResponse(summary, byType, byCategory, timeline, priceDistribution);
     }
 
-    private SalesHistoryResponse.SaleInfo toSaleInfo(final Product product, final int userId) {
-        // 해당 상품의 처리된 예치금 목록 조회
-        final List<Deposit> productDeposits = depositRepository.findByProductIdAndBoolProcessedTrue(product.getId().intValue());
-        final List<SalesHistoryResponse.SaleInfo.DepositInfo> deposits = productDeposits.stream()
+    // === 통계 계산 헬퍼 메서드들 ===
+
+    default double calculateCompletionRate(int userId, LocalDateTime startDate, LocalDateTime endDate, TradeHistoryRepository tradeHistoryRepository) {
+        long totalTrades = tradeHistoryRepository.countTotalTradesByUserId(userId, startDate, endDate);
+        long completedTrades = tradeHistoryRepository.countCompletedTradesByUserId(userId, startDate, endDate);
+
+        if (totalTrades == 0) {
+            return 0.0;
+        }
+
+        return (double) completedTrades / totalTrades * 100.0;
+    }
+
+    default List<TradeStatisticsApiResponse.TypeStatistics> calculateTypeStatistics(int userId, LocalDateTime startDate, LocalDateTime endDate, TradeHistoryRepository tradeHistoryRepository) {
+        List<Object[]> results = tradeHistoryRepository.findTypeStatisticsByUserId(userId, startDate, endDate);
+
+        return results.stream()
+                .map(result -> {
+                    TradeType type = (TradeType) result[0];
+                    long count = (Long) result[1];
+                    long volume = (Long) result[2];
+                    int averagePrice = count > 0 ? (int) (volume / count) : 0;
+
+                    return new TradeStatisticsApiResponse.TypeStatistics(
+                            type.getDescription(),
+                            count,
+                            volume,
+                            averagePrice
+                    );
+                })
+                .toList();
+    }
+
+    default List<TradeStatisticsApiResponse.TimelineStatistics> calculateTimelineStatistics(int userId, LocalDateTime startDate, LocalDateTime endDate, TradeHistoryRepository tradeHistoryRepository) {
+        List<Object[]> results = tradeHistoryRepository.findTimelineStatisticsByUserId(userId, startDate, endDate);
+
+        return results.stream()
+                .map(result -> {
+                    LocalDate date = (LocalDate) result[0];
+                    long count = (Long) result[1];
+                    long volume = (Long) result[2];
+
+                    return new TradeStatisticsApiResponse.TimelineStatistics(date, count, volume);
+                })
+                .toList();
+    }
+
+    default List<TradeStatisticsApiResponse.CategoryStatistics> calculateCategoryStatistics(int userId, LocalDateTime startDate, LocalDateTime endDate, TradeHistoryRepository tradeHistoryRepository) {
+        List<Object[]> results = tradeHistoryRepository.findCategoryStatisticsByUserId(userId, startDate, endDate);
+
+        return results.stream()
+                .map(result -> {
+                    ProductCategory category = (ProductCategory) result[0];
+                    long count = (Long) result[1];
+                    long volume = (Long) result[2];
+                    int averagePrice = count > 0 ? (int) (volume / count) : 0;
+
+                    return new TradeStatisticsApiResponse.CategoryStatistics(
+                            category.getDescription(),
+                            count,
+                            volume,
+                            averagePrice
+                    );
+                })
+                .toList();
+    }
+
+    default List<TradeStatisticsApiResponse.PriceDistribution> calculatePriceDistribution(int userId, LocalDateTime startDate, LocalDateTime endDate, TradeHistoryRepository tradeHistoryRepository) {
+        List<Object[]> results = tradeHistoryRepository.findPriceDistributionByUserId(userId, startDate, endDate);
+        long totalTrades = tradeHistoryRepository.countTotalTradesByUserId(userId, startDate, endDate);
+
+        return results.stream()
+                .map(result -> {
+                    String priceRange = (String) result[0];
+                    long count = (Long) result[1];
+                    double percentage = totalTrades > 0 ? (double) count / totalTrades * 100.0 : 0.0;
+
+                    return new TradeStatisticsApiResponse.PriceDistribution(
+                            priceRange,
+                            count,
+                            percentage
+                    );
+                })
+                .toList();
+    }
+
+    // === 헬퍼 메서드들 ===
+
+    default List<SalesHistoryResponse.SaleInfo> mapSalesInfo(List<Product> products, int userId, DepositRepository depositRepository) {
+        return products.stream()
+                .map(product -> mapSaleInfo(product, userId, depositRepository))
+                .toList();
+    }
+
+    default SalesHistoryResponse.SaleInfo mapSaleInfo(Product product, int userId, DepositRepository depositRepository) {
+        List<Deposit> productDeposits = depositRepository.findByProductIdAndBoolProcessedTrue(product.getId().intValue());
+        List<SalesHistoryResponse.SaleInfo.DepositInfo> deposits = productDeposits.stream()
                 .map(deposit -> new SalesHistoryResponse.SaleInfo.DepositInfo(
                         deposit.getId(),
                         deposit.getPrice(),
@@ -66,37 +195,24 @@ public class TradeMapper {
                 product.getId(),
                 product.getName(),
                 product.getPrice(),
-                convertImageUrlToArray(product.getImageUrl()),
-                product.getUpdatedAt(), // 거래 완료 시점으로 가정
+                convertImageUrlToArray(product.getImageUrls()),
+                product.getUpdatedAt(),
                 deposits
         );
     }
 
-    public PurchasesHistoryResponse toPurchasesHistoryResponse(final Page<Deposit> purchases) {
-        final List<PurchasesHistoryResponse.PurchaseInfo> purchaseInfos = purchases.getContent().stream()
-                .map(this::toPurchaseInfo)
+    default List<PurchasesHistoryResponse.PurchaseInfo> mapPurchasesInfo(List<Deposit> deposits, ProductRepository productRepository) {
+        return deposits.stream()
+                .map(deposit -> mapPurchaseInfo(deposit, productRepository))
                 .toList();
-
-        final ProductListResponse.PaginationInfo pagination = new ProductListResponse.PaginationInfo(
-                purchases.getNumber() + 1,
-                purchases.getSize(),
-                (int) purchases.getTotalElements(),
-                purchases.getTotalPages(),
-                purchases.hasPrevious(),
-                purchases.hasNext()
-        );
-
-        return new PurchasesHistoryResponse(purchaseInfos, pagination);
     }
 
-    private PurchasesHistoryResponse.PurchaseInfo toPurchaseInfo(final Deposit deposit) {
-        // Product 정보 조회
-        final Product product = productRepository.findById((long) deposit.getProductId()).orElse(null);
+    default PurchasesHistoryResponse.PurchaseInfo mapPurchaseInfo(Deposit deposit, ProductRepository productRepository) {
+        Product product = productRepository.findById(deposit.getProductId()).orElse(null);
 
-        final String productName = product != null ? product.getName() : "알 수 없는 상품";
-        final String[] productImages = product != null ?
-                convertImageUrlToArray(product.getImageUrl()) : new String[0];
-        final int sellerId = product != null ? product.getUserId() : 0;
+        String productName = product != null ? product.getName() : "알 수 없는 상품";
+        String[] productImages = product != null ? convertImageUrlToArray(product.getImageUrls()) : new String[0];
+        int sellerId = product != null ? product.getUserId() : 0;
 
         return new PurchasesHistoryResponse.PurchaseInfo(
                 deposit.getId(),
@@ -104,196 +220,84 @@ public class TradeMapper {
                 deposit.isBoolProcessed(),
                 deposit.getCreatedAt(),
                 deposit.getProcessedAt(),
-                (long) deposit.getProductId(),
+                deposit.getProductId(),
                 productName,
                 productImages,
                 sellerId
         );
     }
 
-    public TradeDetailResponse toTradeDetailResponse(final TradeHistory tradeHistory,
-                                                   final Product product,
-                                                   final Deposit deposit,
-                                                   final User seller,
-                                                   final User buyer) {
-        final TradeDetailResponse.ProductInfo productInfo = product != null ?
-                new TradeDetailResponse.ProductInfo(
-                        product.getId(),
-                        product.getName(),
-                        product.getText(),
-                        convertImageUrlToArray(product.getImageUrl()),
-                        product.getCategory().getDescription(),
-                        product.getUserId()
-                ) : null;
+    default ProductListResponse.PaginationInfo mapPaginationInfo(Page<?> page) {
+        return new ProductListResponse.PaginationInfo(
+                page.getNumber() + 1,
+                page.getSize(),
+                (int) page.getTotalElements(),
+                page.getTotalPages(),
+                page.hasPrevious(),
+                page.hasNext()
+        );
+    }
 
-        final TradeDetailResponse.DepositInfo depositInfo = deposit != null ?
-                new TradeDetailResponse.DepositInfo(
-                        deposit.getId(),
-                        deposit.getPrice(),
-                        deposit.isBoolProcessed(),
-                        deposit.getCreatedAt(),
-                        deposit.getProcessedAt(),
-                        deposit.getUserId()
-                ) : null;
+    default TradeDetailResponse.ProductInfo mapProductInfo(Product product) {
+        if (product == null) return null;
 
-        final TradeDetailResponse.ParticipantsInfo.UserInfo sellerInfo = seller != null ?
+        return new TradeDetailResponse.ProductInfo(
+                product.getId(),
+                product.getName(),
+                product.getText(),
+                convertImageUrlToArray(product.getImageUrls()),
+                product.getCategory().getDescription(),
+                product.getUserId()
+        );
+    }
+
+    default TradeDetailResponse.DepositInfo mapDepositInfo(Deposit deposit) {
+        if (deposit == null) return null;
+
+        return new TradeDetailResponse.DepositInfo(
+                deposit.getId(),
+                deposit.getPrice(),
+                deposit.isBoolProcessed(),
+                deposit.getCreatedAt(),
+                deposit.getProcessedAt(),
+                deposit.getUserId()
+        );
+    }
+
+    default TradeDetailResponse.ParticipantsInfo mapParticipantsInfo(User seller, User buyer) {
+        TradeDetailResponse.ParticipantsInfo.UserInfo sellerInfo = seller != null ?
                 new TradeDetailResponse.ParticipantsInfo.UserInfo(
-                        seller.getId().intValue(),
+                        seller.getId(),
                         seller.getNickname(),
                         seller.getGrade(),
                         seller.getClassName()
                 ) : null;
 
-        final TradeDetailResponse.ParticipantsInfo.UserInfo buyerInfo = buyer != null ?
+        TradeDetailResponse.ParticipantsInfo.UserInfo buyerInfo = buyer != null ?
                 new TradeDetailResponse.ParticipantsInfo.UserInfo(
-                        buyer.getId().intValue(),
+                        buyer.getId(),
                         buyer.getNickname(),
                         buyer.getGrade(),
                         buyer.getClassName()
                 ) : null;
 
-        final TradeDetailResponse.ParticipantsInfo participants =
-                new TradeDetailResponse.ParticipantsInfo(sellerInfo, buyerInfo);
-
-        return new TradeDetailResponse(
-                tradeHistory.getId(),
-                tradeHistory.getPrice(),
-                tradeHistory.getTradeType().getDescription(),
-                tradeHistory.getCreatedAt(),
-                tradeHistory.getUpdatedAt(),
-                tradeHistory.getUserId(),
-                productInfo,
-                depositInfo,
-                participants
-        );
+        return new TradeDetailResponse.ParticipantsInfo(sellerInfo, buyerInfo);
     }
 
-    public TradeStatisticsApiResponse toTradeStatisticsApiResponse(final int userId,
-                                                                 final LocalDateTime startDate,
-                                                                 final LocalDateTime endDate,
-                                                                 final TradeType tradeTypeFilter,
-                                                                 final ProductCategory categoryFilter) {
-        // 기본 통계 계산
-        final long totalTrades = tradeHistoryRepository.countTotalTradesByUserId(userId, startDate, endDate);
-        final long totalVolume = tradeHistoryRepository.sumTotalVolumeByUserId(userId, startDate, endDate);
-        final int averagePrice = totalTrades > 0 ? (int) (totalVolume / totalTrades) : 0;
-        final double completionRate = calculateCompletionRate(userId, startDate, endDate);
+    // === 이미지 URL 변환 헬퍼 메서드 ===
 
-        final TradeStatisticsApiResponse.SummaryInfo summary =
-                new TradeStatisticsApiResponse.SummaryInfo(totalTrades, totalVolume, averagePrice, completionRate);
-
-        // 타입별 통계
-        final List<TradeStatisticsApiResponse.TypeStatistics> byType = calculateTypeStatistics(userId, startDate, endDate);
-
-        // 카테고리별 통계
-        final List<TradeStatisticsApiResponse.CategoryStatistics> byCategory = calculateCategoryStatistics(userId, startDate, endDate);
-
-        // 시간대별 통계
-        final List<TradeStatisticsApiResponse.TimelineStatistics> timeline = calculateTimelineStatistics(userId, startDate, endDate);
-
-        // 가격 분포
-        final List<TradeStatisticsApiResponse.PriceDistribution> priceDistribution = calculatePriceDistribution(userId, startDate, endDate);
-
-        return new TradeStatisticsApiResponse(summary, byType, byCategory, timeline, priceDistribution);
-    }
-
-    private double calculateCompletionRate(final int userId, final LocalDateTime startDate, final LocalDateTime endDate) {
-        final long totalTrades = tradeHistoryRepository.countTotalTradesByUserId(userId, startDate, endDate);
-        final long completedTrades = tradeHistoryRepository.countCompletedTradesByUserId(userId, startDate, endDate);
-
-        if (totalTrades == 0) {
-            return 0.0;
-        }
-
-        return (double) completedTrades / totalTrades * 100.0;
-    }
-
-    private List<TradeStatisticsApiResponse.TypeStatistics> calculateTypeStatistics(final int userId,
-                                                                                  final LocalDateTime startDate,
-                                                                                  final LocalDateTime endDate) {
-        final List<Object[]> results = tradeHistoryRepository.findTypeStatisticsByUserId(userId, startDate, endDate);
-
-        return results.stream()
-                .map(result -> {
-                    final TradeType type = (TradeType) result[0];
-                    final long count = (Long) result[1];
-                    final long volume = (Long) result[2];
-                    final int averagePrice = count > 0 ? (int) (volume / count) : 0;
-
-                    return new TradeStatisticsApiResponse.TypeStatistics(
-                            type.getDescription(),
-                            count,
-                            volume,
-                            averagePrice
-                    );
-                })
-                .toList();
-    }
-
-    private List<TradeStatisticsApiResponse.TimelineStatistics> calculateTimelineStatistics(final int userId,
-                                                                                           final LocalDateTime startDate,
-                                                                                           final LocalDateTime endDate) {
-        final List<Object[]> results = tradeHistoryRepository.findTimelineStatisticsByUserId(userId, startDate, endDate);
-
-        return results.stream()
-                .map(result -> {
-                    final LocalDate date = (LocalDate) result[0];
-                    final long count = (Long) result[1];
-                    final long volume = (Long) result[2];
-
-                    return new TradeStatisticsApiResponse.TimelineStatistics(date, count, volume);
-                })
-                .toList();
-    }
-
-    private List<TradeStatisticsApiResponse.CategoryStatistics> calculateCategoryStatistics(final int userId,
-                                                                                          final LocalDateTime startDate,
-                                                                                          final LocalDateTime endDate) {
-        final List<Object[]> results = tradeHistoryRepository.findCategoryStatisticsByUserId(userId, startDate, endDate);
-
-        return results.stream()
-                .map(result -> {
-                    final ProductCategory category = (ProductCategory) result[0];
-                    final long count = (Long) result[1];
-                    final long volume = (Long) result[2];
-                    final int averagePrice = count > 0 ? (int) (volume / count) : 0;
-
-                    return new TradeStatisticsApiResponse.CategoryStatistics(
-                            category.getDescription(),
-                            count,
-                            volume,
-                            averagePrice
-                    );
-                })
-                .toList();
-    }
-
-    private List<TradeStatisticsApiResponse.PriceDistribution> calculatePriceDistribution(final int userId,
-                                                                                         final LocalDateTime startDate,
-                                                                                         final LocalDateTime endDate) {
-        final List<Object[]> results = tradeHistoryRepository.findPriceDistributionByUserId(userId, startDate, endDate);
-        final long totalTrades = tradeHistoryRepository.countTotalTradesByUserId(userId, startDate, endDate);
-
-        return results.stream()
-                .map(result -> {
-                    final String priceRange = (String) result[0];
-                    final long count = (Long) result[1];
-                    final double percentage = totalTrades > 0 ? (double) count / totalTrades * 100.0 : 0.0;
-
-                    return new TradeStatisticsApiResponse.PriceDistribution(
-                            priceRange,
-                            count,
-                            percentage
-                    );
-                })
-                .toList();
-    }
-
-    private String[] convertImageUrlToArray(final String imageUrl) {
+    default String[] convertImageUrlToArray(String imageUrl) {
         if (imageUrl == null || imageUrl.trim().isEmpty()) {
             return new String[0];
         }
-        final List<String> imageList = ImageUtils.stringToImageList(imageUrl);
+        List<String> imageList = ImageUtils.stringToImageList(imageUrl);
         return imageList.toArray(new String[0]);
+    }
+
+    default String[] convertImageUrlToArray(List<String> imageUrls) {
+        if (imageUrls == null || imageUrls.isEmpty()) {
+            return new String[0];
+        }
+        return imageUrls.toArray(new String[0]);
     }
 }
