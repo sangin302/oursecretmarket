@@ -19,10 +19,10 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
            "AND (:category IS NULL OR p.category = :category) " +
            "AND (:boolSold IS NULL OR p.boolSold = :boolSold) " +
            "ORDER BY " +
-           "CASE WHEN :sortBy = 'CREATED_AT' AND :orderBy = 'DESC' THEN p.createdAt END DESC, " +
-           "CASE WHEN :sortBy = 'CREATED_AT' AND :orderBy = 'ASC' THEN p.createdAt END ASC, " +
-           "CASE WHEN :sortBy = 'PRICE' AND :orderBy = 'DESC' THEN p.price END DESC, " +
-           "CASE WHEN :sortBy = 'PRICE' AND :orderBy = 'ASC' THEN p.price END ASC, " +
+           "CASE WHEN :sortBy = 'CREATED_AT' AND :order = 'DESC' THEN p.createdAt END DESC, " +
+           "CASE WHEN :sortBy = 'CREATED_AT' AND :order = 'ASC' THEN p.createdAt END ASC, " +
+           "CASE WHEN :sortBy = 'PRICE' AND :order = 'DESC' THEN p.price END DESC, " +
+           "CASE WHEN :sortBy = 'PRICE' AND :order = 'ASC' THEN p.price END ASC, " +
            "CASE WHEN :sortBy = 'AD_TIER' THEN p.adTierId END DESC NULLS LAST, " +
            "p.createdAt DESC")
     Page<Product> findProductsWithFilters(
@@ -30,7 +30,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
             @Param("category") ProductCategory category,
             @Param("boolSold") Boolean boolSold,
             @Param("sortBy") String sortBy,
-            @Param("orderBy") String orderBy,
+            @Param("order") String order,
             Pageable pageable
     );
 

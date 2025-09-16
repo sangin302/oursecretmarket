@@ -243,7 +243,7 @@ public class ProductServiceImpl implements ProductService {
         return switch (category) {
             case "학용품" -> "STATIONERY";
             case "의류" -> "CLOTHING";
-            case "취미" -> "HOBBY";
+            case "취미" -> "HOBBIES";
             case "미용" -> "BEAUTY";
             case "도서" -> "BOOKS";
             case "기타" -> "OTHERS";

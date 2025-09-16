@@ -91,6 +91,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         // 인증 없이 접근 허용하는 경로
                         .requestMatchers(PublicEndPoint.getPublicEndpoints()).permitAll()
+                        // 상품 상세 조회만 허용 (deposits는 제외)
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/products/*").permitAll()
                         // 그 외 모든 요청은 인증 필요
                         .anyRequest().authenticated())
                 // JWT 필터 추가
