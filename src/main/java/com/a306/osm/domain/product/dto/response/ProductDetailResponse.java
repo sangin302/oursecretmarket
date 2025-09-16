@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 public record ProductDetailResponse(
 
     @Schema(description = "상품 ID", example = "1")
-    Long productId,
+    Integer productId,
 
     @Schema(description = "상품명", example = "아이폰 13")
     String name,
@@ -16,10 +16,10 @@ public record ProductDetailResponse(
     @Schema(description = "상품 이미지 URL (쉼표로 구분)", example = "https://cdn.example.com/products/image1.jpg,https://cdn.example.com/products/image2.jpg")
     String images,
 
-    @Schema(description = "상품 타입", example = "아이템")
+    @Schema(description = "상품 타입", example = "ITEM")
     String type,
 
-    @Schema(description = "상품 카테고리", example = "기타")
+    @Schema(description = "상품 카테고리", example = "OTHERS")
     String category,
 
     @Schema(description = "상품 가격", example = "50000")
@@ -43,7 +43,7 @@ public record ProductDetailResponse(
 
         public record SellerInfo(
             @Schema(description = "판매자 ID", example = "1")
-            int userId,
+            Integer userId,
 
             @Schema(description = "판매자 닉네임", example = "판매자123")
             String nickname,

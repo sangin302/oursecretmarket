@@ -10,10 +10,10 @@ public record CategoryListResponse(
 ) {
 
     public record CategoryInfo(
-            @Schema(description = "카테고리 코드", example = "SCHOOL_SUPPLIES")
+            @Schema(description = "카테고리 코드", example = "STATIONERY")
             String code,
 
-            @Schema(description = "카테고리명", example = "학용품")
+            @Schema(description = "카테고리명", example = "STATIONERY")
             String name
     ) {
     }

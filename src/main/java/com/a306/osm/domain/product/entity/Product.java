@@ -46,7 +46,7 @@ public class Product extends BaseEntity {
     private boolean boolSold;
 
     @Column(name = "user_id", columnDefinition = "MEDIUMINT", nullable = false)
-    private int userId;
+    private Integer userId;
 
     @Column(name = "bool_active", nullable = false)
     private boolean boolActive;
@@ -59,7 +59,7 @@ public class Product extends BaseEntity {
 
     @Builder
     public Product(final String name, final String text, final String imageUrl, final ProductType type,
-                   final ProductCategory category, final int price, final int userId, final Integer adTierId) {
+                   final ProductCategory category, final int price, final Integer userId, final Integer adTierId) {
         this.name = name;
         this.text = text;
         this.imageUrl = imageUrl;
@@ -91,8 +91,8 @@ public class Product extends BaseEntity {
         this.deletedAt = LocalDateTime.now();
     }
 
-    public boolean isOwner(final int userId) {
-        return this.userId == userId;
+    public boolean isOwner(final Integer userId) {
+        return this.userId.equals(userId);
     }
 
     public boolean canBeModified() {

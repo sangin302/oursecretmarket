@@ -14,7 +14,7 @@ public record DepositCompleteResponse(
 
     public record TradeInfo(
             @Schema(description = "예치금 ID", example = "9876")
-            Long depositId,
+            Integer depositId,
 
             @Schema(description = "최종 거래 가격", example = "5000")
             int finalPrice,
@@ -32,7 +32,7 @@ public record DepositCompleteResponse(
 
     public record ProductInfo(
             @Schema(description = "상품 ID", example = "1")
-            Long productId,
+            Integer productId,
 
             @Schema(description = "상품명", example = "아이폰 13")
             String name,

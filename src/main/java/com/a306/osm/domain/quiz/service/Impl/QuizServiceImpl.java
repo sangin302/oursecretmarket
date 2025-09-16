@@ -33,7 +33,7 @@ public class QuizServiceImpl implements QuizService {
     private final QuizValidator quizValidator;
 
     @Override
-    public DailyQuizResponse getDailyQuizzes(Long userId) {
+    public DailyQuizResponse getDailyQuizzes(Integer userId) {
 //        log.info(LOG_PREFIX + "일일 퀴즈 조회 시도 - 사용자 ID: {}", userId);
 
         // TODO: 사용자가 푼 기록이 없는 퀴즈 랜덤으로 10개 조회
@@ -50,7 +50,7 @@ public class QuizServiceImpl implements QuizService {
 
     @Override
     @Transactional
-    public QuizResultsResponse submitQuizResults(QuizResultsRequest request, Long userId) {
+    public QuizResultsResponse submitQuizResults(QuizResultsRequest request, Integer userId) {
         log.info(LOG_PREFIX + "퀴즈 결과 제출 시도 - 사용자 ID: {}", userId);
 
         // TODO: user ssal, accumulatedSsal, quizStreak 업데이트
@@ -73,7 +73,7 @@ public class QuizServiceImpl implements QuizService {
         log.debug(LOG_PREFIX + "퀴즈 결과 개별 유효성 검증 완료");
     }
 
-    private void saveQuizAnswers(QuizResultsRequest request, Long userId) {
+    private void saveQuizAnswers(QuizResultsRequest request, Integer userId) {
         List<QuizAnswer> quizAnswers = quizMapper.toQuizAnswersList(request.results(), userId);
         log.debug(LOG_PREFIX + "퀴즈 결과 DTO 매핑 완료");
 

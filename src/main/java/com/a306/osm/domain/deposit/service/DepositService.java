@@ -14,7 +14,7 @@ public interface DepositService {
      * @param userId  등록하는 사용자 ID
      * @return 등록된 예치금 정보가 담긴 응답 DTO
      */
-    DepositCreateResponse createDeposit(DepositCreateRequest request, int userId);
+    DepositCreateResponse createDeposit(DepositCreateRequest request, Integer userId);
 
     /**
      * 예치금을 취소합니다.
@@ -22,7 +22,7 @@ public interface DepositService {
      * @param depositId 취소할 예치금 ID
      * @param userId    취소하는 사용자 ID
      */
-    void cancelDeposit(Long depositId, int userId);
+    void cancelDeposit(Integer depositId, Integer userId);
 
     /**
      * 거래를 체결합니다.
@@ -31,5 +31,5 @@ public interface DepositService {
      * @param userId  체결하는 사용자 ID (상품 판매자)
      * @return 체결된 거래 정보가 담긴 응답 DTO
      */
-    DepositCompleteResponse completeDeposit(DepositCompleteRequest request, int userId);
+    DepositCompleteResponse completeDeposit(DepositCompleteRequest request, Integer userId);
 }

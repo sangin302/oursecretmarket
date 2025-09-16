@@ -77,7 +77,7 @@ public class CustomUserDetails implements UserDetails, OAuth2User {
         return user.getName();
     }
 
-    public Long getUserId() {
+    public Integer getUserId() {
         return user.getId();
     }
 }

@@ -17,7 +17,7 @@ public class QuizValidator {
     private final QuizRepository quizRepository;
 
 
-    public void validateQuizExistence(Long quizId) {
+    public void validateQuizExistence(Integer quizId) {
         log.debug(LOG_PREFIX + "퀴즈 존재 여부 확인: {}", quizId);
         if (!quizRepository.existsById(quizId)) {
             log.warn(LOG_PREFIX + "퀴즈가 존재하지 않습니다.");

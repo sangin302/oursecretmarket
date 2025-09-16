@@ -80,9 +80,9 @@ public class ProductValidator {
         }
 
         int requiredSsal = switch (adTierId) {
-            case 1 -> 100; // Premium
-            case 2 -> 50;  // Basic
-            case 3 -> 20;  // Light
+            case 1 -> 100; // PREMIUM
+            case 2 -> 50;  // BASIC
+            case 3 -> 20;  // LITE
             default -> throw new BusinessException(ErrorCode.PRODUCT_AD_TIER_INVALID);
         };
 

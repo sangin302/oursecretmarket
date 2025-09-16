@@ -42,7 +42,7 @@ public class QuizController implements QuizApi {
     ) {
         log.debug(LOG_PREFIX + "일일 퀴즈 요청 - userDetails: {}", userDetails);
 
-        Long userId = userDetails.getUserId();
+        Integer userId = userDetails.getUserId();
         log.debug(LOG_PREFIX + "사용자 ID 추출 완료: {}", userId);
         
         DailyQuizResponse response = quizService.getDailyQuizzes(userId);
@@ -57,7 +57,7 @@ public class QuizController implements QuizApi {
             @Valid @RequestBody QuizResultsRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails
     ) {
-        Long userId = userDetails.getUserId();
+        Integer userId = userDetails.getUserId();
         QuizResultsResponse response = quizService.submitQuizResults(request, userId);
         return ApiResponseFactory.success(SuccessCode.QUIZ_SUBMIT_SUCCESS, response);
     }

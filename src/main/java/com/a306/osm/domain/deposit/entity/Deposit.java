@@ -17,10 +17,10 @@ import lombok.NoArgsConstructor;
 public class Deposit extends BaseEntity {
 
     @Column(name = "product_id", columnDefinition = "MEDIUMINT", nullable = false)
-    private int productId;
+    private Integer productId;
 
     @Column(name = "user_id", columnDefinition = "MEDIUMINT", nullable = false)
-    private int userId;
+    private Integer userId;
 
     @Column(name = "price", columnDefinition = "INT", nullable = false)
     private int price;
@@ -32,7 +32,7 @@ public class Deposit extends BaseEntity {
     private LocalDateTime processedAt;
 
     @Builder
-    public Deposit(final int productId, final int userId, final int price) {
+    public Deposit(final Integer productId, final Integer userId, final int price) {
         this.productId = productId;
         this.userId = userId;
         this.price = price;
