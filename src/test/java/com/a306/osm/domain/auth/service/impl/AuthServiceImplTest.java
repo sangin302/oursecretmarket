@@ -115,7 +115,7 @@ class AuthServiceImplTest {
             String refreshToken = "valid-refresh-token";
             String userUuid = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 
-            School school = new School("test", true);
+            School school = new School("test", "Test City", true);
             User mockUser = User.builder().uuid(UUID.fromString(userUuid)).school(school).build();
             CustomUserDetails mockUserDetails = new CustomUserDetails(mockUser);
 

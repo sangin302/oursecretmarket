@@ -55,9 +55,9 @@ public class UserServiceImpl implements UserService {
         log.debug(LOG_PREFIX + "회원가입 유효성 검증 통과: {}", request.email());
 
         // 2. 학교 ID 조회
-        School school = schoolRepository.findByName(request.schoolName())
+        School school = schoolRepository.findById(request.schoolId())
                 .orElseThrow(() -> {
-                    log.warn(LOG_PREFIX + "존재하지 않는 학교: {}", request.schoolName());
+                    log.warn(LOG_PREFIX + "존재하지 않는 학교 ID: {}", request.schoolId());
                     return new BusinessException(ErrorCode.SCHOOL_NAME_INVALID);
                 });
         log.debug(LOG_PREFIX + "학교 정보 조회 완료: {}", school.getName());

@@ -199,7 +199,7 @@ class DepositServiceImplTest {
                 .boolBlocked(false)
                 .quizStreak(0)
                 .boolActive(true)
-                .school(new School("test school", true))
+                .school(new School("test school", "Test City", true))
                 .build();
     }
 

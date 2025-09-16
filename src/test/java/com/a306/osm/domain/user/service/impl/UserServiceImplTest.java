@@ -57,8 +57,8 @@ class UserServiceImplTest {
     @Test
     void 회원가입을_성공한다() {
         // given
-        UserSignupRequest request = createSignupRequest("test@test.com", "nickname", "Test School");
-        School school = new School("Test School", true);
+        UserSignupRequest request = createSignupRequest("test@test.com", "nickname", 1);
+        School school = new School("Test School", "Test City", true);
         User savedUser = User.builder()
                 .uuid(UUID.randomUUID())
                 .email(request.email())
@@ -71,7 +71,7 @@ class UserServiceImplTest {
         doNothing().when(userValidator).validatePasswordConfirmation(anyString(), anyString());
         doNothing().when(userValidator).validateDuplicateEmail(anyString());
         doNothing().when(userValidator).validateDuplicateNickname(anyString());
-        given(schoolRepository.findByName(anyString())).willReturn(Optional.of(school));
+        given(schoolRepository.findById(anyInt())).willReturn(Optional.of(school));
         given(passwordEncoder.encode(request.password())).willReturn("encodedPassword");
         given(userMapper.fromSignupRequest(any(UserSignupRequest.class), any(School.class), anyString())).willReturn(
                 User.builder().school(school).build());
@@ -93,12 +93,12 @@ class UserServiceImplTest {
     @Test
     void 존재하지_않는_학교로_회원가입하면_실패한다() {
         // given
-        UserSignupRequest request = createSignupRequest("test@test.com", "nickname", "Non-existent School");
+        UserSignupRequest request = createSignupRequest("test@test.com", "nickname", 999);
 
         doNothing().when(userValidator).validatePasswordConfirmation(anyString(), anyString());
         doNothing().when(userValidator).validateDuplicateEmail(anyString());
         doNothing().when(userValidator).validateDuplicateNickname(anyString());
-        given(schoolRepository.findByName(request.schoolName())).willReturn(Optional.empty());
+        given(schoolRepository.findById(request.schoolId())).willReturn(Optional.empty());
 
         // when & then
         assertThatThrownBy(() -> userService.signup(request))
@@ -112,7 +112,7 @@ class UserServiceImplTest {
     @Test
     void 이메일_중복이_있으면_회원가입이_실패한다() {
         // given
-        UserSignupRequest request = createSignupRequest("duplicate@test.com", "nickname", "Test School");
+        UserSignupRequest request = createSignupRequest("duplicate@test.com", "nickname", 1);
 
         doNothing().when(userValidator).validatePasswordConfirmation(anyString(), anyString());
         doThrow(new BusinessException(EMAIL_DUPLICATED))
@@ -123,14 +123,14 @@ class UserServiceImplTest {
                 .isInstanceOf(BusinessException.class)
                 .hasFieldOrPropertyWithValue("errorCode", EMAIL_DUPLICATED);
 
-        verify(schoolRepository, times(0)).findByName(anyString());
+        verify(schoolRepository, times(0)).findById(anyInt());
         verify(userRepository, times(0)).save(any(User.class));
     }
 
     @Test
     void 비밀번호가_일치하지_않으면_회원가입이_실패한다() {
         // given
-        UserSignupRequest request = createSignupRequest("test@test.com", "nickname", "Test School");
+        UserSignupRequest request = createSignupRequest("test@test.com", "nickname", 1);
 
         doThrow(new BusinessException(PASSWORD_CONFIRMATION_MISMATCH))
                 .when(userValidator).validatePasswordConfirmation(request.password(), request.passwordConfirm());
@@ -141,7 +141,7 @@ class UserServiceImplTest {
                 .hasFieldOrPropertyWithValue("errorCode", PASSWORD_CONFIRMATION_MISMATCH);
 
         verify(userValidator, times(0)).validateDuplicateEmail(anyString());
-        verify(schoolRepository, times(0)).findByName(anyString());
+        verify(schoolRepository, times(0)).findById(anyInt());
         verify(userRepository, times(0)).save(any(User.class));
     }
 
@@ -150,7 +150,7 @@ class UserServiceImplTest {
         // given
         String nickname = "테스트유저";
         int accumulatedSsal = 1000;
-        School school = new School("Test School", true);
+        School school = new School("Test School", "Test City", true);
 
         User user = User.builder()
             .uuid(UUID.randomUUID())
@@ -176,14 +176,14 @@ class UserServiceImplTest {
         verify(userRepository, times(0)).findByUuid(any(UUID.class)); // DB 조회가 없는지 확인
     }
 
-    private UserSignupRequest createSignupRequest(String email, String nickname, String schoolName) {
+    private UserSignupRequest createSignupRequest(String email, String nickname, Integer schoolId) {
         return new UserSignupRequest(
                 "테스트",
                 email,
                 nickname,
                 "password123!",
                 "password123!",
-                schoolName,
+                schoolId,
                 1,
                 "1",
                 true,
