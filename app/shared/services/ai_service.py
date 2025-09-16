@@ -97,16 +97,16 @@ class AIService:
     
     def _call_openai_sync(self, prompt: str):
         """동기 OpenAI API 호출 (executor에서 실행)"""
-        # gpt-5 모델은 temperature 기본값만 지원하므로 파라미터 설정을 조건부로 처리
+        # gpt-5-mini 모델은 temperature 기본값만 지원하므로 파라미터 설정을 조건부로 처리
         params = {
             "model": OPENAI_MODEL,
             "messages": [{"role": "user", "content": prompt}],
             "max_completion_tokens": OPENAI_MAX_COMPLETION_TOKENS,
-            "timeout": 90.0  # 90초 타임아웃 (GMS 응답 시간 고려)
+            "timeout": 180.0  # 180초 타임아웃 (GMS 서버 불안정 상황 고려)
         }
         
         # gpt-5가 아닌 경우에만 temperature 설정
-        if OPENAI_MODEL != "gpt-5":
+        if OPENAI_MODEL != "gpt-5-mini":
             params["temperature"] = OPENAI_TEMPERATURE
             
         return self.client.chat.completions.create(**params)
@@ -191,8 +191,12 @@ class AIService:
                     raise AITimeoutException(f"API 호출 타임아웃: {str(e)}")
                 elif openai and isinstance(e, getattr(openai, 'APIConnectionError', type(None))):
                     logger.warning(f"GMS API 연결 오류 (시도 {attempt + 1}): {e}")
+                    sys.stdout.flush()
                     if attempt < max_retries:
-                        time.sleep(2)  # 2초 대기 후 재시도
+                        wait_time = 5 + (attempt * 5)  # 5초, 10초, 15초 점진적 증가
+                        logger.info(f"연결 오류로 인해 {wait_time}초 후 재시도합니다...")
+                        sys.stdout.flush()
+                        time.sleep(wait_time)
                         continue
                     return None
                 elif openai and isinstance(e, openai.APIError):
