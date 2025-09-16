@@ -39,7 +39,14 @@ spring:
       client:
         registration:
           kakao:
-            redirect-uri: ${OAUTH2_KAKAO_REDIRECT_URI_DEV}
+            redirect-uri: ${OAUTH2_KAKAO_CALLBACK_URI_DEV}
+
+# ===================================================================
+# OAuth2 Redirect URI (dev)
+# ===================================================================
+oauth2:
+  redirect-uri: ${OAUTH2_KAKAO_REDIRECT_URI_DEV}
+  error-redirect-uri: ${OAUTH2_KAKAO_ERROR_REDIRECT_URI_DEV}
 
 # ===================================================================
 # 로깅 설정 (개발 환경에 맞게 상세 설정)

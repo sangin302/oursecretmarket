@@ -43,7 +43,14 @@ spring:
       client:
         registration:
           kakao:
-            redirect-uri: ${OAUTH2_KAKAO_REDIRECT_URI_PROD}
+            redirect-uri: ${OAUTH2_KAKAO_CALLBACK_URI_PROD}
+
+# ===================================================================
+# OAuth2 Redirect URI (prod)
+# ===================================================================
+oauth2:
+  redirect-uri: ${OAUTH2_KAKAO_REDIRECT_URI_PROD}
+  error-redirect-uri: ${OAUTH2_KAKAO_ERROR_REDIRECT_URI_PROD}
 
 # ===================================================================
 # Spring Boot Actuator 설정
