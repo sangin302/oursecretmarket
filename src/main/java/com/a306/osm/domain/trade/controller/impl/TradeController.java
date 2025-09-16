@@ -33,11 +33,7 @@ public class TradeController implements TradeApi {
             @RequestParam(defaultValue = "20") final int size,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
 
-        // CustomUserDetails.getUserId()는 Long을 반환하지만, 서비스 레이어에서는 int를 요구함
-        // 이는 데이터베이스 스키마 불일치로 인한 임시 처리임 (User.id는 Long, 대부분 비즈니스 로직은 int 사용)
-        // TODO: 향후 전체 시스템의 ID 타입을 Long으로 통일하는 것을 권장
-        final Long userIdLong = userDetails.getUserId();
-        final int userId = userIdLong.intValue(); // 명시적 타입 변환
+        final Integer userId = userDetails.getUserId();
 
         final SalesHistoryResponse response = tradeService.getSalesHistory(userId, page, size);
 
@@ -51,11 +47,7 @@ public class TradeController implements TradeApi {
             @RequestParam(defaultValue = "20") final int size,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
 
-        // CustomUserDetails.getUserId()는 Long을 반환하지만, 서비스 레이어에서는 int를 요구함
-        // 이는 데이터베이스 스키마 불일치로 인한 임시 처리임 (User.id는 Long, 대부분 비즈니스 로직은 int 사용)
-        // TODO: 향후 전체 시스템의 ID 타입을 Long으로 통일하는 것을 권장
-        final Long userIdLong = userDetails.getUserId();
-        final int userId = userIdLong.intValue(); // 명시적 타입 변환
+        final Integer userId = userDetails.getUserId();
 
         final PurchasesHistoryResponse response = tradeService.getPurchasesHistory(userId, page, size);
 
@@ -65,14 +57,10 @@ public class TradeController implements TradeApi {
     @Override
     @GetMapping("/{tradeId}")
     public ResponseEntity<? extends BaseResponse> getTradeDetail(
-            @PathVariable final Long tradeId,
+            @PathVariable final Integer tradeId,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
 
-        // CustomUserDetails.getUserId()는 Long을 반환하지만, 서비스 레이어에서는 int를 요구함
-        // 이는 데이터베이스 스키마 불일치로 인한 임시 처리임 (User.id는 Long, 대부분 비즈니스 로직은 int 사용)
-        // TODO: 향후 전체 시스템의 ID 타입을 Long으로 통일하는 것을 권장
-        final Long userIdLong = userDetails.getUserId();
-        final int userId = userIdLong.intValue(); // 명시적 타입 변환
+        final Integer userId = userDetails.getUserId();
 
         final TradeDetailResponse response = tradeService.getTradeDetail(tradeId, userId);
 
@@ -87,11 +75,7 @@ public class TradeController implements TradeApi {
             @RequestParam(required = false) final String category,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
 
-        // CustomUserDetails.getUserId()는 Long을 반환하지만, 서비스 레이어에서는 int를 요구함
-        // 이는 데이터베이스 스키마 불일치로 인한 임시 처리임 (User.id는 Long, 대부분 비즈니스 로직은 int 사용)
-        // TODO: 향후 전체 시스템의 ID 타입을 Long으로 통일하는 것을 권장
-        final Long userIdLong = userDetails.getUserId();
-        final int userId = userIdLong.intValue(); // 명시적 타입 변환
+        final Integer userId = userDetails.getUserId();
 
         final TradeStatisticsApiResponse response = tradeService.getTradeStatistics(userId, period, type, category);
 

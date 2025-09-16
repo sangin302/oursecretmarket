@@ -146,7 +146,7 @@ public interface TradeApi {
     @ApiInternalServerError
     @GetMapping("/{tradeId}")
     ResponseEntity<? extends BaseResponse> getTradeDetail(
-            @Parameter(description = "거래 ID", example = "1") @PathVariable Long tradeId,
+            @Parameter(description = "거래 ID", example = "1") @PathVariable Integer tradeId,
             @AuthenticationPrincipal CustomUserDetails userDetails
     );
 
