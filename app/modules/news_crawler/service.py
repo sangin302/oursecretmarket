@@ -238,18 +238,18 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
         selected_indices = sorted([sent[1] for sent in ranked_sentences[:3]])
         summary_sentences = [filtered_sentences[i] for i in selected_indices]
         
-        # 7. 100자 제한에 맞춰 요약 생성
+        # 7. 적정 길이로 요약 생성 (DB Text 타입)
         summary = ""
         for sentence in summary_sentences:
-            if len(summary + sentence) > 95:
+            if len(summary + sentence) > 500:  # 300자로 제한 완화
                 break
             if summary:
                 summary += " "
             summary += sentence
         
-        # 100자 제한 적용
-        if len(summary) > 97:
-            summary = summary[:97] + "..."
+        # 최대 길이 제한 적용
+        if len(summary) > 500:
+            summary = summary[:497] + "..."
         elif summary and not summary.endswith(('.', '!', '?')):
             summary += "..."
         
@@ -296,20 +296,20 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
         
         # 첫 번째 몇 문장을 조합해서 요약 생성
         summary = ""
-        for sentence in sentences[:3]:  # 최대 3문장
-            if len(summary + sentence) > 95:  # 100자 제한 고려
+        for sentence in sentences[:10]:  # 최대 10문장으로 확장
+            if len(summary + sentence) > 500:  # 500자로 제한 완화
                 break
             if summary:
                 summary += ". "
             summary += sentence
         
-        # 100자 제한
-        if len(summary) > 97:
-            summary = summary[:97] + "..."
+        # 최대 길이 제한
+        if len(summary) > 500:
+            summary = summary[:497] + "..."
         elif summary and not summary.endswith('.'):
             summary += "..."
         
-        return summary if summary else text[:97] + "..." if len(text) > 97 else text
+        return summary if summary else text[:297] + "..." if len(text) > 297 else text
     
     def _split_sentences(self, text: str) -> List[str]:
         """KSS를 사용한 한국어 문장 분리"""
