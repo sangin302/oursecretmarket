@@ -1,5 +1,6 @@
 package com.a306.osm.domain.user.entity;
 
+import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.global.annotation.ExcludeFromLogging;
 import com.a306.osm.global.annotation.Sensitive;
 import com.a306.osm.global.entity.BaseEntity;
@@ -7,6 +8,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import java.time.LocalDateTime;
@@ -80,15 +84,15 @@ public class User extends BaseEntity {
     @Column(name = "bool_active", nullable = false)
     private boolean boolActive;
 
-    @Column(name = "school_id", columnDefinition = "SMALLINT", nullable = false)
-    private Integer schoolId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "school_id")
+    private School school;
 
     @Builder
     public User(final UUID uuid, final String name, final String email, final String nickname, final String password,
                 final int grade, final String className, final String imageUrl, final int ssal,
                 final int accumulatedSsal, final Provider provider, final String providerId, final boolean boolBlocked,
-                final int quizStreak,
-                final boolean boolActive, final Integer schoolId) {
+                final int quizStreak, final boolean boolActive, final School school) {
         this.uuid = uuid;
         this.name = name;
         this.email = email;
@@ -104,6 +108,6 @@ public class User extends BaseEntity {
         this.boolBlocked = boolBlocked;
         this.quizStreak = quizStreak;
         this.boolActive = boolActive;
-        this.schoolId = schoolId;
+        this.school = school;
     }
 }

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 public record ProductCreateRequest(
 
         @NotBlank(message = "PRODUCT_NAME_REQUIRED")
@@ -19,9 +20,9 @@ public record ProductCreateRequest(
         @Schema(description = "상품 설명", example = "깨끗한 상태의 아이폰입니다")
         String text,
 
-        @Size(max = 750, message = "PRODUCT_IMAGES_TOO_LONG")
-        @Schema(description = "상품 이미지 URL (쉼표로 구분, 최대 3개)", example = "https://cdn.example.com/products/image1.jpg,https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.png")
-        String images,
+        @Size(max = 3, message = "PRODUCT_IMAGES_TOO_MANY")
+        @Schema(description = "상품 이미지 URL 배열 (최대 3개)", example = "[\"https://cdn.example.com/products/image1.jpg\", \"https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.png\"]")
+        List<String> images,
 
         @NotBlank(message = "PRODUCT_TYPE_REQUIRED")
         @Pattern(regexp = "^(MANITO|ITEM)$", message = "PRODUCT_TYPE_INVALID")

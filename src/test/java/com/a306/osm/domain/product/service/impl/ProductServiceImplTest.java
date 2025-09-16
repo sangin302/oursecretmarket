@@ -25,12 +25,14 @@ import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.validator.ProductValidator;
+import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -234,7 +236,7 @@ class ProductServiceImplTest {
         return new ProductCreateRequest(
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
-                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
+                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
                 "ITEM",
                 "OTHERS",
                 50000,
@@ -246,7 +248,7 @@ class ProductServiceImplTest {
         return new ProductUpdateRequest(
                 "아이폰 13 Pro",
                 "매우 깨끗한 상태의 아이폰입니다",
-                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.jpg",
+                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.jpg"),
                 "OTHERS",
                 60000,
                 2
@@ -257,7 +259,7 @@ class ProductServiceImplTest {
         return Product.builder()
                 .name("아이폰 13")
                 .text("깨끗한 상태의 아이폰입니다")
-                .imageUrl("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg")
+                .imageUrls(List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"))
                 .type(ProductType.ITEM)
                 .category(ProductCategory.OTHERS)
                 .price(50000)
@@ -282,7 +284,7 @@ class ProductServiceImplTest {
                 .boolBlocked(false)
                 .quizStreak(0)
                 .boolActive(true)
-                .schoolId(1)
+                .school(new School("test school", "Test City", true))
                 .build();
     }
 
@@ -291,7 +293,7 @@ class ProductServiceImplTest {
                 1,
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
-                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
+                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
                 "ITEM",
                 "OTHERS",
                 50000,
@@ -311,7 +313,7 @@ class ProductServiceImplTest {
                 1,
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
-                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
+                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
                 "ITEM",
                 "OTHERS",
                 50000,

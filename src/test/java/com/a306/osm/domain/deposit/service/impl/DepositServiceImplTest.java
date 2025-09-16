@@ -27,11 +27,13 @@ import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.repository.ProductRepository;
+import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -159,7 +161,7 @@ class DepositServiceImplTest {
         return Product.builder()
                 .name("테스트 상품")
                 .text("테스트 설명")
-                .imageUrl("")
+                .imageUrls(List.of())
                 .type(ProductType.ITEM)
                 .category(ProductCategory.OTHERS)
                 .price(10000)
@@ -172,7 +174,7 @@ class DepositServiceImplTest {
         return Product.builder()
                 .name("테스트 상품")
                 .text("테스트 설명")
-                .imageUrl("")
+                .imageUrls(List.of())
                 .type(ProductType.ITEM)
                 .category(ProductCategory.OTHERS)
                 .price(10000)
@@ -197,7 +199,7 @@ class DepositServiceImplTest {
                 .boolBlocked(false)
                 .quizStreak(0)
                 .boolActive(true)
-                .schoolId(1)
+                .school(new School("test school", "Test City", true))
                 .build();
     }
 

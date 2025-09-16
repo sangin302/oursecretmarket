@@ -62,7 +62,7 @@ public class ProductServiceImpl implements ProductService {
         final Product product = Product.builder()
                 .name(request.name())
                 .text(request.text())
-                .imageUrl(request.images())
+                .imageUrls(request.images())
                 .type(ProductType.valueOf(convertTypeToEnum(request.type())))
                 .category(ProductCategory.valueOf(convertCategoryToEnum(request.category())))
                 .price(request.price())
