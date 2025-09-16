@@ -13,6 +13,19 @@ pipeline {
     }
 
     stages {
+        stage('Load Environment Variables') {
+            steps {
+                echo "🔐 Loading environment variables from Jenkins credentials"
+                withCredentials([file(credentialsId: 'ai-env-file', variable: 'ENV_FILE')]) {
+                    sh '''
+                        echo "📁 Copying environment file"
+                        cp $ENV_FILE .env
+                        echo "✅ Environment variables loaded"
+                    '''
+                }
+            }
+        }
+
         stage('Setup Python Environment') {
             steps {
                 echo "🐍 Setting up Python environment on Jenkins host"
