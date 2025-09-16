@@ -49,7 +49,7 @@ public class TradeServiceImpl implements TradeService {
         final Pageable pageable = PageRequest.of(page - 1, size);
         final Page<Product> salesProducts = tradeHistoryRepository.findSalesProductsByUserId(userId, pageable);
 
-        return tradeMapper.toSalesHistoryResponse(salesProducts, userId);
+        return tradeMapper.toSalesHistoryResponse(salesProducts, userId, depositRepository);
     }
 
     @Override
@@ -59,11 +59,11 @@ public class TradeServiceImpl implements TradeService {
         final Pageable pageable = PageRequest.of(page - 1, size);
         final Page<Deposit> purchases = tradeHistoryRepository.findPurchasesByUserId(userId, pageable);
 
-        return tradeMapper.toPurchasesHistoryResponse(purchases);
+        return tradeMapper.toPurchasesHistoryResponse(purchases, productRepository);
     }
 
     @Override
-    public TradeDetailResponse getTradeDetail(final Long tradeId, final int userId) {
+    public TradeDetailResponse getTradeDetail(final Integer tradeId, final int userId) {
         log.info("거래 상세 조회 - 거래 ID: {}, 사용자: {}", tradeId, userId);
 
         final TradeHistory tradeHistory = tradeHistoryRepository.findById(tradeId)
@@ -73,19 +73,19 @@ public class TradeServiceImpl implements TradeService {
         tradeValidator.validateTradeAccess(tradeHistory, userId);
 
         // 관련 데이터 조회
-        final Product product = productRepository.findById(tradeHistory.getProductId().longValue())
+        final Product product = productRepository.findById(tradeHistory.getProductId())
                 .orElse(null);
-        final Deposit deposit = depositRepository.findById(tradeHistory.getDepositId().longValue())
+        final Deposit deposit = depositRepository.findById(tradeHistory.getDepositId())
                 .orElse(null);
 
         User seller = null;
         User buyer = null;
 
         if (product != null) {
-            seller = userRepository.findById((long) product.getUserId()).orElse(null);
+            seller = userRepository.findById(product.getUserId()).orElse(null);
         }
         if (deposit != null) {
-            buyer = userRepository.findById((long) deposit.getUserId()).orElse(null);
+            buyer = userRepository.findById(deposit.getUserId()).orElse(null);
         }
 
         return tradeMapper.toTradeDetailResponse(tradeHistory, product, deposit, seller, buyer);
@@ -108,7 +108,7 @@ public class TradeServiceImpl implements TradeService {
         final TradeType tradeTypeFilter = parseTradeType(type);
         final ProductCategory categoryFilter = parseCategory(category);
 
-        return tradeMapper.toTradeStatisticsApiResponse(userId, startDate, endDate, tradeTypeFilter, categoryFilter);
+        return tradeMapper.toTradeStatisticsApiResponse(userId, startDate, endDate, tradeTypeFilter, categoryFilter, tradeHistoryRepository);
     }
 
     private LocalDateTime[] calculateDateRange(final String period) {
@@ -147,12 +147,12 @@ public class TradeServiceImpl implements TradeService {
         }
 
         return switch (category) {
-            case "학용품" -> ProductCategory.SCHOOL_SUPPLIES;
+            case "학용품" -> ProductCategory.STATIONERY;
             case "의류" -> ProductCategory.CLOTHING;
-            case "취미" -> ProductCategory.HOBBY;
+            case "취미" -> ProductCategory.HOBBIES;
             case "미용" -> ProductCategory.BEAUTY;
             case "도서" -> ProductCategory.BOOKS;
-            case "기타" -> ProductCategory.ETC;
+            case "기타" -> ProductCategory.OTHERS;
             default -> null;
         };
     }

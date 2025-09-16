@@ -34,7 +34,7 @@ public interface TradeService {
      * @param userId 조회 요청 사용자 ID
      * @return 거래 상세 응답
      */
-    TradeDetailResponse getTradeDetail(Long tradeId, int userId);
+    TradeDetailResponse getTradeDetail(Integer tradeId, int userId);
 
     /**
      * 사용자의 거래 통계를 조회합니다.
