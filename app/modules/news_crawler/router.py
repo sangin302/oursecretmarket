@@ -10,7 +10,7 @@ from datetime import datetime
 from ...core.database import get_db
 from ...shared.exceptions import NewsNotFoundException, CrawlingFailedException
 from .models import Article
-from .schemas import CrawlRequest, CrawlResponse, ArticleResponse, HealthResponse, SummaryRequest, SummaryResponse
+from .schemas import CrawlRequest, CrawlResponse, ArticleResponse, HealthResponse, SummaryRequest, SummaryResponse, EducationalSummaryRequest, EducationalSummaryResponse
 from .service import NewsCrawlerService
 from .validators import NewsValidator
 
@@ -120,3 +120,32 @@ async def summarize_text(request: SummaryRequest):
         
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"요약 생성 실패: {str(e)}")
+
+
+@router.post("/educational-summary", 
+    response_model=EducationalSummaryResponse,
+    summary="교육용 요약 생성",
+    description="기사 본문과 TextRank 요약을 기반으로 교육용 AI 요약을 생성합니다."
+)
+async def generate_educational_summary(request: EducationalSummaryRequest):
+    """교육용 요약 생성 API"""
+    try:
+        service = NewsCrawlerService()
+        
+        # 교육용 요약 생성 (현재는 프롬프트만 반환)
+        educational_summary = service.generate_educational_summary(
+            body=request.body,
+            summary=request.summary,
+            category=request.category
+        )
+        
+        return EducationalSummaryResponse(
+            educational_summary=educational_summary,
+            category=request.category,
+            original_length=len(request.body),
+            summary_length=len(request.summary),
+            educational_length=len(educational_summary)
+        )
+        
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"교육용 요약 생성 실패: {str(e)}")
