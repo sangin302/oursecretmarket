@@ -279,7 +279,7 @@ public interface ProductApi {
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getProductDetail(
             @Parameter(description = "상품 ID", example = "1")
-            @PathVariable Long productId
+            @PathVariable Integer productId
     );
 
     @Operation(
@@ -362,7 +362,7 @@ public interface ProductApi {
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> updateProduct(
             @Parameter(description = "상품 ID", example = "1")
-            @PathVariable Long productId,
+            @PathVariable Integer productId,
             @Valid @RequestBody ProductUpdateRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails
     );
@@ -418,7 +418,7 @@ public interface ProductApi {
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> deleteProduct(
             @Parameter(description = "상품 ID", example = "1")
-            @PathVariable Long productId,
+            @PathVariable Integer productId,
             @AuthenticationPrincipal CustomUserDetails userDetails
     );
 
@@ -545,7 +545,7 @@ public interface ProductApi {
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getDeposits(
             @Parameter(description = "상품 ID", example = "1")
-            @PathVariable Long productId,
+            @PathVariable Integer productId,
             @Parameter(description = "페이지 번호 (1부터 시작)", example = "1")
             @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "페이지당 항목 수", example = "20")

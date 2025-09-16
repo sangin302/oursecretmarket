@@ -78,13 +78,13 @@ public class User extends BaseEntity {
     private boolean boolActive;
 
     @Column(name = "school_id", columnDefinition = "SMALLINT", nullable = false)
-    private int schoolId;
+    private Integer schoolId;
 
     @Builder
     public User(final UUID uuid, final String name, final String email, final String nickname, final String password,
                 final int grade, final String className, final String imageUrl, final int ssal,
                 final int accumulatedSsal, final Provider provider, final boolean boolBlocked, final int quizStreak,
-                final boolean boolActive, final int schoolId) {
+                final boolean boolActive, final Integer schoolId) {
         this.uuid = uuid;
         this.name = name;
         this.email = email;

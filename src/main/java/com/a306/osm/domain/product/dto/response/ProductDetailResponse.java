@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 public record ProductDetailResponse(
 
     @Schema(description = "상품 ID", example = "1")
-    Long productId,
+    Integer productId,
 
     @Schema(description = "상품명", example = "아이폰 13")
     String name,
@@ -43,7 +43,7 @@ public record ProductDetailResponse(
 
         public record SellerInfo(
             @Schema(description = "판매자 ID", example = "1")
-            int userId,
+            Integer userId,
 
             @Schema(description = "판매자 닉네임", example = "판매자123")
             String nickname,

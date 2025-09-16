@@ -19,7 +19,7 @@ public record DepositListResponse(
 
     public record DepositInfo(
             @Schema(description = "예치금 ID", example = "1")
-            Long depositId,
+            Integer depositId,
 
             @Schema(description = "예치자 ID", example = "1")
             int userId,

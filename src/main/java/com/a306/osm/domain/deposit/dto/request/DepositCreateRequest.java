@@ -8,7 +8,7 @@ public record DepositCreateRequest(
 
         @NotNull(message = "PRODUCT_ID_REQUIRED")
         @Schema(description = "상품 ID", example = "1")
-        Long productId,
+        Integer productId,
 
         @NotNull(message = "DEPOSIT_PRICE_REQUIRED")
         @Min(value = 100, message = "DEPOSIT_PRICE_TOO_LOW")

@@ -137,7 +137,7 @@ public class ProductController implements ProductApi {
 
     @Override
     @GetMapping("/{productId}")
-    public ResponseEntity<? extends BaseResponse> getProductDetail(@PathVariable final Long productId) {
+    public ResponseEntity<? extends BaseResponse> getProductDetail(@PathVariable final Integer productId) {
         final ProductDetailResponse response = productService.getProductDetail(productId);
         return ApiResponseFactory.success(SuccessCode.PRODUCT_DETAIL_SUCCESS, response);
     }
@@ -145,7 +145,7 @@ public class ProductController implements ProductApi {
     @Override
     @PutMapping("/{productId}")
     public ResponseEntity<? extends BaseResponse> updateProduct(
-            @PathVariable final Long productId,
+            @PathVariable final Integer productId,
             @Valid @RequestBody final ProductUpdateRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
         final ProductDetailResponse response = productService.updateProduct(productId, request,
@@ -156,7 +156,7 @@ public class ProductController implements ProductApi {
     @Override
     @DeleteMapping("/{productId}")
     public ResponseEntity<? extends BaseResponse> deleteProduct(
-            @PathVariable final Long productId,
+            @PathVariable final Integer productId,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
         productService.deleteProduct(productId, userDetails.getUserId().intValue());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_DELETE_SUCCESS);
@@ -172,7 +172,7 @@ public class ProductController implements ProductApi {
     @Override
     @GetMapping("/{productId}/deposits")
     public ResponseEntity<? extends BaseResponse> getDeposits(
-            @PathVariable final Long productId,
+            @PathVariable final Integer productId,
             @RequestParam(defaultValue = "1") final int page,
             @RequestParam(defaultValue = "20") final int size,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {

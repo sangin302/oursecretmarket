@@ -94,7 +94,7 @@ public interface DepositApi {
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> cancelDeposit(
             @Parameter(description = "예치금 ID", example = "9876")
-            @PathVariable Long depositId,
+            @PathVariable Integer depositId,
             @AuthenticationPrincipal CustomUserDetails userDetails);
 
     @Operation(

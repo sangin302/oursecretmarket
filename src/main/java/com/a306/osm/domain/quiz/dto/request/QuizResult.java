@@ -9,7 +9,7 @@ public record QuizResult(
 
         @Schema(description = "퀴즈 ID", example = "1")
         @NotNull(message = "VALIDATION_ERROR")
-        Long quizId,
+        Integer quizId,
 
         @Schema(description = "퀴즈의 정답", example = "국내총생산")
         String quizAnswer,

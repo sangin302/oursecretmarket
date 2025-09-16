@@ -14,10 +14,10 @@ public record DepositCreateResponse(
 
     public record DepositInfo(
             @Schema(description = "예치금 ID", example = "9876")
-            Long id,
+            Integer id,
 
             @Schema(description = "상품 ID", example = "1")
-            Long productId,
+            Integer productId,
 
             @Schema(description = "예치금액", example = "5000")
             int price,

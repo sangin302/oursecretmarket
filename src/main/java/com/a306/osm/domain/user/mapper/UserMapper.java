@@ -26,7 +26,7 @@ public interface UserMapper {
     @Mapping(target = "quizStreak", constant = "0")
     @Mapping(target = "boolActive", constant = "true")
     @Mapping(target = "boolBlocked", constant = "false")
-    User fromSignupRequest(UserSignupRequest request, int schoolId, String encodedPassword);
+    User fromSignupRequest(UserSignupRequest request, Integer schoolId, String encodedPassword);
 
     @Mapping(source = "uuid", target = "userUuid")
     UserSignupResponse toUserSignupResponse(User user);

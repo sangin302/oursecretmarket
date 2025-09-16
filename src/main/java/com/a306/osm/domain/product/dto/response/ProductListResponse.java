@@ -15,7 +15,7 @@ public record ProductListResponse(
 
     public record ProductSummary(
             @Schema(description = "상품 ID", example = "1")
-            Long productId,
+            Integer productId,
 
             @Schema(description = "상품명", example = "아이폰 13")
             String name,

@@ -10,9 +10,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface ProductRepository extends JpaRepository<Product, Long> {
+public interface ProductRepository extends JpaRepository<Product, Integer> {
 
-    Optional<Product> findByIdAndBoolActiveTrue(Long id);
+    Optional<Product> findByIdAndBoolActiveTrue(Integer id);
 
     @Query("SELECT p FROM Product p WHERE p.boolActive = true " +
            "AND (:type IS NULL OR p.type = :type) " +
@@ -55,5 +55,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("SELECT p FROM Product p WHERE p.userId = :userId AND p.boolActive = true " +
            "ORDER BY p.createdAt DESC")
-    Page<Product> findByUserIdAndBoolActiveTrue(@Param("userId") int userId, Pageable pageable);
+    Page<Product> findByUserIdAndBoolActiveTrue(@Param("userId") Integer userId, Pageable pageable);
 }

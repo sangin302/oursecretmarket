@@ -27,9 +27,9 @@ public interface QuizMapper {
     @Mapping(source = "result.earnedSsal", target = "earnSsal")
     @Mapping(target = "solvedAt", expression = "java(LocalDate.now())")
     @Mapping(source = "userId", target = "userId")
-    QuizAnswer toQuizAnswer(QuizResult result, Long userId);
+    QuizAnswer toQuizAnswer(QuizResult result, Integer userId);
 
-    default List<QuizAnswer> toQuizAnswersList(List<QuizResult> results, Long userId) {
+    default List<QuizAnswer> toQuizAnswersList(List<QuizResult> results, Integer userId) {
         return results.stream()
                 .map(result -> toQuizAnswer(result, userId))
                 .toList();

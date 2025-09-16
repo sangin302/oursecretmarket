@@ -8,7 +8,7 @@ public record DepositCompleteRequest(
 
         @NotNull(message = "DEPOSIT_ID_REQUIRED")
         @Schema(description = "예치금 ID", example = "9876")
-        Long depositId,
+        Integer depositId,
 
         @NotNull(message = "FINAL_PRICE_REQUIRED")
         @Min(value = 100, message = "FINAL_PRICE_TOO_LOW")
