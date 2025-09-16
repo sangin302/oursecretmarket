@@ -15,7 +15,7 @@ public record SalesHistoryResponse(
 
     public record SaleInfo(
             @Schema(description = "상품 ID", example = "2001")
-            Long productId,
+            Integer productId,
 
             @Schema(description = "상품명", example = "수학 문제집")
             String productName,
@@ -35,7 +35,7 @@ public record SalesHistoryResponse(
 
         public record DepositInfo(
                 @Schema(description = "예치금 ID", example = "3001")
-                Long id,
+                Integer id,
 
                 @Schema(description = "예치금", example = "15000")
                 int price,

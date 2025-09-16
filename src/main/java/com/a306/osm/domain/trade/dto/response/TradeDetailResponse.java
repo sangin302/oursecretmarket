@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 
 public record TradeDetailResponse(
         @Schema(description = "거래 ID", example = "8001")
-        Long id,
+        Integer id,
 
         @Schema(description = "거래 가격", example = "15000")
         int price,
@@ -34,7 +34,7 @@ public record TradeDetailResponse(
 
     public record ProductInfo(
             @Schema(description = "상품 ID", example = "2001")
-            Long id,
+            Integer id,
 
             @Schema(description = "상품명", example = "수학 문제집")
             String name,
@@ -55,7 +55,7 @@ public record TradeDetailResponse(
 
     public record DepositInfo(
             @Schema(description = "예치금 ID", example = "3001")
-            Long id,
+            Integer id,
 
             @Schema(description = "예치금", example = "15000")
             int price,

@@ -15,7 +15,7 @@ public record PurchasesHistoryResponse(
 
     public record PurchaseInfo(
             @Schema(description = "예치금 ID", example = "3001")
-            Long depositId,
+            Integer depositId,
 
             @Schema(description = "예치금", example = "15000")
             int price,
@@ -30,7 +30,7 @@ public record PurchasesHistoryResponse(
             LocalDateTime processedAt,
 
             @Schema(description = "상품 ID", example = "2001")
-            Long productId,
+            Integer productId,
 
             @Schema(description = "상품명", example = "수학 문제집")
             String productName,
