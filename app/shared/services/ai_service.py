@@ -4,6 +4,7 @@ GMS GPT API를 사용한 교육용 요약 생성 서비스
 """
 import logging
 import time
+import sys
 from typing import Optional
 import asyncio
 
@@ -62,7 +63,20 @@ class AIService:
                 prompt
             )
             
-            if response and response.choices:
+            # 디버깅을 위한 응답 구조 로깅 (비동기)
+            logger.info(f"GMS 응답 디버그 (비동기):")
+            logger.info(f"  - response 존재: {response is not None}")
+            if response:
+                logger.info(f"  - choices 존재: {hasattr(response, 'choices') and response.choices is not None}")
+                if hasattr(response, 'choices') and response.choices:
+                    logger.info(f"  - choices 길이: {len(response.choices)}")
+                    if len(response.choices) > 0:
+                        logger.info(f"  - message 존재: {hasattr(response.choices[0], 'message')}")
+                        if hasattr(response.choices[0], 'message'):
+                            logger.info(f"  - content 존재: {hasattr(response.choices[0].message, 'content')}")
+                            logger.info(f"  - content 값: {response.choices[0].message.content}")
+            
+            if response and response.choices and response.choices[0].message.content:
                 content = response.choices[0].message.content.strip()
                 logger.info(f"GMS 응답 성공 - 길이: {len(content)}자")
                 return content
@@ -112,10 +126,26 @@ class AIService:
             try:
                 if attempt > 0:
                     logger.info(f"GMS GPT 재시도 {attempt}/{max_retries}")
+                    sys.stdout.flush()  # 로그 즉시 출력
                 else:
                     logger.info("GMS GPT 호출 시작 (동기)")
+                    sys.stdout.flush()  # 로그 즉시 출력
                 
                 response = self._call_openai_sync(prompt)
+                
+                # 디버깅을 위한 응답 구조 로깅
+                logger.info(f"GMS 응답 디버그:")
+                logger.info(f"  - response 존재: {response is not None}")
+                if response:
+                    logger.info(f"  - choices 존재: {hasattr(response, 'choices') and response.choices is not None}")
+                    if hasattr(response, 'choices') and response.choices:
+                        logger.info(f"  - choices 길이: {len(response.choices)}")
+                        if len(response.choices) > 0:
+                            logger.info(f"  - message 존재: {hasattr(response.choices[0], 'message')}")
+                            if hasattr(response.choices[0], 'message'):
+                                logger.info(f"  - content 존재: {hasattr(response.choices[0].message, 'content')}")
+                                logger.info(f"  - content 값: {response.choices[0].message.content}")
+                sys.stdout.flush()  # 디버깅 로그 즉시 출력
                 
                 if response and response.choices and response.choices[0].message.content:
                     content = response.choices[0].message.content.strip()
@@ -127,8 +157,9 @@ class AIService:
                             continue
                         return None
                     
-                    logger.info(f"GMS 응답 성공 - 길이: {len(content)}자 (시도: {attempt + 1})")
-                    return content
+                logger.info(f"GMS 응답 성공 - 길이: {len(content)}자 (시도: {attempt + 1})")
+                sys.stdout.flush()  # 로그 즉시 출력
+                return content
                 else:
                     logger.warning("GMS 응답이 비어있습니다.")
                     if attempt < max_retries:

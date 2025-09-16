@@ -4,6 +4,7 @@ RSS 피드 수집, 콘텐츠 추출, 요약, DB 저장 등의 핵심 비즈니�
 """
 import time
 import logging
+import sys
 from typing import List, Optional, Dict
 from datetime import datetime
 
@@ -416,8 +417,9 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                 TEXTRANK_SUMMARY=summary
             )
             
-            logger.info(f"교육용 요약 프롬프트 생성 완료 - 카테고리: {category}")
-            logger.info(f"프롬프트 길이: {len(formatted_prompt)} 문자")
+            logger.info(f"🚀 교육용 요약 프롬프트 생성 완료 - 카테고리: {category}")
+            logger.info(f"📏 프롬프트 길이: {len(formatted_prompt)} 문자")
+            sys.stdout.flush()  # 프롬프트 생성 로그 즉시 출력
             
             # AI 서비스가 사용 가능한지 확인
             if not self.ai_service.is_available():
@@ -460,7 +462,10 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                     
                     return summary
                 
-                logger.info(f"AI 교육용 요약 생성 성공 - 길이: {len(ai_summary)}자")
+                logger.info("🎉 AI 교육용 요약 생성 성공! ✅")
+                logger.info(f"📊 요약 길이: {len(ai_summary)}자")
+                logger.info(f"📝 생성된 요약: {ai_summary}")
+                sys.stdout.flush()  # 성공 로그 즉시 출력
                 
                 # 성공 메트릭 기록
                 monitoring_service.record_summary(SummaryMetrics(
