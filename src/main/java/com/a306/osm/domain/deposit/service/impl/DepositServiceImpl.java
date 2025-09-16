@@ -139,7 +139,7 @@ public class DepositServiceImpl implements DepositService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
     }
 
-    private User getUserById(final int userId) {
+    private User getUserById(final Integer userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
     }
