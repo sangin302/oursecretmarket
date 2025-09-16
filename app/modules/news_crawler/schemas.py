@@ -78,6 +78,22 @@ class SummaryResponse(BaseModel):
     summary_length: int
 
 
+class EducationalSummaryRequest(BaseModel):
+    """교육용 요약 요청 스키마"""
+    body: str
+    summary: str
+    category: Optional[str] = ""
+
+
+class EducationalSummaryResponse(BaseModel):
+    """교육용 요약 응답 스키마"""
+    educational_summary: str
+    category: str
+    original_length: int
+    summary_length: int
+    educational_length: int
+
+
 class HealthResponse(BaseModel):
     """헬스체크 응답 스키마"""
     ok: bool
