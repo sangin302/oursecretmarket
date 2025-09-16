@@ -23,6 +23,7 @@ from .models import Article
 from .schemas import CrawlResponse
 from .interfaces import NewsServiceProtocol, NewsCrawlerProtocol
 from ...shared.exceptions import CrawlingFailedException, RSSFeedException
+from ...core.config import EDUCATIONAL_SUMMARY_PROMPT
 
 # 설정
 KST = pytz.timezone("Asia/Seoul")
@@ -157,6 +158,13 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
             
             # TextRank 요약 생성
             summary = self._create_summary(text)
+            
+            # TODO: 교육용 요약 생성 (GPT 호출) - 다음 단계에서 구현
+            # educational_summary = self.generate_educational_summary(
+            #     body=text, 
+            #     summary=summary, 
+            #     category=CATEGORY_MAPPING.get(fallback_category, fallback_category)
+            # )
             
             return {
                 "news_url": url,
@@ -321,6 +329,26 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
             import re
             sentences = re.split(r'[.!?]\s+', text)
             return [s.strip() for s in sentences if s.strip()]
+    
+    def generate_educational_summary(self, body: str, summary: str, category: str = "") -> str:
+        """AI 기반 교육용 요약 생성"""
+        try:
+            # 프롬프트 포맷팅 
+            formatted_prompt = EDUCATIONAL_SUMMARY_PROMPT.format(
+                CATEGORY=category,
+                ARTICLE_BODY=body,
+                TEXTRANK_SUMMARY=summary
+            )
+            
+            logger.info(f"교육용 요약 프롬프트 생성 완료 - 카테고리: {category}")
+            logger.info(f"프롬프트 길이: {len(formatted_prompt)} 문자")
+            
+            # 현재는 프롬프트만 반환 (실제 AI 호출은 다음 단계에서)
+            return formatted_prompt
+            
+        except Exception as e:
+            logger.error(f"교육용 요약 생성 실패: {e}")
+            return f"교육용 요약 생성 오류: {str(e)}"
     
     def _extract_text(self, soup: BeautifulSoup) -> Optional[str]:
         """본문 추출 - trafilatura 우선 사용"""
