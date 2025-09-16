@@ -163,7 +163,7 @@ public interface ProductApi {
     )
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getProductList(
-            @Parameter(description = "상품 타입", example = "아이템", schema = @Schema(allowableValues = {"마니또", "아이템"}))
+            @Parameter(description = "상품 타입", example = "ITEM", schema = @Schema(allowableValues = {"MANITO", "ITEM"}))
             @PathVariable String type,
             @Parameter(description = "상품 목록 조회 조건")
             @Valid ProductListRequest request

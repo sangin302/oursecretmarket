@@ -24,8 +24,8 @@ public record ProductCreateRequest(
         String images,
 
         @NotBlank(message = "PRODUCT_TYPE_REQUIRED")
-        @Pattern(regexp = "^(마니또|아이템)$", message = "PRODUCT_TYPE_INVALID")
-        @Schema(description = "상품 타입", example = "아이템", allowableValues = {"마니또", "아이템"})
+        @Pattern(regexp = "^(MANITO|ITEM)$", message = "PRODUCT_TYPE_INVALID")
+        @Schema(description = "상품 타입", example = "ITEM", allowableValues = {"MANITO", "ITEM"})
         String type,
 
         @NotBlank(message = "PRODUCT_CATEGORY_REQUIRED")

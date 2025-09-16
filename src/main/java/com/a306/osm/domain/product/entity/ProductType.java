@@ -1,8 +1,8 @@
 package com.a306.osm.domain.product.entity;
 
 public enum ProductType {
-    MANITO("마니또"),
-    ITEM("아이템");
+    MANITO("MANITO"),
+    ITEM("ITEM");
 
     private final String description;
 
