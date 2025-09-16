@@ -14,14 +14,15 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-@Entity
-@Table(name = "products")
-@Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 /**
  * image_url은 배열 형태로 받지 말고, String 형태로 받아야 하나? String으로 받기로 했다.
  * jpa의 create drop으로 설정했으니, entity class에서 table enum 속성값 설정을 하면 되는건가?
  */
+
+@Entity
+@Table(name = "products")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Product extends BaseEntity {
 
     @Column(name = "name", length = 100, nullable = false)
