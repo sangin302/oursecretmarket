@@ -3,6 +3,9 @@ package com.a306.osm.global.config.security;
 import com.a306.osm.domain.auth.config.PublicEndPoint;
 import com.a306.osm.domain.auth.jwt.JwtAuthenticationFilter;
 import com.a306.osm.domain.auth.jwt.JwtTokenProvider;
+import com.a306.osm.domain.auth.oauth.handler.OAuth2AuthenticationFailureHandler;
+import com.a306.osm.domain.auth.oauth.handler.OAuth2AuthenticationSuccessHandler;
+import com.a306.osm.domain.auth.oauth.service.CustomOAuth2UserService;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -41,6 +44,9 @@ public class SecurityConfig {
     private final JwtTokenProvider jwtTokenProvider;
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
+    private final CustomOAuth2UserService customOAuth2UserService;
+    private final OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
+    private final OAuth2AuthenticationFailureHandler oAuth2AuthenticationFailureHandler;
 
     // PasswordEncoder Bean 등록
     @Bean
@@ -93,6 +99,11 @@ public class SecurityConfig {
                         .requestMatchers(PublicEndPoint.getPublicEndpoints()).permitAll()
                         // 그 외 모든 요청은 인증 필요
                         .anyRequest().authenticated())
+                .oauth2Login(oauth2 -> oauth2
+                        .userInfoEndpoint(userInfo -> userInfo
+                                .userService(customOAuth2UserService))
+                        .successHandler(oAuth2AuthenticationSuccessHandler)
+                        .failureHandler(oAuth2AuthenticationFailureHandler))
                 // JWT 필터 추가
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider),
                         UsernamePasswordAuthenticationFilter.class);
