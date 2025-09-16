@@ -37,7 +37,7 @@ export interface CreateProductRequest {
   price: number;
   category: ProductCategory;
   type: ProductType;
-  images?: string;
+  images?: string[] | File[];
 }
 
 export interface CreateProductResponse {

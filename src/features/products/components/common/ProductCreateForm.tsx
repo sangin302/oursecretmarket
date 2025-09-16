@@ -107,10 +107,10 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
       const payload: CreateProductRequest = {
         name: name.trim(),
         text: text.trim(),
-        images: files as unknown as any[], // File[] 그대로 → service에서 S3 업로드/URL 변환
+        images: files, // File[] 그대로 → service에서 S3 업로드/URL 변환
         type: fixedType,
-        category: showCategory ? category : 'OTHERS',
-        price: price, // 문자열 → service에서 숫자 변환 가능
+        category: showCategory ? category : ProductCategory.OTHERS,
+        price: parseInt(price) || 0, // 문자열을 숫자로 변환
         adTierId: adEnabled ? adTierId : undefined,
       } as any;
 
