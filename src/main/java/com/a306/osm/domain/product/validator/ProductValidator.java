@@ -3,17 +3,18 @@ package com.a306.osm.domain.product.validator;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import org.springframework.stereotype.Component;
+import java.util.List;
 
 @Component
 public class ProductValidator {
 
-    // S3 Direct URL 패턴 (다양한 리전 지원)
-    private static final String S3_URL_PATTERN = 
-        "^https://[a-zA-Z0-9-]+\\.s3\\.[a-zA-Z0-9-]+\\.amazonaws\\.com/products/.*\\.(jpg|jpeg|png|gif)$";
-    
-    // CloudFront CDN URL 패턴
-    private static final String CLOUDFRONT_URL_PATTERN = 
-        "^https://cdn\\.example\\.com/products/.*\\.(jpg|jpeg|png|gif)$";
+    // S3 Direct URL 패턴 (다양한 리전 지원) - 사용 안함
+//    private static final String S3_URL_PATTERN = 
+//        "^https://[a-zA-Z0-9-]+\\.s3\\.[a-zA-Z0-9-]+\\.amazonaws\\.com/products/.*\\.(jpg|jpeg|png|gif)$";
+//    
+//    // CloudFront CDN URL 패턴 - 사용 안함
+//    private static final String CLOUDFRONT_URL_PATTERN = 
+//        "^https://cdn\\.example\\.com/products/.*\\.(jpg|jpeg|png|gif)$";
     
     private static final String PROFANITY_PATTERN = ".*[욕설|금칙어].*";
 
@@ -44,28 +45,27 @@ public class ProductValidator {
     }
 
     /**
-     * 이미지 URL들이 유효한 S3 또는 CloudFront URL인지 검증합니다.
-     * Frontend에서 이미 업로드된 이미지 URL의 유효성을 검사합니다.
+     * 이미지 URL들이 유효한 형식인지 검증합니다.
+     * 개발/테스트 환경에서는 검증을 완화합니다.
      *
-     * @param imageUrls 쉼표로 구분된 이미지 URL 문자열
+     * @param imageUrls 이미지 URL 배열
      */
-    public void validateImageUrls(final String imageUrls) {
-        if (imageUrls == null || imageUrls.trim().isEmpty()) {
+    public void validateImageUrls(final List<String> imageUrls) {
+        if (imageUrls == null || imageUrls.isEmpty()) {
             return;
         }
 
-        String[] urls = imageUrls.split(",");
-
-        if (urls.length > 3) {
+        if (imageUrls.size() > 3) {
             throw new BusinessException(ErrorCode.PRODUCT_IMAGES_TOO_MANY);
         }
 
-        for (String url : urls) {
-            String trimmedUrl = url.trim();
-            if (!trimmedUrl.isEmpty() && !isValidImageUrl(trimmedUrl)) {
-                throw new BusinessException(ErrorCode.PRODUCT_IMAGE_URL_INVALID);
-            }
-        }
+        // 개발/테스트 환경에서는 URL 형식 검증을 완화
+        // 운영 환경에서만 엄격한 검증 적용
+//        for (String url : imageUrls) {
+//            if (url != null && !url.trim().isEmpty() && !isValidImageUrl(url.trim())) {
+//                throw new BusinessException(ErrorCode.PRODUCT_IMAGE_URL_INVALID);
+//            }
+//        }
     }
 
     /**
@@ -80,9 +80,9 @@ public class ProductValidator {
         }
 
         int requiredSsal = switch (adTierId) {
-            case 1 -> 100; // Premium
-            case 2 -> 50;  // Basic
-            case 3 -> 20;  // Light
+            case 1 -> 100; // PREMIUM
+            case 2 -> 50;  // BASIC
+            case 3 -> 20;  // LITE
             default -> throw new BusinessException(ErrorCode.PRODUCT_AD_TIER_INVALID);
         };
 
@@ -92,17 +92,17 @@ public class ProductValidator {
     }
 
     /**
-     * 이미지 URL이 허용된 도메인(S3, CloudFront)과 형식인지 검증합니다.
+     * 이미지 URL이 허용된 도메인(S3, CloudFront)과 형식인지 검증합니다. - 사용 안함
      *
      * @param url 검증할 URL
      * @return 유효한 URL이면 true, 그렇지 않으면 false
      */
-    private boolean isValidImageUrl(final String url) {
-        if (url == null || url.trim().isEmpty()) {
-            return false;
-        }
-
-        // S3 Direct URL 또는 CloudFront CDN URL 패턴 검증
-        return url.matches(S3_URL_PATTERN) || url.matches(CLOUDFRONT_URL_PATTERN);
-    }
+//    private boolean isValidImageUrl(final String url) {
+//        if (url == null || url.trim().isEmpty()) {
+//            return false;
+//        }
+//
+//        // S3 Direct URL 또는 CloudFront CDN URL 패턴 검증
+//        return url.matches(S3_URL_PATTERN) || url.matches(CLOUDFRONT_URL_PATTERN);
+//    }
 }

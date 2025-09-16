@@ -15,7 +15,7 @@ public record ProductListResponse(
 
     public record ProductSummary(
             @Schema(description = "상품 ID", example = "1")
-            Long productId,
+            Integer productId,
 
             @Schema(description = "상품명", example = "아이폰 13")
             String name,
@@ -23,10 +23,10 @@ public record ProductListResponse(
             @Schema(description = "대표 이미지 URL", example = "https://cdn.example.com/products/image1.jpg")
             String thumbnailImage,
 
-            @Schema(description = "상품 타입", example = "아이템")
+            @Schema(description = "상품 타입", example = "ITEM")
             String type,
 
-            @Schema(description = "상품 카테고리", example = "기타")
+            @Schema(description = "상품 카테고리", example = "OTHERS")
             String category,
 
             @Schema(description = "상품 가격", example = "50000")

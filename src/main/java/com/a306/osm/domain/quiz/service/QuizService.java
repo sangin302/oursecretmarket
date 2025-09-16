@@ -12,7 +12,7 @@ public interface QuizService {
      * @param userId 현재 로그인한 사용자 ID
      * @return 일일 퀴즈 응답 데이터 (퀴즈 목록과 총 개수)
      */
-    DailyQuizResponse getDailyQuizzes(Long userId);
+    DailyQuizResponse getDailyQuizzes(Integer userId);
 
     /**
      * 퀴즈 결과 제출
@@ -21,6 +21,6 @@ public interface QuizService {
      * @param userId 현재 로그인한 사용자 ID
      * @return 퀴즈 제출 결과 응답 데이터 (총 획득 쌀, 정답 수, 총 문제 수)
      */
-    QuizResultsResponse submitQuizResults(QuizResultsRequest request, Long userId);
+    QuizResultsResponse submitQuizResults(QuizResultsRequest request, Integer userId);
 
 }

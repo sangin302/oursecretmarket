@@ -2,10 +2,11 @@ package com.a306.osm.domain.product.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
+import java.util.List;
 public record ProductCreateResponse(
 
         @Schema(description = "상품 ID", example = "1")
-        Long productId,
+        Integer productId,
 
         @Schema(description = "상품명", example = "아이폰 13")
         String name,
@@ -14,12 +15,12 @@ public record ProductCreateResponse(
         String text,
 
         @Schema(description = "상품 이미지 URL 배열", example = "[\"https://cdn.example.com/products/image1.jpg\", \"https://cdn.example.com/products/image2.jpg\"]")
-        String[] images,
+        List<String> images,
 
-        @Schema(description = "상품 타입", example = "아이템")
+        @Schema(description = "상품 타입", example = "ITEM")
         String type,
 
-        @Schema(description = "상품 카테고리", example = "기타")
+        @Schema(description = "상품 카테고리", example = "OTHERS")
         String category,
 
         @Schema(description = "상품 가격", example = "50000")

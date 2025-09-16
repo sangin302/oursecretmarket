@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record QuizWithNews(
 
         @Schema(description = "퀴즈 ID", example = "17")
-        Long quizId,
+        Integer quizId,
 
         @Schema(description = "퀴즈 질문", example = "GDP는 OOOOO의 영어 약자이다.")
         String question,

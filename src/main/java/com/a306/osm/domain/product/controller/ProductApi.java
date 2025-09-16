@@ -36,7 +36,7 @@ public interface ProductApi {
     @Operation(
             summary = "상품 등록",
             description = "새로운 상품을 등록합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "201", description = "상품 등록 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ProductCreateResponse.class),
@@ -49,9 +49,9 @@ public interface ProductApi {
                                         "productId": 1,
                                         "name": "아이폰 13",
                                         "text": "깨끗한 상태의 아이폰입니다",
-                                        "images": ["https://cdn.example.com/products/image1.jpg", "https://cdn.example.com/products/image2.jpg"],
-                                        "type": "아이템",
-                                        "category": "기타",
+                                        "images": "https://cdn.example.com/products/image1.jpg",
+                                        "type": "ITEM",
+                                        "category": "OTHERS",
                                         "price": 50000,
                                         "adTierId": 1,
                                         "createdAt": "2025-01-01T00:00:00Z"
@@ -107,8 +107,8 @@ public interface ProductApi {
                                             "productId": 1,
                                             "name": "아이폰 13",
                                             "thumbnailImage": "https://cdn.example.com/products/image1.jpg",
-                                            "type": "아이템",
-                                            "category": "기타",
+                                            "type": "ITEM",
+                                            "category": "OTHERS",
                                             "price": 50000,
                                             "boolSold": false,
                                             "adTierId": 1,
@@ -118,8 +118,8 @@ public interface ProductApi {
                                             "productId": 2,
                                             "name": "갤럭시 S24",
                                             "thumbnailImage": "https://cdn.example.com/products/image2.jpg",
-                                            "type": "아이템",
-                                            "category": "기타",
+                                            "type": "ITEM",
+                                            "category": "OTHERS",
                                             "price": 80000,
                                             "boolSold": false,
                                             "adTierId": null,
@@ -147,7 +147,7 @@ public interface ProductApi {
                                       "status": 400,
                                       "timestamp": "2025-01-01T00:00:00Z",
                                       "data": {
-                                        "path": "/api/products/list/아이템",
+                                        "path": "/api/products/list/ITEM",
                                         "errors": [
                                           {
                                             "field": "page",
@@ -163,7 +163,7 @@ public interface ProductApi {
     )
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getProductList(
-            @Parameter(description = "상품 타입", example = "아이템", schema = @Schema(allowableValues = {"마니또", "아이템"}))
+            @Parameter(description = "상품 타입", example = "ITEM", schema = @Schema(allowableValues = {"MANITO", "ITEM"}))
             @PathVariable String type,
             @Parameter(description = "상품 목록 조회 조건")
             @Valid ProductListRequest request
@@ -186,8 +186,8 @@ public interface ProductApi {
                                             "productId": 1,
                                             "name": "아이폰 13 Pro",
                                             "thumbnailImage": "https://cdn.example.com/products/iphone13.jpg",
-                                            "type": "아이템",
-                                            "category": "기타",
+                                            "type": "ITEM",
+                                            "category": "OTHERS",
                                             "price": 120000,
                                             "boolSold": false,
                                             "adTierId": 1,
@@ -247,9 +247,9 @@ public interface ProductApi {
                                         "productId": 1,
                                         "name": "아이폰 13 Pro",
                                         "text": "깨끗한 상태의 아이폰입니다. 액정보호필름과 케이스 사용하여 관리했습니다.",
-                                        "images": ["https://cdn.example.com/products/iphone13_1.jpg", "https://cdn.example.com/products/iphone13_2.jpg"],
-                                        "type": "아이템",
-                                        "category": "기타",
+                                        "images": "https://cdn.example.com/products/iphone13_1.jpg,https://cdn.example.com/products/iphone13_2.jpg",
+                                        "type": "ITEM",
+                                        "category": "OTHERS",
                                         "price": 120000,
                                         "boolSold": false,
                                         "adTierId": 1,
@@ -279,13 +279,13 @@ public interface ProductApi {
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getProductDetail(
             @Parameter(description = "상품 ID", example = "1")
-            @PathVariable Long productId
+            @PathVariable Integer productId
     );
 
     @Operation(
             summary = "상품 수정",
             description = "등록한 상품 정보를 수정합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "상품 수정 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ProductDetailResponse.class),
@@ -298,9 +298,9 @@ public interface ProductApi {
                                         "productId": 1,
                                         "name": "아이폰 13 Pro Max (수정됨)",
                                         "text": "매우 깨끗한 상태의 아이폰입니다. 박스와 액세사리 포함입니다.",
-                                        "images": ["https://cdn.example.com/products/updated_image1.jpg", "https://cdn.example.com/products/updated_image2.jpg"],
-                                        "type": "아이템",
-                                        "category": "기타",
+                                        "images": "https://cdn.example.com/products/updated_image1.jpg,https://cdn.example.com/products/updated_image2.jpg",
+                                        "type": "ITEM",
+                                        "category": "OTHERS",
                                         "price": 130000,
                                         "boolSold": false,
                                         "adTierId": 2,
@@ -362,7 +362,7 @@ public interface ProductApi {
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> updateProduct(
             @Parameter(description = "상품 ID", example = "1")
-            @PathVariable Long productId,
+            @PathVariable Integer productId,
             @Valid @RequestBody ProductUpdateRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails
     );
@@ -370,7 +370,7 @@ public interface ProductApi {
     @Operation(
             summary = "상품 삭제",
             description = "등록한 상품을 삭제합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "상품 삭제 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = SuccessResponse.class),
@@ -418,7 +418,7 @@ public interface ProductApi {
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> deleteProduct(
             @Parameter(description = "상품 ID", example = "1")
-            @PathVariable Long productId,
+            @PathVariable Integer productId,
             @AuthenticationPrincipal CustomUserDetails userDetails
     );
 
@@ -437,28 +437,28 @@ public interface ProductApi {
                                       "data": {
                                         "categories": [
                                           {
-                                            "code": "SCHOOL_SUPPLIES",
-                                            "name": "학용품"
+                                            "code": "STATIONERY",
+                                            "name": "STATIONERY"
                                           },
                                           {
                                             "code": "CLOTHING",
-                                            "name": "의류"
+                                            "name": "CLOTHING"
                                           },
                                           {
                                             "code": "HOBBIES",
-                                            "name": "취미"
+                                            "name": "HOBBIES"
                                           },
                                           {
                                             "code": "BEAUTY",
-                                            "name": "미용"
+                                            "name": "BEAUTY"
                                           },
                                           {
                                             "code": "BOOKS",
-                                            "name": "도서"
+                                            "name": "BOOKS"
                                           },
                                           {
-                                            "code": "ETC",
-                                            "name": "기타"
+                                            "code": "OTHERS",
+                                            "name": "OTHERS"
                                           }
                                         ]
                                       },
@@ -473,7 +473,7 @@ public interface ProductApi {
     @Operation(
             summary = "예치금 조회",
             description = "상품의 예치금 목록을 조회합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "예치금 조회 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = DepositListResponse.class),
@@ -545,7 +545,7 @@ public interface ProductApi {
     @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getDeposits(
             @Parameter(description = "상품 ID", example = "1")
-            @PathVariable Long productId,
+            @PathVariable Integer productId,
             @Parameter(description = "페이지 번호 (1부터 시작)", example = "1")
             @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "페이지당 항목 수", example = "20")

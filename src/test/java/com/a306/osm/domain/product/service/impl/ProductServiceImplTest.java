@@ -31,6 +31,7 @@ import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -61,13 +62,13 @@ class ProductServiceImplTest {
     @Test
     void 상품등록을_성공한다() {
         // given
-        int userId = 1;
+        Integer userId = 1;
         ProductCreateRequest request = createProductCreateRequest();
         User user = createUser(userId);
-        Product product = createProduct(1L, userId);
+        Product product = createProduct(1, userId);
         ProductCreateResponse response = createProductCreateResponse();
 
-        given(userRepository.findById(anyLong())).willReturn(Optional.of(user));
+        given(userRepository.findById(anyInt())).willReturn(Optional.of(user));
         doNothing().when(productValidator).validatePrice(anyInt());
         doNothing().when(productValidator).validateProfanity(any(), any());
         doNothing().when(productValidator).validateImageUrls(any());
@@ -88,14 +89,14 @@ class ProductServiceImplTest {
     @Test
     void 상품상세조회를_성공한다() {
         // given
-        Long productId = 1L;
-        int userId = 1;
+        Integer productId = 1;
+        Integer userId = 1;
         Product product = createProduct(productId, userId);
         User seller = createUser(userId);
         ProductDetailResponse response = createProductDetailResponse();
 
         given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
-        given(userRepository.findById(anyLong())).willReturn(Optional.of(seller));
+        given(userRepository.findById(anyInt())).willReturn(Optional.of(seller));
         given(productMapper.toProductDetailResponse(any(Product.class), any(User.class))).willReturn(response);
 
         // when
@@ -109,7 +110,7 @@ class ProductServiceImplTest {
     @Test
     void 존재하지않는_상품조회시_예외발생() {
         // given
-        Long productId = 999L;
+        Integer productId = 999;
         given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.empty());
 
         // when & then
@@ -121,9 +122,9 @@ class ProductServiceImplTest {
     @Test
     void 다른사용자의_상품수정시_예외발생() {
         // given
-        Long productId = 1L;
-        int ownerId = 1;
-        int requesterId = 2;
+        Integer productId = 1;
+        Integer ownerId = 1;
+        Integer requesterId = 2;
         Product product = createProduct(productId, ownerId);
         ProductUpdateRequest request = createProductUpdateRequest();
 
@@ -138,8 +139,8 @@ class ProductServiceImplTest {
     @Test
     void 판매완료된_상품수정시_예외발생() {
         // given
-        Long productId = 1L;
-        int userId = 1;
+        Integer productId = 1;
+        Integer userId = 1;
         Product product = createProduct(productId, userId);
         product.markAsSold(); // 판매 완료 상태로 변경
         ProductUpdateRequest request = createProductUpdateRequest();
@@ -155,8 +156,8 @@ class ProductServiceImplTest {
     @Test
     void 예치금이_있는_상품삭제시_예외발생() {
         // given
-        Long productId = 1L;
-        int userId = 1;
+        Integer productId = 1;
+        Integer userId = 1;
         Product product = createProduct(productId, userId);
 
         given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
@@ -171,8 +172,8 @@ class ProductServiceImplTest {
     @Test
     void 상품삭제를_성공한다() {
         // given
-        Long productId = 1L;
-        int userId = 1;
+        Integer productId = 1;
+        Integer userId = 1;
         Product product = createProduct(productId, userId);
 
         given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
@@ -191,8 +192,8 @@ class ProductServiceImplTest {
     @Test
     void 예치금조회를_성공한다() {
         // given
-        Long productId = 1L;
-        int userId = 1;
+        Integer productId = 1;
+        Integer userId = 1;
         int page = 1;
         int size = 20;
         Product product = createProduct(productId, userId);
@@ -215,9 +216,9 @@ class ProductServiceImplTest {
     @Test
     void 다른사용자의_예치금조회시_예외발생() {
         // given
-        Long productId = 1L;
-        int ownerId = 1;
-        int requesterId = 2;
+        Integer productId = 1;
+        Integer ownerId = 1;
+        Integer requesterId = 2;
         int page = 1;
         int size = 20;
         Product product = createProduct(productId, ownerId);
@@ -234,9 +235,9 @@ class ProductServiceImplTest {
         return new ProductCreateRequest(
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
-                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
-                "아이템",
-                "기타",
+                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
+                "ITEM",
+                "OTHERS",
                 50000,
                 1
         );
@@ -246,27 +247,27 @@ class ProductServiceImplTest {
         return new ProductUpdateRequest(
                 "아이폰 13 Pro",
                 "매우 깨끗한 상태의 아이폰입니다",
-                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.jpg",
-                "기타",
+                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.jpg"),
+                "OTHERS",
                 60000,
                 2
         );
     }
 
-    private Product createProduct(Long id, int userId) {
+    private Product createProduct(Integer id, Integer userId) {
         return Product.builder()
                 .name("아이폰 13")
                 .text("깨끗한 상태의 아이폰입니다")
-                .imageUrl("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg")
+                .imageUrls(List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"))
                 .type(ProductType.ITEM)
-                .category(ProductCategory.ETC)
+                .category(ProductCategory.OTHERS)
                 .price(50000)
                 .userId(userId)
                 .adTierId(1)
                 .build();
     }
 
-    private User createUser(int userId) {
+    private User createUser(Integer userId) {
         return User.builder()
                 .uuid(UUID.randomUUID())
                 .name("테스트사용자")
@@ -288,12 +289,12 @@ class ProductServiceImplTest {
 
     private ProductCreateResponse createProductCreateResponse() {
         return new ProductCreateResponse(
-                1L,
+                1,
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
-                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
-                "아이템",
-                "기타",
+                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
+                "ITEM",
+                "OTHERS",
                 50000,
                 1,
                 LocalDateTime.now()
@@ -308,12 +309,12 @@ class ProductServiceImplTest {
         );
         
         return new ProductDetailResponse(
-                1L,
+                1,
                 "아이폰 13",
                 "깨끗한 상태의 아이폰입니다",
-                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
-                "아이템",
-                "기타",
+                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
+                "ITEM",
+                "OTHERS",
                 50000,
                 false,
                 1,

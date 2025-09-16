@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record SchoolResponse(
 
         @Schema(description = "학교 ID", example = "201")
-        Long schoolId,
+        Integer schoolId,
 
         @Schema(description = "학교명", example = "영일고등학교")
         String name,

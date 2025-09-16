@@ -11,7 +11,6 @@ import com.a306.osm.domain.deposit.service.DepositService;
 import com.a306.osm.domain.deposit.validator.DepositValidator;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.repository.ProductRepository;
-import com.a306.osm.domain.trade.service.TradeHistoryService;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
@@ -32,11 +31,12 @@ public class DepositServiceImpl implements DepositService {
     private final UserRepository userRepository;
     private final DepositValidator depositValidator;
     private final DepositMapper depositMapper;
-    private final TradeHistoryService tradeHistoryService;
+    // Todo: 거래 내역 서비스 추가 필요
+    //    private final TradeHistoryService tradeHistoryService;
 
     @Override
     @Transactional
-    public DepositCreateResponse createDeposit(final DepositCreateRequest request, final int userId) {
+    public DepositCreateResponse createDeposit(final DepositCreateRequest request, final Integer userId) {
         log.info("예치금 등록 시도 - 사용자: {}, 상품: {}, 금액: {}", userId, request.productId(), request.price());
 
         // 1. 상품 조회 및 검증
@@ -48,7 +48,7 @@ public class DepositServiceImpl implements DepositService {
         depositValidator.validateUserForDeposit(user, request.price());
 
         // 3. 중복 예치금 검증
-        depositValidator.validateDuplicateDeposit(userId, request.productId().intValue());
+        depositValidator.validateDuplicateDeposit(userId, request.productId());
 
         // 4. 가격 유효성 검증
         depositValidator.validateDepositPrice(request.price());
@@ -58,7 +58,7 @@ public class DepositServiceImpl implements DepositService {
 
         // 6. 예치금 생성
         final Deposit deposit = Deposit.builder()
-                .productId(request.productId().intValue())
+                .productId(request.productId())
                 .userId(userId)
                 .price(request.price())
                 .build();
@@ -71,7 +71,7 @@ public class DepositServiceImpl implements DepositService {
 
     @Override
     @Transactional
-    public void cancelDeposit(final Long depositId, final int userId) {
+    public void cancelDeposit(final Integer depositId, final Integer userId) {
         log.info("예치금 취소 시도 - 예치금: {}, 사용자: {}", depositId, userId);
 
         // 1. 예치금 조회 및 검증
@@ -90,14 +90,14 @@ public class DepositServiceImpl implements DepositService {
 
     @Override
     @Transactional
-    public DepositCompleteResponse completeDeposit(final DepositCompleteRequest request, final int userId) {
+    public DepositCompleteResponse completeDeposit(final DepositCompleteRequest request, final Integer userId) {
         log.info("거래 체결 시도 - 예치금: {}, 판매자: {}, 최종가격: {}", request.depositId(), userId, request.finalPrice());
 
         // 1. 예치금 조회
         final Deposit deposit = getActiveDepositById(request.depositId());
 
         // 2. 상품 조회 및 판매자 권한 검증
-        final Product product = getProductById((long) deposit.getProductId());
+        final Product product = getProductById(deposit.getProductId());
         depositValidator.validateSellerAuthority(product, userId);
 
         // 3. 최종 가격 검증
@@ -121,30 +121,30 @@ public class DepositServiceImpl implements DepositService {
         product.markAsSold();
         productRepository.save(product);
 
-        // 9. 거래 내역 생성
-        tradeHistoryService.createItemTradeHistories(
-                deposit.getProductId(),
-                deposit.getUserId(),
-                userId,
-                request.finalPrice(),
-                deposit.getId().intValue()
-        );
+        // Todo: 9. 거래 내역 생성
+//        tradeHistoryService.createItemTradeHistories(
+//                deposit.getProductId(),
+//                deposit.getUserId(),
+//                userId,
+//                request.finalPrice(),
+//                deposit.getId()
+//        );
 
         log.info("거래 체결 완료 - 예치금: {}", request.depositId());
         return depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, request.finalPrice());
     }
 
-    private Product getProductById(final Long productId) {
+    private Product getProductById(final Integer productId) {
         return productRepository.findByIdAndBoolActiveTrue(productId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
     }
 
-    private User getUserById(final int userId) {
-        return userRepository.findById((long) userId)
+    private User getUserById(final Integer userId) {
+        return userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
     }
 
-    private Deposit getActiveDepositById(final Long depositId) {
+    private Deposit getActiveDepositById(final Integer depositId) {
         return depositRepository.findByIdAndBoolProcessedFalse(depositId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.DEPOSIT_NOT_FOUND));
     }

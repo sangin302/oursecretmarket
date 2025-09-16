@@ -32,6 +32,7 @@ import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -66,16 +67,16 @@ class DepositServiceImplTest {
     @DisplayName("예치금 등록 성공")
     void createDeposit_Success() {
         // given
-        final DepositCreateRequest request = new DepositCreateRequest(1L, 5000);
+        final DepositCreateRequest request = new DepositCreateRequest(1, 5000);
         final int userId = 123;
 
         final Product product = createTestProduct();
         final User user = createTestUser(userId, 10000);
-        final Deposit savedDeposit = createTestDeposit(1L, userId, 5000);
+        final Deposit savedDeposit = createTestDeposit(1, userId, 5000);
         final DepositCreateResponse expectedResponse = createTestDepositCreateResponse();
 
-        given(productRepository.findByIdAndBoolActiveTrue(1L)).willReturn(Optional.of(product));
-        given(userRepository.findById(123L)).willReturn(Optional.of(user));
+        given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(product));
+        given(userRepository.findById(123)).willReturn(Optional.of(user));
         given(depositRepository.save(any(Deposit.class))).willReturn(savedDeposit);
         given(depositMapper.toDepositCreateResponse(savedDeposit, user)).willReturn(expectedResponse);
 
@@ -94,10 +95,10 @@ class DepositServiceImplTest {
     @DisplayName("예치금 등록 실패 - 존재하지 않는 상품")
     void createDeposit_ProductNotFound() {
         // given
-        final DepositCreateRequest request = new DepositCreateRequest(999L, 5000);
+        final DepositCreateRequest request = new DepositCreateRequest(999, 5000);
         final int userId = 123;
 
-        given(productRepository.findByIdAndBoolActiveTrue(999L)).willReturn(Optional.empty());
+        given(productRepository.findByIdAndBoolActiveTrue(999)).willReturn(Optional.empty());
 
         // when & then
         assertThatThrownBy(() -> depositService.createDeposit(request, userId))
@@ -109,14 +110,14 @@ class DepositServiceImplTest {
     @DisplayName("예치금 취소 성공")
     void cancelDeposit_Success() {
         // given
-        final Long depositId = 1L;
+        final Integer depositId = 1;
         final int userId = 123;
 
         final Deposit deposit = createTestDeposit(depositId, userId, 5000);
         final User user = createTestUser(userId, 5000);
 
         given(depositRepository.findByIdAndBoolProcessedFalse(depositId)).willReturn(Optional.of(deposit));
-        given(userRepository.findById(123L)).willReturn(Optional.of(user));
+        given(userRepository.findById(123)).willReturn(Optional.of(user));
 
         // when
         depositService.cancelDeposit(depositId, userId);
@@ -130,19 +131,19 @@ class DepositServiceImplTest {
     @DisplayName("거래 체결 성공")
     void completeDeposit_Success() {
         // given
-        final DepositCompleteRequest request = new DepositCompleteRequest(1L, 5000);
+        final DepositCompleteRequest request = new DepositCompleteRequest(1, 5000);
         final int sellerId = 456;
 
-        final Deposit deposit = createTestDeposit(1L, 123, 5000);
+        final Deposit deposit = createTestDeposit(1, 123, 5000);
         final Product product = createTestProductWithOwner(sellerId);
         final User buyer = createTestUser(123, 0);
         final User seller = createTestUser(sellerId, 10000);
         final DepositCompleteResponse expectedResponse = createTestDepositCompleteResponse();
 
-        given(depositRepository.findByIdAndBoolProcessedFalse(1L)).willReturn(Optional.of(deposit));
-        given(productRepository.findByIdAndBoolActiveTrue(1L)).willReturn(Optional.of(product));
-        given(userRepository.findById(123L)).willReturn(Optional.of(buyer));
-        given(userRepository.findById(456L)).willReturn(Optional.of(seller));
+        given(depositRepository.findByIdAndBoolProcessedFalse(1)).willReturn(Optional.of(deposit));
+        given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(product));
+        given(userRepository.findById(123)).willReturn(Optional.of(buyer));
+        given(userRepository.findById(456)).willReturn(Optional.of(seller));
         given(depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, 5000)).willReturn(expectedResponse);
 
         // when
@@ -159,9 +160,9 @@ class DepositServiceImplTest {
         return Product.builder()
                 .name("테스트 상품")
                 .text("테스트 설명")
-                .imageUrl("")
+                .imageUrls(List.of())
                 .type(ProductType.ITEM)
-                .category(ProductCategory.ETC)
+                .category(ProductCategory.OTHERS)
                 .price(10000)
                 .userId(456)
                 .adTierId(null)
@@ -172,9 +173,9 @@ class DepositServiceImplTest {
         return Product.builder()
                 .name("테스트 상품")
                 .text("테스트 설명")
-                .imageUrl("")
+                .imageUrls(List.of())
                 .type(ProductType.ITEM)
-                .category(ProductCategory.ETC)
+                .category(ProductCategory.OTHERS)
                 .price(10000)
                 .userId(ownerId)
                 .adTierId(null)
@@ -201,7 +202,7 @@ class DepositServiceImplTest {
                 .build();
     }
 
-    private Deposit createTestDeposit(final Long id, final int userId, final int price) {
+    private Deposit createTestDeposit(final Integer id, final Integer userId, final int price) {
         final Deposit deposit = Deposit.builder()
                 .productId(1)
                 .userId(userId)
@@ -214,7 +215,7 @@ class DepositServiceImplTest {
 
     private DepositCreateResponse createTestDepositCreateResponse() {
         final DepositCreateResponse.DepositInfo depositInfo = new DepositCreateResponse.DepositInfo(
-                1L, 1L, 5000, false, LocalDateTime.now()
+                1, 1, 5000, false, LocalDateTime.now()
         );
         final DepositCreateResponse.WalletSnapshot walletSnapshot = new DepositCreateResponse.WalletSnapshot(
                 10000, 5000, 5000
@@ -226,10 +227,10 @@ class DepositServiceImplTest {
         final DepositCompleteResponse.UserInfo buyer = new DepositCompleteResponse.UserInfo(123, "구매자");
         final DepositCompleteResponse.UserInfo seller = new DepositCompleteResponse.UserInfo(456, "판매자");
         final DepositCompleteResponse.TradeInfo trade = new DepositCompleteResponse.TradeInfo(
-                1L, 5000, LocalDateTime.now(), buyer, seller
+                1, 5000, LocalDateTime.now(), buyer, seller
         );
         final DepositCompleteResponse.ProductInfo productInfo = new DepositCompleteResponse.ProductInfo(
-                1L, "테스트 상품", true
+                1, "테스트 상품", true
         );
         return new DepositCompleteResponse(trade, productInfo);
     }

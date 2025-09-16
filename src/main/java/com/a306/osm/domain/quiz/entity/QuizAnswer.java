@@ -32,14 +32,14 @@ public class QuizAnswer extends BaseEntity {
     private LocalDate solvedAt;
 
     @Column(name = "user_id", columnDefinition = "MEDIUMINT", nullable = false)
-    private Long userId;
+    private Integer userId;
 
     @Column(name = "quiz_id", columnDefinition = "MEDIUMINT", nullable = false)
-    private Long quizId;
+    private Integer quizId;
 
     @Builder
     public QuizAnswer(final boolean boolCorrect, final String quizAnswer, final String userAnswer,
-                      final int earnSsal, final LocalDate solvedAt, final Long userId, final Long quizId) {
+                      final int earnSsal, final LocalDate solvedAt, final Integer userId, final Integer quizId) {
         this.boolCorrect = boolCorrect;
         this.quizAnswer = quizAnswer;
         this.userAnswer = userAnswer;

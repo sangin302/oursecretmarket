@@ -37,13 +37,13 @@ public interface ProductMapper {
     @Mapping(target = "type", expression = "java(product.getType().getDescription())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "productId", source = "id")
-    @Mapping(target = "images", expression = "java(convertImageUrlToArray(product.getImageUrl()))")
+    @Mapping(target = "images", source = "imageUrls")
     ProductCreateResponse toProductCreateResponse(Product product);
 
     @Mapping(target = "productId", source = "product.id")
     @Mapping(target = "name", source = "product.name")
     @Mapping(target = "text", source = "product.text")
-    @Mapping(target = "images", expression = "java(convertImageUrlToArray(product.getImageUrl()))")
+    @Mapping(target = "images", source = "product.imageUrls")
     @Mapping(target = "type", expression = "java(product.getType().getDescription())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "price", source = "product.price")
@@ -57,7 +57,7 @@ public interface ProductMapper {
 
     default ProductDetailResponse.SellerInfo mapSellerInfo(User seller) {
         return new ProductDetailResponse.SellerInfo(
-                seller.getId().intValue(),
+                seller.getId(),
                 seller.getNickname(),
                 seller.getImageUrl()
         );
@@ -100,7 +100,7 @@ public interface ProductMapper {
 
     @Mapping(target = "productId", source = "id")
     @Mapping(target = "name", source = "name")
-    @Mapping(target = "thumbnailImage", expression = "java(getThumbnailImage(product.getImageUrl()))")
+    @Mapping(target = "thumbnailImage", expression = "java(getThumbnailImage(product.getImageUrls()))")
     @Mapping(target = "type", expression = "java(product.getType().getDescription())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "price", source = "price")
@@ -115,16 +115,15 @@ public interface ProductMapper {
     DepositListResponse toDepositListResponse(Page<Deposit> depositPage, int totalAmount, UserRepository userRepository);
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
-    default String getThumbnailImage(String imageUrl) {
-        final List<String> imageList = ImageUtils.stringToImageList(imageUrl);
-        return imageList.isEmpty() ? null : imageList.get(0);
+    default String getThumbnailImage(List<String> imageUrls) {
+        return imageUrls != null && !imageUrls.isEmpty() ? imageUrls.get(0) : null;
     }
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
     default List<DepositListResponse.DepositInfo> mapDepositInfos(List<Deposit> deposits, UserRepository userRepository) {
         return deposits.stream()
                 .map(deposit -> {
-                    final User user = userRepository.findById((long) deposit.getUserId()).orElse(null);
+                    final User user = userRepository.findById((deposit.getUserId())).orElse(null);
                     final String nickname = user != null ? user.getNickname() : "알 수 없음";
 
                     return new DepositListResponse.DepositInfo(

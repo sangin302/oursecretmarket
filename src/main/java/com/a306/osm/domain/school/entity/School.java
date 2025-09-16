@@ -16,7 +16,7 @@ public class School {
 
     @Id
     @Column(name = "id", columnDefinition = "SMALLINT")
-    private int id;
+    private Integer id;
 
     @Column(name = "name", length = 50)
     private String name;
