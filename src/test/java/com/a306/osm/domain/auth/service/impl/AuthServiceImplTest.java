@@ -18,6 +18,7 @@ import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.auth.repository.AuthRepository;
 import com.a306.osm.domain.auth.service.CustomUserDetailsService;
 import com.a306.osm.domain.auth.validator.AuthValidator;
+import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
@@ -114,7 +115,8 @@ class AuthServiceImplTest {
             String refreshToken = "valid-refresh-token";
             String userUuid = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
 
-            User mockUser = User.builder().uuid(UUID.fromString(userUuid)).build();
+            School school = new School("test", true);
+            User mockUser = User.builder().uuid(UUID.fromString(userUuid)).school(school).build();
             CustomUserDetails mockUserDetails = new CustomUserDetails(mockUser);
 
             Jwt newMockJwt = Jwt.builder()

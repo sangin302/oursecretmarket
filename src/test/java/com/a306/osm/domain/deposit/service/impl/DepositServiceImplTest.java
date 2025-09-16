@@ -27,6 +27,7 @@ import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.repository.ProductRepository;
+import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
@@ -198,7 +199,7 @@ class DepositServiceImplTest {
                 .boolBlocked(false)
                 .quizStreak(0)
                 .boolActive(true)
-                .schoolId(1)
+                .school(new School("test school", true))
                 .build();
     }
 
