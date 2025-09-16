@@ -60,6 +60,12 @@ Summary는 추후 퀴즈 제작에 활용되므로,
 
 """
 
+# GMS API 설정 (OpenAI GPT 호출용)
+GMS_KEY = os.getenv("GMS_KEY")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5")  # 기본값: gpt-5
+OPENAI_MAX_TOKENS = int(os.getenv("OPENAI_MAX_TOKENS", "1000"))
+OPENAI_TEMPERATURE = float(os.getenv("OPENAI_TEMPERATURE", "0.3"))  # 일관된 교육용 요약을 위해 낮은 값
+
 def get_mysql_dsn() -> str:
     dsn = os.getenv("MYSQL_DSN")
     if not dsn:
