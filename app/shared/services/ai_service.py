@@ -164,9 +164,9 @@ class AIService:
                             continue
                         return None
                     
-                logger.info(f"GMS 응답 성공 - 길이: {len(content)}자 (시도: {attempt + 1})")
-                sys.stdout.flush()  # 로그 즉시 출력
-                return content
+                    logger.info(f"GMS 응답 성공 - 길이: {len(content)}자 (시도: {attempt + 1})")
+                    sys.stdout.flush()  # 로그 즉시 출력
+                    return content
                 else:
                     logger.warning("GMS 응답이 비어있습니다.")
                     if attempt < max_retries:
