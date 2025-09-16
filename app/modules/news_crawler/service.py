@@ -24,6 +24,9 @@ from .schemas import CrawlResponse
 from .interfaces import NewsServiceProtocol, NewsCrawlerProtocol
 from ...shared.exceptions import CrawlingFailedException, RSSFeedException
 from ...core.config import EDUCATIONAL_SUMMARY_PROMPT
+from ...shared.services import AIService
+from ...shared.services.monitoring_service import monitoring_service, SummaryMetrics, SummaryMethod, SummaryStatus
+from ...shared.services.summary_config import config_service
 
 # 설정
 KST = pytz.timezone("Asia/Seoul")
@@ -56,6 +59,7 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
         })
         self.textrank_success_count = 0
         self.total_summary_count = 0
+        self.ai_service = AIService()  # AI 서비스 초기화
     
     def crawl_daily_news(self, db: Session, force: bool = False) -> CrawlResponse:
         """일일 뉴스 크롤링"""
@@ -156,21 +160,46 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                 logger.warning(f"Article skipped - insufficient text: {url} (length: {len(text) if text else 0})")
                 return None
             
-            # TextRank 요약 생성
-            summary = self._create_summary(text)
+            # TextRank 요약 생성 (폴백용)
+            textrank_summary = self._create_summary(text)
             
-            # TODO: 교육용 요약 생성 (GPT 호출) - 다음 단계에서 구현
-            # educational_summary = self.generate_educational_summary(
-            #     body=text, 
-            #     summary=summary, 
-            #     category=CATEGORY_MAPPING.get(fallback_category, fallback_category)
-            # )
+            # 최종 DB 저장용 요약 (기본값: TextRank)
+            final_summary = textrank_summary
+            
+            # AI 우선, TextRank 폴백 (ai_preferred 모드)
+            if self.ai_service.is_available():
+                # 교육용 AI 요약 생성 시도
+                try:
+                    educational_summary = self.generate_educational_summary(
+                        body=text, 
+                        summary=textrank_summary, 
+                        category=CATEGORY_MAPPING.get(fallback_category, fallback_category)
+                    )
+                    
+                    if educational_summary and educational_summary != textrank_summary:
+                        # AI 요약 생성 성공 - DB에 AI 요약 저장
+                        final_summary = educational_summary
+                        logger.info(f"AI 요약 생성 성공 - DB 저장 예정: {educational_summary[:100]}...")
+                    else:
+                        # AI 요약 생성 실패 - TextRank 폴백
+                        logger.warning("AI 요약 실패, TextRank 요약으로 폴백")
+                        
+                except Exception as e:
+                    # AI 관련 예외들은 로그만 기록하고 크롤링은 계속 진행
+                    if "API" in str(e) or "GMS" in str(e):
+                        logger.warning(f"AI 서비스 오류 (TextRank 폴백): {e}")
+                    else:
+                        logger.error(f"교육용 요약 생성 중 예외 발생: {e}")
+                    logger.info("TextRank 요약으로 폴백하여 계속 진행합니다.")
+            else:
+                # AI 서비스 불가 - TextRank 사용
+                logger.warning("AI 서비스 사용 불가 - TextRank 요약 사용")
             
             return {
                 "news_url": url,
                 "title": title[:100] if title else "제목 없음",  # DB 제약에 맞춰 100자 제한
                 "body": text,
-                "summary": summary,
+                "summary": final_summary,  # AI 요약 우선, 실패 시 TextRank 폴백
                 "news_date": datetime.now(KST),
                 "category": fallback_category,
             }
@@ -190,19 +219,58 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
         if not text:
             return ""
         
+        start_time = time.time()
         self.total_summary_count += 1
         
         try:
             # TextRank 요약 시도
             summary = self._textrank_summary(text)
+            duration = time.time() - start_time
+            
             if summary:
                 self.textrank_success_count += 1
+                
+                # 모니터링 메트릭 기록
+                monitoring_service.record_summary(SummaryMetrics(
+                    method=SummaryMethod.TEXTRANK,
+                    status=SummaryStatus.SUCCESS,
+                    duration=duration,
+                    input_length=len(text),
+                    output_length=len(summary),
+                    category=""
+                ))
+                
                 return summary
         except Exception as e:
+            duration = time.time() - start_time
             logger.warning(f"TextRank summarization failed: {e}")
+            
+            # 실패 메트릭 기록
+            monitoring_service.record_summary(SummaryMetrics(
+                method=SummaryMethod.TEXTRANK,
+                status=SummaryStatus.ERROR,
+                duration=duration,
+                input_length=len(text),
+                output_length=0,
+                error_message=str(e)
+            ))
         
         # 백업: 기존 방식
-        return self._simple_summary(text)
+        backup_start = time.time()
+        backup_summary = self._simple_summary(text)
+        backup_duration = time.time() - backup_start
+        
+        # 백업 요약 메트릭 기록
+        monitoring_service.record_summary(SummaryMetrics(
+            method=SummaryMethod.SIMPLE,
+            status=SummaryStatus.SUCCESS,
+            duration=backup_duration,
+            input_length=len(text),
+            output_length=len(backup_summary),
+            category=""
+        ))
+        
+        return backup_summary
     
     def _textrank_summary(self, text: str) -> str:
         """TextRank 알고리즘을 사용한 핵심 문장 추출"""
@@ -332,7 +400,15 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
     
     def generate_educational_summary(self, body: str, summary: str, category: str = "") -> str:
         """AI 기반 교육용 요약 생성"""
+        start_time = time.time()
+        
         try:
+            # 입력 검증
+            is_valid, validation_msg = config_service.validate_input(body)
+            if not is_valid:
+                logger.warning(f"입력 검증 실패: {validation_msg}")
+                return summary
+            
             # 프롬프트 포맷팅 
             formatted_prompt = EDUCATIONAL_SUMMARY_PROMPT.format(
                 CATEGORY=category,
@@ -343,12 +419,93 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
             logger.info(f"교육용 요약 프롬프트 생성 완료 - 카테고리: {category}")
             logger.info(f"프롬프트 길이: {len(formatted_prompt)} 문자")
             
-            # 현재는 프롬프트만 반환 (실제 AI 호출은 다음 단계에서)
-            return formatted_prompt
+            # AI 서비스가 사용 가능한지 확인
+            if not self.ai_service.is_available():
+                logger.warning("AI 서비스가 사용 불가능합니다. TextRank 요약을 반환합니다.")
+                duration = time.time() - start_time
+                
+                # 서비스 불가 메트릭 기록
+                monitoring_service.record_summary(SummaryMetrics(
+                    method=SummaryMethod.AI_GPT,
+                    status=SummaryStatus.FAILURE,
+                    duration=duration,
+                    input_length=len(body),
+                    output_length=len(summary),
+                    category=category,
+                    error_message="AI 서비스 사용 불가"
+                ))
+                
+                return summary
+            
+            # OpenAI GPT 호출
+            ai_summary = self.ai_service.generate_educational_summary_sync(formatted_prompt)
+            duration = time.time() - start_time
+            
+            if ai_summary:
+                # 출력 검증
+                is_valid_output, output_msg = config_service.validate_output(ai_summary, body)
+                if not is_valid_output:
+                    logger.warning(f"AI 요약 품질 검증 실패: {output_msg}")
+                    
+                    # 품질 실패 메트릭 기록
+                    monitoring_service.record_summary(SummaryMetrics(
+                        method=SummaryMethod.AI_GPT,
+                        status=SummaryStatus.FAILURE,
+                        duration=duration,
+                        input_length=len(body),
+                        output_length=len(ai_summary),
+                        category=category,
+                        error_message=f"품질 검증 실패: {output_msg}"
+                    ))
+                    
+                    return summary
+                
+                logger.info(f"AI 교육용 요약 생성 성공 - 길이: {len(ai_summary)}자")
+                
+                # 성공 메트릭 기록
+                monitoring_service.record_summary(SummaryMetrics(
+                    method=SummaryMethod.AI_GPT,
+                    status=SummaryStatus.SUCCESS,
+                    duration=duration,
+                    input_length=len(body),
+                    output_length=len(ai_summary),
+                    category=category
+                ))
+                
+                return ai_summary
+            else:
+                logger.warning("AI 요약 생성 실패. TextRank 요약을 백업으로 사용합니다.")
+                
+                # 실패 메트릭 기록
+                monitoring_service.record_summary(SummaryMetrics(
+                    method=SummaryMethod.AI_GPT,
+                    status=SummaryStatus.FAILURE,
+                    duration=duration,
+                    input_length=len(body),
+                    output_length=len(summary),
+                    category=category,
+                    error_message="AI 응답 없음"
+                ))
+                
+                return summary
             
         except Exception as e:
+            duration = time.time() - start_time
             logger.error(f"교육용 요약 생성 실패: {e}")
-            return f"교육용 요약 생성 오류: {str(e)}"
+            
+            # 오류 메트릭 기록
+            monitoring_service.record_summary(SummaryMetrics(
+                method=SummaryMethod.AI_GPT,
+                status=SummaryStatus.ERROR,
+                duration=duration,
+                input_length=len(body),
+                output_length=len(summary),
+                category=category,
+                error_message=str(e)
+            ))
+            
+            # 백업: 기존 TextRank 요약 반환
+            return summary
     
     def _extract_text(self, soup: BeautifulSoup) -> Optional[str]:
         """본문 추출 - trafilatura 우선 사용"""
