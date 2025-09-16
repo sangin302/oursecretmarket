@@ -1,6 +1,7 @@
 package com.a306.osm.domain.deposit.repository;
 
 import com.a306.osm.domain.deposit.entity.Deposit;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,4 +29,7 @@ public interface DepositRepository extends JpaRepository<Deposit, Integer> {
 
     @Query("SELECT COUNT(d) FROM Deposit d WHERE d.productId = :productId AND d.boolProcessed = false")
     long countActiveDepositsByProductId(@Param("productId") int productId);
+
+    @Query("SELECT d FROM Deposit d WHERE d.productId = :productId AND d.boolProcessed = true ORDER BY d.processedAt DESC")
+    List<Deposit> findByProductIdAndBoolProcessedTrue(@Param("productId") int productId);
 }

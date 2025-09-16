@@ -11,6 +11,7 @@ import com.a306.osm.domain.deposit.service.DepositService;
 import com.a306.osm.domain.deposit.validator.DepositValidator;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.repository.ProductRepository;
+import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
@@ -31,8 +32,7 @@ public class DepositServiceImpl implements DepositService {
     private final UserRepository userRepository;
     private final DepositValidator depositValidator;
     private final DepositMapper depositMapper;
-    // Todo: 거래 내역 서비스 추가 필요
-    //    private final TradeHistoryService tradeHistoryService;
+    private final TradeService tradeService;
 
     @Override
     @Transactional

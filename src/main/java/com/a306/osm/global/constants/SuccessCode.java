@@ -43,7 +43,14 @@ public enum SuccessCode {
     // 예치금
     DEPOSIT_CREATE_SUCCESS("DEPOSIT_CREATE_SUCCESS", "예치금이 등록되었습니다.", HttpStatus.CREATED.value()),
     DEPOSIT_CANCEL_SUCCESS("DEPOSIT_CANCEL_SUCCESS", "예치금이 취소되었습니다.", HttpStatus.OK.value()),
-    DEPOSIT_COMPLETE_SUCCESS("DEPOSIT_COMPLETE_SUCCESS", "거래가 성공적으로 체결되었습니다.", HttpStatus.OK.value());
+    DEPOSIT_COMPLETE_SUCCESS("DEPOSIT_COMPLETE_SUCCESS", "거래가 성공적으로 체결되었습니다.", HttpStatus.OK.value()),
+
+
+    // 거래 API
+    SALES_HISTORY_SUCCESS("SALES_HISTORY_SUCCESS", "판매 내역 조회가 완료되었습니다.", HttpStatus.OK.value()),
+    PURCHASES_HISTORY_SUCCESS("PURCHASES_HISTORY_SUCCESS", "구매 내역 조회가 완료되었습니다.", HttpStatus.OK.value()),
+    TRADE_DETAIL_SUCCESS("TRADE_DETAIL_SUCCESS", "거래 상세 조회가 완료되었습니다.", HttpStatus.OK.value()),
+    TRADE_STATISTICS_API_SUCCESS("TRADE_STATISTICS_API_SUCCESS", "거래 통계 조회가 완료되었습니다.", HttpStatus.OK.value());
 
     private final String code;
     private final String message;
