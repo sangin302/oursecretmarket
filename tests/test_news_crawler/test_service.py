@@ -70,30 +70,70 @@ class TestNewsCrawlerService:
         assert items[0]['title'] == '테스트 뉴스 제목 1'
     
     @patch('app.modules.news_crawler.service.requests.Session.get')
-    def test_fetch_article_success(self, mock_get, crawler_service):
-        """기사 추출 성공 테스트"""
+    @patch('app.modules.news_crawler.service.config_service')
+    def test_fetch_article_success_ai_preferred(self, mock_config_service, mock_get, crawler_service):
+        """기사 추출 성공 테스트 (AI_PREFERRED 모드)"""
+        # Mock 설정 서비스 - ai_preferred 모드
+        mock_config = Mock()
+        mock_config.mode = "ai_preferred"
+        mock_config_service.get_config.return_value = mock_config
+        
         # Mock HTTP 응답
         mock_response = Mock()
         mock_response.status_code = 200
         mock_response.text = '''
         <html>
-            <head><title>테스트 제목</title></head>
+            <head><title>삼성전자 실적 발표</title></head>
             <body>
-                <p>이것은 테스트 기사입니다. 충분한 길이의 본문을 만들기 위해 더 많은 텍스트를 추가합니다.</p>
-                <p>두 번째 문단입니다. 이 문단도 충분한 길이로 작성하여 최소 100자 이상이 되도록 합니다.</p>
-                <p>세 번째 문단입니다. 마지막 문단으로 전체 텍스트가 충분한 길이가 되도록 작성합니다.</p>
+                <p>삼성전자가 3분기 실적을 발표했다. 매출은 67조원으로 전년 동기 대비 7% 증가했다.</p>
+                <p>영업이익은 10조원을 기록했으며, 반도체 부문의 회복세가 주요 요인으로 분석된다.</p>
             </body>
         </html>
         '''
         mock_get.return_value = mock_response
         
-        result = crawler_service._fetch_article('https://test.com/news/1', 'test')
+        # AI 서비스 Mock - 성공적인 AI 요약 생성
+        crawler_service.ai_service.is_available.return_value = True
+        crawler_service.generate_educational_summary = Mock(
+            return_value="삼성전자가 3분기에 매출 67조원을 달성했습니다. 이는 전년 대비 7% 증가한 수치로, 반도체 시장 회복이 주요 원인입니다."
+        )
+        
+        result = crawler_service._fetch_article('https://test.com/news/1', '증권')
         
         assert result is not None
-        assert result['title'] == '테스트 제목'
+        assert result['title'] == '삼성전자 실적 발표'
         assert result['news_url'] == 'https://test.com/news/1'
-        assert result['category'] == 'test'
-        assert '테스트 기사' in result['body']
+        assert result['category'] == '증권'
+        # AI 요약이 DB 저장용으로 사용되는지 확인
+        assert "삼성전자가 3분기에 매출 67조원" in result['summary']
+    
+    @patch('app.modules.news_crawler.service.requests.Session.get')
+    def test_fetch_article_ai_service_unavailable(self, mock_get, crawler_service):
+        """AI 서비스 불가 시 TextRank 폴백 테스트"""
+        # Mock HTTP 응답
+        mock_response = Mock()
+        mock_response.status_code = 200
+        mock_response.text = '''
+        <html>
+            <head><title>AI 불가 테스트</title></head>
+            <body>
+                <p>AI 서비스가 불가능할 때 TextRank 폴백 테스트입니다.</p>
+                <p>안정적인 요약 서비스를 위한 폴백 메커니즘입니다.</p>
+            </body>
+        </html>
+        '''
+        mock_get.return_value = mock_response
+        
+        # AI 서비스 불가 상태
+        crawler_service.ai_service.is_available.return_value = False
+        
+        result = crawler_service._fetch_article('https://test.com/news/1', '경제')
+        
+        # AI 불가 시에도 TextRank로 요약이 생성되어야 함
+        assert result is not None
+        assert result['title'] == 'AI 불가 테스트'
+        assert result['summary'] is not None
+        assert len(result['summary']) > 0
     
     def test_save_articles_success(self, crawler_service, mock_db):
         """기사 저장 성공 테스트"""
