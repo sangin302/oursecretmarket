@@ -123,27 +123,29 @@ class ProductValidatorTest {
         assertThatNoException().isThrownBy(() -> productValidator.validateImageUrls(emptyUrls));
     }
 
-    @Test
-    void 유효하지않은_도메인_URL이면_예외발생() {
-        // given
-        List<String> invalidUrls = List.of("https://invalid-domain.com/products/image.jpg");
+    // 이미지 URL 검증 비활성화로 인해 테스트 주석 처리
+//    @Test
+//    void 유효하지않은_도메인_URL이면_예외발생() {
+//        // given
+//        List<String> invalidUrls = List.of("https://invalid-domain.com/products/image.jpg");
+//
+//        // when & then
+//        assertThatThrownBy(() -> productValidator.validateImageUrls(invalidUrls))
+//                .isInstanceOf(BusinessException.class)
+//                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_IMAGE_URL_INVALID);
+//    }
 
-        // when & then
-        assertThatThrownBy(() -> productValidator.validateImageUrls(invalidUrls))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_IMAGE_URL_INVALID);
-    }
-
-    @Test
-    void 유효하지않은_파일_확장자면_예외발생() {
-        // given
-        List<String> invalidUrls = List.of("https://cdn.example.com/products/image.pdf");
-
-        // when & then
-        assertThatThrownBy(() -> productValidator.validateImageUrls(invalidUrls))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_IMAGE_URL_INVALID);
-    }
+    // 이미지 URL 검증 비활성화로 인해 테스트 주석 처리
+//    @Test
+//    void 유효하지않은_파일_확장자면_예외발생() {
+//        // given
+//        List<String> invalidUrls = List.of("https://cdn.example.com/products/image.pdf");
+//
+//        // when & then
+//        assertThatThrownBy(() -> productValidator.validateImageUrls(invalidUrls))
+//                .isInstanceOf(BusinessException.class)
+//                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_IMAGE_URL_INVALID);
+//    }
 
     @Test
     void 광고티어가_null이면_성공한다() {
