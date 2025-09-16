@@ -10,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.a306.osm.global.exception.BusinessException;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -89,7 +90,7 @@ class ProductValidatorTest {
     @Test
     void 유효한_S3_URL이면_성공한다() {
         // given
-        String validUrls = "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg,https://another-bucket.s3.us-east-1.amazonaws.com/products/image2.png";
+        List<String> validUrls = List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg", "https://another-bucket.s3.us-east-1.amazonaws.com/products/image2.png");
 
         // when & then
         assertThatNoException().isThrownBy(() -> productValidator.validateImageUrls(validUrls));
@@ -98,7 +99,7 @@ class ProductValidatorTest {
     @Test
     void 유효한_CloudFront_URL이면_성공한다() {
         // given
-        String validUrls = "https://cdn.example.com/products/image1.jpg,https://cdn.example.com/products/image2.png";
+        List<String> validUrls = List.of("https://cdn.example.com/products/image1.jpg", "https://cdn.example.com/products/image2.png");
 
         // when & then
         assertThatNoException().isThrownBy(() -> productValidator.validateImageUrls(validUrls));
@@ -107,16 +108,16 @@ class ProductValidatorTest {
     @Test
     void 이미지_URL이_null이면_성공한다() {
         // given
-        String nullUrls = null;
+        List<String> nullUrls = null;
 
         // when & then
         assertThatNoException().isThrownBy(() -> productValidator.validateImageUrls(nullUrls));
     }
 
     @Test
-    void 이미지_URL이_빈문자열이면_성공한다() {
+    void 이미지_URL이_빈리스트면_성공한다() {
         // given
-        String emptyUrls = "";
+        List<String> emptyUrls = List.of();
 
         // when & then
         assertThatNoException().isThrownBy(() -> productValidator.validateImageUrls(emptyUrls));
@@ -125,7 +126,7 @@ class ProductValidatorTest {
     @Test
     void 유효하지않은_도메인_URL이면_예외발생() {
         // given
-        String invalidUrls = "https://invalid-domain.com/products/image.jpg";
+        List<String> invalidUrls = List.of("https://invalid-domain.com/products/image.jpg");
 
         // when & then
         assertThatThrownBy(() -> productValidator.validateImageUrls(invalidUrls))
@@ -136,7 +137,7 @@ class ProductValidatorTest {
     @Test
     void 유효하지않은_파일_확장자면_예외발생() {
         // given
-        String invalidUrls = "https://cdn.example.com/products/image.pdf";
+        List<String> invalidUrls = List.of("https://cdn.example.com/products/image.pdf");
 
         // when & then
         assertThatThrownBy(() -> productValidator.validateImageUrls(invalidUrls))

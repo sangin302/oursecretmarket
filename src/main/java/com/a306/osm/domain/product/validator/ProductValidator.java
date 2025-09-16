@@ -3,6 +3,7 @@ package com.a306.osm.domain.product.validator;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import org.springframework.stereotype.Component;
+import java.util.List;
 
 @Component
 public class ProductValidator {
@@ -47,22 +48,19 @@ public class ProductValidator {
      * 이미지 URL들이 유효한 S3 또는 CloudFront URL인지 검증합니다.
      * Frontend에서 이미 업로드된 이미지 URL의 유효성을 검사합니다.
      *
-     * @param imageUrls 쉼표로 구분된 이미지 URL 문자열
+     * @param imageUrls 이미지 URL 배열
      */
-    public void validateImageUrls(final String imageUrls) {
-        if (imageUrls == null || imageUrls.trim().isEmpty()) {
+    public void validateImageUrls(final List<String> imageUrls) {
+        if (imageUrls == null || imageUrls.isEmpty()) {
             return;
         }
 
-        String[] urls = imageUrls.split(",");
-
-        if (urls.length > 3) {
+        if (imageUrls.size() > 3) {
             throw new BusinessException(ErrorCode.PRODUCT_IMAGES_TOO_MANY);
         }
 
-        for (String url : urls) {
-            String trimmedUrl = url.trim();
-            if (!trimmedUrl.isEmpty() && !isValidImageUrl(trimmedUrl)) {
+        for (String url : imageUrls) {
+            if (url != null && !url.trim().isEmpty() && !isValidImageUrl(url.trim())) {
                 throw new BusinessException(ErrorCode.PRODUCT_IMAGE_URL_INVALID);
             }
         }

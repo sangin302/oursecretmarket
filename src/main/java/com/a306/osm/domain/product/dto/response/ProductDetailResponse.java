@@ -2,6 +2,7 @@ package com.a306.osm.domain.product.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
+import java.util.List;
 public record ProductDetailResponse(
 
     @Schema(description = "상품 ID", example = "1")
@@ -13,8 +14,8 @@ public record ProductDetailResponse(
     @Schema(description = "상품 설명", example = "깨끗한 상태의 아이폰입니다")
     String text,
 
-    @Schema(description = "상품 이미지 URL (쉼표로 구분)", example = "https://cdn.example.com/products/image1.jpg,https://cdn.example.com/products/image2.jpg")
-    String images,
+    @Schema(description = "상품 이미지 URL 배열", example = "[\"https://cdn.example.com/products/image1.jpg\", \"https://cdn.example.com/products/image2.jpg\"]")
+    List<String> images,
 
     @Schema(description = "상품 타입", example = "ITEM")
     String type,

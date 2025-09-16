@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -130,6 +131,7 @@ public class ProductController implements ProductApi {
 
     @Override
     @GetMapping("/search")
+    @SecurityRequirement(name = "")
     public ResponseEntity<? extends BaseResponse> searchProducts(@Valid final ProductSearchRequest request) {
         final ProductListResponse response = productService.searchProducts(request);
         return ApiResponseFactory.success(SuccessCode.PRODUCT_SEARCH_SUCCESS, response);
@@ -137,6 +139,7 @@ public class ProductController implements ProductApi {
 
     @Override
     @GetMapping("/{productId}")
+    @SecurityRequirement(name = "")
     public ResponseEntity<? extends BaseResponse> getProductDetail(@PathVariable final Integer productId) {
         final ProductDetailResponse response = productService.getProductDetail(productId);
         return ApiResponseFactory.success(SuccessCode.PRODUCT_DETAIL_SUCCESS, response);
@@ -164,6 +167,7 @@ public class ProductController implements ProductApi {
 
     @Override
     @GetMapping("/categories")
+    @SecurityRequirement(name = "")
     public ResponseEntity<? extends BaseResponse> getCategories() {
         final CategoryListResponse response = productService.getCategories();
         return ApiResponseFactory.success(SuccessCode.CATEGORY_LIST_SUCCESS, response);

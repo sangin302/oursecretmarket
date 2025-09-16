@@ -2,11 +2,13 @@ package com.a306.osm.domain.product.entity;
 
 import com.a306.osm.global.entity.BaseEntity;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,8 +30,9 @@ public class Product extends BaseEntity {
     @Column(name = "text", length = 255, nullable = false)
     private String text;
 
-    @Column(name = "image_url", length = 750, nullable = false)
-    private String imageUrl;
+    @ElementCollection
+    @Column(name = "image_urls")
+    private List<String> imageUrls;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
@@ -58,11 +61,11 @@ public class Product extends BaseEntity {
     private LocalDateTime deletedAt;
 
     @Builder
-    public Product(final String name, final String text, final String imageUrl, final ProductType type,
+    public Product(final String name, final String text, final List<String> imageUrls, final ProductType type,
                    final ProductCategory category, final int price, final Integer userId, final Integer adTierId) {
         this.name = name;
         this.text = text;
-        this.imageUrl = imageUrl;
+        this.imageUrls = imageUrls;
         this.type = type;
         this.category = category;
         this.price = price;
@@ -72,11 +75,11 @@ public class Product extends BaseEntity {
         this.boolActive = true;
     }
 
-    public void updateProduct(final String name, final String text, final String imageUrl,
+    public void updateProduct(final String name, final String text, final List<String> imageUrls,
                               final ProductCategory category, final int price, final Integer adTierId) {
         this.name = name;
         this.text = text;
-        this.imageUrl = imageUrl;
+        this.imageUrls = imageUrls;
         this.category = category;
         this.price = price;
         this.adTierId = adTierId;
