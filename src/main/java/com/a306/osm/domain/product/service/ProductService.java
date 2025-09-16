@@ -19,7 +19,7 @@ public interface ProductService {
      * @param userId  등록하는 사용자 ID
      * @return 등록된 상품 정보가 담긴 응답 DTO
      */
-    ProductCreateResponse createProduct(ProductCreateRequest request, int userId);
+    ProductCreateResponse createProduct(ProductCreateRequest request, Integer userId);
 
     /**
      * 상품 목록을 조회합니다.
@@ -44,7 +44,7 @@ public interface ProductService {
      * @param productId 조회할 상품 ID
      * @return 상품 상세 정보 응답 DTO
      */
-    ProductDetailResponse getProductDetail(Long productId);
+    ProductDetailResponse getProductDetail(Integer productId);
 
     /**
      * 상품을 수정합니다.
@@ -54,7 +54,7 @@ public interface ProductService {
      * @param userId    수정하는 사용자 ID
      * @return 수정된 상품 정보가 담긴 응답 DTO
      */
-    ProductDetailResponse updateProduct(Long productId, ProductUpdateRequest request, int userId);
+    ProductDetailResponse updateProduct(Integer productId, ProductUpdateRequest request, Integer userId);
 
     /**
      * 상품을 삭제합니다.
@@ -62,7 +62,7 @@ public interface ProductService {
      * @param productId 삭제할 상품 ID
      * @param userId    삭제하는 사용자 ID
      */
-    void deleteProduct(Long productId, int userId);
+    void deleteProduct(Integer productId, Integer userId);
 
     /**
      * 카테고리 목록을 조회합니다.
@@ -80,5 +80,5 @@ public interface ProductService {
      * @param userId    요청하는 사용자 ID (상품 소유자만 조회 가능)
      * @return 예치금 목록 응답 DTO
      */
-    DepositListResponse getDeposits(Long productId, int page, int size, int userId);
+    DepositListResponse getDeposits(Integer productId, int page, int size, Integer userId);
 }

@@ -57,7 +57,7 @@ public interface ProductMapper {
 
     default ProductDetailResponse.SellerInfo mapSellerInfo(User seller) {
         return new ProductDetailResponse.SellerInfo(
-                seller.getId().intValue(),
+                seller.getId(),
                 seller.getNickname(),
                 seller.getImageUrl()
         );
@@ -124,7 +124,7 @@ public interface ProductMapper {
     default List<DepositListResponse.DepositInfo> mapDepositInfos(List<Deposit> deposits, UserRepository userRepository) {
         return deposits.stream()
                 .map(deposit -> {
-                    final User user = userRepository.findById((long) deposit.getUserId()).orElse(null);
+                    final User user = userRepository.findById((deposit.getUserId())).orElse(null);
                     final String nickname = user != null ? user.getNickname() : "알 수 없음";
 
                     return new DepositListResponse.DepositInfo(

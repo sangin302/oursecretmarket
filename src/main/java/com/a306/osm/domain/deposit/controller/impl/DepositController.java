@@ -33,16 +33,16 @@ public class DepositController implements DepositApi {
     public ResponseEntity<? extends BaseResponse> createDeposit(
             @Valid @RequestBody final DepositCreateRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
-        final DepositCreateResponse response = depositService.createDeposit(request, userDetails.getUserId().intValue());
+        final DepositCreateResponse response = depositService.createDeposit(request, userDetails.getUserId());
         return ApiResponseFactory.success(SuccessCode.DEPOSIT_CREATE_SUCCESS, response);
     }
 
     @Override
     @DeleteMapping("/{depositId}")
     public ResponseEntity<? extends BaseResponse> cancelDeposit(
-            @PathVariable final Long depositId,
+            @PathVariable final Integer depositId,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
-        depositService.cancelDeposit(depositId, userDetails.getUserId().intValue());
+        depositService.cancelDeposit(depositId, userDetails.getUserId());
         return ApiResponseFactory.success(SuccessCode.DEPOSIT_CANCEL_SUCCESS);
     }
 
@@ -51,7 +51,7 @@ public class DepositController implements DepositApi {
     public ResponseEntity<? extends BaseResponse> completeDeposit(
             @Valid @RequestBody final DepositCompleteRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
-        final DepositCompleteResponse response = depositService.completeDeposit(request, userDetails.getUserId().intValue());
+        final DepositCompleteResponse response = depositService.completeDeposit(request, userDetails.getUserId());
         return ApiResponseFactory.success(SuccessCode.DEPOSIT_COMPLETE_SUCCESS, response);
     }
 }

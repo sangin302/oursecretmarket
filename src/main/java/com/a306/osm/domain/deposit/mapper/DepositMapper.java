@@ -36,7 +36,7 @@ public interface DepositMapper {
     default DepositCreateResponse.DepositInfo mapDepositInfo(Deposit deposit) {
         return new DepositCreateResponse.DepositInfo(
                 deposit.getId(),
-                (long)deposit.getProductId(),  // int to Long 변환
+                deposit.getProductId(),
                 deposit.getPrice(),
                 deposit.isBoolProcessed(),
                 deposit.getCreatedAt()
@@ -63,7 +63,7 @@ public interface DepositMapper {
 
     default DepositCompleteResponse.UserInfo mapUserInfo(User user) {
         return new DepositCompleteResponse.UserInfo(
-                user.getId().intValue(),
+                user.getId(),
                 user.getNickname()
         );
     }

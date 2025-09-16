@@ -43,7 +43,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public ProductCreateResponse createProduct(final ProductCreateRequest request, final int userId) {
+    public ProductCreateResponse createProduct(final ProductCreateRequest request, final Integer userId) {
         // 사용자 조회
         final User user = getUserById(userId);
         
@@ -112,7 +112,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductDetailResponse getProductDetail(final Long productId) {
+    public ProductDetailResponse getProductDetail(final Integer productId) {
         final Product product = getProductById(productId);
         final User seller = getUserById(product.getUserId());
         
@@ -121,8 +121,8 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public ProductDetailResponse updateProduct(final Long productId, final ProductUpdateRequest request, 
-                                               final int userId) {
+    public ProductDetailResponse updateProduct(final Integer productId, final ProductUpdateRequest request,
+                                               final Integer userId) {
         final Product product = getProductById(productId);
         
         // 권한 검증
@@ -166,7 +166,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public void deleteProduct(final Long productId, final int userId) {
+    public void deleteProduct(final Integer productId, final Integer userId) {
         final Product product = getProductById(productId);
         
         // 권한 검증
@@ -194,7 +194,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public DepositListResponse getDeposits(final Long productId, final int page, final int size, final int userId) {
+    public DepositListResponse getDeposits(final Integer productId, final int page, final int size, final Integer userId) {
         final Product product = getProductById(productId);
         
         // 상품 소유자만 예치금 목록을 조회할 수 있음
@@ -203,19 +203,19 @@ public class ProductServiceImpl implements ProductService {
         }
         
         final PageRequest pageRequest = PageRequest.of(page - 1, size); // 1-based를 0-based로 변환
-        final Page<Deposit> depositPage = depositRepository.findActiveDepositsByProductId(productId.intValue(), pageRequest);
+        final Page<Deposit> depositPage = depositRepository.findActiveDepositsByProductId(productId, pageRequest);
         final int totalAmount = depositRepository.getTotalPriceByProductId(productId.intValue());
 
         return productMapper.toDepositListResponse(depositPage, totalAmount, userRepository);
     }
 
-    private Product getProductById(final Long productId) {
+    private Product getProductById(final Integer productId) {
         return productRepository.findByIdAndBoolActiveTrue(productId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
     }
 
     private User getUserById(final int userId) {
-        return userRepository.findById((long) userId)
+        return userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
     }
 

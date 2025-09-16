@@ -42,7 +42,7 @@ public class DepositValidator {
     /**
      * 동일 사용자가 같은 상품에 이미 예치금을 등록했는지 검증합니다.
      */
-    public void validateDuplicateDeposit(final int userId, final int productId) {
+    public void validateDuplicateDeposit(final Integer userId, final Integer productId) {
         if (depositRepository.existsByUserIdAndProductIdAndBoolProcessedFalse(userId, productId)) {
             throw new BusinessException(ErrorCode.DEPOSIT_ALREADY_EXISTS);
         }
@@ -63,8 +63,8 @@ public class DepositValidator {
     /**
      * 예치금의 소유자인지 검증합니다.
      */
-    public void validateDepositOwner(final Deposit deposit, final int userId) {
-        if (deposit.getUserId() != userId) {
+    public void validateDepositOwner(final Deposit deposit, final Integer userId) {
+        if (!deposit.getUserId().equals(userId)) {
             throw new BusinessException(ErrorCode.DEPOSIT_ACCESS_DENIED);
         }
     }
@@ -72,7 +72,7 @@ public class DepositValidator {
     /**
      * 상품 판매자 권한을 검증합니다.
      */
-    public void validateSellerAuthority(final Product product, final int userId) {
+    public void validateSellerAuthority(final Product product, final Integer userId) {
         if (!product.isOwner(userId)) {
             throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
         }
