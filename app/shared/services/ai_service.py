@@ -102,7 +102,7 @@ class AIService:
             "model": OPENAI_MODEL,
             "messages": [{"role": "user", "content": prompt}],
             "max_completion_tokens": OPENAI_MAX_COMPLETION_TOKENS,
-            "timeout": 30.0  # 30초 타임아웃
+            "timeout": 90.0  # 90초 타임아웃 (GMS 응답 시간 고려)
         }
         
         # gpt-5가 아닌 경우에만 temperature 설정
@@ -136,15 +136,22 @@ class AIService:
                 # 디버깅을 위한 응답 구조 로깅
                 logger.info(f"GMS 응답 디버그:")
                 logger.info(f"  - response 존재: {response is not None}")
+                logger.info(f"  - response 타입: {type(response)}")
+                logger.info(f"  - response 전체: {response}")
+                
                 if response:
                     logger.info(f"  - choices 존재: {hasattr(response, 'choices') and response.choices is not None}")
                     if hasattr(response, 'choices') and response.choices:
                         logger.info(f"  - choices 길이: {len(response.choices)}")
+                        logger.info(f"  - choices 내용: {response.choices}")
                         if len(response.choices) > 0:
                             logger.info(f"  - message 존재: {hasattr(response.choices[0], 'message')}")
+                            logger.info(f"  - choices[0]: {response.choices[0]}")
                             if hasattr(response.choices[0], 'message'):
+                                logger.info(f"  - message: {response.choices[0].message}")
                                 logger.info(f"  - content 존재: {hasattr(response.choices[0].message, 'content')}")
                                 logger.info(f"  - content 값: {response.choices[0].message.content}")
+                                logger.info(f"  - content 타입: {type(response.choices[0].message.content)}")
                 sys.stdout.flush()  # 디버깅 로그 즉시 출력
                 
                 if response and response.choices and response.choices[0].message.content:
@@ -174,8 +181,11 @@ class AIService:
                     logger.error(f"GMS API 인증 실패: {e}")
                     raise AIServiceUnavailableException(f"API 인증 실패: {str(e)}")
                 elif openai and isinstance(e, getattr(openai, 'Timeout', type(None))):
-                    logger.warning(f"GMS API 타임아웃 (시도 {attempt + 1}): {e}")
+                    logger.warning(f"GMS API 타임아웃 발생 (시도 {attempt + 1}): {e}")
+                    logger.warning(f"타임아웃 설정: 60초 - 응답이 느린 경우 정상적인 현상일 수 있습니다")
+                    sys.stdout.flush()
                     if attempt < max_retries:
+                        logger.info(f"{1}초 후 재시도합니다...")
                         time.sleep(1)  # 1초 대기 후 재시도
                         continue
                     raise AITimeoutException(f"API 호출 타임아웃: {str(e)}")
@@ -192,8 +202,16 @@ class AIService:
                         continue
                     return None
                 else:
-                    logger.error(f"예상치 못한 AI 요약 생성 오류 (시도 {attempt + 1}): {e}")
+                    # 타임아웃 관련 키워드 체크
+                    if any(keyword in str(e).lower() for keyword in ['timeout', 'timed out', 'time out']):
+                        logger.warning(f"타임아웃 관련 오류 감지 (시도 {attempt + 1}): {e}")
+                        logger.warning(f"GMS 서버 응답이 느릴 수 있습니다. 타임아웃을 60초로 증가했습니다.")
+                    else:
+                        logger.error(f"예상치 못한 AI 요약 생성 오류 (시도 {attempt + 1}): {e}")
+                    
+                    sys.stdout.flush()
                     if attempt < max_retries:
+                        logger.info(f"{1}초 후 재시도합니다...")
                         time.sleep(1)
                         continue
                     return None
