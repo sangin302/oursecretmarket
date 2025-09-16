@@ -8,13 +8,13 @@ import java.util.List;
 @Component
 public class ProductValidator {
 
-    // S3 Direct URL 패턴 (다양한 리전 지원)
-    private static final String S3_URL_PATTERN = 
-        "^https://[a-zA-Z0-9-]+\\.s3\\.[a-zA-Z0-9-]+\\.amazonaws\\.com/products/.*\\.(jpg|jpeg|png|gif)$";
-    
-    // CloudFront CDN URL 패턴
-    private static final String CLOUDFRONT_URL_PATTERN = 
-        "^https://cdn\\.example\\.com/products/.*\\.(jpg|jpeg|png|gif)$";
+    // S3 Direct URL 패턴 (다양한 리전 지원) - 사용 안함
+//    private static final String S3_URL_PATTERN = 
+//        "^https://[a-zA-Z0-9-]+\\.s3\\.[a-zA-Z0-9-]+\\.amazonaws\\.com/products/.*\\.(jpg|jpeg|png|gif)$";
+//    
+//    // CloudFront CDN URL 패턴 - 사용 안함
+//    private static final String CLOUDFRONT_URL_PATTERN = 
+//        "^https://cdn\\.example\\.com/products/.*\\.(jpg|jpeg|png|gif)$";
     
     private static final String PROFANITY_PATTERN = ".*[욕설|금칙어].*";
 
@@ -92,17 +92,17 @@ public class ProductValidator {
     }
 
     /**
-     * 이미지 URL이 허용된 도메인(S3, CloudFront)과 형식인지 검증합니다.
+     * 이미지 URL이 허용된 도메인(S3, CloudFront)과 형식인지 검증합니다. - 사용 안함
      *
      * @param url 검증할 URL
      * @return 유효한 URL이면 true, 그렇지 않으면 false
      */
-    private boolean isValidImageUrl(final String url) {
-        if (url == null || url.trim().isEmpty()) {
-            return false;
-        }
-
-        // S3 Direct URL 또는 CloudFront CDN URL 패턴 검증
-        return url.matches(S3_URL_PATTERN) || url.matches(CLOUDFRONT_URL_PATTERN);
-    }
+//    private boolean isValidImageUrl(final String url) {
+//        if (url == null || url.trim().isEmpty()) {
+//            return false;
+//        }
+//
+//        // S3 Direct URL 또는 CloudFront CDN URL 패턴 검증
+//        return url.matches(S3_URL_PATTERN) || url.matches(CLOUDFRONT_URL_PATTERN);
+//    }
 }
