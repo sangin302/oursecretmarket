@@ -1,0 +1,161 @@
+"""
+AI 서비스 클래스
+GMS GPT API를 사용한 교육용 요약 생성 서비스
+"""
+import logging
+import time
+from typing import Optional
+import asyncio
+import openai
+from openai import OpenAI
+
+from ...core.config import GMS_KEY, OPENAI_MODEL, OPENAI_MAX_TOKENS, OPENAI_TEMPERATURE
+from ...shared.exceptions import (
+    AIServiceUnavailableException,
+    APIQuotaExceededException,
+    AITimeoutException,
+    InvalidPromptException
+)
+
+logger = logging.getLogger(__name__)
+
+
+class AIService:
+    """AI 서비스 클래스 - GMS를 통한 OpenAI GPT API 연동"""
+    
+    def __init__(self):
+        if not OPENAI_AVAILABLE:
+            logger.warning("OpenAI 패키지를 사용할 수 없습니다. AI 요약 기능이 비활성화됩니다.")
+            self.client = None
+        elif not GMS_KEY:
+            logger.warning("GMS_KEY가 설정되지 않았습니다. AI 요약 기능이 비활성화됩니다.")
+            self.client = None
+        else:
+            self.client = OpenAI(api_key=GMS_KEY)
+            logger.info(f"GMS 클라이언트 초기화 완료 - 모델: {OPENAI_MODEL}")
+    
+    async def generate_educational_summary(self, prompt: str) -> Optional[str]:
+        """교육용 요약 생성 (비동기)"""
+        if not self.client:
+            logger.warning("GMS 클라이언트가 초기화되지 않았습니다.")
+            return None
+        
+        try:
+            logger.info("GMS GPT 호출 시작")
+            
+            # GMS API 호출을 별도 스레드에서 실행 (동기 → 비동기 변환)
+            loop = asyncio.get_event_loop()
+            response = await loop.run_in_executor(
+                None, 
+                self._call_openai_sync, 
+                prompt
+            )
+            
+            if response and response.choices:
+                content = response.choices[0].message.content.strip()
+                logger.info(f"GMS 응답 성공 - 길이: {len(content)}자")
+                return content
+            else:
+                logger.warning("GMS 응답이 비어있습니다.")
+                return None
+                
+        except openai.RateLimitError as e:
+            logger.error(f"GMS API 사용량 한도 초과: {e}")
+            return None
+        except openai.AuthenticationError as e:
+            logger.error(f"GMS API 인증 실패: {e}")
+            return None
+        except openai.APIError as e:
+            logger.error(f"GMS API 오류: {e}")
+            return None
+        except Exception as e:
+            logger.error(f"예상치 못한 AI 요약 생성 오류: {e}")
+            return None
+    
+    def _call_openai_sync(self, prompt: str):
+        """동기 OpenAI API 호출 (executor에서 실행)"""
+        return self.client.chat.completions.create(
+            model=OPENAI_MODEL,
+            messages=[
+                {"role": "user", "content": prompt}
+            ],
+            max_tokens=OPENAI_MAX_TOKENS,
+            temperature=OPENAI_TEMPERATURE,
+            timeout=30.0  # 30초 타임아웃
+        )
+    
+    def generate_educational_summary_sync(self, prompt: str, max_retries: int = 2) -> Optional[str]:
+        """교육용 요약 생성 (동기) - 재시도 로직 포함"""
+        if not self.client:
+            logger.warning("GMS 클라이언트가 초기화되지 않았습니다.")
+            return None
+        
+        # 입력 검증
+        if not prompt or len(prompt.strip()) < 10:
+            logger.error("유효하지 않은 프롬프트입니다.")
+            raise InvalidPromptException("프롬프트가 너무 짧거나 비어있습니다")
+        
+        for attempt in range(max_retries + 1):
+            try:
+                if attempt > 0:
+                    logger.info(f"GMS GPT 재시도 {attempt}/{max_retries}")
+                else:
+                    logger.info("GMS GPT 호출 시작 (동기)")
+                
+                response = self._call_openai_sync(prompt)
+                
+                if response and response.choices and response.choices[0].message.content:
+                    content = response.choices[0].message.content.strip()
+                    
+                    # 응답 검증
+                    if len(content) < 10:
+                        logger.warning("GMS 응답이 너무 짧습니다.")
+                        if attempt < max_retries:
+                            continue
+                        return None
+                    
+                    logger.info(f"GMS 응답 성공 - 길이: {len(content)}자 (시도: {attempt + 1})")
+                    return content
+                else:
+                    logger.warning("GMS 응답이 비어있습니다.")
+                    if attempt < max_retries:
+                        continue
+                    return None
+                    
+            except openai.RateLimitError as e:
+                logger.error(f"GMS API 사용량 한도 초과: {e}")
+                raise APIQuotaExceededException(f"API 사용량 한도 초과: {str(e)}")
+            except openai.AuthenticationError as e:
+                logger.error(f"GMS API 인증 실패: {e}")
+                raise AIServiceUnavailableException(f"API 인증 실패: {str(e)}")
+            except openai.Timeout as e:
+                logger.warning(f"GMS API 타임아웃 (시도 {attempt + 1}): {e}")
+                if attempt < max_retries:
+                    time.sleep(1)  # 1초 대기 후 재시도
+                    continue
+                raise AITimeoutException(f"API 호출 타임아웃: {str(e)}")
+            except openai.APIConnectionError as e:
+                logger.warning(f"GMS API 연결 오류 (시도 {attempt + 1}): {e}")
+                if attempt < max_retries:
+                    time.sleep(2)  # 2초 대기 후 재시도
+                    continue
+                return None
+            except openai.APIError as e:
+                logger.error(f"GMS API 오류: {e}")
+                if attempt < max_retries:
+                    time.sleep(1)
+                    continue
+                return None
+            except Exception as e:
+                logger.error(f"예상치 못한 AI 요약 생성 오류 (시도 {attempt + 1}): {e}")
+                if attempt < max_retries:
+                    time.sleep(1)
+                    continue
+                return None
+        
+        logger.error(f"모든 재시도 실패. 최대 {max_retries + 1}회 시도했습니다.")
+        return None
+    
+    def is_available(self) -> bool:
+        """AI 서비스 사용 가능 여부 확인"""
+        return OPENAI_AVAILABLE and self.client is not None
