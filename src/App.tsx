@@ -9,8 +9,8 @@ function App() {
       {/* fixed Navbar */}
       <AppNavbar />
 
-      {/* 페이지 콘텐츠: 고정 네비 높이만큼만 위 패딩을 줘서 컨텐츠가 가려지지 않게 */}
-      <main className="flex-1" style={{ paddingTop: 'var(--navbar-h, 64px)' }}>
+      {/* 페이지 콘텐츠 */}
+      <main className="flex-1">
         <AppRoutes />
       </main>
     </div>

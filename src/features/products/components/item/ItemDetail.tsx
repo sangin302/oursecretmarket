@@ -139,7 +139,7 @@ export default function ItemDetail() {
 
   if (!product) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-16 text-center">
+      <div className="mx-auto max-w-6xl px-4 pt-[var(--navbar-h,64px)] py-16 text-center">
         <div className="mb-2 text-lg font-semibold">상품을 찾을 수 없습니다.</div>
         <button
           onClick={() => navigate(-1)}
@@ -152,7 +152,7 @@ export default function ItemDetail() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-3 md:px-4">
+    <div className="mx-auto max-w-6xl px-3 pt-[var(--navbar-h,64px)] md:px-4">
       <div className="grid grid-cols-1 items-stretch gap-8 py-6 lg:grid-cols-2">
         <ImageSection
           product={product}

@@ -179,7 +179,7 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full pt-[var(--navbar-h,64px)]">
       {showIntro && <BrandIntro colors={BRAND_INTRO_COLORS} />}
 
       {/* Section 1 - navbar 높이 고려한 컨테이너 */}

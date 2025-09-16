@@ -32,7 +32,7 @@ export const AppNavbar: React.FC = () => {
       ref={ref}
       role="navigation"
       aria-label="Global"
-      className="fixed top-0 z-50 w-full pb-2 pt-4"
+      className="fixed top-0 z-50 w-full bg-transparent pb-2 pt-4"
     >
       {/* 좌 | 중 | 우 */}
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-2 px-4 py-2 md:gap-3 md:px-6 md:py-3">

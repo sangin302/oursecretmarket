@@ -14,7 +14,7 @@ export function ProductsLayoutFeature() {
   } = useProductsLayout();
 
   return (
-    <div className="mx-auto max-w-6xl px-3 md:px-4">
+    <div className="mx-auto max-w-6xl px-3 pt-[var(--navbar-h,64px)] md:px-4">
       {/* 검색창 */}
       <div className="mb-4 mt-2">
         <SearchBox
