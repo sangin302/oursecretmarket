@@ -6,8 +6,6 @@ import logging
 import time
 from typing import Optional
 import asyncio
-import openai
-from openai import OpenAI
 
 from ...core.config import GMS_KEY, OPENAI_MODEL, OPENAI_MAX_TOKENS, OPENAI_TEMPERATURE
 from ...shared.exceptions import (
@@ -16,6 +14,16 @@ from ...shared.exceptions import (
     AITimeoutException,
     InvalidPromptException
 )
+
+# OpenAI 패키지 가용성 확인
+try:
+    import openai
+    from openai import OpenAI
+    OPENAI_AVAILABLE = True
+except ImportError:
+    openai = None
+    OpenAI = None
+    OPENAI_AVAILABLE = False
 
 logger = logging.getLogger(__name__)
 
@@ -59,17 +67,15 @@ class AIService:
                 logger.warning("GMS 응답이 비어있습니다.")
                 return None
                 
-        except openai.RateLimitError as e:
-            logger.error(f"GMS API 사용량 한도 초과: {e}")
-            return None
-        except openai.AuthenticationError as e:
-            logger.error(f"GMS API 인증 실패: {e}")
-            return None
-        except openai.APIError as e:
-            logger.error(f"GMS API 오류: {e}")
-            return None
         except Exception as e:
-            logger.error(f"예상치 못한 AI 요약 생성 오류: {e}")
+            if openai and isinstance(e, openai.RateLimitError):
+                logger.error(f"GMS API 사용량 한도 초과: {e}")
+            elif openai and isinstance(e, openai.AuthenticationError):
+                logger.error(f"GMS API 인증 실패: {e}")
+            elif openai and isinstance(e, openai.APIError):
+                logger.error(f"GMS API 오류: {e}")
+            else:
+                logger.error(f"AI 요약 생성 오류: {e}")
             return None
     
     def _call_openai_sync(self, prompt: str):
@@ -122,36 +128,37 @@ class AIService:
                         continue
                     return None
                     
-            except openai.RateLimitError as e:
-                logger.error(f"GMS API 사용량 한도 초과: {e}")
-                raise APIQuotaExceededException(f"API 사용량 한도 초과: {str(e)}")
-            except openai.AuthenticationError as e:
-                logger.error(f"GMS API 인증 실패: {e}")
-                raise AIServiceUnavailableException(f"API 인증 실패: {str(e)}")
-            except openai.Timeout as e:
-                logger.warning(f"GMS API 타임아웃 (시도 {attempt + 1}): {e}")
-                if attempt < max_retries:
-                    time.sleep(1)  # 1초 대기 후 재시도
-                    continue
-                raise AITimeoutException(f"API 호출 타임아웃: {str(e)}")
-            except openai.APIConnectionError as e:
-                logger.warning(f"GMS API 연결 오류 (시도 {attempt + 1}): {e}")
-                if attempt < max_retries:
-                    time.sleep(2)  # 2초 대기 후 재시도
-                    continue
-                return None
-            except openai.APIError as e:
-                logger.error(f"GMS API 오류: {e}")
-                if attempt < max_retries:
-                    time.sleep(1)
-                    continue
-                return None
             except Exception as e:
-                logger.error(f"예상치 못한 AI 요약 생성 오류 (시도 {attempt + 1}): {e}")
-                if attempt < max_retries:
-                    time.sleep(1)
-                    continue
-                return None
+                if openai and isinstance(e, openai.RateLimitError):
+                    logger.error(f"GMS API 사용량 한도 초과: {e}")
+                    raise APIQuotaExceededException(f"API 사용량 한도 초과: {str(e)}")
+                elif openai and isinstance(e, openai.AuthenticationError):
+                    logger.error(f"GMS API 인증 실패: {e}")
+                    raise AIServiceUnavailableException(f"API 인증 실패: {str(e)}")
+                elif openai and isinstance(e, getattr(openai, 'Timeout', type(None))):
+                    logger.warning(f"GMS API 타임아웃 (시도 {attempt + 1}): {e}")
+                    if attempt < max_retries:
+                        time.sleep(1)  # 1초 대기 후 재시도
+                        continue
+                    raise AITimeoutException(f"API 호출 타임아웃: {str(e)}")
+                elif openai and isinstance(e, getattr(openai, 'APIConnectionError', type(None))):
+                    logger.warning(f"GMS API 연결 오류 (시도 {attempt + 1}): {e}")
+                    if attempt < max_retries:
+                        time.sleep(2)  # 2초 대기 후 재시도
+                        continue
+                    return None
+                elif openai and isinstance(e, openai.APIError):
+                    logger.error(f"GMS API 오류: {e}")
+                    if attempt < max_retries:
+                        time.sleep(1)
+                        continue
+                    return None
+                else:
+                    logger.error(f"예상치 못한 AI 요약 생성 오류 (시도 {attempt + 1}): {e}")
+                    if attempt < max_retries:
+                        time.sleep(1)
+                        continue
+                    return None
         
         logger.error(f"모든 재시도 실패. 최대 {max_retries + 1}회 시도했습니다.")
         return None
