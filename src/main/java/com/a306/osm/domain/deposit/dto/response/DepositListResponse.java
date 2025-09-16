@@ -22,7 +22,7 @@ public record DepositListResponse(
             Integer depositId,
 
             @Schema(description = "예치자 ID", example = "1")
-            int userId,
+            Integer userId,
 
             @Schema(description = "예치자 닉네임", example = "구매자123")
             String nickname,

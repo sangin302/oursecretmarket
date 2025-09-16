@@ -201,7 +201,7 @@ class DepositServiceImplTest {
                 .build();
     }
 
-    private Deposit createTestDeposit(final Integer id, final int userId, final int price) {
+    private Deposit createTestDeposit(final Integer id, final Integer userId, final int price) {
         final Deposit deposit = Deposit.builder()
                 .productId(1)
                 .userId(userId)
