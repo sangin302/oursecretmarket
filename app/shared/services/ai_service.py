@@ -7,7 +7,7 @@ import time
 from typing import Optional
 import asyncio
 
-from ...core.config import GMS_KEY, GMS_BASE_URL, OPENAI_MODEL, OPENAI_MAX_TOKENS, OPENAI_TEMPERATURE
+from ...core.config import GMS_KEY, GMS_BASE_URL, OPENAI_MODEL, OPENAI_MAX_COMPLETION_TOKENS, OPENAI_TEMPERATURE
 from ...shared.exceptions import (
     AIServiceUnavailableException,
     APIQuotaExceededException,
@@ -88,7 +88,7 @@ class AIService:
             messages=[
                 {"role": "user", "content": prompt}
             ],
-            max_tokens=OPENAI_MAX_TOKENS,
+            max_completion_tokens=OPENAI_MAX_COMPLETION_TOKENS,
             temperature=OPENAI_TEMPERATURE,
             timeout=30.0  # 30초 타임아웃
         )
