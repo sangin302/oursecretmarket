@@ -1,13 +1,13 @@
 package com.a306.osm.domain.product.controller.impl;
 
 import com.a306.osm.domain.auth.model.CustomUserDetails;
+import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.product.controller.ProductApi;
 import com.a306.osm.domain.product.dto.request.ProductCreateRequest;
 import com.a306.osm.domain.product.dto.request.ProductListRequest;
 import com.a306.osm.domain.product.dto.request.ProductSearchRequest;
 import com.a306.osm.domain.product.dto.request.ProductUpdateRequest;
 import com.a306.osm.domain.product.dto.response.CategoryListResponse;
-import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
@@ -15,7 +15,12 @@ import com.a306.osm.domain.product.service.ProductService;
 import com.a306.osm.global.constants.SuccessCode;
 import com.a306.osm.global.dto.response.ApiResponseFactory;
 import com.a306.osm.global.dto.response.BaseResponse;
+import com.a306.osm.global.dto.response.ErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -42,7 +47,8 @@ public class ProductController implements ProductApi {
     public ResponseEntity<? extends BaseResponse> createProduct(
             @Valid @RequestBody final ProductCreateRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
-        final ProductCreateResponse response = productService.createProduct(request, userDetails.getUserId().intValue());
+        final ProductCreateResponse response = productService.createProduct(request,
+                userDetails.getUserId().intValue());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_CREATE_SUCCESS, response);
     }
 
@@ -142,7 +148,8 @@ public class ProductController implements ProductApi {
             @PathVariable final Long productId,
             @Valid @RequestBody final ProductUpdateRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
-        final ProductDetailResponse response = productService.updateProduct(productId, request, userDetails.getUserId().intValue());
+        final ProductDetailResponse response = productService.updateProduct(productId, request,
+                userDetails.getUserId().intValue());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_UPDATE_SUCCESS, response);
     }
 
@@ -169,7 +176,8 @@ public class ProductController implements ProductApi {
             @RequestParam(defaultValue = "1") final int page,
             @RequestParam(defaultValue = "20") final int size,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
-        final DepositListResponse response = productService.getDeposits(productId, page, size, userDetails.getUserId().intValue());
+        final DepositListResponse response = productService.getDeposits(productId, page, size,
+                userDetails.getUserId().intValue());
         return ApiResponseFactory.success(SuccessCode.DEPOSIT_LIST_SUCCESS, response);
     }
 }
