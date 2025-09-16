@@ -7,7 +7,7 @@ import time
 from typing import Optional
 import asyncio
 
-from ...core.config import GMS_KEY, OPENAI_MODEL, OPENAI_MAX_TOKENS, OPENAI_TEMPERATURE
+from ...core.config import GMS_KEY, GMS_BASE_URL, OPENAI_MODEL, OPENAI_MAX_TOKENS, OPENAI_TEMPERATURE
 from ...shared.exceptions import (
     AIServiceUnavailableException,
     APIQuotaExceededException,
@@ -39,8 +39,11 @@ class AIService:
             logger.warning("GMS_KEY가 설정되지 않았습니다. AI 요약 기능이 비활성화됩니다.")
             self.client = None
         else:
-            self.client = OpenAI(api_key=GMS_KEY)
-            logger.info(f"GMS 클라이언트 초기화 완료 - 모델: {OPENAI_MODEL}")
+            self.client = OpenAI(
+                api_key=GMS_KEY,
+                base_url=GMS_BASE_URL
+            )
+            logger.info(f"GMS 클라이언트 초기화 완료 - 엔드포인트: {GMS_BASE_URL}, 모델: {OPENAI_MODEL}")
     
     async def generate_educational_summary(self, prompt: str) -> Optional[str]:
         """교육용 요약 생성 (비동기)"""
