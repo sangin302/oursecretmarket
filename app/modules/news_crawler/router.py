@@ -8,7 +8,14 @@ from typing import List
 from datetime import datetime
 
 from ...core.database import get_db
-from ...shared.exceptions import NewsNotFoundException, CrawlingFailedException
+from ...shared.exceptions import (
+    NewsNotFoundException, 
+    CrawlingFailedException,
+    AIServiceUnavailableException,
+    APIQuotaExceededException,
+    AITimeoutException,
+    InvalidPromptException
+)
 from .models import Article
 from .schemas import CrawlRequest, CrawlResponse, ArticleResponse, HealthResponse, SummaryRequest, SummaryResponse, EducationalSummaryRequest, EducationalSummaryResponse
 from .service import NewsCrawlerService
@@ -130,14 +137,37 @@ async def summarize_text(request: SummaryRequest):
 async def generate_educational_summary(request: EducationalSummaryRequest):
     """교육용 요약 생성 API"""
     try:
+        # 입력 검증
+        if not request.body or len(request.body.strip()) < 10:
+            raise HTTPException(status_code=400, detail="기사 본문이 너무 짧습니다 (최소 10자 이상)")
+        
+        if not request.summary or len(request.summary.strip()) < 5:
+            raise HTTPException(status_code=400, detail="요약이 너무 짧습니다 (최소 5자 이상)")
+        
         service = NewsCrawlerService()
         
-        # 교육용 요약 생성 (현재는 프롬프트만 반환)
+        # AI 서비스 사용 가능 여부 확인
+        if not service.ai_service.is_available():
+            logger.warning("AI 서비스 사용 불가능, TextRank 요약 반환")
+            return EducationalSummaryResponse(
+                educational_summary=request.summary,
+                category=request.category,
+                original_length=len(request.body),
+                summary_length=len(request.summary),
+                educational_length=len(request.summary)
+            )
+        
+        # 교육용 요약 생성 (실제 GMS GPT 호출)
         educational_summary = service.generate_educational_summary(
             body=request.body,
             summary=request.summary,
             category=request.category
         )
+        
+        # AI 요약 실패 시 폴백
+        if not educational_summary:
+            logger.warning("AI 요약 생성 실패, TextRank 요약으로 폴백")
+            educational_summary = request.summary
         
         return EducationalSummaryResponse(
             educational_summary=educational_summary,
@@ -147,5 +177,31 @@ async def generate_educational_summary(request: EducationalSummaryRequest):
             educational_length=len(educational_summary)
         )
         
+    except InvalidPromptException as e:
+        raise e  # 400 Bad Request로 반환
+    except APIQuotaExceededException as e:
+        raise e  # 429 Too Many Requests로 반환
+    except AITimeoutException as e:
+        raise e  # 504 Gateway Timeout으로 반환
+    except AIServiceUnavailableException as e:
+        # AI 서비스 불가 시 폴백 응답
+        logger.warning(f"AI 서비스 불가, 폴백 사용: {e}")
+        return EducationalSummaryResponse(
+            educational_summary=request.summary,
+            category=request.category,
+            original_length=len(request.body),
+            summary_length=len(request.summary),
+            educational_length=len(request.summary)
+        )
+    except HTTPException:
+        raise  # FastAPI HTTPException은 그대로 전파
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"교육용 요약 생성 실패: {str(e)}")
+        logger.error(f"교육용 요약 API 예상치 못한 오류: {e}")
+        # 예상치 못한 예외 발생 시도 폴백으로 TextRank 요약 반환
+        return EducationalSummaryResponse(
+            educational_summary=request.summary,
+            category=request.category,
+            original_length=len(request.body),
+            summary_length=len(request.summary),
+            educational_length=len(request.summary)
+        )
