@@ -1,9 +1,9 @@
 // src/shared/stores/useAuthStore.ts
 import { create } from 'zustand';
-import { get, logoutRequest } from '../api/api';
+import { GET } from '../api/api';
 
-/** 백엔드의 /api/user/me 응답을 담아둘 프로필 타입(스크린샷 기준) */
-export interface UserProfile {
+/** 백엔드의 /api/user/me/summary 응답을 담아둘 프로필 타입(스크린샷 기준) */
+export interface UserSummary {
   id: number;
   nickname: string;
   grade: number;
@@ -24,18 +24,18 @@ export interface UserProfile {
 interface AuthState {
   isLoggedIn: boolean;
   hasChecked: boolean;
-  userInfo: UserProfile | null;
+  userInfo: UserSummary | null;
 
   setIsLoggedIn: (value: boolean) => void;
-  setUserInfo: (u: UserProfile | null) => void;
+  setUserInfo: (u: UserSummary | null) => void;
 
   /** 토큰이 있으면 /api/user/me 호출해서 로그인 상태/프로필 확인 */
   checkLogin: (opts?: { useMock?: boolean }) => Promise<void>;
-  logout: () => void;
+  // logout: () => void;
 }
 
 /** 스크린샷 값 기반 하드코드(필요 시 수정) */
-export const HARDCODED_USER: UserProfile = {
+export const HARDCODED_USER: UserSummary = {
   accumulatedSsal: 0,
   boolActive: true,
   boolBlocked: false,
@@ -60,8 +60,8 @@ const toBool = (v: any) => {
   return !!v;
 };
 
-/** snake_case 응답을 UserProfile로 정규화 */
-function normalizeUserMe(raw: any): UserProfile {
+/** snake_case 응답을 UserSummary로 정규화 */
+function normalizeUserMe(raw: any): UserSummary {
   const r = raw?.data ?? raw?.content ?? raw ?? {};
   return {
     id: Number(r.id ?? 0),
@@ -104,14 +104,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         return;
       }
 
-      const res = await get('/api/user/me');
-      if (!res.ok) {
-        set({ isLoggedIn: false, userInfo: null, hasChecked: true });
-        return;
-      }
-
-      const json = await res.json();
-      const user = normalizeUserMe(json);
+      let user = await GET<UserSummary>('/api/user/me/summary');
+      user = normalizeUserMe(user);
 
       set({ isLoggedIn: true, userInfo: user, hasChecked: true });
     } catch (err) {
@@ -120,9 +114,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  logout: () => {
-    logoutRequest();
-    localStorage.removeItem('accessToken');
-    set({ isLoggedIn: false, userInfo: null, hasChecked: true });
-  },
+  // logout: () => {
+  //   logout();
+  //   localStorage.removeItem('accessToken');
+  //   set({ isLoggedIn: false, userInfo: null, hasChecked: true });
+  // },
 }));

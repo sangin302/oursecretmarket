@@ -1,5 +1,6 @@
 // src/features/products/services/products.service.ts
-import { post } from '../../../shared/api/api';
+
+import { POST } from '../../../shared/api/api';
 import { uploadToS3 } from '../../../shared/utils/s3';
 import type { CreateProductRequest, CreateProductResponse } from '../types/products.model';
 
@@ -43,15 +44,13 @@ export async function createProduct(
   }
 
   try {
-    const res = await post('/api/products', createProductRequest);
+    const res = await POST('/api/products', createProductRequest);
 
-    if (!res.ok) {
-      const msg = await res.text().catch(() => '');
-      throw new Error(`상품 등록 실패: ${res.status} ${msg}`);
+    if (!res) {
+      throw new Error(`상품 등록 실패: ${res}`);
     }
 
-    const json = await res.json().catch(() => ({}) as any);
-    return json as CreateProductResponse;
+    return res as CreateProductResponse;
   } catch (apiError) {
     console.error('API 호출 실패:', apiError);
     throw apiError;

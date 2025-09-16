@@ -5,7 +5,7 @@ import type { Product } from '../../types/products.model';
 import { useItemDetail } from '../../hooks/useItemDetail';
 import itemDetail from '../../services/item-detail.json';
 import productsMock from '../../services/item.json';
-import ImageSection from './ImageSection';
+
 import ContentSection from './ContentSection';
 
 // ---- 상세/리스트 정규화 (간단히 내부에 유지) ----
@@ -93,6 +93,7 @@ function statDeposits(items: { amount: number }[]) {
 }
 
 import { useDepositsPagination } from '../../hooks/useDepositsPagination';
+import ImageSection from '../common/ImageSection';
 
 export default function ItemDetail() {
   const navigate = useNavigate();

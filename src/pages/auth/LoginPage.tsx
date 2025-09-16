@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../shared/stores/useAuthStore';
 import axios from 'axios';
-import { BACK_URL } from '../../shared/api/api';
+import BACK_URL from '../../shared/api/api';
 
 const HARD_CRED = {
   email: 'osm@example.com',

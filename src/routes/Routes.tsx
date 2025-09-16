@@ -5,19 +5,18 @@ import ProductsLayout from '../pages/products/ProductsLayout';
 import ItemListPage from '../pages/products/ItemListPage';
 import ManitoListPage from '../pages/products/ManitoListPage';
 import ItemDetailPage from '../pages/products/ItemDetailPage';
-import NotFoundPage from '../pages/NotFoundPage';
-import LoginPage from '../pages/auth/LoginPage';
 import { useAuthStore } from '../shared/stores/useAuthStore';
 import ItemCreatePage from '../pages/products/ItemCreatePage';
 import ManitoCreatePage from '../pages/products/ManitoCreatePage';
 
 const HomePage = lazy(() => import('../pages/home/HomePage'));
-// const QuizPage = lazy(() => import('../pages/quiz/QuizPage'));
-// const ItemPage = lazy(() => import('../pages/products/ItemListPage'));
-// const ManitoPage = lazy(() => import('../pages/products/ManitoListPage'));
+const QuizMainPage = lazy(() => import('../../src/pages/quizpage/QuizMainPage'));
+const QuizSolvePage = lazy(() => import('../../src/pages/quizpage/QuizSolvePage'));
+const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
+const SignupPage = lazy(() => import('../pages/auth/SignupPage'));
 // const NewsPage = lazy(() => import('../pages/news/NewsPage'));
-// const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
-// const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
+
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 // ── Route Guards
 function Protected({ children }: { children: JSX.Element }) {
@@ -45,15 +44,18 @@ export function AppRoutes() {
     // 홈 (Navbar "홈" 버튼 - 현재 제거됨)
     { path: '/', element: <HomePage /> },
 
-    // // 퀴즈 (Navbar "퀴즈" 버튼)
-    // {
-    //   path: '/quiz',
-    //   element: <QuizPage />,
-    //   children: [
-    //     { path: 'economics', element: lazy(() => import('../pages/quiz/EconomicsQuizPage')) },
-    //     { path: 'finance', element: lazy(() => import('../pages/quiz/FinanceQuizPage')) },
-    //   ],
-    // },
+    // 퀴즈 (Navbar "퀴즈" 버튼)
+    {
+      path: '/quiz',
+      element: <QuizMainPage />,
+      children: [
+        // { path: 'solve', element: <QuizSolvePage /> },
+        //   { path: 'finance', element: lazy(() => import('../pages/quiz/FinanceQuizPage')) },
+      ],
+    },
+    { path: '/quiz/solve', element: <QuizSolvePage /> },
+    { path: '/login', element: <LoginPage /> },
+    { path: '/signup', element: <SignupPage /> },
 
     // 상품 (Navbar "상품" 버튼)
     {

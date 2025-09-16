@@ -1,7 +1,6 @@
 // src/pages/auth/SignupPage.tsx
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { post } from '../../shared/api/api';
 import { useAuthStore } from '../../shared/stores/useAuthStore';
 
 const HARD_USER = {

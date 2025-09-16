@@ -1,94 +1,154 @@
-import { useAuthStore } from '../stores/useAuthStore';
+import axios from 'axios';
+import type {
+  AxiosRequestConfig,
+  AxiosResponse,
+  AxiosError,
+  InternalAxiosRequestConfig,
+} from 'axios';
 
-// src/shared/api/api.ts
-export const BACK_URL = import.meta.env.VITE_BACK_URL;
+// 커스텀 인터페이스로 _retry 프로퍼티 추가
+interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
 
-// accessToken 포함 요청
-
-export const requestWithAuth = async (
-  method: string,
-  url: string,
-  body?: any,
-): Promise<Response> => {
-  let token = localStorage.getItem('accessToken');
-
-  const headers: HeadersInit = {
+// 1. Axios 인스턴스 설정
+const axiosInstance = axios.create({
+  baseURL: import.meta.env.VITE_BACK_URL || 'http://localhost:8080',
+  timeout: 5000,
+  headers: {
     'Content-Type': 'application/json',
-  };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  },
+  withCredentials: true,
+});
 
-  const res = await fetch(`${BACK_URL}${url}`, {
-    method,
-    headers,
-    credentials: 'include', // refresh용 쿠키 필요시 포함
-    body: body ? JSON.stringify(body) : undefined,
-  });
+// 2. 동시 요청 처리를 위한 변수와 큐
+let isRefreshing = false;
+let failedQueue: ((token: string | null) => void)[] = [];
 
-  // accessToken 만료 시 → refresh 시도 후 재요청
-  if (res.status === 401) {
-    const refreshed = await refreshToken();
-    if (refreshed) {
-      token = localStorage.getItem('accessToken');
-      headers.Authorization = `Bearer ${token}`;
-      return fetch(`${BACK_URL}${url}`, {
-        method,
-        headers,
-        credentials: 'include',
-        body: body ? JSON.stringify(body) : undefined,
-      });
-    }
-    useAuthStore.getState().setIsLoggedIn(false);
-  }
-
-  return res;
+// 3. 큐에 쌓인 요청들을 처리하는 함수
+const processQueue = (token: string | null = null) => {
+  failedQueue.forEach((cb) => cb(token));
+  failedQueue = [];
 };
 
-// accessToken 재발급
-const refreshToken = async (): Promise<boolean> => {
+// 4. Access Token 갱신 함수
+async function refreshAccessToken(): Promise<string | null> {
   try {
-    const res = await fetch(`${BACK_URL}/auth/refresh`, {
-      method: 'POST',
-      credentials: 'include', // 쿠키 포함 (refreshToken)
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      localStorage.setItem('accessToken', data.accessToken);
-      useAuthStore.getState().setIsLoggedIn(true);
-      return true;
-    } else {
-      localStorage.removeItem('accessToken');
-      useAuthStore.getState().setIsLoggedIn(false);
-      return false;
-    }
-  } catch (err) {
-    console.error('refreshToken 실패:', err);
-    useAuthStore.getState().setIsLoggedIn(false);
-    return false;
-  }
-};
-export const logoutRequest = async () => {
-  const token = localStorage.getItem('accessToken');
-  try {
-    await fetch(`${BACK_URL}/auth/logout`, {
-      method: 'POST',
-      credentials: 'include', // 쿠키 전송 필수
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-  } catch (err) {
-    console.error('로그아웃 요청 실패:', err);
-  } finally {
+    const response = await axiosInstance.post<{ accessToken: string }>('/api/auth/token');
+    const newAccessToken = response.data.accessToken;
+    localStorage.setItem('accessToken', newAccessToken);
+    return newAccessToken;
+  } catch (error) {
+    console.error(error);
     localStorage.removeItem('accessToken');
-    useAuthStore.getState().setIsLoggedIn(false);
-  }
-};
 
-// 실제 사용하는 메서드 함수들
-export const get = (url: string) => requestWithAuth('GET', url);
-export const post = (url: string, body?: any) => requestWithAuth('POST', url, body);
-export const put = (url: string, body?: any) => requestWithAuth('PUT', url, body);
-export const del = (url: string) => requestWithAuth('DELETE', url);
-export const patch = (url: string, body?: any) => requestWithAuth('PATCH', url, body);
+    window.location.href = '/login';
+    return null;
+  }
+}
+
+// 5. 요청 인터셉터: Access Token 자동 첨부 (회원가입, 토큰발급 API 제외)
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('accessToken');
+
+    // 인증 불필요 API 경로 배열 (토큰 첨부 안 함)
+    const noAuthUrls = ['/api/users', '/api/users/emails', '/api/users/nicknames'];
+    if (config.url && noAuthUrls.some((url) => config.url?.startsWith(url))) {
+      return config;
+    }
+
+    if (token && config.headers) {
+      config.headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
+
+// 6. 응답 인터셉터: 401 시 토큰 갱신 및 요청 재시도
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError & { config?: CustomAxiosRequestConfig }) => {
+    const originalRequest = error.config;
+
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes('/api/auth/token')
+    ) {
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push((token) => {
+            if (token) {
+              if (originalRequest.headers) {
+                originalRequest.headers['Authorization'] = `Bearer ${token}`;
+              }
+              resolve(axiosInstance(originalRequest));
+            } else {
+              reject(error);
+            }
+          });
+        });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      const newToken = await refreshAccessToken();
+      isRefreshing = false;
+      processQueue(newToken);
+
+      if (newToken) {
+        if (originalRequest.headers) {
+          originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
+        }
+        return axiosInstance(originalRequest);
+      }
+    }
+
+    return Promise.reject(error);
+  },
+);
+
+// 7. HTTP 메서드 헬퍼 함수들 (제네릭)
+export async function GET<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+  const response: AxiosResponse<T> = await axiosInstance.get(url, config);
+  return response.data;
+}
+
+export async function POST<T, R = T>(
+  url: string,
+  data?: T,
+  config?: AxiosRequestConfig,
+): Promise<R> {
+  const response: AxiosResponse<R> = await axiosInstance.post(url, data, config);
+  return response.data;
+}
+
+export async function PUT<T, R = T>(
+  url: string,
+  data?: T,
+  config?: AxiosRequestConfig,
+): Promise<R> {
+  const response: AxiosResponse<R> = await axiosInstance.put(url, data, config);
+  return response.data;
+}
+
+export async function PATCH<T, R = T>(
+  url: string,
+  data?: T,
+  config?: AxiosRequestConfig,
+): Promise<R> {
+  const response: AxiosResponse<R> = await axiosInstance.patch(url, data, config);
+  return response.data;
+}
+
+export async function DELETE<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+  const response: AxiosResponse<T> = await axiosInstance.delete(url, config);
+  return response.data;
+}
+
+export default axiosInstance;
