@@ -14,7 +14,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Long> {
+public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Integer> {
 
     @Query("SELECT th FROM TradeHistory th WHERE th.userId = :userId " +
            "AND (:type IS NULL OR th.tradeType = :type) " +
