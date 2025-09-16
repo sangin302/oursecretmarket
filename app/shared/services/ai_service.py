@@ -83,15 +83,19 @@ class AIService:
     
     def _call_openai_sync(self, prompt: str):
         """동기 OpenAI API 호출 (executor에서 실행)"""
-        return self.client.chat.completions.create(
-            model=OPENAI_MODEL,
-            messages=[
-                {"role": "user", "content": prompt}
-            ],
-            max_completion_tokens=OPENAI_MAX_COMPLETION_TOKENS,
-            temperature=OPENAI_TEMPERATURE,
-            timeout=30.0  # 30초 타임아웃
-        )
+        # gpt-5 모델은 temperature 기본값만 지원하므로 파라미터 설정을 조건부로 처리
+        params = {
+            "model": OPENAI_MODEL,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_completion_tokens": OPENAI_MAX_COMPLETION_TOKENS,
+            "timeout": 30.0  # 30초 타임아웃
+        }
+        
+        # gpt-5가 아닌 경우에만 temperature 설정
+        if OPENAI_MODEL != "gpt-5":
+            params["temperature"] = OPENAI_TEMPERATURE
+            
+        return self.client.chat.completions.create(**params)
     
     def generate_educational_summary_sync(self, prompt: str, max_retries: int = 2) -> Optional[str]:
         """교육용 요약 생성 (동기) - 재시도 로직 포함"""

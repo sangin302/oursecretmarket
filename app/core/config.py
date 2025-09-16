@@ -65,7 +65,7 @@ GMS_KEY = os.getenv("GMS_KEY")
 GMS_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"  # GMS를 통한 OpenAI API 엔드포인트
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5")  # 기본값: gpt-5
 OPENAI_MAX_COMPLETION_TOKENS = int(os.getenv("OPENAI_MAX_COMPLETION_TOKENS", "1000"))
-OPENAI_TEMPERATURE = float(os.getenv("OPENAI_TEMPERATURE", "0.3"))  # 일관된 교육용 요약을 위해 낮은 값
+OPENAI_TEMPERATURE = float(os.getenv("OPENAI_TEMPERATURE", "1.0"))  # gpt-5 모델은 기본값 1.0만 지원
 
 def get_mysql_dsn() -> str:
     dsn = os.getenv("MYSQL_DSN")
