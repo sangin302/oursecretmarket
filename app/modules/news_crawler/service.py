@@ -67,17 +67,17 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
         start_time = time.time()
         new_records = []
         
-        
+        # 갯수는 추후 설정으로 변경 가능능
         for feed_url, category in FEEDS:
             items = self._parse_feed_items(feed_url)
             
-            # 각 카테고리당 20개씩 처리
-            logger.info(f"Feed {category}: {len(items)} items found (processing 20)")
+            # 각 카테고리당 3개씩 처리
+            logger.info(f"Feed {category}: {len(items)} items found (processing 3)")
             
             successful_extractions = 0
-            for i, item in enumerate(items[:20]):  # 각 카테고리당 20개씩
+            for i, item in enumerate(items[:3]):  # 각 카테고리당 3개씩
                 url = item["link"]
-                logger.info(f"[{category}] Processing {i+1}/20: {url}")
+                logger.info(f"[{category}] Processing {i+1}/3: {url}")
                 article_data = self._fetch_article(url, fallback_category=category)
                 if article_data:
                     new_records.append(article_data)
@@ -86,7 +86,7 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                 else:
                     logger.warning(f"[{category}] FAILED: Could not extract article from {url}")
             
-            logger.info(f"[{category}] Summary: {successful_extractions}/20 articles successfully extracted")
+            logger.info(f"[{category}] Summary: {successful_extractions}/3 articles successfully extracted")
         
         saved_count = self._save_articles(db, new_records)
         duration = time.time() - start_time
@@ -409,8 +409,8 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                 TEXTRANK_SUMMARY=summary
             )
             
-            logger.info(f"🚀 교육용 요약 프롬프트 생성 완료 - 카테고리: {category}")
-            logger.info(f"📏 프롬프트 길이: {len(formatted_prompt)} 문자")
+            logger.info(f" 교육용 요약 프롬프트 생성 완료 - 카테고리: {category}")
+            logger.info(f" 프롬프트 길이: {len(formatted_prompt)} 문자")
             sys.stdout.flush()  # 프롬프트 생성 로그 즉시 출력
             
             # AI 서비스가 사용 가능한지 확인
@@ -454,9 +454,9 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                     
                     return summary
                 
-                logger.info("🎉 AI 교육용 요약 생성 성공! ✅")
-                logger.info(f"📊 요약 길이: {len(ai_summary)}자")
-                logger.info(f"📝 생성된 요약: {ai_summary}")
+                logger.info(" AI 교육용 요약 생성 성공! ✅")
+                logger.info(f" 요약 길이: {len(ai_summary)}자")
+                logger.info(f" 생성된 요약: {ai_summary}")
                 sys.stdout.flush()  # 성공 로그 즉시 출력
                 
                 # 성공 메트릭 기록
