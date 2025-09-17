@@ -159,16 +159,31 @@ class AIService:
                     
                     # 응답 검증
                     if len(content) < 10:
-                        logger.warning("GMS 응답이 너무 짧습니다.")
+                        logger.warning(f"GMS 응답이 너무 짧습니다. 길이: {len(content)}자, 내용: '{content}'")
                         if attempt < max_retries:
                             continue
                         return None
                     
                     logger.info(f"GMS 응답 성공 - 길이: {len(content)}자 (시도: {attempt + 1})")
-                    sys.stdout.flush()  # 로그 즉시 출력
+                    sys.stdout.flush()
                     return content
                 else:
-                    logger.warning("GMS 응답이 비어있습니다.")
+                    # 구체적인 실패 원인 로깅
+                    if not response:
+                        logger.warning("GMS 응답이 비어있습니다: response 객체가 None")
+                    elif not hasattr(response, 'choices'):
+                        logger.warning("GMS 응답이 비어있습니다: choices 속성이 없음")
+                    elif not response.choices:
+                        logger.warning("GMS 응답이 비어있습니다: choices 배열이 비어있음")
+                    elif not hasattr(response.choices[0], 'message'):
+                        logger.warning("GMS 응답이 비어있습니다: message 속성이 없음")
+                    elif not hasattr(response.choices[0].message, 'content'):
+                        logger.warning("GMS 응답이 비어있습니다: content 속성이 없음")
+                    elif response.choices[0].message.content is None:
+                        logger.warning("GMS 응답이 비어있습니다: content가 None")
+                    else:
+                        logger.warning(f"GMS 응답이 비어있습니다: content가 빈 문자열 '{response.choices[0].message.content}'")
+                    
                     if attempt < max_retries:
                         continue
                     return None
