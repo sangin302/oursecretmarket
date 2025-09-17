@@ -36,7 +36,7 @@ public interface DepositMapper {
     default DepositCreateResponse.DepositInfo mapDepositInfo(Deposit deposit) {
         return new DepositCreateResponse.DepositInfo(
                 deposit.getId(),
-                deposit.getProductId(),
+                deposit.getProduct().getId(),
                 deposit.getPrice(),
                 deposit.isBoolProcessed(),
                 deposit.getCreatedAt()

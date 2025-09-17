@@ -11,6 +11,7 @@ import com.a306.osm.domain.deposit.service.DepositService;
 import com.a306.osm.domain.deposit.validator.DepositValidator;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.repository.ProductRepository;
+import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
@@ -31,20 +32,18 @@ public class DepositServiceImpl implements DepositService {
     private final UserRepository userRepository;
     private final DepositValidator depositValidator;
     private final DepositMapper depositMapper;
-    // Todo: 거래 내역 서비스 추가 필요
-    //    private final TradeHistoryService tradeHistoryService;
+    private final TradeService tradeService;
 
     @Override
     @Transactional
     public DepositCreateResponse createDeposit(final DepositCreateRequest request, final Integer userId) {
-        log.info("예치금 등록 시도 - 사용자: {}, 상품: {}, 금액: {}", userId, request.productId(), request.price());
-
         // 1. 상품 조회 및 검증
         final Product product = getProductById(request.productId());
         depositValidator.validateProductForDeposit(product);
 
         // 2. 사용자 조회 및 쌀 잔액 검증
         final User user = getUserById(userId);
+        log.info("예치금 등록 시도 - 사용자: {}, 상품: {}, 금액: {}", user.getId(), product.getId(), request.price());
         depositValidator.validateUserForDeposit(user, request.price());
 
         // 3. 중복 예치금 검증
@@ -58,8 +57,8 @@ public class DepositServiceImpl implements DepositService {
 
         // 6. 예치금 생성
         final Deposit deposit = Deposit.builder()
-                .productId(request.productId())
-                .userId(userId)
+                .product(product)
+                .user(user)
                 .price(request.price())
                 .build();
 
@@ -90,22 +89,21 @@ public class DepositServiceImpl implements DepositService {
 
     @Override
     @Transactional
-    public DepositCompleteResponse completeDeposit(final DepositCompleteRequest request, final Integer userId) {
-        log.info("거래 체결 시도 - 예치금: {}, 판매자: {}, 최종가격: {}", request.depositId(), userId, request.finalPrice());
+    public DepositCompleteResponse completeDeposit(final DepositCompleteRequest request, final User seller) {
+        log.info("거래 체결 시도 - 예치금: {}, 판매자: {}, 최종가격: {}", request.depositId(), seller.getId(), request.finalPrice());
 
         // 1. 예치금 조회
         final Deposit deposit = getActiveDepositById(request.depositId());
 
         // 2. 상품 조회 및 판매자 권한 검증
-        final Product product = getProductById(deposit.getProductId());
-        depositValidator.validateSellerAuthority(product, userId);
+        final Product product = getProductById(deposit.getProduct().getId());
+        depositValidator.validateSellerAuthority(product, seller);
 
         // 3. 최종 가격 검증
         depositValidator.validateFinalPrice(request.finalPrice());
 
-        // 4. 구매자, 판매자 정보 조회
-        final User buyer = getUserById(deposit.getUserId());
-        final User seller = getUserById(userId);
+        // 4. 구매자  정보 조회
+        final User buyer = getUserById(deposit.getUser().getId());
 
         // 5. 가격 차액 처리
         handlePriceDifference(buyer, seller, deposit.getPrice(), request.finalPrice());

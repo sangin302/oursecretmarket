@@ -1,19 +1,12 @@
 package com.a306.osm.domain.deposit.service.impl;
 
-import static com.a306.osm.global.constants.ErrorCode.DEPOSIT_ACCESS_DENIED;
-import static com.a306.osm.global.constants.ErrorCode.DEPOSIT_ALREADY_EXISTS;
-import static com.a306.osm.global.constants.ErrorCode.DEPOSIT_NOT_FOUND;
-import static com.a306.osm.global.constants.ErrorCode.INSUFFICIENT_SSAL;
-import static com.a306.osm.global.constants.ErrorCode.PRODUCT_ACCESS_DENIED;
-import static com.a306.osm.global.constants.ErrorCode.PRODUCT_ALREADY_SOLD;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.verify;
+import static org.springframework.test.util.ReflectionTestUtils.setField;
 
 import com.a306.osm.domain.deposit.dto.request.DepositCompleteRequest;
 import com.a306.osm.domain.deposit.dto.request.DepositCreateRequest;
@@ -71,9 +64,9 @@ class DepositServiceImplTest {
         final DepositCreateRequest request = new DepositCreateRequest(1, 5000);
         final int userId = 123;
 
-        final Product product = createTestProduct();
         final User user = createTestUser(userId, 10000);
-        final Deposit savedDeposit = createTestDeposit(1, userId, 5000);
+        final Product product = createTestProduct(user);
+        final Deposit savedDeposit = createTestDeposit(1, product, user, 5000);
         final DepositCreateResponse expectedResponse = createTestDepositCreateResponse();
 
         given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(product));
@@ -114,8 +107,9 @@ class DepositServiceImplTest {
         final Integer depositId = 1;
         final int userId = 123;
 
-        final Deposit deposit = createTestDeposit(depositId, userId, 5000);
         final User user = createTestUser(userId, 5000);
+        final Product product = createTestProduct(user);
+        final Deposit deposit = createTestDeposit(depositId, product, user, 5000);
 
         given(depositRepository.findByIdAndBoolProcessedFalse(depositId)).willReturn(Optional.of(deposit));
         given(userRepository.findById(123)).willReturn(Optional.of(user));
@@ -135,29 +129,29 @@ class DepositServiceImplTest {
         final DepositCompleteRequest request = new DepositCompleteRequest(1, 5000);
         final int sellerId = 456;
 
-        final Deposit deposit = createTestDeposit(1, 123, 5000);
-        final Product product = createTestProductWithOwner(sellerId);
         final User buyer = createTestUser(123, 0);
         final User seller = createTestUser(sellerId, 10000);
+        final Product product = createTestProductWithOwner(seller);
+        final Deposit deposit = createTestDeposit(1, product, buyer, 5000);
         final DepositCompleteResponse expectedResponse = createTestDepositCompleteResponse();
 
         given(depositRepository.findByIdAndBoolProcessedFalse(1)).willReturn(Optional.of(deposit));
         given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(product));
         given(userRepository.findById(123)).willReturn(Optional.of(buyer));
-        given(userRepository.findById(456)).willReturn(Optional.of(seller));
-        given(depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, 5000)).willReturn(expectedResponse);
+        given(depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, 5000)).willReturn(
+                expectedResponse);
 
         // when
-        final DepositCompleteResponse response = depositService.completeDeposit(request, sellerId);
+        final DepositCompleteResponse response = depositService.completeDeposit(request, seller);
 
         // then
         assertThat(response).isNotNull();
-        verify(depositValidator).validateSellerAuthority(product, sellerId);
+        verify(depositValidator).validateSellerAuthority(product, seller);
         verify(depositRepository).save(deposit);
         verify(productRepository).save(product);
     }
 
-    private Product createTestProduct() {
+    private Product createTestProduct(User user) {
         return Product.builder()
                 .name("테스트 상품")
                 .text("테스트 설명")
@@ -165,26 +159,29 @@ class DepositServiceImplTest {
                 .type(ProductType.ITEM)
                 .category(ProductCategory.OTHERS)
                 .price(10000)
-                .userId(456)
+                .user(user)
                 .adTierId(null)
                 .build();
     }
 
-    private Product createTestProductWithOwner(final int ownerId) {
-        return Product.builder()
+    private Product createTestProductWithOwner(final User owner) {
+        Product product = Product.builder()
                 .name("테스트 상품")
                 .text("테스트 설명")
                 .imageUrls(List.of())
                 .type(ProductType.ITEM)
                 .category(ProductCategory.OTHERS)
                 .price(10000)
-                .userId(ownerId)
+                .user(owner)
                 .adTierId(null)
                 .build();
+        setField(product, "user", owner);
+        setField(product, "id", 1);
+        return product;
     }
 
     private User createTestUser(final int userId, final int ssal) {
-        return User.builder()
+        User user = User.builder()
                 .uuid(UUID.randomUUID())
                 .name("테스트 사용자")
                 .email("test@example.com")
@@ -201,16 +198,18 @@ class DepositServiceImplTest {
                 .boolActive(true)
                 .school(new School("test school", "Test City", true))
                 .build();
+        setField(user, "id", userId);
+        return user;
     }
 
-    private Deposit createTestDeposit(final Integer id, final Integer userId, final int price) {
+    private Deposit createTestDeposit(final Integer id, final Product product, final User user, final int price) {
         final Deposit deposit = Deposit.builder()
-                .productId(1)
-                .userId(userId)
+                .product(product)
+                .user(user)
                 .price(price)
                 .build();
 
-        // ID는 reflection으로 설정하거나 테스트용 생성자 필요
+        setField(product, "id", 1); // 강제로 ID 세팅
         return deposit;
     }
 
