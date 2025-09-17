@@ -50,6 +50,18 @@ class NewsCrawlerProtocol(Protocol):
         """HTML에서 본문 텍스트 추출"""
         ...
     
+    def _extract_image_url(self, soup: BeautifulSoup, base_url: str) -> Optional[str]:
+        """HTML에서 첫 번째 이미지 URL 추출"""
+        ...
+    
+    def _is_valid_image_url(self, url: str) -> bool:
+        """유효한 이미지 URL인지 확인"""
+        ...
+    
+    def _normalize_image_url(self, url: str, base_url: str) -> str:
+        """이미지 URL을 절대 경로로 변환"""
+        ...
+    
     def _clean_extracted_text(self, text: str) -> str:
         """추출된 텍스트 정리 및 필터링"""
         ...

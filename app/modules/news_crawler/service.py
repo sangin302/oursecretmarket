@@ -138,6 +138,7 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
             
             title = self._extract_title(soup)
             text = self._extract_text(soup)
+            image_url = self._extract_image_url(soup, url)
             
             # 제목에서 '| 서울경제' 제거
             if title and "| 서울경제" in title:
@@ -152,6 +153,7 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
             logger.info(f"Processing URL: {url}")
             logger.info(f"Title: {title}")
             logger.info(f"Text length: {len(text) if text else 0}")
+            logger.info(f"Image URL: {image_url if image_url else 'No image found'}")
             if text:
                 logger.info(f"Text preview: {text[:200]}...")
             else:
@@ -201,6 +203,7 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                 "title": title[:100] if title else "제목 없음",  # DB 제약에 맞춰 100자 제한
                 "body": text,
                 "summary": final_summary,  # AI 요약 우선, 실패 시 TextRank 폴백
+                "imageURL": image_url,  # 추출된 이미지 URL (없으면 None)
                 "news_date": datetime.now(KST),
                 "category": fallback_category,
             }
@@ -511,6 +514,76 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
             
             # 백업: 기존 TextRank 요약 반환
             return summary
+    
+    def _extract_image_url(self, soup: BeautifulSoup, base_url: str) -> Optional[str]:
+        """기사 내 첫 번째 이미지 URL 추출"""
+        try:
+            # 1. 서울경제 특화: figure.art_photo 내부 이미지 (최우선)
+            art_photo_imgs = soup.select("figure.art_photo img")
+            if art_photo_imgs:
+                for img in art_photo_imgs:
+                    src = img.get('src') or img.get('data-src') or img.get('data-original')
+                    if src and self._is_valid_image_url(src):
+                        logger.info(f"서울경제 art_photo에서 이미지 발견: {src}")
+                        return self._normalize_image_url(src, base_url)
+            
+            # 2. 서울경제 특화: p.link_figure 내부 이미지
+            link_figure_imgs = soup.select("p.link_figure img")
+            if link_figure_imgs:
+                for img in link_figure_imgs:
+                    src = img.get('src') or img.get('data-src') or img.get('data-original')
+                    if src and self._is_valid_image_url(src):
+                        logger.info(f"서울경제 link_figure에서 이미지 발견: {src}")
+                        return self._normalize_image_url(src, base_url)
+            
+            # 3. 백업: 전체 페이지에서 첫 번째 유효한 이미지
+            all_imgs = soup.find_all('img')
+            for img in all_imgs:
+                src = img.get('src') or img.get('data-src') or img.get('data-original')
+                if src and self._is_valid_image_url(src):
+                    logger.info(f"전체 페이지에서 이미지 발견: {src}")
+                    return self._normalize_image_url(src, base_url)
+                    
+            logger.info("기사 이미지를 찾을 수 없음")
+            return None
+            
+        except Exception as e:
+            logger.warning(f"이미지 URL 추출 실패: {e}")
+            return None
+    
+    def _is_valid_image_url(self, url: str) -> bool:
+        """유효한 이미지 URL인지 확인"""
+        if not url or len(url) < 10:
+            return False
+        
+        url_lower = url.lower()
+        
+        # 서울경제 이미지 서버는 항상 허용
+        if 'img.sedaily.com' in url_lower:
+            return True
+        
+        # 광고, 아이콘 등 제외
+        exclude_patterns = ['logo', 'icon', 'banner', 'ad', 'sns', 'social', 'btn_']
+        if any(pattern in url_lower for pattern in exclude_patterns):
+            return False
+        
+        # 이미지 확장자 또는 경로 확인
+        valid_indicators = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '/photo/', '/image/', '/img/']
+        return any(indicator in url_lower for indicator in valid_indicators)
+    
+    def _normalize_image_url(self, url: str, base_url: str) -> str:
+        """이미지 URL을 절대 경로로 변환"""
+        # 이미 절대 경로인 경우
+        if url.startswith(('http://', 'https://')):
+            return url
+        
+        # 서울경제 특화: //img.sedaily.com 형식 처리
+        if url.startswith('//'):
+            return 'https:' + url
+        
+        # 상대 경로를 절대 경로로 변환 (거의 사용되지 않음)
+        from urllib.parse import urljoin
+        return urljoin(base_url, url)
     
     def _extract_text(self, soup: BeautifulSoup) -> Optional[str]:
         """본문 추출 - trafilatura 우선 사용"""
