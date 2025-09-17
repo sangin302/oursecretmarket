@@ -10,7 +10,7 @@ from .interfaces import NewsValidatorProtocol
 class NewsValidator(NewsValidatorProtocol):
     """뉴스 관련 검증 클래스"""
     
-    VALID_CATEGORIES = [NewsCategory.SECURITIES, NewsCategory.REAL_ESTATE, NewsCategory.ECONOMY]
+    VALID_CATEGORIES = [NewsCategory.SECURITIES, NewsCategory.REAL_ESTATES, NewsCategory.ECONOMIES]
     
     @staticmethod
     def validate_category(category: Optional[NewsCategory]) -> Optional[NewsCategory]:
