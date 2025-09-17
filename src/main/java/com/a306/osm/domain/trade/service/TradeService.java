@@ -41,14 +41,14 @@ public interface TradeService {
      *
      * @param userId 사용자 ID
      * @param period 조회 기간 (daily, weekly, monthly, all)
-     * @param type 거래 타입 (마니또, 아이템, all)
+     * @param type 거래 타입 (MANITO, ITEM, all)
      * @param category 상품 카테고리 (학용품, 의류, 취미, 미용, 도서, 기타, all)
      * @return 거래 통계 응답
      */
     TradeStatisticsApiResponse getTradeStatistics(int userId, String period, String type, String category);
 
     /**
-     * 아이템 거래 완료시 거래 내역을 생성합니다.
+     * ITEM 거래 완료시 거래 내역을 생성합니다.
      *
      * @param productId 상품 ID
      * @param buyerId 구매자 ID

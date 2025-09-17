@@ -154,7 +154,7 @@ class TradeServiceImplTest {
         // given
         int userId = 1;
         String period = "monthly";
-        String type = "아이템";
+        String type = "ITEM";
         String category = "도서";
         TradeStatisticsApiResponse response = createTradeStatisticsResponse();
 
@@ -233,7 +233,7 @@ class TradeServiceImplTest {
 
     private TradeDetailResponse createTradeDetailResponse() {
         return new TradeDetailResponse(
-                1, 50000, "아이템", LocalDateTime.now(), LocalDateTime.now(), 1,
+                1, 50000, "ITEM", LocalDateTime.now(), LocalDateTime.now(), 1,
                 null, null, null
         );
     }

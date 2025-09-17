@@ -133,7 +133,7 @@ public interface TradeApi {
                           "data": {
                             "id": 5001,
                             "price": 15000,
-                            "type": "아이템",
+                            "type": "ITEM",
                             "createdAt": "2024-12-31T15:00:00Z",
                             "updatedAt": "2025-01-01T10:00:00Z",
                             "userId": 1002,
@@ -214,13 +214,13 @@ public interface TradeApi {
                             },
                             "byType": [
                               {
-                                "type": "아이템",
+                                "type": "ITEM",
                                 "count": 35,
                                 "volume": 525000,
                                 "averagePrice": 15000
                               },
                               {
-                                "type": "마니또",
+                                "type": "MANITO",
                                 "count": 13,
                                 "volume": 195000,
                                 "averagePrice": 15000
@@ -314,7 +314,7 @@ public interface TradeApi {
     @GetMapping("/statistics")
     ResponseEntity<? extends BaseResponse> getTradeStatistics(
             @Parameter(description = "조회 기간", example = "monthly") @RequestParam(required = false) String period,
-            @Parameter(description = "거래 타입", example = "아이템") @RequestParam(required = false) String type,
+            @Parameter(description = "거래 타입", example = "ITEM") @RequestParam(required = false) String type,
             @Parameter(description = "상품 카테고리", example = "도서") @RequestParam(required = false) String category,
             @AuthenticationPrincipal CustomUserDetails userDetails
     );

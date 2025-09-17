@@ -37,7 +37,7 @@ public record TradeStatisticsApiResponse(
     }
 
     public record TypeStatistics(
-            @Schema(description = "거래 타입", example = "아이템")
+            @Schema(description = "거래 타입", example = "ITEM")
             String type,
 
             @Schema(description = "거래 수", example = "180")

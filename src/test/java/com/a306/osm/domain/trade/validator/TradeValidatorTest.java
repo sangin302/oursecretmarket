@@ -61,7 +61,7 @@ class TradeValidatorTest {
     void 통계파라미터_검증을_성공한다() {
         // given
         String period = "monthly";
-        String type = "아이템";
+        String type = "ITEM";
         String category = "도서";
 
         // when & then
@@ -73,7 +73,7 @@ class TradeValidatorTest {
     void 유효하지않은_기간으로_통계조회시_예외발생() {
         // given
         String invalidPeriod = "invalid";
-        String type = "아이템";
+        String type = "ITEM";
         String category = "도서";
 
         // when & then
@@ -101,7 +101,7 @@ class TradeValidatorTest {
     void 유효하지않은_카테고리로_통계조회시_예외발생() {
         // given
         String period = "monthly";
-        String type = "아이템";
+        String type = "ITEM";
         String invalidCategory = "invalid";
 
         // when & then

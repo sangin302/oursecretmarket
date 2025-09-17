@@ -10,7 +10,7 @@ public record TradeDetailResponse(
         @Schema(description = "거래 가격", example = "15000")
         int price,
 
-        @Schema(description = "거래 타입", example = "아이템")
+        @Schema(description = "거래 타입", example = "ITEM")
         String type,
 
         @Schema(description = "생성 일시", example = "2025-01-01T10:00:00Z")

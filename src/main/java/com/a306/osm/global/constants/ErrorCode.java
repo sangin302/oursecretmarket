@@ -133,7 +133,7 @@ public enum ErrorCode {
     TRADE_NOT_FOUND("TRADE_NOT_FOUND", "요청한 거래를 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
     TRADE_ACCESS_DENIED("TRADE_ACCESS_DENIED", "해당 거래에 대한 권한이 없습니다.", HttpStatus.FORBIDDEN.value()),
     INVALID_PERIOD("INVALID_PERIOD", "유효하지 않은 조회 기간입니다. (daily, weekly, monthly, all)", HttpStatus.BAD_REQUEST.value()),
-    INVALID_TRADE_TYPE("INVALID_TRADE_TYPE", "유효하지 않은 거래 타입입니다. (마니또, 아이템, all)", HttpStatus.BAD_REQUEST.value()),
+    INVALID_TRADE_TYPE("INVALID_TRADE_TYPE", "유효하지 않은 거래 타입입니다. (MANITO, ITEM, all)", HttpStatus.BAD_REQUEST.value()),
     INVALID_TRADE_CATEGORY("INVALID_TRADE_CATEGORY", "유효하지 않은 상품 카테고리입니다. (학용품, 의류, 취미, 미용, 도서, 기타, all)", HttpStatus.BAD_REQUEST.value()),
 
     // 외부 서비스 통신 관련

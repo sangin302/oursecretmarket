@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 public class TradeValidator {
 
     private static final List<String> VALID_PERIODS = Arrays.asList("daily", "weekly", "monthly", "all");
-    private static final List<String> VALID_TYPES = Arrays.asList("마니또", "아이템", "all");
+    private static final List<String> VALID_TYPES = Arrays.asList("MANITO", "ITEM", "all");
     private static final List<String> VALID_CATEGORIES = Arrays.asList("학용품", "의류", "취미", "미용", "도서", "기타", "all");
 
     /**

@@ -135,8 +135,8 @@ public class TradeServiceImpl implements TradeService {
         }
 
         return switch (type) {
-            case "마니또" -> TradeType.MANITO;
-            case "아이템" -> TradeType.ITEM;
+            case "MANITO" -> TradeType.MANITO;
+            case "ITEM" -> TradeType.ITEM;
             default -> null;
         };
     }
@@ -160,7 +160,7 @@ public class TradeServiceImpl implements TradeService {
     @Override
     @Transactional
     public void createItemTradeHistories(final int productId, final int buyerId, final int sellerId, final int finalPrice, final int depositId) {
-        log.info("아이템 거래 내역 생성 - 상품: {}, 구매자: {}, 판매자: {}, 가격: {}", productId, buyerId, sellerId, finalPrice);
+        log.info("ITEM 거래 내역 생성 - 상품: {}, 구매자: {}, 판매자: {}, 가격: {}", productId, buyerId, sellerId, finalPrice);
 
         // 구매자 지출 내역 (음수)
         final TradeHistory buyerTradeHistory = TradeHistory.builder()
@@ -181,6 +181,6 @@ public class TradeServiceImpl implements TradeService {
                 .build();
 
         tradeHistoryRepository.saveAll(List.of(buyerTradeHistory, sellerTradeHistory));
-        log.info("아이템 거래 내역 생성 완료");
+        log.info("ITEM 거래 내역 생성 완료");
     }
 }

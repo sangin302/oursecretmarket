@@ -6,10 +6,10 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum TradeType {
-    MANITO("마니또"),
-    ITEM("아이템"),
-    ADVERTISEMENT("광고"),
-    QUIZ("퀴즈");
+    MANITO("MANITO"),
+    ITEM("ITEM"),
+    ADVERTISEMENT("ADVERTISEMENT"),
+    QUIZ("QUIZ");
 
     private final String description;
 }

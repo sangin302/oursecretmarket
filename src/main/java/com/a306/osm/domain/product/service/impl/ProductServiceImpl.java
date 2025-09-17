@@ -233,8 +233,8 @@ public class ProductServiceImpl implements ProductService {
 
     private String convertTypeToEnum(final String type) {
         return switch (type) {
-            case "마니또" -> "MANITO";
-            case "아이템" -> "ITEM";
+            case "MANITO" -> "MANITO";
+            case "ITEM" -> "ITEM";
             default -> type;
         };
     }
