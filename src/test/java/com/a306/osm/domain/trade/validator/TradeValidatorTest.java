@@ -9,10 +9,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.a306.osm.domain.trade.entity.TradeHistory;
 import com.a306.osm.domain.trade.entity.TradeType;
+import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.exception.BusinessException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -24,11 +26,14 @@ class TradeValidatorTest {
     @Test
     void 거래_접근권한_검증을_성공한다() {
         // given
-        int userId = 1;
+        User user = Mockito.mock(User.class);
+        Mockito.when(user.getId()).thenReturn(1);
+        int userId = user.getId();
+
         TradeHistory tradeHistory = TradeHistory.builder()
                 .price(50000)
                 .tradeType(TradeType.ITEM)
-                .userId(userId)
+                .user(user) // Use the mock user
                 .productId(1)
                 .depositId(1)
                 .build();
@@ -41,12 +46,17 @@ class TradeValidatorTest {
     @Test
     void 다른사용자의_거래접근시_예외발생() {
         // given
-        int ownerId = 1;
-        int requesterId = 2;
+        User ownerUser = Mockito.mock(User.class);
+        Mockito.when(ownerUser.getId()).thenReturn(1);
+
+        User requesterUser = Mockito.mock(User.class);
+        Mockito.when(requesterUser.getId()).thenReturn(2);
+        int requesterId = requesterUser.getId().intValue();
+
         TradeHistory tradeHistory = TradeHistory.builder()
                 .price(50000)
                 .tradeType(TradeType.ITEM)
-                .userId(ownerId)
+                .user(ownerUser) // Use the mock owner user
                 .productId(1)
                 .depositId(1)
                 .build();

@@ -93,7 +93,7 @@ public class TradeServiceImpl implements TradeService {
 
     @Override
     public TradeStatisticsApiResponse getTradeStatistics(final int userId, final String period,
-                                                      final String type, final String category) {
+                                                         final String type, final String category) {
         log.info("거래 통계 조회 - 사용자: {}, 기간: {}, 타입: {}, 카테고리: {}", userId, period, type, category);
 
         // 파라미터 검증
@@ -108,7 +108,8 @@ public class TradeServiceImpl implements TradeService {
         final TradeType tradeTypeFilter = parseTradeType(type);
         final ProductCategory categoryFilter = parseCategory(category);
 
-        return tradeMapper.toTradeStatisticsApiResponse(userId, startDate, endDate, tradeTypeFilter, categoryFilter, tradeHistoryRepository);
+        return tradeMapper.toTradeStatisticsApiResponse(userId, startDate, endDate, tradeTypeFilter, categoryFilter,
+                tradeHistoryRepository);
     }
 
     private LocalDateTime[] calculateDateRange(final String period) {
@@ -159,14 +160,21 @@ public class TradeServiceImpl implements TradeService {
 
     @Override
     @Transactional
-    public void createItemTradeHistories(final int productId, final int buyerId, final int sellerId, final int finalPrice, final int depositId) {
+    public void createItemTradeHistories(final int productId, final int buyerId, final int sellerId,
+                                         final int finalPrice, final int depositId) {
         log.info("ITEM 거래 내역 생성 - 상품: {}, 구매자: {}, 판매자: {}, 가격: {}", productId, buyerId, sellerId, finalPrice);
+
+        User buyer = userRepository.findById(buyerId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        User seller = userRepository.findById(sellerId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
         // 구매자 지출 내역 (음수)
         final TradeHistory buyerTradeHistory = TradeHistory.builder()
                 .price(-finalPrice)
                 .tradeType(TradeType.ITEM)
-                .userId(buyerId)
+                .user(buyer)
                 .productId(productId)
                 .depositId(depositId)
                 .build();
@@ -175,7 +183,7 @@ public class TradeServiceImpl implements TradeService {
         final TradeHistory sellerTradeHistory = TradeHistory.builder()
                 .price(finalPrice)
                 .tradeType(TradeType.ITEM)
-                .userId(sellerId)
+                .user(seller)
                 .productId(productId)
                 .depositId(depositId)
                 .build();

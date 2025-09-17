@@ -51,7 +51,7 @@ public interface TradeMapper {
     @Mapping(target = "type", expression = "java(tradeHistory.getTradeType().getDescription())")
     @Mapping(target = "createdAt", source = "tradeHistory.createdAt")
     @Mapping(target = "updatedAt", source = "tradeHistory.updatedAt")
-    @Mapping(target = "userId", source = "tradeHistory.userId")
+    @Mapping(target = "userId", source = "tradeHistory.user.id")
     @Mapping(target = "product", expression = "java(mapProductInfo(product))")
     @Mapping(target = "deposit", expression = "java(mapDepositInfo(deposit))")
     @Mapping(target = "participants", expression = "java(mapParticipantsInfo(seller, buyer))")

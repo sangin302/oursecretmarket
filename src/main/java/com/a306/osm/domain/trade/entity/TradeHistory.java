@@ -1,10 +1,14 @@
 package com.a306.osm.domain.trade.entity;
 
+import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -24,8 +28,9 @@ public class TradeHistory extends BaseEntity {
     @Column(name = "enum", nullable = false)
     private TradeType tradeType;
 
-    @Column(name = "user_id", columnDefinition = "MEDIUMINT", nullable = false)
-    private int userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     @Column(name = "product_id", columnDefinition = "MEDIUMINT")
     private Integer productId;
@@ -34,11 +39,11 @@ public class TradeHistory extends BaseEntity {
     private Integer depositId;
 
     @Builder
-    public TradeHistory(final int price, final TradeType tradeType, final int userId,
+    public TradeHistory(final int price, final TradeType tradeType, final User user,
                        final Integer productId, final Integer depositId) {
         this.price = price;
         this.tradeType = tradeType;
-        this.userId = userId;
+        this.user = user;
         this.productId = productId;
         this.depositId = depositId;
     }

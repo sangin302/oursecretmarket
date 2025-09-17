@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Integer> {
 
-    @Query("SELECT th FROM TradeHistory th WHERE th.userId = :userId " +
+    @Query("SELECT th FROM TradeHistory th WHERE th.user.id = :userId " +
            "AND (:type IS NULL OR th.tradeType = :type) " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate) " +
@@ -28,7 +28,7 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
                                              Pageable pageable);
 
     @Query("SELECT COALESCE(SUM(th.price), 0) FROM TradeHistory th " +
-           "WHERE th.userId = :userId AND th.price > 0 " +
+           "WHERE th.user.id = :userId AND th.price > 0 " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate) " +
            "AND (:type IS NULL OR th.tradeType = :type)")
@@ -38,7 +38,7 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
                               @Param("type") TradeType type);
 
     @Query("SELECT COALESCE(SUM(th.price), 0) FROM TradeHistory th " +
-           "WHERE th.userId = :userId AND th.price < 0 " +
+           "WHERE th.user.id = :userId AND th.price < 0 " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate) " +
            "AND (:type IS NULL OR th.tradeType = :type)")
@@ -48,7 +48,7 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
                                @Param("type") TradeType type);
 
     @Query("SELECT COUNT(th) FROM TradeHistory th " +
-           "WHERE th.userId = :userId " +
+           "WHERE th.user.id = :userId " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate) " +
            "AND (:type IS NULL OR th.tradeType = :type)")
@@ -90,7 +90,7 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
 
     // 거래 통계를 위한 전체 거래 수 조회
     @Query("SELECT COUNT(th) FROM TradeHistory th " +
-           "WHERE th.userId = :userId " +
+           "WHERE th.user.id = :userId " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate)")
     long countTotalTradesByUserId(@Param("userId") int userId,
@@ -99,7 +99,7 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
 
     // 거래 통계를 위한 총 거래 금액 조회
     @Query("SELECT COALESCE(SUM(ABS(th.price)), 0) FROM TradeHistory th " +
-           "WHERE th.userId = :userId " +
+           "WHERE th.user.id = :userId " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate)")
     long sumTotalVolumeByUserId(@Param("userId") int userId,
@@ -109,7 +109,7 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
     // 타입별 통계 조회
     @Query("SELECT th.tradeType, COUNT(th), COALESCE(SUM(ABS(th.price)), 0) " +
            "FROM TradeHistory th " +
-           "WHERE th.userId = :userId " +
+           "WHERE th.user.id = :userId " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate) " +
            "GROUP BY th.tradeType")
@@ -120,7 +120,7 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
     // 날짜별 거래 통계 조회
     @Query("SELECT DATE(th.createdAt), COUNT(th), COALESCE(SUM(ABS(th.price)), 0) " +
            "FROM TradeHistory th " +
-           "WHERE th.userId = :userId " +
+           "WHERE th.user.id = :userId " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate) " +
            "GROUP BY DATE(th.createdAt) " +
@@ -133,7 +133,7 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
     @Query("SELECT p.category, COUNT(th), COALESCE(SUM(ABS(th.price)), 0) " +
            "FROM TradeHistory th " +
            "JOIN Product p ON th.productId = p.id " +
-           "WHERE th.userId = :userId " +
+           "WHERE th.user.id = :userId " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate) " +
            "GROUP BY p.category")
@@ -152,7 +152,7 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
            "  END as priceRange, " +
            "  COUNT(th) " +
            "FROM TradeHistory th " +
-           "WHERE th.userId = :userId " +
+           "WHERE th.user.id = :userId " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate) " +
            "GROUP BY " +
@@ -170,7 +170,7 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
     // 거래 완료율 계산을 위한 처리된 예치금 수 조회
     @Query("SELECT COUNT(d) FROM Deposit d " +
            "JOIN TradeHistory th ON d.id = th.depositId " +
-           "WHERE th.userId = :userId " +
+           "WHERE th.user.id = :userId " +
            "AND d.boolProcessed = true " +
            "AND (:startDate IS NULL OR th.createdAt >= :startDate) " +
            "AND (:endDate IS NULL OR th.createdAt <= :endDate)")

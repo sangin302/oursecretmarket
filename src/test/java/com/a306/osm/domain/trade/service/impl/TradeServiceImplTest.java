@@ -1,10 +1,11 @@
 package com.a306.osm.domain.trade.service.impl;
 
-import static com.a306.osm.global.constants.ErrorCode.TRADE_ACCESS_DENIED;
 import static com.a306.osm.global.constants.ErrorCode.TRADE_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.times;
 import static org.mockito.BDDMockito.verify;
@@ -15,7 +16,6 @@ import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.repository.ProductRepository;
-import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.trade.dto.response.PurchasesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.SalesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.TradeDetailResponse;
@@ -25,23 +25,21 @@ import com.a306.osm.domain.trade.entity.TradeType;
 import com.a306.osm.domain.trade.mapper.TradeMapper;
 import com.a306.osm.domain.trade.repository.TradeHistoryRepository;
 import com.a306.osm.domain.trade.validator.TradeValidator;
-import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 @ExtendWith(MockitoExtension.class)
 class TradeServiceImplTest {
@@ -66,9 +64,10 @@ class TradeServiceImplTest {
     void 판매내역_조회를_성공한다() {
         // given
         int userId = 1;
+        User user = createUser(userId);
         int page = 1;
         int size = 20;
-        Product product = createProduct(1, userId);
+        Product product = createProduct(1, user);
         Page<Product> productPage = new PageImpl<>(List.of(product));
         SalesHistoryResponse response = createSalesHistoryResponse();
 
@@ -90,9 +89,10 @@ class TradeServiceImplTest {
     void 구매내역_조회를_성공한다() {
         // given
         int userId = 1;
+        User user = createUser(userId);
         int page = 1;
         int size = 20;
-        Deposit deposit = createDeposit(1, userId);
+        Deposit deposit = createDeposit(1, user);
         Page<Deposit> depositPage = new PageImpl<>(List.of(deposit));
         PurchasesHistoryResponse response = createPurchasesHistoryResponse();
 
@@ -115,10 +115,10 @@ class TradeServiceImplTest {
         // given
         Integer tradeId = 1;
         int userId = 1;
-        TradeHistory tradeHistory = createTradeHistory(tradeId, userId);
-        Product product = createProduct(1, userId);
-        Deposit deposit = createDeposit(1, userId);
         User user = createUser(userId);
+        TradeHistory tradeHistory = createTradeHistory(tradeId, user);
+        Product product = createProduct(1, user);
+        Deposit deposit = createDeposit(1, user);
         TradeDetailResponse response = createTradeDetailResponse();
 
         given(tradeHistoryRepository.findById(tradeId)).willReturn(Optional.of(tradeHistory));
@@ -159,7 +159,8 @@ class TradeServiceImplTest {
         String category = "도서";
         TradeStatisticsApiResponse response = createTradeStatisticsResponse();
 
-        given(tradeMapper.toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any(), any(TradeHistoryRepository.class)))
+        given(tradeMapper.toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any(),
+                any(TradeHistoryRepository.class)))
                 .willReturn(response);
 
         // when
@@ -168,10 +169,11 @@ class TradeServiceImplTest {
         // then
         assertThat(result).isNotNull();
         verify(tradeValidator, times(1)).validateStatisticsParameters(period, type, category);
-        verify(tradeMapper, times(1)).toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any(), any(TradeHistoryRepository.class));
+        verify(tradeMapper, times(1)).toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any(),
+                any(TradeHistoryRepository.class));
     }
 
-    private Product createProduct(int id, int userId) {
+    private Product createProduct(int id, User user) {
         return Product.builder()
                 .name("아이폰 13")
                 .text("깨끗한 상태의 아이폰입니다")
@@ -179,49 +181,35 @@ class TradeServiceImplTest {
                 .type(ProductType.ITEM)
                 .category(ProductCategory.OTHERS)
                 .price(50000)
-                .userId(userId)
+                .userId(user.getId().intValue())
                 .adTierId(1)
                 .build();
     }
 
-    private Deposit createDeposit(Integer id, int userId) {
+    private Deposit createDeposit(Integer id, User user) {
         final Deposit deposit = Deposit.builder()
                 .price(50000)
-                .userId(userId)
+                .userId(user.getId().intValue())
                 .productId(1)
                 .build();
         deposit.processDeposit(); // boolProcessed를 true로 설정하고 processedAt을 현재 시간으로 설정
         return deposit;
     }
 
-    private TradeHistory createTradeHistory(Integer id, int userId) {
+    private TradeHistory createTradeHistory(Integer id, User user) {
         return TradeHistory.builder()
                 .price(50000)
                 .tradeType(TradeType.ITEM)
-                .userId(userId)
+                .user(user)
                 .productId(1)
                 .depositId(1)
                 .build();
     }
 
     private User createUser(int userId) {
-        return User.builder()
-                .uuid(UUID.randomUUID())
-                .name("테스트사용자")
-                .email("test@example.com")
-                .nickname("testuser")
-                .password("encodedPassword")
-                .grade(1)
-                .className("1")
-                .imageUrl("")
-                .ssal(1000)
-                .accumulatedSsal(1000)
-                .provider(Provider.LOCAL)
-                .boolBlocked(false)
-                .quizStreak(0)
-                .boolActive(true)
-                .school(new School("test school", "Test City", true))
-                .build();
+        User user = Mockito.mock(User.class);
+        Mockito.when(user.getId()).thenReturn(userId);
+        return user;
     }
 
     private SalesHistoryResponse createSalesHistoryResponse() {
