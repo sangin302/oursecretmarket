@@ -11,8 +11,8 @@ from enum import Enum
 class NewsCategory(str, Enum):
     """뉴스 카테고리"""
     SECURITIES = "증권"
-    REAL_ESTATE = "부동산"
-    ECONOMY = "경제"
+    REAL_ESTATES = "부동산"
+    ECONOMIES = "경제"
 
 
 class ArticleBase(BaseModel):
