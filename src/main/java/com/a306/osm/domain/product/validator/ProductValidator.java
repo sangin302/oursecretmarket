@@ -1,5 +1,6 @@
 package com.a306.osm.domain.product.validator;
 
+import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import org.springframework.stereotype.Component;
@@ -69,6 +70,24 @@ public class ProductValidator {
     }
 
     /**
+     * 상품 카테고리가 유효한지 검증합니다.
+     * null이거나 빈 문자열인 경우는 모든 카테고리 조회로 간주하여 허용합니다.
+     *
+     * @param category 검증할 카테고리 문자열
+     */
+    public void validateCategory(final String category) {
+        if (category == null || category.trim().isEmpty()) {
+            return; // null이나 빈 문자열은 전체 카테고리 조회로 허용
+        }
+
+        try {
+            ProductCategory.valueOf(category.trim());
+        } catch (IllegalArgumentException e) {
+            throw new BusinessException(ErrorCode.PRODUCT_CATEGORY_INVALID);
+        }
+    }
+
+    /**
      * 광고 티어 설정 시 사용자의 쌀이 충분한지 검증합니다.
      *
      * @param adTierId   광고 티어 ID
@@ -80,9 +99,9 @@ public class ProductValidator {
         }
 
         int requiredSsal = switch (adTierId) {
-            case 1 -> 100; // PREMIUM
-            case 2 -> 50;  // BASIC
-            case 3 -> 20;  // LITE
+            case 1 -> 100000; // PREMIUM
+            case 2 -> 70000;  // LITE
+            case 3 -> 50000;  // BASIC
             default -> throw new BusinessException(ErrorCode.PRODUCT_AD_TIER_INVALID);
         };
 

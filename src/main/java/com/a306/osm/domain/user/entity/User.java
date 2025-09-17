@@ -6,7 +6,9 @@ import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.trade.entity.TradeHistory;
 import com.a306.osm.global.annotation.ExcludeFromLogging;
 import com.a306.osm.global.annotation.Sensitive;
+import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.entity.BaseEntity;
+import com.a306.osm.global.exception.BusinessException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -125,5 +127,40 @@ public class User extends BaseEntity {
         this.quizStreak = quizStreak;
         this.boolActive = boolActive;
         this.school = school;
+    }
+
+    // TradeHistory 관련 코드 - gonagi씨 확인 필
+    // =======================================
+    public void deductSsal(final int amount) {
+        if (amount <= 0) {
+            throw new BusinessException(ErrorCode.INVALID_TRADE_PRICE);
+        }
+        if (this.ssal < amount) {
+            throw new BusinessException(ErrorCode.INSUFFICIENT_SSAL);
+        }
+        this.ssal -= amount;
+    }
+
+    public void addSsal(final int amount) {
+        if (amount <= 0) {
+            throw new BusinessException(ErrorCode.INVALID_TRADE_PRICE);
+        }
+        this.ssal += amount;
+    }
+
+    public void updateAccumulatedSsal(final int amount) {
+        if (amount > 0) {
+            this.accumulatedSsal += amount;
+        }
+    }
+
+    public boolean hasSufficientSsal(final int amount) {
+        return this.ssal >= amount;
+    }
+
+    // =======================================
+
+    public void updateQuizStreak(final int streak) {
+        this.quizStreak = streak;
     }
 }

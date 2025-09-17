@@ -32,4 +32,7 @@ public interface DepositRepository extends JpaRepository<Deposit, Integer> {
 
     @Query("SELECT d FROM Deposit d WHERE d.product.id = :productId AND d.boolProcessed = true ORDER BY d.processedAt DESC")
     List<Deposit> findByProductIdAndBoolProcessedTrue(@Param("productId") int productId);
+
+    @Query("SELECT d FROM Deposit d WHERE d.product.id = :productId AND d.boolProcessed = false AND d.id != :excludeDepositId")
+    List<Deposit> findRemainingDepositsByProductId(@Param("productId") Integer productId, @Param("excludeDepositId") Integer excludeDepositId);
 }

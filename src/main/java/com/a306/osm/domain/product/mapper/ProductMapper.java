@@ -10,7 +10,6 @@ import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
-import com.a306.osm.global.utils.ImageUtils;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -149,12 +148,4 @@ public interface ProductMapper {
         );
     }
 
-    // 쉼표로 구분된 이미지 URL 문자열을 배열로 변환하는 헬퍼 메서드
-    default String[] convertImageUrlToArray(String imageUrl) {
-        if (imageUrl == null || imageUrl.trim().isEmpty()) {
-            return new String[0];
-        }
-        final List<String> imageList = ImageUtils.stringToImageList(imageUrl);
-        return imageList.toArray(new String[0]);
-    }
 }

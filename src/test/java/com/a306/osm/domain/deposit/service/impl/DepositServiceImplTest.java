@@ -16,6 +16,7 @@ import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.deposit.mapper.DepositMapper;
 import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.deposit.validator.DepositValidator;
+import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.product.entity.ProductType;
@@ -56,6 +57,9 @@ class DepositServiceImplTest {
 
     @Mock
     private DepositMapper depositMapper;
+
+    @Mock
+    private TradeService tradeService;
 
     @Test
     @DisplayName("예치금 등록 성공")
@@ -140,6 +144,7 @@ class DepositServiceImplTest {
         given(userRepository.findById(123)).willReturn(Optional.of(buyer));
         given(depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, 5000)).willReturn(
                 expectedResponse);
+        given(depositRepository.findRemainingDepositsByProductId(1, 1)).willReturn(List.of());
 
         // when
         final DepositCompleteResponse response = depositService.completeDeposit(request, seller);
@@ -149,6 +154,58 @@ class DepositServiceImplTest {
         verify(depositValidator).validateSellerAuthority(product, seller);
         verify(depositRepository).save(deposit);
         verify(productRepository).save(product);
+        verify(tradeService).createItemTradeHistories(
+                buyer.getId(), seller.getId(), 5000);
+        verify(userRepository).save(seller);
+        verify(depositRepository).findRemainingDepositsByProductId(product.getId(), deposit.getId());
+    }
+
+    @Test
+    @DisplayName("거래 체결 성공 - 나머지 예치금 자동 반환")
+    void completeDeposit_WithRemainingDeposits_Success() {
+        // given
+        final DepositCompleteRequest request = new DepositCompleteRequest(1, 5000);
+        final int sellerId = 456;
+
+        final User buyer = createTestUser(123, 0);
+        final User seller = createTestUser(sellerId, 10000);
+        final User otherBuyer1 = createTestUser(789, 8000);
+        final User otherBuyer2 = createTestUser(999, 6000);
+
+        final Product product = createTestProductWithOwner(seller);
+        final Deposit deposit = createTestDeposit(1, product, buyer, 5000);
+        final Deposit remainingDeposit1 = createTestDeposit(2, product, otherBuyer1, 4000);
+        final Deposit remainingDeposit2 = createTestDeposit(3, product, otherBuyer2, 6000);
+        final DepositCompleteResponse expectedResponse = createTestDepositCompleteResponse();
+
+        given(depositRepository.findByIdAndBoolProcessedFalse(1)).willReturn(Optional.of(deposit));
+        given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(product));
+        given(userRepository.findById(123)).willReturn(Optional.of(buyer));
+        given(depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, 5000)).willReturn(
+                expectedResponse);
+        given(depositRepository.findRemainingDepositsByProductId(1, 1))
+                .willReturn(List.of(remainingDeposit1, remainingDeposit2));
+        given(userRepository.findById(789)).willReturn(Optional.of(otherBuyer1));
+        given(userRepository.findById(999)).willReturn(Optional.of(otherBuyer2));
+
+        // when
+        final DepositCompleteResponse response = depositService.completeDeposit(request, seller);
+
+        // then
+        assertThat(response).isNotNull();
+        verify(depositValidator).validateSellerAuthority(product, seller);
+        verify(depositRepository).save(deposit);
+        verify(productRepository).save(product);
+        verify(tradeService).createItemTradeHistories(
+                buyer.getId(), seller.getId(), 5000);
+        verify(userRepository).save(seller);
+        verify(depositRepository).findRemainingDepositsByProductId(product.getId(), deposit.getId());
+
+        // 나머지 예치금 반환 검증
+        verify(userRepository).save(otherBuyer1);
+        verify(userRepository).save(otherBuyer2);
+        verify(depositRepository).save(remainingDeposit1);
+        verify(depositRepository).save(remainingDeposit2);
     }
 
     private Product createTestProduct(User user) {
@@ -209,6 +266,7 @@ class DepositServiceImplTest {
                 .price(price)
                 .build();
 
+        setField(deposit, "id", id); // deposit ID 설정
         setField(product, "id", 1); // 강제로 ID 세팅
         return deposit;
     }

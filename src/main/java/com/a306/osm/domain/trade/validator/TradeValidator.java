@@ -20,20 +20,20 @@ public class TradeValidator {
 
     /**
      * 거래 접근 권한을 검증합니다.
+     * 거래 당사자만 거래 정보를 조회할 수 있습니다.
      *
      * @param tradeHistory 거래 내역
      * @param userId       요청 사용자 ID
      */
     public void validateTradeAccess(final TradeHistory tradeHistory, final int userId) {
-        // TradeHistory의 userId는 거래 당사자 중 하나여야 함
-        // Todo: 실제 구현에서는 Product의 sellerId와 Deposit의 buyerId도 확인해야 함
-        boolean hasAccess = tradeHistory.getUser().getId() == userId;
-
-        if (!hasAccess) {
+        // 오직 TradeHistory의 user만 접근 가능
+        if (tradeHistory.getUser().getId() != userId) {
             log.warn("거래 접근 권한 없음 - 거래 ID: {}, 요청 사용자: {}, 거래 사용자: {}",
                     tradeHistory.getId(), userId, tradeHistory.getUser().getId());
             throw new BusinessException(ErrorCode.TRADE_ACCESS_DENIED);
         }
+
+        log.debug("거래 접근 권한 확인 완료 - 거래 ID: {}, 사용자: {}", tradeHistory.getId(), userId);
     }
 
     /**

@@ -17,6 +17,7 @@ import static org.mockito.Mockito.doNothing;
 import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.product.dto.request.ProductCreateRequest;
+import com.a306.osm.domain.product.dto.request.ProductListRequest;
 import com.a306.osm.domain.product.dto.request.ProductUpdateRequest;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
@@ -43,6 +44,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 @ExtendWith(MockitoExtension.class)
 class ProductServiceImplTest {
@@ -241,6 +244,84 @@ class ProductServiceImplTest {
                 .hasFieldOrPropertyWithValue("errorCode", PRODUCT_ACCESS_DENIED);
     }
 
+    @Test
+    void 카테고리가_null일때_모든_카테고리_상품을_조회한다() {
+        // given
+        String type = "ITEM";
+        ProductListRequest request = new ProductListRequest(1, 20, null, false, "CREATED_AT", "DESC");
+        User user = createUser(1);
+        Product product = createProduct(user);
+        Page<Product> productPage = new PageImpl<>(List.of(product), PageRequest.of(0, 20), 1);
+        ProductListResponse expectedResponse = createProductListResponse();
+
+        doNothing().when(productValidator).validateCategory(null);
+        given(productRepository.findProductsWithFilters(
+                eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"), any(PageRequest.class)))
+                .willReturn(productPage);
+        given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
+
+        // when
+        ProductListResponse result = productService.getProductList(type, request);
+
+        // then
+        assertThat(result).isNotNull();
+        verify(productValidator, times(1)).validateCategory(null);
+        verify(productRepository, times(1)).findProductsWithFilters(
+                eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"), any(PageRequest.class));
+    }
+
+    @Test
+    void 카테고리가_빈문자열일때_모든_카테고리_상품을_조회한다() {
+        // given
+        String type = "ITEM";
+        ProductListRequest request = new ProductListRequest(1, 20, "", false, "CREATED_AT", "DESC");
+        User user = createUser(1);
+        Product product = createProduct(user);
+        Page<Product> productPage = new PageImpl<>(List.of(product), PageRequest.of(0, 20), 1);
+        ProductListResponse expectedResponse = createProductListResponse();
+
+        doNothing().when(productValidator).validateCategory("");
+        given(productRepository.findProductsWithFilters(
+                eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"), any(PageRequest.class)))
+                .willReturn(productPage);
+        given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
+
+        // when
+        ProductListResponse result = productService.getProductList(type, request);
+
+        // then
+        assertThat(result).isNotNull();
+        verify(productValidator, times(1)).validateCategory("");
+        verify(productRepository, times(1)).findProductsWithFilters(
+                eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"), any(PageRequest.class));
+    }
+
+    @Test
+    void 유효한_카테고리가_있을때_해당_카테고리_상품을_조회한다() {
+        // given
+        String type = "ITEM";
+        ProductListRequest request = new ProductListRequest(1, 20, "OTHERS", false, "CREATED_AT", "DESC");
+        User user = createUser(1);
+        Product product = createProduct(user);
+        Page<Product> productPage = new PageImpl<>(List.of(product), PageRequest.of(0, 20), 1);
+        ProductListResponse expectedResponse = createProductListResponse();
+
+        doNothing().when(productValidator).validateCategory("OTHERS");
+        given(productRepository.findProductsWithFilters(
+                eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"), any(PageRequest.class)))
+                .willReturn(productPage);
+        given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
+
+        // when
+        ProductListResponse result = productService.getProductList(type, request);
+
+        // then
+        assertThat(result).isNotNull();
+        verify(productValidator, times(1)).validateCategory("OTHERS");
+        verify(productRepository, times(1)).findProductsWithFilters(
+                eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"), any(PageRequest.class));
+    }
+
     private ProductCreateRequest createProductCreateRequest() {
         return new ProductCreateRequest(
                 "아이폰 13",
@@ -342,6 +423,29 @@ class ProductServiceImplTest {
         return new DepositListResponse(
                 Collections.emptyList(),
                 0,
+                pagination
+        );
+    }
+
+    private ProductListResponse createProductListResponse() {
+        ProductListResponse.ProductSummary productSummary = new ProductListResponse.ProductSummary(
+                1,
+                "아이폰 13",
+                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
+                "ITEM",
+                "OTHERS",
+                50000,
+                false,
+                1,
+                LocalDateTime.now()
+        );
+
+        ProductListResponse.PaginationInfo pagination =
+                new ProductListResponse.PaginationInfo(
+                        1, 20, 1, 1, false, false);
+
+        return new ProductListResponse(
+                List.of(productSummary),
                 pagination
         );
     }

@@ -75,9 +75,12 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductListResponse getProductList(final String type, final ProductListRequest request) {
+        // 카테고리 유효성 검증
+        productValidator.validateCategory(request.category());
+
         final ProductType productType = type != null ? ProductType.valueOf(type) : null;
-        final ProductCategory category = request.category() != null ?
-                ProductCategory.valueOf(request.category()) : null;
+        final ProductCategory category = request.category() != null && !request.category().trim().isEmpty() ?
+                ProductCategory.valueOf(request.category().trim()) : null;
 
         final String sortBy = request.sortBy() != null ? request.sortBy() : "CREATED_AT";
         final String order = request.order() != null ? request.order() : "DESC";
@@ -94,10 +97,13 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductListResponse searchProducts(final ProductSearchRequest request) {
+        // 카테고리 유효성 검증
+        productValidator.validateCategory(request.category());
+
         final ProductType type = request.type() != null ?
                 ProductType.valueOf(request.type()) : null;
-        final ProductCategory category = request.category() != null ?
-                ProductCategory.valueOf(request.category()) : null;
+        final ProductCategory category = request.category() != null && !request.category().trim().isEmpty() ?
+                ProductCategory.valueOf(request.category().trim()) : null;
 
         final int page = request.page() != null ? request.page() : 1;
         final int size = request.size() != null ? request.size() : 20;
@@ -213,8 +219,8 @@ public class ProductServiceImpl implements ProductService {
     private void deductSsalForAdTier(final User user, final int adTierId) {
         final int requiredSsal = switch (adTierId) {
             case 1 -> 100000; // PREMIUM
-            case 2 -> 70000;  // BASIC
-            case 3 -> 50000;  // LITE
+            case 2 -> 70000;  // LITE
+            case 3 -> 50000;  // BASIC
             default -> 0;
         };
 

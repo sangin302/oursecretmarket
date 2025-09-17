@@ -1,11 +1,7 @@
 package com.a306.osm.domain.trade.mapper;
 
-import com.a306.osm.domain.deposit.entity.Deposit;
-import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
-import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
-import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.trade.dto.response.PurchasesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.SalesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.TradeDetailResponse;
@@ -13,8 +9,6 @@ import com.a306.osm.domain.trade.dto.response.TradeStatisticsApiResponse;
 import com.a306.osm.domain.trade.entity.TradeHistory;
 import com.a306.osm.domain.trade.entity.TradeType;
 import com.a306.osm.domain.trade.repository.TradeHistoryRepository;
-import com.a306.osm.domain.user.entity.User;
-import com.a306.osm.global.utils.ImageUtils;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -32,30 +26,29 @@ import org.springframework.data.domain.Page;
 @Mapper(
         componentModel = "spring",
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
-        uses = {TradeHistoryRepository.class, ProductRepository.class, DepositRepository.class}
+        uses = {TradeHistoryRepository.class}
 )
 public interface TradeMapper {
 
-    @Mapping(target = "sales", expression = "java(mapSalesInfo(salesProducts.getContent(), userId, depositRepository))")
-    @Mapping(target = "pagination", expression = "java(mapPaginationInfo(salesProducts))")
-    SalesHistoryResponse toSalesHistoryResponse(Page<Product> salesProducts, int userId,
-                                                DepositRepository depositRepository);
+    @Mapping(target = "sales", expression = "java(mapSalesInfoFromTradeHistory(salesHistory.getContent()))")
+    @Mapping(target = "pagination", expression = "java(mapPaginationInfo(salesHistory))")
+    SalesHistoryResponse toSalesHistoryResponse(Page<TradeHistory> salesHistory);
 
-    @Mapping(target = "purchases", expression = "java(mapPurchasesInfo(purchases.getContent(), productRepository))")
-    @Mapping(target = "pagination", expression = "java(mapPaginationInfo(purchases))")
-    PurchasesHistoryResponse toPurchasesHistoryResponse(Page<Deposit> purchases, ProductRepository productRepository);
+    @Mapping(target = "purchases", expression = "java(mapPurchasesInfoFromTradeHistory(purchasesHistory.getContent()))")
+    @Mapping(target = "pagination", expression = "java(mapPaginationInfo(purchasesHistory))")
+    PurchasesHistoryResponse toPurchasesHistoryResponse(Page<TradeHistory> purchasesHistory);
 
-    @Mapping(target = "id", source = "tradeHistory.id")
-    @Mapping(target = "price", source = "tradeHistory.price")
+
+    @Mapping(target = "id", source = "id")
+    @Mapping(target = "price", source = "price")
     @Mapping(target = "type", expression = "java(tradeHistory.getTradeType().getDescription())")
-    @Mapping(target = "createdAt", source = "tradeHistory.createdAt")
-    @Mapping(target = "updatedAt", source = "tradeHistory.updatedAt")
-    @Mapping(target = "userId", source = "tradeHistory.user.id")
-    @Mapping(target = "product", expression = "java(mapProductInfo(product))")
-    @Mapping(target = "deposit", expression = "java(mapDepositInfo(deposit))")
-    @Mapping(target = "participants", expression = "java(mapParticipantsInfo(seller, buyer))")
-    TradeDetailResponse toTradeDetailResponse(TradeHistory tradeHistory, Product product, Deposit deposit, User seller,
-                                              User buyer);
+    @Mapping(target = "createdAt", source = "createdAt")
+    @Mapping(target = "updatedAt", source = "updatedAt")
+    @Mapping(target = "userId", source = "user.id")
+    @Mapping(target = "product", ignore = true)
+    @Mapping(target = "deposit", ignore = true)
+    @Mapping(target = "participants", ignore = true)
+    TradeDetailResponse toTradeDetailResponse(TradeHistory tradeHistory);
 
     default TradeStatisticsApiResponse toTradeStatisticsApiResponse(int userId, LocalDateTime startDate,
                                                                     LocalDateTime endDate,
@@ -151,13 +144,13 @@ public interface TradeMapper {
 
         return results.stream()
                 .map(result -> {
-                    ProductCategory category = (ProductCategory) result[0];
+                    TradeType tradeType = (TradeType) result[0];
                     long count = (Long) result[1];
                     long volume = (Long) result[2];
                     int averagePrice = count > 0 ? (int) (volume / count) : 0;
 
                     return new TradeStatisticsApiResponse.CategoryStatistics(
-                            category.getDescription(),
+                            tradeType.getDescription(),
                             count,
                             volume,
                             averagePrice
@@ -190,63 +183,42 @@ public interface TradeMapper {
 
     // === 헬퍼 메서드들 ===
 
-    default List<SalesHistoryResponse.SaleInfo> mapSalesInfo(List<Product> products, int userId,
-                                                             DepositRepository depositRepository) {
-        return products.stream()
-                .map(product -> mapSaleInfo(product, userId, depositRepository))
+    // 단순화된 판매 내역 매핑 (TradeHistory 기반)
+    default List<SalesHistoryResponse.SaleInfo> mapSalesInfoFromTradeHistory(List<TradeHistory> tradeHistories) {
+        return tradeHistories.stream()
+                .map(this::mapSaleInfoFromTradeHistory)
                 .toList();
     }
 
-    default SalesHistoryResponse.SaleInfo mapSaleInfo(Product product, int userId,
-                                                      DepositRepository depositRepository) {
-        List<Deposit> productDeposits = depositRepository.findByProductIdAndBoolProcessedTrue(
-                product.getId().intValue());
-        List<SalesHistoryResponse.SaleInfo.DepositInfo> deposits = productDeposits.stream()
-                .map(deposit -> new SalesHistoryResponse.SaleInfo.DepositInfo(
-                        deposit.getId(),
-                        deposit.getPrice(),
-                        deposit.isBoolProcessed(),
-                        deposit.getCreatedAt(),
-                        deposit.getProcessedAt(),
-                        deposit.getUser().getId()
-                ))
-                .toList();
-
+    default SalesHistoryResponse.SaleInfo mapSaleInfoFromTradeHistory(TradeHistory tradeHistory) {
         return new SalesHistoryResponse.SaleInfo(
-                product.getId(),
-                product.getName(),
-                product.getPrice(),
-                convertImageUrlToArray(product.getImageUrls()),
-                product.getUpdatedAt(),
-                deposits
+                tradeHistory.getId(),                    // productId 대신 tradeHistory ID 사용
+                "거래 내역 #" + tradeHistory.getId(),        // 상품명 대신 거래 ID
+                tradeHistory.getAbsoluteAmount(),        // 거래 금액
+                new String[0],                           // 이미지 없음
+                tradeHistory.getCreatedAt(),             // 거래 시간
+                List.of()                                // 예치금 정보 없음
         );
     }
 
-    default List<PurchasesHistoryResponse.PurchaseInfo> mapPurchasesInfo(List<Deposit> deposits,
-                                                                         ProductRepository productRepository) {
-        return deposits.stream()
-                .map(deposit -> mapPurchaseInfo(deposit, productRepository))
+    // 단순화된 구매 내역 매핑 (TradeHistory 기반)
+    default List<PurchasesHistoryResponse.PurchaseInfo> mapPurchasesInfoFromTradeHistory(List<TradeHistory> tradeHistories) {
+        return tradeHistories.stream()
+                .map(this::mapPurchaseInfoFromTradeHistory)
                 .toList();
     }
 
-    default PurchasesHistoryResponse.PurchaseInfo mapPurchaseInfo(Deposit deposit,
-                                                                  ProductRepository productRepository) {
-        Product product = productRepository.findById(deposit.getProduct().getId()).orElse(null);
-
-        String productName = product != null ? product.getName() : "알 수 없는 상품";
-        String[] productImages = product != null ? convertImageUrlToArray(product.getImageUrls()) : new String[0];
-        int sellerId = product != null ? product.getUser().getId() : 0;
-
+    default PurchasesHistoryResponse.PurchaseInfo mapPurchaseInfoFromTradeHistory(TradeHistory tradeHistory) {
         return new PurchasesHistoryResponse.PurchaseInfo(
-                deposit.getId(),
-                deposit.getPrice(),
-                deposit.isBoolProcessed(),
-                deposit.getCreatedAt(),
-                deposit.getProcessedAt(),
-                deposit.getProduct().getId(),
-                productName,
-                productImages,
-                sellerId
+                tradeHistory.getId(),                    // depositId 대신 tradeHistory ID 사용
+                tradeHistory.getAbsoluteAmount(),        // 거래 금액
+                true,                                    // 처리완료로 간주
+                tradeHistory.getCreatedAt(),             // 거래 시간
+                tradeHistory.getCreatedAt(),             // 처리시간 = 거래시간
+                tradeHistory.getId(),                    // productId 대신 tradeHistory ID
+                "거래 내역 #" + tradeHistory.getId(),        // 상품명 대신 거래 ID
+                new String[0],                           // 이미지 없음
+                0                                        // 판매자 ID 없음
         );
     }
 
@@ -259,72 +231,5 @@ public interface TradeMapper {
                 page.hasPrevious(),
                 page.hasNext()
         );
-    }
-
-    default TradeDetailResponse.ProductInfo mapProductInfo(Product product) {
-        if (product == null) {
-            return null;
-        }
-
-        return new TradeDetailResponse.ProductInfo(
-                product.getId(),
-                product.getName(),
-                product.getText(),
-                convertImageUrlToArray(product.getImageUrls()),
-                product.getCategory().getDescription(),
-                product.getUser().getId()
-        );
-    }
-
-    default TradeDetailResponse.DepositInfo mapDepositInfo(Deposit deposit) {
-        if (deposit == null) {
-            return null;
-        }
-
-        return new TradeDetailResponse.DepositInfo(
-                deposit.getId(),
-                deposit.getPrice(),
-                deposit.isBoolProcessed(),
-                deposit.getCreatedAt(),
-                deposit.getProcessedAt(),
-                deposit.getUser().getId()
-        );
-    }
-
-    default TradeDetailResponse.ParticipantsInfo mapParticipantsInfo(User seller, User buyer) {
-        TradeDetailResponse.ParticipantsInfo.UserInfo sellerInfo = seller != null ?
-                new TradeDetailResponse.ParticipantsInfo.UserInfo(
-                        seller.getId(),
-                        seller.getNickname(),
-                        seller.getGrade(),
-                        seller.getClassName()
-                ) : null;
-
-        TradeDetailResponse.ParticipantsInfo.UserInfo buyerInfo = buyer != null ?
-                new TradeDetailResponse.ParticipantsInfo.UserInfo(
-                        buyer.getId(),
-                        buyer.getNickname(),
-                        buyer.getGrade(),
-                        buyer.getClassName()
-                ) : null;
-
-        return new TradeDetailResponse.ParticipantsInfo(sellerInfo, buyerInfo);
-    }
-
-    // === 이미지 URL 변환 헬퍼 메서드 ===
-
-    default String[] convertImageUrlToArray(String imageUrl) {
-        if (imageUrl == null || imageUrl.trim().isEmpty()) {
-            return new String[0];
-        }
-        List<String> imageList = ImageUtils.stringToImageList(imageUrl);
-        return imageList.toArray(new String[0]);
-    }
-
-    default String[] convertImageUrlToArray(List<String> imageUrls) {
-        if (imageUrls == null || imageUrls.isEmpty()) {
-            return new String[0];
-        }
-        return imageUrls.toArray(new String[0]);
     }
 }

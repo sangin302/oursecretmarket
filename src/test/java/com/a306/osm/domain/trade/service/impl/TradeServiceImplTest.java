@@ -10,12 +10,6 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.times;
 import static org.mockito.BDDMockito.verify;
 
-import com.a306.osm.domain.deposit.entity.Deposit;
-import com.a306.osm.domain.deposit.repository.DepositRepository;
-import com.a306.osm.domain.product.entity.Product;
-import com.a306.osm.domain.product.entity.ProductCategory;
-import com.a306.osm.domain.product.entity.ProductType;
-import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.trade.dto.response.PurchasesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.SalesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.TradeDetailResponse;
@@ -50,10 +44,6 @@ class TradeServiceImplTest {
     @Mock
     private TradeHistoryRepository tradeHistoryRepository;
     @Mock
-    private ProductRepository productRepository;
-    @Mock
-    private DepositRepository depositRepository;
-    @Mock
     private UserRepository userRepository;
     @Mock
     private TradeMapper tradeMapper;
@@ -67,13 +57,13 @@ class TradeServiceImplTest {
         User user = createUser(userId);
         int page = 1;
         int size = 20;
-        Product product = createProduct(1, user);
-        Page<Product> productPage = new PageImpl<>(List.of(product));
+        TradeHistory tradeHistory = createTradeHistory(1, user);
+        Page<TradeHistory> tradeHistoryPage = new PageImpl<>(List.of(tradeHistory));
         SalesHistoryResponse response = createSalesHistoryResponse();
 
-        given(tradeHistoryRepository.findSalesProductsByUserId(eq(userId), any(Pageable.class)))
-                .willReturn(productPage);
-        given(tradeMapper.toSalesHistoryResponse(any(Page.class), eq(userId), any(DepositRepository.class)))
+        given(tradeHistoryRepository.findSalesHistoryByUserId(eq(userId), any(Pageable.class)))
+                .willReturn(tradeHistoryPage);
+        given(tradeMapper.toSalesHistoryResponse(any(Page.class)))
                 .willReturn(response);
 
         // when
@@ -81,8 +71,8 @@ class TradeServiceImplTest {
 
         // then
         assertThat(result).isNotNull();
-        verify(tradeHistoryRepository, times(1)).findSalesProductsByUserId(eq(userId), any());
-        verify(tradeMapper, times(1)).toSalesHistoryResponse(productPage, userId, depositRepository);
+        verify(tradeHistoryRepository, times(1)).findSalesHistoryByUserId(eq(userId), any());
+        verify(tradeMapper, times(1)).toSalesHistoryResponse(tradeHistoryPage);
     }
 
     @Test
@@ -92,14 +82,13 @@ class TradeServiceImplTest {
         User user = createUser(userId);
         int page = 1;
         int size = 20;
-        Product product = createProduct(1, user); // Create product here
-        Deposit deposit = createDeposit(1, user, product);
-        Page<Deposit> depositPage = new PageImpl<>(List.of(deposit));
+        TradeHistory tradeHistory = createTradeHistory(1, user);
+        Page<TradeHistory> tradeHistoryPage = new PageImpl<>(List.of(tradeHistory));
         PurchasesHistoryResponse response = createPurchasesHistoryResponse();
 
-        given(tradeHistoryRepository.findPurchasesByUserId(eq(userId), any(Pageable.class)))
-                .willReturn(depositPage);
-        given(tradeMapper.toPurchasesHistoryResponse(any(Page.class), any(ProductRepository.class)))
+        given(tradeHistoryRepository.findPurchasesHistoryByUserId(eq(userId), any(Pageable.class)))
+                .willReturn(tradeHistoryPage);
+        given(tradeMapper.toPurchasesHistoryResponse(any(Page.class)))
                 .willReturn(response);
 
         // when
@@ -107,8 +96,8 @@ class TradeServiceImplTest {
 
         // then
         assertThat(result).isNotNull();
-        verify(tradeHistoryRepository, times(1)).findPurchasesByUserId(eq(userId), any());
-        verify(tradeMapper, times(1)).toPurchasesHistoryResponse(depositPage, productRepository);
+        verify(tradeHistoryRepository, times(1)).findPurchasesHistoryByUserId(eq(userId), any());
+        verify(tradeMapper, times(1)).toPurchasesHistoryResponse(tradeHistoryPage);
     }
 
     @Test
@@ -118,15 +107,10 @@ class TradeServiceImplTest {
         int userId = 1;
         User user = createUser(userId);
         TradeHistory tradeHistory = createTradeHistory(tradeId, user);
-        Product product = createProduct(1, user);
-        Deposit deposit = createDeposit(1, user, product);
         TradeDetailResponse response = createTradeDetailResponse();
 
         given(tradeHistoryRepository.findById(tradeId)).willReturn(Optional.of(tradeHistory));
-        given(productRepository.findById(anyInt())).willReturn(Optional.of(product));
-        given(depositRepository.findById(anyInt())).willReturn(Optional.of(deposit));
-        given(userRepository.findById(anyInt())).willReturn(Optional.of(user));
-        given(tradeMapper.toTradeDetailResponse(any(), any(), any(), any(), any())).willReturn(response);
+        given(tradeMapper.toTradeDetailResponse(any(TradeHistory.class))).willReturn(response);
 
         // when
         TradeDetailResponse result = tradeService.getTradeDetail(tradeId, userId);
@@ -174,36 +158,13 @@ class TradeServiceImplTest {
                 any(TradeHistoryRepository.class));
     }
 
-    private Product createProduct(int id, User user) {
-        return Product.builder()
-                .name("아이폰 13")
-                .text("깨끗한 상태의 아이폰입니다")
-                .imageUrls(List.of("https://example.com/image.jpg"))
-                .type(ProductType.ITEM)
-                .category(ProductCategory.OTHERS)
-                .price(50000)
-                .user(user)
-                .adTierId(1)
-                .build();
-    }
 
-    private Deposit createDeposit(Integer id, User user, Product product) {
-        final Deposit deposit = Deposit.builder()
-                .price(50000)
-                .user(user)
-                .product(product)
-                .build();
-        deposit.processDeposit(); // boolProcessed를 true로 설정하고 processedAt을 현재 시간으로 설정
-        return deposit;
-    }
 
     private TradeHistory createTradeHistory(Integer id, User user) {
         return TradeHistory.builder()
                 .price(50000)
                 .tradeType(TradeType.ITEM)
                 .user(user)
-                .productId(1)
-                .depositId(1)
                 .build();
     }
 

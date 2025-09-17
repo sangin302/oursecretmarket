@@ -1,10 +1,8 @@
 package com.a306.osm.domain.trade.service.impl;
 
 import com.a306.osm.domain.deposit.entity.Deposit;
-import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
-import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.trade.dto.response.PurchasesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.SalesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.TradeDetailResponse;
@@ -36,8 +34,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class TradeServiceImpl implements TradeService {
 
     private final TradeHistoryRepository tradeHistoryRepository;
-    private final ProductRepository productRepository;
-    private final DepositRepository depositRepository;
     private final UserRepository userRepository;
     private final TradeMapper tradeMapper;
     private final TradeValidator tradeValidator;
@@ -47,9 +43,9 @@ public class TradeServiceImpl implements TradeService {
         log.info("판매 내역 조회 - 사용자: {}, 페이지: {}, 크기: {}", userId, page, size);
 
         final Pageable pageable = PageRequest.of(page - 1, size);
-        final Page<Product> salesProducts = tradeHistoryRepository.findSalesProductsByUserId(userId, pageable);
+        final Page<TradeHistory> salesHistory = tradeHistoryRepository.findSalesHistoryByUserId(userId, pageable);
 
-        return tradeMapper.toSalesHistoryResponse(salesProducts, userId, depositRepository);
+        return tradeMapper.toSalesHistoryResponse(salesHistory);
     }
 
     @Override
@@ -57,9 +53,9 @@ public class TradeServiceImpl implements TradeService {
         log.info("구매 내역 조회 - 사용자: {}, 페이지: {}, 크기: {}", userId, page, size);
 
         final Pageable pageable = PageRequest.of(page - 1, size);
-        final Page<Deposit> purchases = tradeHistoryRepository.findPurchasesByUserId(userId, pageable);
+        final Page<TradeHistory> purchasesHistory = tradeHistoryRepository.findPurchasesHistoryByUserId(userId, pageable);
 
-        return tradeMapper.toPurchasesHistoryResponse(purchases, productRepository);
+        return tradeMapper.toPurchasesHistoryResponse(purchasesHistory);
     }
 
     @Override
@@ -69,26 +65,11 @@ public class TradeServiceImpl implements TradeService {
         final TradeHistory tradeHistory = tradeHistoryRepository.findById(tradeId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.TRADE_NOT_FOUND));
 
-        // 권한 검증: 해당 거래의 판매자 또는 구매자만 조회 가능
+        // 권한 검증: 해당 거래의 소유자만 조회 가능
         tradeValidator.validateTradeAccess(tradeHistory, userId);
 
-        // 관련 데이터 조회
-        final Product product = productRepository.findById(tradeHistory.getProductId())
-                .orElse(null);
-        final Deposit deposit = depositRepository.findById(tradeHistory.getDepositId())
-                .orElse(null);
-
-        User seller = null;
-        User buyer = null;
-
-        if (product != null) {
-            seller = userRepository.findById(product.getUser().getId()).orElse(null);
-        }
-        if (deposit != null) {
-            buyer = userRepository.findById(deposit.getUser().getId()).orElse(null);
-        }
-
-        return tradeMapper.toTradeDetailResponse(tradeHistory, product, deposit, seller, buyer);
+        // 단순화된 거래 정보만 반환 (상품/예치금 정보 없음)
+        return tradeMapper.toTradeDetailResponse(tradeHistory);
     }
 
     @Override
@@ -160,9 +141,8 @@ public class TradeServiceImpl implements TradeService {
 
     @Override
     @Transactional
-    public void createItemTradeHistories(final int productId, final int buyerId, final int sellerId,
-                                         final int finalPrice, final int depositId) {
-        log.info("ITEM 거래 내역 생성 - 상품: {}, 구매자: {}, 판매자: {}, 가격: {}", productId, buyerId, sellerId, finalPrice);
+    public void createItemTradeHistories(final int buyerId, final int sellerId, final int finalPrice) {
+        log.info("ITEM 거래 내역 생성 - 구매자: {}, 판매자: {}, 가격: {}", buyerId, sellerId, finalPrice);
 
         User buyer = userRepository.findById(buyerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
@@ -175,8 +155,6 @@ public class TradeServiceImpl implements TradeService {
                 .price(-finalPrice)
                 .tradeType(TradeType.ITEM)
                 .user(buyer)
-                .productId(productId)
-                .depositId(depositId)
                 .build();
 
         // 판매자 수입 내역 (양수)
@@ -184,8 +162,6 @@ public class TradeServiceImpl implements TradeService {
                 .price(finalPrice)
                 .tradeType(TradeType.ITEM)
                 .user(seller)
-                .productId(productId)
-                .depositId(depositId)
                 .build();
 
         tradeHistoryRepository.saveAll(List.of(buyerTradeHistory, sellerTradeHistory));

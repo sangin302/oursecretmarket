@@ -21,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -119,14 +121,15 @@ public class DepositServiceImpl implements DepositService {
         product.markAsSold();
         productRepository.save(product);
 
-        // Todo: 9. 거래 내역 생성
-//        tradeHistoryService.createItemTradeHistories(
-//                deposit.getProductId(),
-//                deposit.getUserId(),
-//                userId,
-//                request.finalPrice(),
-//                deposit.getId()
-//        );
+        // 9. 거래 내역 생성
+        tradeService.createItemTradeHistories(
+                buyer.getId(),
+                seller.getId(),
+                request.finalPrice()
+        );
+
+        // 10. 나머지 예치금들 자동 반환
+        refundRemainingDeposits(product.getId(), deposit.getId());
 
         log.info("거래 체결 완료 - 예치금: {}", request.depositId());
         return depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, request.finalPrice());
@@ -148,29 +151,84 @@ public class DepositServiceImpl implements DepositService {
     }
 
     private void deductUserSsal(final User user, final int amount) {
-        // TODO: User 엔티티에 쌀 차감 메서드 추가 필요
-        log.info("사용자 {}의 쌀 {}개 차감", user.getId(), amount);
+        log.info("사용자 {}의 쌀 {}개 차감 시작 - 현재 보유: {}", user.getId(), amount, user.getSsal());
+        user.deductSsal(amount);
+        userRepository.save(user);
+        log.info("사용자 {}의 쌀 {}개 차감 완료 - 잔여: {}", user.getId(), amount, user.getSsal());
     }
 
     private void refundUserSsal(final User user, final int amount) {
-        // TODO: User 엔티티에 쌀 반환 메서드 추가 필요
-        log.info("사용자 {}에게 쌀 {}개 반환", user.getId(), amount);
+        log.info("사용자 {}에게 쌀 {}개 반환 시작 - 현재 보유: {}", user.getId(), amount, user.getSsal());
+        user.addSsal(amount);
+        userRepository.save(user);
+        log.info("사용자 {}에게 쌀 {}개 반환 완료 - 현재 보유: {}", user.getId(), amount, user.getSsal());
     }
 
     private void transferSsalToSeller(final User seller, final int amount) {
-        // TODO: User 엔티티에 쌀 지급 메서드 추가 필요
-        log.info("판매자 {}에게 쌀 {}개 지급", seller.getId(), amount);
+        log.info("판매자 {}에게 쌀 {}개 지급 시작 - 현재 보유: {}", seller.getId(), amount, seller.getSsal());
+        seller.addSsal(amount);
+        seller.updateAccumulatedSsal(amount);
+        userRepository.save(seller);
+        log.info("판매자 {}에게 쌀 {}개 지급 완료 - 현재 보유: {}, 누적: {}",
+                seller.getId(), amount, seller.getSsal(), seller.getAccumulatedSsal());
     }
 
+    /**
+     *  기능: User 엔티티의 쌀(ssal) 잔액이 변경되는 경우에 대한 처리
+     *
+     *  시나리오
+     *  1. difference > 0 (최종 가격이 더 높음) => userRepository.save(buyer) 호출 o
+     *  2. difference < 0 (최종 가격이 더 낮음) => userRepository.save(buyer) 호출 o
+     *  3. difference = 0 (가격이 동일함) => userRepository.save(buyer) 호출 x
+     *      - 가격이 똑같으면, 예치금 처리하면서 기존에 소비된 user의 ssal값을 갱신 안해줘도 되기 때문
+     *
+     * @param buyer
+     * @param seller
+     * @param depositPrice
+     * @param finalPrice
+     */
     private void handlePriceDifference(final User buyer, final User seller, final int depositPrice,
                                        final int finalPrice) {
         final int difference = finalPrice - depositPrice;
         if (difference > 0) {
             // 최종 가격이 더 높으면 구매자에게서 추가 차감
-            log.info("구매자 {}에게서 추가 쌀 {}개 차감", buyer.getId(), difference);
+            log.info("가격 차액 처리 - 구매자 {}에게서 추가 쌀 {}개 차감", buyer.getId(), difference);
+            buyer.deductSsal(difference);
+            userRepository.save(buyer);
         } else if (difference < 0) {
             // 최종 가격이 더 낮으면 구매자에게 차액 반환
-            log.info("구매자 {}에게 쌀 {}개 반환", buyer.getId(), Math.abs(difference));
+            final int refundAmount = Math.abs(difference);
+            log.info("가격 차액 처리 - 구매자 {}에게 쌀 {}개 반환", buyer.getId(), refundAmount);
+            buyer.addSsal(refundAmount);
+            userRepository.save(buyer);
         }
+        // difference == 0인 경우는 처리할 것이 없음
+    }
+
+    private void refundRemainingDeposits(final Integer productId, final Integer completedDepositId) {
+        final List<Deposit> remainingDeposits = depositRepository.findRemainingDepositsByProductId(productId, completedDepositId);
+
+        if (remainingDeposits.isEmpty()) {
+            log.info("상품 {}에 대한 나머지 예치금 없음", productId);
+            return;
+        }
+
+        log.info("상품 {}에 대한 나머지 예치금 {}개 자동 반환 시작", productId, remainingDeposits.size());
+
+        for (final Deposit deposit : remainingDeposits) {
+            final User depositUser = getUserById(deposit.getUser().getId());
+
+            // 예치금 반환
+            refundUserSsal(depositUser, deposit.getPrice());
+
+            // 예치금 처리 완료 표시
+            deposit.processDeposit();
+            depositRepository.save(deposit);
+
+            log.info("예치금 자동 반환 완료 - 예치금 ID: {}, 사용자: {}, 금액: {}",
+                    deposit.getId(), depositUser.getId(), deposit.getPrice());
+        }
+
+        log.info("상품 {}에 대한 모든 나머지 예치금 반환 완료", productId);
     }
 }

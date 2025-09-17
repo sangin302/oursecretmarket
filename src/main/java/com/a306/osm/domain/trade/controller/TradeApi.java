@@ -37,21 +37,12 @@ public interface TradeApi {
                           "data": {
                             "sales": [
                               {
-                                "productId": 2001,
-                                "productName": "수학 문제집",
+                                "productId": 5001,
+                                "productName": "거래 내역 #5001",
                                 "productPrice": 15000,
-                                "productImageUrl": ["https://cdn.example.com/image1.jpg"],
+                                "productImageUrl": [],
                                 "completedAt": "2025-01-01T10:00:00Z",
-                                "deposits": [
-                                  {
-                                    "id": 3001,
-                                    "price": 15000,
-                                    "boolProcessed": true,
-                                    "createdAt": "2024-12-31T15:00:00Z",
-                                    "processedAt": "2025-01-01T10:00:00Z",
-                                    "buyerId": 1002
-                                  }
-                                ]
+                                "deposits": []
                               }
                             ],
                             "pagination": {
@@ -88,15 +79,15 @@ public interface TradeApi {
                           "data": {
                             "purchases": [
                               {
-                                "depositId": 3001,
+                                "depositId": 5002,
                                 "price": 15000,
                                 "boolProcessed": true,
                                 "createdAt": "2024-12-31T15:00:00Z",
                                 "processedAt": "2025-01-01T10:00:00Z",
-                                "productId": 2001,
-                                "productName": "수학 문제집",
-                                "productImageUrl": ["https://cdn.example.com/image1.jpg"],
-                                "sellerId": 1001
+                                "productId": 5002,
+                                "productName": "거래 내역 #5002",
+                                "productImageUrl": [],
+                                "sellerId": 0
                               }
                             ],
                             "pagination": {
@@ -133,40 +124,13 @@ public interface TradeApi {
                           "data": {
                             "id": 5001,
                             "price": 15000,
-                            "type": "ITEM",
+                            "type": "상품 거래",
                             "createdAt": "2024-12-31T15:00:00Z",
                             "updatedAt": "2025-01-01T10:00:00Z",
                             "userId": 1002,
-                            "product": {
-                              "id": 2001,
-                              "name": "수학 문제집",
-                              "text": "고등학교 1학년 수학 문제집입니다. 거의 새 상품입니다.",
-                              "imageUrl": ["https://cdn.example.com/image1.jpg", "https://cdn.example.com/image2.jpg"],
-                              "category": "BOOKS",
-                              "sellerId": 1001
-                            },
-                            "deposit": {
-                              "id": 3001,
-                              "price": 15000,
-                              "boolProcessed": true,
-                              "createdAt": "2024-12-31T15:00:00Z",
-                              "processedAt": "2025-01-01T10:00:00Z",
-                              "buyerId": 1002
-                            },
-                            "participants": {
-                              "seller": {
-                                "id": 1001,
-                                "nickname": "책판매자",
-                                "grade": 2,
-                                "className": "3"
-                              },
-                              "buyer": {
-                                "id": 1002,
-                                "nickname": "수학러버",
-                                "grade": 1,
-                                "className": "2"
-                              }
-                            }
+                            "product": null,
+                            "deposit": null,
+                            "participants": null
                           },
                           "timestamp": "2025-01-01T00:00:00Z"
                         }
