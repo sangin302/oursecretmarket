@@ -6,7 +6,7 @@ import com.a306.osm.domain.auth.oauth.OAuth2UserInfo;
 import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
-import java.util.UUID;
+import com.a306.osm.global.exception.NewUserAuthenticationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
@@ -43,32 +43,13 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         }
 
         User user = userRepository.findByProviderAndProviderId(provider, oAuth2UserInfo.getProviderId())
-                .orElseGet(() -> createUser(oAuth2UserInfo, provider));
+            .orElseThrow(() -> {
+                log.info("{} New user detected. Throwing NewUserAuthenticationException.", PREFIX);
+                return new NewUserAuthenticationException("New user", oAuth2UserInfo);
+            });
 
-        log.info("{} User Created: {}", PREFIX, user);
+        log.info("{} Existing user found: {}", PREFIX, user.getEmail());
 
         return new CustomUserDetails(user, oAuth2User.getAttributes());
-    }
-
-    private User createUser(final OAuth2UserInfo oAuth2UserInfo, final Provider provider) {
-        String uniqueName = "user_" + UUID.randomUUID().toString().substring(0, 8);
-        User user = User.builder()
-                .uuid(UUID.randomUUID())
-                .name(oAuth2UserInfo.getName())
-                .email(oAuth2UserInfo.getEmail())
-                .nickname(uniqueName)
-                .provider(provider)
-                .providerId(oAuth2UserInfo.getProviderId())
-                .imageUrl(oAuth2UserInfo.getImageUrl())
-                .grade(0)
-                .className("")
-                .ssal(0)
-                .accumulatedSsal(0)
-                .boolBlocked(false)
-                .quizStreak(0)
-                .boolActive(true)
-                .schoolId(0)
-                .build();
-        return userRepository.save(user);
     }
 }

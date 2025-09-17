@@ -1,15 +1,25 @@
 package com.a306.osm.domain.auth.service.impl;
 
 import com.a306.osm.domain.auth.dto.request.SignInRequest;
+import com.a306.osm.domain.auth.dto.request.SignUpRequest;
 import com.a306.osm.domain.auth.jwt.Jwt;
 import com.a306.osm.domain.auth.jwt.JwtTokenProvider;
+import com.a306.osm.domain.auth.jwt.SignUpTokenProvider;
+import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.auth.repository.AuthRepository;
 import com.a306.osm.domain.auth.service.AuthService;
 import com.a306.osm.domain.auth.service.CustomUserDetailsService;
 import com.a306.osm.domain.auth.validator.AuthValidator;
+import com.a306.osm.domain.school.entity.School;
+import com.a306.osm.domain.school.repository.SchoolRepository;
+import com.a306.osm.domain.user.entity.Provider;
+import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.annotation.Sensitive;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
+import io.jsonwebtoken.Claims;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -32,6 +42,84 @@ public class AuthServiceImpl implements AuthService {
     private final AuthRepository authRepository;
     private final CustomUserDetailsService customUserDetailsService;
     private final AuthValidator authValidator;
+    private final SignUpTokenProvider signUpTokenProvider;
+    private final UserRepository userRepository;
+    private final SchoolRepository schoolRepository;
+
+    @Override
+    @Transactional
+    public Jwt completeSignUp(final SignUpRequest request) {
+        log.info(LOG_PREFIX + "OAuth2 신규 회원 최종 가입 시도: {}", request.getSignupToken());
+
+        // 1. 가입 토큰 유효성 검증 및 정보 추출
+        if (!signUpTokenProvider.validateToken(request.getSignupToken())) {
+            log.warn(LOG_PREFIX + "유효하지 않은 가입 토큰: {}", request.getSignupToken());
+            throw new BusinessException(ErrorCode.INVALID_TOKEN);
+        }
+        Claims claims = signUpTokenProvider.getClaims(request.getSignupToken());
+        String email = claims.getSubject();
+        Provider provider = Provider.valueOf(claims.get(SignUpTokenProvider.PROVIDER_KEY, String.class));
+        String providerId = claims.get(SignUpTokenProvider.PROVIDER_ID_KEY, String.class);
+        String name = claims.get(SignUpTokenProvider.NAME_KEY, String.class);
+        String imageUrl = claims.get(SignUpTokenProvider.IMAGE_URL_KEY, String.class);
+
+        // 2. 이메일 중복 확인 (혹시 모를 재시도나 비정상적인 흐름 방지)
+        if (userRepository.findByEmail(email).isPresent()) {
+            log.warn(LOG_PREFIX + "이미 존재하는 이메일로 최종 가입 시도: {}", email);
+            throw new BusinessException(ErrorCode.EMAIL_DUPLICATED);
+        }
+
+        // 3. 닉네임 중복 확인
+        if (userRepository.existsByNickname(request.getNickname())) {
+            log.warn(LOG_PREFIX + "이미 존재하는 닉네임으로 최종 가입 시도: {}", request.getNickname());
+            throw new BusinessException(ErrorCode.NICKNAME_DUPLICATED);
+        }
+
+        // 4. 학교 정보 조회
+        School school = schoolRepository.findById(request.getSchoolId())
+                .orElseThrow(() -> {
+                    log.warn(LOG_PREFIX + "존재하지 않는 학교 ID로 최종 가입 시도: {}", request.getSchoolId());
+                    return new BusinessException(ErrorCode.SCHOOL_NAME_INVALID);
+                });
+
+        // 5. User 엔티티 생성
+        User newUser = User.builder()
+                .uuid(UUID.randomUUID())
+                .name(name)
+                .email(email)
+                .nickname(request.getNickname())
+                .provider(provider)
+                .providerId(providerId)
+                .imageUrl(imageUrl)
+                .grade(request.getGrade())
+                .className(request.getClassName())
+                .school(school)
+                .ssal(0) // 초기 쌀값
+                .accumulatedSsal(0) // 초기 누적 쌀값
+                .boolBlocked(false)
+                .quizStreak(0)
+                .boolActive(true)
+                .build();
+
+        // 6. 사용자 저장
+        userRepository.save(newUser);
+        log.info(LOG_PREFIX + "신규 사용자 최종 가입 완료: {}", newUser.getEmail());
+
+        // 7. 최종 JWT 생성 (로그인 처리)
+        // CustomUserDetails를 사용하여 Authentication 객체 생성
+        CustomUserDetails userDetails = new CustomUserDetails(newUser, null); // attributes는 필요 없으므로 null
+        Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
+        Jwt jwt = jwtTokenProvider.generateJwt(authentication);
+        log.debug(LOG_PREFIX + "최종 가입 후 JWT 생성 완료: {}", newUser.getEmail());
+
+        // 8. Refresh Token 저장
+        authRepository.saveRefreshToken(newUser.getUuid().toString(), jwt.getRefreshToken());
+        log.debug(LOG_PREFIX + "최종 가입 후 Refresh Token 저장 완료: {}", newUser.getEmail());
+
+        log.info(LOG_PREFIX + "최종 가입 및 로그인 성공: {}", newUser.getEmail());
+        return jwt;
+    }
 
     @Override
     @Transactional
