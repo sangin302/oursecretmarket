@@ -1,9 +1,15 @@
 package com.a306.osm.domain.school.entity;
 
+import com.a306.osm.domain.user.entity.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,11 +21,15 @@ import lombok.NoArgsConstructor;
 public class School {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", columnDefinition = "SMALLINT")
     private Integer id;
 
     @Column(name = "name", length = 50)
     private String name;
+
+    @Column(name = "city", length = 50, nullable = false)
+    private String city;
 
     @Column(name = "bool_middle", nullable = false)
     private boolean boolMiddle;
@@ -29,4 +39,15 @@ public class School {
 
     @Column(name = "total_tax", nullable = false)
     private int totalTax;
+
+    @OneToMany(mappedBy = "school")
+    private List<User> users = new ArrayList<>();
+
+    public School(final String name, final String city, final boolean boolMiddle) {
+        this.name = name;
+        this.city = city;
+        this.boolMiddle = boolMiddle;
+        this.studentsNum = 0;
+        this.totalTax = 0;
+    }
 }
