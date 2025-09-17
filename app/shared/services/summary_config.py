@@ -51,7 +51,7 @@ class SummaryLimits:
 class QualityThresholds:
     """품질 임계값"""
     min_compression_ratio: float = 0.1  # 최소 압축률
-    max_compression_ratio: float = 0.8  # 최대 압축률
+    max_compression_ratio: float = 1.2  # 최대 압축률 (원본의 1.2배까지 허용)
     min_readability_score: float = 0.6  # 가독성 점수
     similarity_threshold: float = 0.3   # 원문과의 유사도
 

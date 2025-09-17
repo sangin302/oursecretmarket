@@ -440,6 +440,9 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                 is_valid_output, output_msg = config_service.validate_output(ai_summary, body)
                 if not is_valid_output:
                     logger.warning(f"AI 요약 품질 검증 실패: {output_msg}")
+                    logger.warning(f"검증 실패한 AI 요약 길이: {len(ai_summary)}자 (원본: {len(body)}자)")
+                    logger.warning(f"검증 실패한 AI 요약 내용: {ai_summary}")
+                    logger.info("품질 검증 실패로 TextRank 요약으로 폴백합니다")
                     
                     # 품질 실패 메트릭 기록
                     monitoring_service.record_summary(SummaryMetrics(
@@ -454,9 +457,9 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                     
                     return summary
                 
-                logger.info(" AI 교육용 요약 생성 성공! ✅")
-                logger.info(f" 요약 길이: {len(ai_summary)}자")
-                logger.info(f" 생성된 요약: {ai_summary}")
+                logger.info(f"AI 교육용 요약 생성 성공 - 카테고리: {category}")
+                logger.info(f"AI 요약 길이: {len(ai_summary)}자 (원본: {len(body)}자)")
+                logger.info(f"AI 생성 요약 내용: {ai_summary}")
                 sys.stdout.flush()  # 성공 로그 즉시 출력
                 
                 # 성공 메트릭 기록
@@ -471,7 +474,10 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                 
                 return ai_summary
             else:
-                logger.warning("AI 요약 생성 실패. TextRank 요약을 백업으로 사용합니다.")
+                logger.warning(f"AI 요약 생성 실패 - 카테고리: {category}")
+                logger.warning(f"AI 응답이 비어있거나 None입니다. 응답값: {repr(ai_summary)}")
+                logger.info(f"TextRank 백업 요약 사용: {summary}")
+                logger.info("AI 응답 실패로 TextRank 요약으로 폴백합니다")
                 
                 # 실패 메트릭 기록
                 monitoring_service.record_summary(SummaryMetrics(
@@ -488,7 +494,9 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
             
         except Exception as e:
             duration = time.time() - start_time
-            logger.error(f"교육용 요약 생성 실패: {e}")
+            logger.error(f"교육용 요약 생성 중 예외 발생 - 카테고리: {category}")
+            logger.error(f"예외 내용: {e}")
+            logger.info(f"예외 발생으로 TextRank 백업 요약 사용: {summary}")
             
             # 오류 메트릭 기록
             monitoring_service.record_summary(SummaryMetrics(
