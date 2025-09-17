@@ -40,9 +40,9 @@ public interface TradeService {
      * 사용자의 거래 통계를 조회합니다.
      *
      * @param userId 사용자 ID
-     * @param period 조회 기간 (daily, weekly, monthly, all)
-     * @param type 거래 타입 (MANITO, ITEM, all)
-     * @param category 상품 카테고리 (학용품, 의류, 취미, 미용, 도서, 기타, all)
+     * @param period 조회 기간 (DAILY, WEEKLY, MONTHLY, ALL)
+     * @param type 거래 타입 (MANITO, ITEM, ALL)
+     * @param category 상품 카테고리 (STATIONERY, CLOTHING, HOBBIES, BEAUTY, BOOKS, OTHERS, ALL)
      * @return 거래 통계 응답
      */
     TradeStatisticsApiResponse getTradeStatistics(int userId, String period, String type, String category);

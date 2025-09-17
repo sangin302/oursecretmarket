@@ -155,9 +155,9 @@ class TradeServiceImplTest {
     void 거래통계조회를_성공한다() {
         // given
         int userId = 1;
-        String period = "monthly";
+        String period = "MONTHLY";
         String type = "ITEM";
-        String category = "도서";
+        String category = "BOOKS";
         TradeStatisticsApiResponse response = createTradeStatisticsResponse();
 
         given(tradeMapper.toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any(),

@@ -113,7 +113,7 @@ public class TradeServiceImpl implements TradeService {
     }
 
     private LocalDateTime[] calculateDateRange(final String period) {
-        if (period == null || "all".equals(period)) {
+        if (period == null || "ALL".equals(period)) {
             return new LocalDateTime[]{null, null};
         }
 
@@ -121,9 +121,9 @@ public class TradeServiceImpl implements TradeService {
         final LocalDateTime startDate;
 
         switch (period) {
-            case "daily" -> startDate = now.minusDays(1);
-            case "weekly" -> startDate = now.minusWeeks(1);
-            case "monthly" -> startDate = now.minusMonths(1);
+            case "DAILY" -> startDate = now.minusDays(1);
+            case "WEEKLY" -> startDate = now.minusWeeks(1);
+            case "MONTHLY" -> startDate = now.minusMonths(1);
             default -> startDate = null;
         }
 
@@ -131,7 +131,7 @@ public class TradeServiceImpl implements TradeService {
     }
 
     private TradeType parseTradeType(final String type) {
-        if (type == null || "all".equals(type)) {
+        if (type == null || "ALL".equals(type)) {
             return null;
         }
 
@@ -143,17 +143,17 @@ public class TradeServiceImpl implements TradeService {
     }
 
     private ProductCategory parseCategory(final String category) {
-        if (category == null || "all".equals(category)) {
+        if (category == null || "ALL".equals(category)) {
             return null;
         }
 
         return switch (category) {
-            case "학용품" -> ProductCategory.STATIONERY;
-            case "의류" -> ProductCategory.CLOTHING;
-            case "취미" -> ProductCategory.HOBBIES;
-            case "미용" -> ProductCategory.BEAUTY;
-            case "도서" -> ProductCategory.BOOKS;
-            case "기타" -> ProductCategory.OTHERS;
+            case "STATIONERY" -> ProductCategory.STATIONERY;
+            case "CLOTHING" -> ProductCategory.CLOTHING;
+            case "HOBBIES" -> ProductCategory.HOBBIES;
+            case "BEAUTY" -> ProductCategory.BEAUTY;
+            case "BOOKS" -> ProductCategory.BOOKS;
+            case "OTHERS" -> ProductCategory.OTHERS;
             default -> null;
         };
     }

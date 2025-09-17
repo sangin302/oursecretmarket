@@ -52,7 +52,7 @@ public record TradeStatisticsApiResponse(
     }
 
     public record CategoryStatistics(
-            @Schema(description = "상품 카테고리", example = "도서")
+            @Schema(description = "상품 카테고리", example = "BOOKS")
             String category,
 
             @Schema(description = "거래 수", example = "85")

@@ -45,7 +45,7 @@ public record TradeDetailResponse(
             @Schema(description = "상품 이미지 URL 배열", example = "[\"https://cdn.example.com/image1.jpg\"]")
             String[] imageUrl,
 
-            @Schema(description = "상품 카테고리", example = "도서")
+            @Schema(description = "상품 카테고리", example = "BOOKS")
             String category,
 
             @Schema(description = "판매자 ID", example = "1001")

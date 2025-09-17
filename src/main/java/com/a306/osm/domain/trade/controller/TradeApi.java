@@ -142,7 +142,7 @@ public interface TradeApi {
                               "name": "수학 문제집",
                               "text": "고등학교 1학년 수학 문제집입니다. 거의 새 상품입니다.",
                               "imageUrl": ["https://cdn.example.com/image1.jpg", "https://cdn.example.com/image2.jpg"],
-                              "category": "도서",
+                              "category": "BOOKS",
                               "sellerId": 1001
                             },
                             "deposit": {
@@ -228,25 +228,25 @@ public interface TradeApi {
                             ],
                             "byCategory": [
                               {
-                                "category": "도서",
+                                "category": "BOOKS",
                                 "count": 18,
                                 "volume": 270000,
                                 "averagePrice": 15000
                               },
                               {
-                                "category": "학용품",
+                                "category": "STATIONERY",
                                 "count": 12,
                                 "volume": 180000,
                                 "averagePrice": 15000
                               },
                               {
-                                "category": "의류",
+                                "category": "CLOTHING",
                                 "count": 8,
                                 "volume": 120000,
                                 "averagePrice": 15000
                               },
                               {
-                                "category": "기타",
+                                "category": "OTHERS",
                                 "count": 10,
                                 "volume": 150000,
                                 "averagePrice": 15000
@@ -305,7 +305,7 @@ public interface TradeApi {
                     examples = @ExampleObject(value = """
                         {
                           "code": "INVALID_PERIOD",
-                          "message": "유효하지 않은 조회 기간입니다. (daily, weekly, monthly, all)"
+                          "message": "유효하지 않은 조회 기간입니다. (DAILY, WEEKLY, MONTHLY, ALL)"
                         }
                         """)))
     })
@@ -313,9 +313,9 @@ public interface TradeApi {
     @ApiInternalServerError
     @GetMapping("/statistics")
     ResponseEntity<? extends BaseResponse> getTradeStatistics(
-            @Parameter(description = "조회 기간", example = "monthly") @RequestParam(required = false) String period,
+            @Parameter(description = "조회 기간", example = "MONTHLY") @RequestParam(required = false) String period,
             @Parameter(description = "거래 타입", example = "ITEM") @RequestParam(required = false) String type,
-            @Parameter(description = "상품 카테고리", example = "도서") @RequestParam(required = false) String category,
+            @Parameter(description = "상품 카테고리", example = "BOOKS") @RequestParam(required = false) String category,
             @AuthenticationPrincipal CustomUserDetails userDetails
     );
 }

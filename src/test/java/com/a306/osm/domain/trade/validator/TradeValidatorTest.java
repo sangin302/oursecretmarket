@@ -70,9 +70,9 @@ class TradeValidatorTest {
     @Test
     void 통계파라미터_검증을_성공한다() {
         // given
-        String period = "monthly";
+        String period = "MONTHLY";
         String type = "ITEM";
-        String category = "도서";
+        String category = "BOOKS";
 
         // when & then
         assertThatNoException().isThrownBy(() ->
@@ -84,7 +84,7 @@ class TradeValidatorTest {
         // given
         String invalidPeriod = "invalid";
         String type = "ITEM";
-        String category = "도서";
+        String category = "BOOKS";
 
         // when & then
         assertThatThrownBy(() ->
@@ -96,9 +96,9 @@ class TradeValidatorTest {
     @Test
     void 유효하지않은_타입으로_통계조회시_예외발생() {
         // given
-        String period = "monthly";
+        String period = "MONTHLY";
         String invalidType = "invalid";
-        String category = "도서";
+        String category = "BOOKS";
 
         // when & then
         assertThatThrownBy(() ->
@@ -110,7 +110,7 @@ class TradeValidatorTest {
     @Test
     void 유효하지않은_카테고리로_통계조회시_예외발생() {
         // given
-        String period = "monthly";
+        String period = "MONTHLY";
         String type = "ITEM";
         String invalidCategory = "invalid";
 
