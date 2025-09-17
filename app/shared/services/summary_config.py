@@ -29,7 +29,7 @@ class TextRankConfig:
 @dataclass
 class AIConfig:
     """AI 요약 설정"""
-    model: str = "gpt-5"
+    model: str = "gpt-5-mini"
     max_tokens: int = 1000
     temperature: float = 0.3
     max_retries: int = 2

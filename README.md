@@ -166,7 +166,7 @@ DB_NAME=your_database
 
 # GMS API (OpenAI)
 GMS_KEY=your-gms-api-key
-OPENAI_MODEL=gpt-5
+OPENAI_MODEL=gpt-5-mini
 OPENAI_MAX_TOKENS=1000
 OPENAI_TEMPERATURE=0.3
 ```

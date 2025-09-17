@@ -112,7 +112,7 @@ config = {
     "ai": {
         "temperature": 0.3,       # AI 창의성 (0.0~1.0)
         "max_tokens": 1000,       # 최대 토큰 수
-        "model": "gpt-5"          # 모델명
+        "model": "gpt-5-mini"     # 모델명
     },
     "textrank": {
         "max_sentences": 3,       # 최대 문장 수
