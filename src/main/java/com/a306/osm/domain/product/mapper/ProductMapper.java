@@ -123,12 +123,12 @@ public interface ProductMapper {
     default List<DepositListResponse.DepositInfo> mapDepositInfos(List<Deposit> deposits, UserRepository userRepository) {
         return deposits.stream()
                 .map(deposit -> {
-                    final User user = userRepository.findById((deposit.getUserId())).orElse(null);
+                    final User user = userRepository.findById((deposit.getUser().getId())).orElse(null);
                     final String nickname = user != null ? user.getNickname() : "알 수 없음";
 
                     return new DepositListResponse.DepositInfo(
                             deposit.getId(),
-                            deposit.getUserId(),
+                            deposit.getUser().getId(),
                             nickname,
                             deposit.getPrice(),
                             deposit.getCreatedAt()

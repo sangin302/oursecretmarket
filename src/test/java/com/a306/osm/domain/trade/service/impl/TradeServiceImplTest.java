@@ -92,7 +92,8 @@ class TradeServiceImplTest {
         User user = createUser(userId);
         int page = 1;
         int size = 20;
-        Deposit deposit = createDeposit(1, user);
+        Product product = createProduct(1, user); // Create product here
+        Deposit deposit = createDeposit(1, user, product);
         Page<Deposit> depositPage = new PageImpl<>(List.of(deposit));
         PurchasesHistoryResponse response = createPurchasesHistoryResponse();
 
@@ -118,7 +119,7 @@ class TradeServiceImplTest {
         User user = createUser(userId);
         TradeHistory tradeHistory = createTradeHistory(tradeId, user);
         Product product = createProduct(1, user);
-        Deposit deposit = createDeposit(1, user);
+        Deposit deposit = createDeposit(1, user, product);
         TradeDetailResponse response = createTradeDetailResponse();
 
         given(tradeHistoryRepository.findById(tradeId)).willReturn(Optional.of(tradeHistory));
@@ -181,16 +182,16 @@ class TradeServiceImplTest {
                 .type(ProductType.ITEM)
                 .category(ProductCategory.OTHERS)
                 .price(50000)
-                .userId(user.getId().intValue())
+                .user(user)
                 .adTierId(1)
                 .build();
     }
 
-    private Deposit createDeposit(Integer id, User user) {
+    private Deposit createDeposit(Integer id, User user, Product product) {
         final Deposit deposit = Deposit.builder()
                 .price(50000)
-                .userId(user.getId().intValue())
-                .productId(1)
+                .user(user)
+                .product(product)
                 .build();
         deposit.processDeposit(); // boolProcessed를 true로 설정하고 processedAt을 현재 시간으로 설정
         return deposit;
@@ -208,7 +209,6 @@ class TradeServiceImplTest {
 
     private User createUser(int userId) {
         User user = Mockito.mock(User.class);
-        Mockito.when(user.getId()).thenReturn(userId);
         return user;
     }
 

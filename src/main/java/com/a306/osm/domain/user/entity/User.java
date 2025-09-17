@@ -1,5 +1,7 @@
 package com.a306.osm.domain.user.entity;
 
+import com.a306.osm.domain.deposit.entity.Deposit;
+import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.trade.entity.TradeHistory;
 import com.a306.osm.global.annotation.ExcludeFromLogging;
@@ -96,6 +98,12 @@ public class User extends BaseEntity {
             CascadeType.DETACH,
             CascadeType.REFRESH})
     private List<TradeHistory> tradeHistories = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Product> products = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Deposit> deposits = new ArrayList<>();
 
     @Builder
     public User(final UUID uuid, final String name, final String email, final String nickname, final String password,

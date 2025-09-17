@@ -43,9 +43,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public ProductCreateResponse createProduct(final ProductCreateRequest request, final Integer userId) {
-        // 사용자 조회
-        final User user = getUserById(userId);
+    public ProductCreateResponse createProduct(final ProductCreateRequest request, final User user) {
 
         // 유효성 검증
         productValidator.validatePrice(request.price());
@@ -66,7 +64,7 @@ public class ProductServiceImpl implements ProductService {
                 .type(ProductType.valueOf(request.type()))
                 .category(ProductCategory.valueOf(request.category()))
                 .price(request.price())
-                .userId(userId)
+                .user(user)
                 .adTierId(request.adTierId())
                 .build();
 
@@ -114,7 +112,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductDetailResponse getProductDetail(final Integer productId) {
         final Product product = getProductById(productId);
-        final User seller = getUserById(product.getUserId());
+        final User seller = product.getUser();
 
         return productMapper.toProductDetailResponse(product, seller);
     }
@@ -122,11 +120,11 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductDetailResponse updateProduct(final Integer productId, final ProductUpdateRequest request,
-                                               final Integer userId) {
+                                               final User user) {
         final Product product = getProductById(productId);
 
         // 권한 검증
-        if (!product.isOwner(userId)) {
+        if (!product.isOwner(user)) {
             throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
         }
 
@@ -134,9 +132,6 @@ public class ProductServiceImpl implements ProductService {
         if (!product.canBeModified()) {
             throw new BusinessException(ErrorCode.PRODUCT_CANNOT_MODIFY);
         }
-
-        // 사용자 조회 (광고 티어 변경 시 쌀 검증용)
-        final User user = getUserById(userId);
 
         // 유효성 검증
         productValidator.validatePrice(request.price());
@@ -166,16 +161,16 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public void deleteProduct(final Integer productId, final Integer userId) {
+    public void deleteProduct(final Integer productId, final User user) {
         final Product product = getProductById(productId);
 
         // 권한 검증
-        if (!product.isOwner(userId)) {
+        if (!product.isOwner(user)) {
             throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
         }
 
         // 삭제 가능 여부 검증 (예치금 확인)
-        if (depositRepository.existsActiveDepositsByProductId(productId.intValue())) {
+        if (depositRepository.existsActiveDepositsByProductId(productId)) {
             throw new BusinessException(ErrorCode.PRODUCT_CANNOT_DELETE);
         }
 
@@ -195,17 +190,17 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public DepositListResponse getDeposits(final Integer productId, final int page, final int size,
-                                           final Integer userId) {
+                                           final User user) {
         final Product product = getProductById(productId);
 
         // 상품 소유자만 예치금 목록을 조회할 수 있음
-        if (!product.isOwner(userId)) {
+        if (!product.isOwner(user)) {
             throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
         }
 
         final PageRequest pageRequest = PageRequest.of(page - 1, size); // 1-based를 0-based로 변환
         final Page<Deposit> depositPage = depositRepository.findActiveDepositsByProductId(productId, pageRequest);
-        final int totalAmount = depositRepository.getTotalPriceByProductId(productId.intValue());
+        final int totalAmount = depositRepository.getTotalPriceByProductId(productId);
 
         return productMapper.toDepositListResponse(depositPage, totalAmount, userRepository);
     }
@@ -213,11 +208,6 @@ public class ProductServiceImpl implements ProductService {
     private Product getProductById(final Integer productId) {
         return productRepository.findByIdAndBoolActiveTrue(productId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
-    }
-
-    private User getUserById(final int userId) {
-        return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
     }
 
     private void deductSsalForAdTier(final User user, final int adTierId) {

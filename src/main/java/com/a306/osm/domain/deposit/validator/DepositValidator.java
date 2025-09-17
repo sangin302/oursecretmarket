@@ -43,7 +43,7 @@ public class DepositValidator {
      * 동일 사용자가 같은 상품에 이미 예치금을 등록했는지 검증합니다.
      */
     public void validateDuplicateDeposit(final Integer userId, final Integer productId) {
-        if (depositRepository.existsByUserIdAndProductIdAndBoolProcessedFalse(userId, productId)) {
+        if (depositRepository.existsByUser_IdAndProduct_IdAndBoolProcessedFalse(userId, productId)) {
             throw new BusinessException(ErrorCode.DEPOSIT_ALREADY_EXISTS);
         }
     }
@@ -64,7 +64,7 @@ public class DepositValidator {
      * 예치금의 소유자인지 검증합니다.
      */
     public void validateDepositOwner(final Deposit deposit, final Integer userId) {
-        if (!deposit.getUserId().equals(userId)) {
+        if (!deposit.getUser().getId().equals(userId)) {
             throw new BusinessException(ErrorCode.DEPOSIT_ACCESS_DENIED);
         }
     }

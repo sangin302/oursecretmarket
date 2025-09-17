@@ -37,14 +37,13 @@ public class DepositServiceImpl implements DepositService {
     @Override
     @Transactional
     public DepositCreateResponse createDeposit(final DepositCreateRequest request, final Integer userId) {
-        log.info("예치금 등록 시도 - 사용자: {}, 상품: {}, 금액: {}", userId, request.productId(), request.price());
-
         // 1. 상품 조회 및 검증
         final Product product = getProductById(request.productId());
         depositValidator.validateProductForDeposit(product);
 
         // 2. 사용자 조회 및 쌀 잔액 검증
         final User user = getUserById(userId);
+        log.info("예치금 등록 시도 - 사용자: {}, 상품: {}, 금액: {}", user.getId(), product.getId(), request.price());
         depositValidator.validateUserForDeposit(user, request.price());
 
         // 3. 중복 예치금 검증
@@ -58,8 +57,8 @@ public class DepositServiceImpl implements DepositService {
 
         // 6. 예치금 생성
         final Deposit deposit = Deposit.builder()
-                .productId(request.productId())
-                .userId(userId)
+                .product(product)
+                .user(user)
                 .price(request.price())
                 .build();
 
@@ -97,14 +96,14 @@ public class DepositServiceImpl implements DepositService {
         final Deposit deposit = getActiveDepositById(request.depositId());
 
         // 2. 상품 조회 및 판매자 권한 검증
-        final Product product = getProductById(deposit.getProductId());
+        final Product product = getProductById(deposit.getProduct().getId());
         depositValidator.validateSellerAuthority(product, seller);
 
         // 3. 최종 가격 검증
         depositValidator.validateFinalPrice(request.finalPrice());
 
         // 4. 구매자  정보 조회
-        final User buyer = getUserById(deposit.getUserId());
+        final User buyer = getUserById(deposit.getUser().getId());
 
         // 5. 가격 차액 처리
         handlePriceDifference(buyer, seller, deposit.getPrice(), request.finalPrice());

@@ -82,10 +82,10 @@ public class TradeServiceImpl implements TradeService {
         User buyer = null;
 
         if (product != null) {
-            seller = userRepository.findById(product.getUserId()).orElse(null);
+            seller = userRepository.findById(product.getUser().getId()).orElse(null);
         }
         if (deposit != null) {
-            buyer = userRepository.findById(deposit.getUserId()).orElse(null);
+            buyer = userRepository.findById(deposit.getUser().getId()).orElse(null);
         }
 
         return tradeMapper.toTradeDetailResponse(tradeHistory, product, deposit, seller, buyer);

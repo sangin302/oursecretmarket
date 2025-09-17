@@ -78,13 +78,13 @@ public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Inte
     // 판매 내역 조회를 위한 쿼리 (Product와 Deposit 조인)
     @Query("SELECT p FROM Product p " +
            "JOIN TradeHistory th ON p.id = th.productId " +
-           "WHERE p.userId = :userId AND th.price > 0 " +
+           "WHERE p.user.id = :userId AND th.price > 0 " +
            "ORDER BY th.createdAt DESC")
     Page<Product> findSalesProductsByUserId(@Param("userId") int userId, Pageable pageable);
 
     // 구매 내역 조회를 위한 쿼리 (Deposit 기준)
     @Query("SELECT d FROM Deposit d " +
-           "WHERE d.userId = :userId AND d.boolProcessed = true " +
+           "WHERE d.user.id = :userId AND d.boolProcessed = true " +
            "ORDER BY d.processedAt DESC")
     Page<Deposit> findPurchasesByUserId(@Param("userId") int userId, Pageable pageable);
 
