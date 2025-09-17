@@ -72,8 +72,8 @@ public class DepositValidator {
     /**
      * 상품 판매자 권한을 검증합니다.
      */
-    public void validateSellerAuthority(final Product product, final Integer userId) {
-        if (!product.isOwner(userId)) {
+    public void validateSellerAuthority(final Product product, final User user) {
+        if (!product.isOwner(user)) {
             throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
         }
     }

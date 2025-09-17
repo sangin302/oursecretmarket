@@ -1,17 +1,9 @@
 package com.a306.osm.domain.deposit.service.impl;
 
-import static com.a306.osm.global.constants.ErrorCode.DEPOSIT_ACCESS_DENIED;
-import static com.a306.osm.global.constants.ErrorCode.DEPOSIT_ALREADY_EXISTS;
-import static com.a306.osm.global.constants.ErrorCode.DEPOSIT_NOT_FOUND;
-import static com.a306.osm.global.constants.ErrorCode.INSUFFICIENT_SSAL;
-import static com.a306.osm.global.constants.ErrorCode.PRODUCT_ACCESS_DENIED;
-import static com.a306.osm.global.constants.ErrorCode.PRODUCT_ALREADY_SOLD;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.verify;
 
@@ -145,14 +137,15 @@ class DepositServiceImplTest {
         given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(product));
         given(userRepository.findById(123)).willReturn(Optional.of(buyer));
         given(userRepository.findById(456)).willReturn(Optional.of(seller));
-        given(depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, 5000)).willReturn(expectedResponse);
+        given(depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, 5000)).willReturn(
+                expectedResponse);
 
         // when
-        final DepositCompleteResponse response = depositService.completeDeposit(request, sellerId);
+        final DepositCompleteResponse response = depositService.completeDeposit(request, seller);
 
         // then
         assertThat(response).isNotNull();
-        verify(depositValidator).validateSellerAuthority(product, sellerId);
+        verify(depositValidator).validateSellerAuthority(product, seller);
         verify(depositRepository).save(deposit);
         verify(productRepository).save(product);
     }
@@ -165,7 +158,7 @@ class DepositServiceImplTest {
                 .type(ProductType.ITEM)
                 .category(ProductCategory.OTHERS)
                 .price(10000)
-                .userId(456)
+                .user(seller)
                 .adTierId(null)
                 .build();
     }

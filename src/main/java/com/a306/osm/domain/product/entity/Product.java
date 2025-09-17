@@ -1,11 +1,15 @@
 package com.a306.osm.domain.product.entity;
 
+import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,8 +19,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * image_url은 배열 형태로 받지 말고, String 형태로 받아야 하나? String으로 받기로 했다.
- * jpa의 create drop으로 설정했으니, entity class에서 table enum 속성값 설정을 하면 되는건가?
+ * image_url은 배열 형태로 받지 말고, String 형태로 받아야 하나? String으로 받기로 했다. jpa의 create drop으로 설정했으니, entity class에서 table enum 속성값
+ * 설정을 하면 되는건가?
  */
 
 @Entity
@@ -49,8 +53,9 @@ public class Product extends BaseEntity {
     @Column(name = "bool_sold", nullable = false)
     private boolean boolSold;
 
-    @Column(name = "user_id", columnDefinition = "MEDIUMINT", nullable = false)
-    private Integer userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     @Column(name = "bool_active", nullable = false)
     private boolean boolActive;
@@ -63,14 +68,14 @@ public class Product extends BaseEntity {
 
     @Builder
     public Product(final String name, final String text, final List<String> imageUrls, final ProductType type,
-                   final ProductCategory category, final int price, final Integer userId, final Integer adTierId) {
+                   final ProductCategory category, final int price, final User user, final Integer adTierId) {
         this.name = name;
         this.text = text;
         this.imageUrls = imageUrls;
         this.type = type;
         this.category = category;
         this.price = price;
-        this.userId = userId;
+        this.user = user;
         this.adTierId = adTierId;
         this.boolSold = false;
         this.boolActive = true;
@@ -95,8 +100,8 @@ public class Product extends BaseEntity {
         this.deletedAt = LocalDateTime.now();
     }
 
-    public boolean isOwner(final Integer userId) {
-        return this.userId.equals(userId);
+    public boolean isOwner(final User user) {
+        return this.user.equals(user);
     }
 
     public boolean canBeModified() {

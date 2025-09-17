@@ -90,22 +90,21 @@ public class DepositServiceImpl implements DepositService {
 
     @Override
     @Transactional
-    public DepositCompleteResponse completeDeposit(final DepositCompleteRequest request, final Integer userId) {
-        log.info("거래 체결 시도 - 예치금: {}, 판매자: {}, 최종가격: {}", request.depositId(), userId, request.finalPrice());
+    public DepositCompleteResponse completeDeposit(final DepositCompleteRequest request, final User seller) {
+        log.info("거래 체결 시도 - 예치금: {}, 판매자: {}, 최종가격: {}", request.depositId(), seller.getId(), request.finalPrice());
 
         // 1. 예치금 조회
         final Deposit deposit = getActiveDepositById(request.depositId());
 
         // 2. 상품 조회 및 판매자 권한 검증
         final Product product = getProductById(deposit.getProductId());
-        depositValidator.validateSellerAuthority(product, userId);
+        depositValidator.validateSellerAuthority(product, seller);
 
         // 3. 최종 가격 검증
         depositValidator.validateFinalPrice(request.finalPrice());
 
-        // 4. 구매자, 판매자 정보 조회
+        // 4. 구매자  정보 조회
         final User buyer = getUserById(deposit.getUserId());
-        final User seller = getUserById(userId);
 
         // 5. 가격 차액 처리
         handlePriceDifference(buyer, seller, deposit.getPrice(), request.finalPrice());
