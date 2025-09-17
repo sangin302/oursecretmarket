@@ -8,7 +8,7 @@ import sys
 from typing import Optional
 import asyncio
 
-from ...core.config import GMS_KEY, GMS_BASE_URL, OPENAI_MODEL, OPENAI_MAX_COMPLETION_TOKENS, OPENAI_TEMPERATURE
+from ...core.config import GMS_KEY, GMS_BASE_URL, OPENAI_MODEL, OPENAI_TEMPERATURE
 from ...shared.exceptions import (
     AIServiceUnavailableException,
     APIQuotaExceededException,
@@ -101,7 +101,6 @@ class AIService:
         params = {
             "model": OPENAI_MODEL,
             "messages": [{"role": "user", "content": prompt}],
-            "max_completion_tokens": OPENAI_MAX_COMPLETION_TOKENS,
             "timeout": 180.0  # 180초 타임아웃 (GMS 서버 불안정 상황 고려)
         }
         
@@ -183,6 +182,9 @@ class AIService:
                         logger.warning("GMS 응답이 비어있습니다: content가 None")
                     else:
                         logger.warning(f"GMS 응답이 비어있습니다: content가 빈 문자열 '{response.choices[0].message.content}'")
+                        logger.warning(f"프롬프트 길이: {len(prompt)} 문자")
+                        logger.warning(f"프롬프트 앞부분 (500자): {prompt[:500]}")
+                        logger.warning(f"응답 구조: choices 개수={len(response.choices)}, finish_reason={getattr(response.choices[0], 'finish_reason', 'unknown')}")
                     
                     if attempt < max_retries:
                         continue
