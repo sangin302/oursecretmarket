@@ -140,7 +140,7 @@ class TestMonitoringAPI:
         """설정 조회 테스트"""
         mock_config = Mock()
         mock_config.mode = "ai_preferred"
-        mock_config.textrank = {"max_length": 500, "min_sentences": 3}
+        mock_config.textrank = {"min_sentences": 3}  # max_length 제거
         mock_config.ai = {"temperature": 0.3, "max_tokens": 1000}
         mock_config_service.get_config.return_value = mock_config
         
@@ -166,7 +166,7 @@ class TestMonitoringAPI:
         
         mock_updated_config = Mock()
         mock_updated_config.mode = "ai_preferred"
-        mock_updated_config.textrank = {"max_length": 500}
+        mock_updated_config.textrank = {}  # max_length 제거
         mock_updated_config.ai = {"temperature": 0.5, "max_tokens": 800}
         mock_config_service.update_config.return_value = mock_updated_config
         
@@ -183,7 +183,7 @@ class TestMonitoringAPI:
         """설정 초기화 테스트"""
         mock_default_config = Mock()
         mock_default_config.mode = "ai_preferred"
-        mock_default_config.textrank = {"max_length": 500}
+        mock_default_config.textrank = {}  # max_length 제거
         mock_default_config.ai = {"temperature": 0.3, "max_tokens": 1000}
         mock_config_service.reset_to_defaults.return_value = mock_default_config
         

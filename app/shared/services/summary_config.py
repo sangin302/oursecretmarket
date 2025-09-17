@@ -43,8 +43,8 @@ class SummaryLimits:
     min_input_length: int = 50
     max_input_length: int = 3000
     min_output_length: int = 10
-    max_output_length: int = 500
-    target_summary_length: tuple = (400, 500)
+    # max_output_length 제거 - 최대 길이 제한 없음
+    target_summary_length: tuple = (400, None)  # 최대값 제거
 
 
 @dataclass
@@ -202,8 +202,7 @@ class SummaryConfigService:
         if summary_length < self.limits.min_output_length:
             return False, f"요약이 너무 짧습니다 (최소 {self.limits.min_output_length}자)"
         
-        if summary_length > self.limits.max_output_length:
-            return False, f"요약이 너무 깁니다 (최대 {self.limits.max_output_length}자)"
+        # 최대 길이 제한 제거 - 길이에 상한 없음
         
         # 압축률 검증
         compression_ratio = summary_length / original_length
@@ -269,8 +268,7 @@ class SummaryConfigService:
             if summary_length < self.limits.min_output_length:
                 return False, f"요약이 너무 짧습니다 (최소 {self.limits.min_output_length}자)"
             
-            if summary_length > self.limits.max_output_length:
-                return False, f"요약이 너무 깁니다 (최대 {self.limits.max_output_length}자)"
+            # 최대 길이 제한 제거 - 길이에 상한 없음
             
             return True, "출력 검증 통과"
         else:
