@@ -203,7 +203,7 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
                 "title": title[:100] if title else "제목 없음",  # DB 제약에 맞춰 100자 제한
                 "body": text,
                 "summary": final_summary,  # AI 요약 우선, 실패 시 TextRank 폴백
-                "imageURL": image_url,  # 추출된 이미지 URL (없으면 None)
+                "image_url": image_url,  # 추출된 이미지 URL (없으면 None)
                 "news_date": datetime.now(KST),
                 "category": fallback_category,
             }
