@@ -43,7 +43,10 @@ public enum SuccessCode {
     // 예치금
     DEPOSIT_CREATE_SUCCESS("DEPOSIT_CREATE_SUCCESS", "예치금이 등록되었습니다.", HttpStatus.CREATED.value()),
     DEPOSIT_CANCEL_SUCCESS("DEPOSIT_CANCEL_SUCCESS", "예치금이 취소되었습니다.", HttpStatus.OK.value()),
-    DEPOSIT_COMPLETE_SUCCESS("DEPOSIT_COMPLETE_SUCCESS", "거래가 성공적으로 체결되었습니다.", HttpStatus.OK.value());
+    DEPOSIT_COMPLETE_SUCCESS("DEPOSIT_COMPLETE_SUCCESS", "거래가 성공적으로 체결되었습니다.", HttpStatus.OK.value()),
+
+    // FastAPI 서버 연동 확인용 임시 성공 코드
+    REQUEST_SUCCESS("REQUEST_SUCCESS", "요청이 성공적으로 처리되었습니다.", HttpStatus.OK.value());
 
     private final String code;
     private final String message;
