@@ -15,6 +15,7 @@ import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.repository.ProductRepository;
+import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.trade.dto.response.PurchasesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.SalesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.TradeDetailResponse;
@@ -219,7 +220,7 @@ class TradeServiceImplTest {
                 .boolBlocked(false)
                 .quizStreak(0)
                 .boolActive(true)
-                .schoolId(1)
+                .school(new School("test school", "Test City", true))
                 .build();
     }
 
