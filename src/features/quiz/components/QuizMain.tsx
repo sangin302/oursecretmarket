@@ -38,10 +38,9 @@ const QuizMain: React.FC = () => {
   };
 
   return (
-    <div className="relative h-screen overflow-hidden bg-gradient-to-br from-emerald-100 via-emerald-50 to-green-100">
+    <div className="relative bg-gradient-to-br from-emerald-100 via-emerald-50 to-green-100">
       <div className="flex flex-col items-center justify-center px-4 py-12 pt-[var(--navbar-h,64px)]">
         {/* 배경 요소 */}
-        {/* <div className="pointer-events-none absolute inset-0 overflow-hidden"> */}
         <div className="absolute left-10 top-20 h-40 w-40 animate-pulse rounded-full bg-gradient-to-br from-emerald-400/20 to-green-600/10 blur-2xl"></div>
         <div
           className="absolute right-20 top-60 h-32 w-32 animate-bounce rounded-full bg-gradient-to-br from-lime-400/25 to-emerald-500/15 blur-xl"

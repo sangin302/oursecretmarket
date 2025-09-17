@@ -1,30 +1,116 @@
 // src/features/products/components/ItemList.tsx
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ProductCard } from './ProductCard';
 import Pagination from '../../../components/blocks/Pagination';
-import { useItemList } from '../hooks/useItemList';
-// import { useAuthStore } from '../../../shared/stores/useAuthStore';
 import { Button } from '../../../components/atoms/Button';
+import { ProductType } from '../types/enum/product.type.enum';
+import type { ProductCategory } from '../types/enum/product.category.enum';
+import type { ProductOrder, ProductSortBy, Product } from '../types/products.model';
+import { listProductsByType, ProductsNormalizer } from '../services/products.service';
+
+const PAGE_SIZE = 20;
 
 export function ItemList() {
   const navigate = useNavigate();
-  const {
-    items,
-    adCards,
-    count,
-    currentPage,
-    totalPages,
-    startIndex,
-    endIndex,
-    query,
-    category,
-    handlePageChange,
-    handlePrevious,
-    handleNext,
-  } = useItemList();
+  const [searchParams] = useSearchParams();
 
-  // const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const isLoggedIn = true;
+
+  // 쿼리 파라미터
+  const query = searchParams.get('q') ?? '';
+  const category = (searchParams.get('category') ?? '') as ProductCategory | '';
+  const boolSoldParam = searchParams.get('boolSold');
+  const sortByParam = (searchParams.get('sortBy') ?? 'CREATED_AT') as ProductSortBy;
+  const orderParam = (searchParams.get('order') ?? 'DESC') as ProductOrder;
+
+  const boolSold =
+    boolSoldParam === null
+      ? undefined
+      : boolSoldParam === 'true'
+        ? true
+        : boolSoldParam === 'false'
+          ? false
+          : undefined;
+
+  // 데이터 상태
+  const [items, setItems] = useState<Product[]>([]);
+  const [adCards] = useState<{ id: number; name: string; price: number; imageUrl?: string }[]>([]);
+
+  // 커서 페이지네이션
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasNext, setHasNext] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [usedCursorForPage, setUsedCursorForPage] = useState<Record<number, string | null>>({
+    1: null,
+  });
+
+  const startIndex = useMemo(() => (currentPage - 1) * PAGE_SIZE, [currentPage]);
+  const endIndex = useMemo(() => startIndex + items.length, [startIndex, items.length]);
+  const totalPages = useMemo(() => currentPage + (hasNext ? 1 : 0), [currentPage, hasNext]);
+  const count = items.length;
+
+  // loadPage 함수를 useCallback 밖으로 빼서 dependency 문제 해결
+  const loadPage = async (page: number) => {
+    try {
+      setLoading(true);
+      setErr(null);
+
+      const cursor = usedCursorForPage[page] ?? null;
+
+      const res = await listProductsByType(ProductType.ITEM, {
+        cursor: cursor ?? undefined,
+        limit: PAGE_SIZE,
+        category: category || undefined,
+        boolSold,
+        sortBy: sortByParam,
+        order: orderParam,
+      });
+
+      const normalized = res.data.products.map(ProductsNormalizer.normalize);
+      setItems(normalized);
+
+      const nextCursor = res.data.cursor?.next ?? null;
+      setHasNext(!!res.data.cursor?.hasNext);
+
+      setUsedCursorForPage((prev) => {
+        if (page === 1) return { 1: null, 2: nextCursor ?? null };
+        return { ...prev, [page + 1]: nextCursor };
+      });
+
+      setCurrentPage(page);
+      setLoading(false);
+    } catch (e: any) {
+      console.error(e);
+      setErr(e?.message ?? '목록을 불러오지 못했습니다.');
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    setUsedCursorForPage({ 1: null });
+    setCurrentPage(1);
+    void loadPage(1);
+  }, [category, boolSold, sortByParam, orderParam]);
+
+  const handlePageChange = useCallback(
+    (page: number) => {
+      if (page < 1 || page === currentPage) return;
+      void loadPage(page);
+    },
+    [currentPage],
+  );
+
+  const handlePrevious = useCallback(() => {
+    if (currentPage <= 1) return;
+    void loadPage(currentPage - 1);
+  }, [currentPage]);
+
+  const handleNext = useCallback(() => {
+    if (!hasNext) return;
+    void loadPage(currentPage + 1);
+  }, [currentPage, hasNext]);
 
   return (
     <div>
@@ -45,20 +131,29 @@ export function ItemList() {
                 variant="primary"
                 rounded="full"
                 size="md"
-                title="물건 팔기"
               >
-                물건 팔기
+                상품 팔기
               </Button>
             </div>
           )}
 
-          {totalPages > 1 && (
+          {(hasNext || currentPage > 1) && (
             <div className="text-xs text-gray-400">
               {currentPage} / {totalPages} 페이지
             </div>
           )}
         </div>
       </div>
+
+      {/* 에러/로딩 */}
+      {err && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {err}
+        </div>
+      )}
+      {loading && items.length === 0 && (
+        <div className="py-12 text-center text-sm text-gray-500">로딩 중…</div>
+      )}
 
       {/* 광고 섹션 */}
       {adCards.length > 0 && (
@@ -83,7 +178,7 @@ export function ItemList() {
       )}
 
       {/* 상품 리스트 */}
-      {items.length > 0 ? (
+      {!loading && items.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {items.map((product) => (
             <ProductCard
@@ -96,7 +191,7 @@ export function ItemList() {
             />
           ))}
         </div>
-      ) : (
+      ) : !loading && items.length === 0 ? (
         <div className="py-16 text-center">
           <div className="mb-4 text-6xl">🔍</div>
           <div className="mb-2 text-lg font-medium text-gray-600">
@@ -108,10 +203,10 @@ export function ItemList() {
               : '곧 새로운 상품이 등록될 예정입니다'}
           </div>
         </div>
-      )}
+      ) : null}
 
       {/* 페이지네이션 */}
-      {totalPages > 1 && (
+      {(hasNext || currentPage > 1) && (
         <div className="mt-12">
           <Pagination
             currentPage={currentPage}
@@ -119,16 +214,15 @@ export function ItemList() {
             onPageChange={handlePageChange}
             onPrevious={handlePrevious}
             onNext={handleNext}
-            hasNext={currentPage < totalPages}
+            hasNext={hasNext}
             hasPrev={currentPage > 1}
           />
         </div>
       )}
 
-      {/* 모바일 보조 정보 */}
-      {totalPages > 1 && (
+      {(hasNext || currentPage > 1) && (
         <div className="mt-4 text-center text-xs text-gray-400">
-          {startIndex + 1}-{Math.min(endIndex, count)}개 표시 중 (총 {count}개)
+          {startIndex + 1}-{endIndex}개 표시 중
         </div>
       )}
     </div>

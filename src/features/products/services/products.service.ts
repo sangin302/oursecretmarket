@@ -1,7 +1,16 @@
 // src/features/products/services/products.service.ts
-import { POST } from '../../../shared/api/api';
+import { GET, POST } from '../../../shared/api/api';
 import { uploadToS3 } from '../../../shared/utils/s3';
-import type { CreateProductRequest, CreateProductResponse } from '../types/products.model';
+import type { ProductCategory } from '../types/enum/product.category.enum';
+import type { ProductType } from '../types/enum/product.type.enum';
+import type {
+  CreateProductRequest,
+  CreateProductResponse,
+  Product,
+  ProductsListParams,
+  ProductsListResponse,
+  RawProduct,
+} from '../types/products.model';
 
 /** S3 키/파일명에 쓸 안전한 세그먼트 */
 function safeSegment(s: string) {
@@ -112,3 +121,36 @@ export async function createProduct(
     throw apiError;
   }
 }
+function normalize(r: RawProduct): Product {
+  return {
+    id: String(r.id),
+    name: r.name,
+    text: r.text,
+    price: r.price,
+    imageUrl: Array.isArray(r.imageUrl) ? r.imageUrl : undefined,
+    category: r.category as ProductCategory,
+    type: (r.type ?? 'ITEM') as ProductType,
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+    userId: String(r.userId),
+  };
+}
+
+// 상품 목록 조회 함수
+export async function listProductsByType(
+  pathType: ProductType,
+  params: ProductsListParams,
+): Promise<ProductsListResponse> {
+  const qp: Record<string, any> = {};
+  if (params.cursor) qp.cursor = params.cursor;
+  if (params.limit) qp.limit = params.limit;
+  if (params.category) qp.category = params.category;
+  if (typeof params.boolSold === 'boolean') qp.boolSold = params.boolSold;
+  if (params.sortBy) qp.sortBy = params.sortBy;
+  if (params.order) qp.order = params.order;
+  const res = await GET<ProductsListResponse>(`/api/products/${pathType}`, { params: qp });
+  if (!res) throw new Error('상품 목록 조회 실패: 빈 응답');
+  return res;
+}
+
+export const ProductsNormalizer = { normalize };

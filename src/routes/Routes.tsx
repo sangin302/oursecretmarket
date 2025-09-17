@@ -14,13 +14,13 @@ const QuizMainPage = lazy(() => import('../../src/pages/quizpage/QuizMainPage'))
 const QuizSolvePage = lazy(() => import('../../src/pages/quizpage/QuizSolvePage'));
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 const SignupPage = lazy(() => import('../pages/auth/SignupPage'));
-// const NewsPage = lazy(() => import('../pages/news/NewsPage'));
+const NewsPage = lazy(() => import('../pages/news/NewsPage'));
 
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 // ── Route Guards
 function Protected({ children }: { children: JSX.Element }) {
-  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const isLoggedIn = useAuthStore((s: any) => s.isLoggedIn);
   const hasToken = !!localStorage.getItem('accessToken');
   const location = useLocation();
 
@@ -31,7 +31,7 @@ function Protected({ children }: { children: JSX.Element }) {
 }
 
 function GuestOnly({ children }: { children: JSX.Element }) {
-  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const isLoggedIn = useAuthStore((s: any) => s.isLoggedIn);
   const hasToken = !!localStorage.getItem('accessToken');
   if (isLoggedIn || hasToken) {
     return <Navigate to="/" replace />;
@@ -105,11 +105,10 @@ export function AppRoutes() {
     },
 
     // 뉴스 (Navbar "뉴스" 버튼)
-    // {
-    //   path: '/news',
-    //   element: <NewsPage />,
-    //   children: [{ path: ':newsId', element: lazy(() => import('../pages/news/NewsDetailPage')) }],
-    // },
+    {
+      path: '/news',
+      element: <NewsPage />,
+    },
 
     // 회원가입 (Navbar "회원가입" 버튼)
     // { path: '/signup', element: <SignupPage /> },
