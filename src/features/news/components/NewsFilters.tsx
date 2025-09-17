@@ -35,9 +35,7 @@ export function NewsFilters({ filter, onFilterChange }: Props) {
                 key={cat.value}
                 type="button"
                 aria-pressed={active}
-                onClick={() =>
-                  onFilterChange({ ...filter, category: cat.value })
-                }
+                onClick={() => onFilterChange({ ...filter, category: cat.value })}
                 className={[
                   'cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-all',
                   active

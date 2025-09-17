@@ -29,7 +29,6 @@ export function DraggableNewsItem({ article, index, isFavorite = false }: Props)
   };
 
   // API 필드 매핑 헬퍼 함수들
-  const getImageUrl = () => article.imageURL || article.imageUrl || '';
   const getPublishedDate = () => article.newsDate || article.publishedAt || article.createdAt;
   const getSource = () => article.source || '뉴스';
   const getViewCount = () => article.viewCount || 0;

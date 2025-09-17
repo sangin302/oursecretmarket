@@ -235,9 +235,7 @@ export function NewsCard({
               </div>
               <div className="flex items-center gap-1">
                 <Eye className="h-3 w-3" />
-                {getViewCount() > 1000
-                  ? `${Math.floor(getViewCount() / 1000)}k`
-                  : getViewCount()}
+                {getViewCount() > 1000 ? `${Math.floor(getViewCount() / 1000)}k` : getViewCount()}
               </div>
             </div>
             <span className="text-xs text-gray-400">{getAuthor()}</span>

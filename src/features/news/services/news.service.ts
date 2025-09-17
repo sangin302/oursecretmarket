@@ -23,7 +23,7 @@ export async function getRandomNews(): Promise<RandomNewsResponse> {
 export async function getCategoryNews(
   category: string = 'all',
   page: number = 0,
-  size: number = 6
+  size: number = 6,
 ): Promise<CategoryNewsResponse> {
   const params = new URLSearchParams({
     page: page.toString(),

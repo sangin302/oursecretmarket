@@ -26,13 +26,13 @@ export function NewsPage() {
   // API 데이터 상태
   const [carouselNews, setCarouselNews] = React.useState<NewsArticle[]>([]);
   const [gridNews, setGridNews] = React.useState<NewsArticle[]>([]);
-  const [pagination, setPagination] = React.useState({
+  const [, setPagination] = React.useState({
     currentPage: 0,
     totalPages: 0,
     totalItems: 0,
     itemsPerPage: 6,
   });
-  const [isLoading, setIsLoading] = React.useState(true);
+  const [, setIsLoading] = React.useState(true);
 
   // 테스트용 더미 데이터 로드
   const loadCarouselNews = React.useCallback(() => {
@@ -362,7 +362,7 @@ export function NewsPage() {
 
   // 저장된 ID들 → 기사 객체들
   const favoriteArticles = favoriteIds
-    .map((id) => allById.get(id))
+    .map((id: string) => allById.get(id))
     .filter(Boolean) as NewsArticle[];
 
   // 클릭
