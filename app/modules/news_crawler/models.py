@@ -18,6 +18,7 @@ class Article(Base):
     title = Column(String(100), nullable=False, comment='제목')
     body = Column(Text, nullable=False, comment='뉴스 원문')
     summary = Column(Text, nullable=False, comment='교육용 AI 요약 (실패시 TextRank 폴백)')
+    imageURL = Column(String(255), nullable=True, comment='뉴스 이미지 URL')
     news_date = Column(DateTime, nullable=False, comment='뉴스 일자')
     category = Column(Enum('SECURITIES', 'REAL_ESTATES', 'ECONOMIES', name='news_category'), nullable=False, comment='뉴스 타입')
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow, comment='생성 일시')
