@@ -1,5 +1,6 @@
 package com.a306.osm.domain.trade.dto.response;
 
+import com.a306.osm.global.annotation.ExcludeFromLogging;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
@@ -42,6 +43,7 @@ public record TradeDetailResponse(
             @Schema(description = "상품 설명", example = "고등학교 2학년 수학 문제집입니다.")
             String text,
 
+            @ExcludeFromLogging
             @Schema(description = "상품 이미지 URL 배열", example = "[\"https://cdn.example.com/image1.jpg\"]")
             String[] imageUrl,
 
