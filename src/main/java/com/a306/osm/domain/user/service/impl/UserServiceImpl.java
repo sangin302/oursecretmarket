@@ -114,8 +114,9 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserSummaryResponse getUserSummary(CustomUserDetails userDetails) {
         log.info(LOG_PREFIX + "사용자 정보 요약 조회 시도: {}", userDetails.getUsername());
-        User user = userDetails.getUser();
-        log.debug(LOG_PREFIX + "사용자 정보 조회 완료: {}", user.getNickname());
+        User user = userRepository.findUserWithSchoolById(userDetails.getUser().getId())
+            .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        log.debug(LOG_PREFIX + "사용자 정보 및 학교 정보 조회 완료: {}", user.getNickname());
         return userMapper.toUserSummaryResponse(user);
     }
 }
