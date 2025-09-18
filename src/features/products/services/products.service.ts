@@ -123,16 +123,16 @@ export async function createProduct(
 }
 function normalize(r: RawProduct): Product {
   return {
-    id: String(r.id),
+    id: String(r.productId),
     name: r.name,
-    text: r.text,
+    text: '', // API 응답에 없으므로 빈 문자열
     price: r.price,
-    imageUrl: Array.isArray(r.imageUrl) ? r.imageUrl : undefined,
+    imageUrl: r.thumbnailImage ? [r.thumbnailImage] : undefined,
     category: r.category as ProductCategory,
-    type: (r.type ?? 'ITEM') as ProductType,
+    type: r.type as ProductType,
     createdAt: r.createdAt,
-    updatedAt: r.updatedAt,
-    userId: String(r.userId),
+    updatedAt: r.createdAt, // API 응답에 updatedAt이 없으므로 createdAt 사용
+    userId: '', // API 응답에 userId가 없으므로 빈 문자열
   };
 }
 
@@ -142,13 +142,13 @@ export async function listProductsByType(
   params: ProductsListParams,
 ): Promise<ProductsListResponse> {
   const qp: Record<string, any> = {};
-  if (params.cursor) qp.cursor = params.cursor;
-  if (params.limit) qp.limit = params.limit;
+  if (params.page) qp.page = params.page;
+  if (params.size) qp.size = params.size;
   if (params.category) qp.category = params.category;
   if (typeof params.boolSold === 'boolean') qp.boolSold = params.boolSold;
   if (params.sortBy) qp.sortBy = params.sortBy;
   if (params.order) qp.order = params.order;
-  const res = await GET<ProductsListResponse>(`/api/products/${pathType}`, { params: qp });
+  const res = await GET<ProductsListResponse>(`/api/products/list/${pathType}`, { params: qp });
   if (!res) throw new Error('상품 목록 조회 실패: 빈 응답');
   return res;
 }

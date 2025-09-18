@@ -3,7 +3,6 @@ import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProductType } from '../../types/enum/product.type.enum';
 import { ProductCategory } from '../../types/enum/product.category.enum';
-import { ProductAdTier } from '../../types/enum/product.adtier.enum';
 import type { CreateProductRequest, CreateProductResponse } from '../../types/products.model';
 import { createProduct } from '../../services/products.service';
 import ImageUploadSection from './ImageUploadSecion';
