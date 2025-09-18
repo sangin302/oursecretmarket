@@ -35,6 +35,12 @@ public enum Messages {
     LOG_ERROR_VALUE("<error>"),
     LOG_EXCLUDED_VALUE("<excluded>"),
 
+    // OAuth 관련 메시지
+    PROVIDER_ID_KEY("providerId"),
+    PROVIDER_KEY("provider"),
+    NAME_KEY("name"),
+    IMAGE_URL_KEY("imageUrl"),
+
     // Utility 클래스 관련 메시지
     UTILITY_CLASS_ERROR("Utility class");
 

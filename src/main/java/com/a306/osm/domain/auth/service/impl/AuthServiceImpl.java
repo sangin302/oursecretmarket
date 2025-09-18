@@ -17,6 +17,7 @@ import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.annotation.Sensitive;
 import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.constants.Messages;
 import com.a306.osm.global.exception.BusinessException;
 import io.jsonwebtoken.Claims;
 import java.util.UUID;
@@ -58,10 +59,10 @@ public class AuthServiceImpl implements AuthService {
         }
         Claims claims = signUpTokenProvider.getClaims(request.getSignupToken());
         String email = claims.getSubject();
-        Provider provider = Provider.valueOf(claims.get(SignUpTokenProvider.PROVIDER_KEY, String.class));
-        String providerId = claims.get(SignUpTokenProvider.PROVIDER_ID_KEY, String.class);
-        String name = claims.get(SignUpTokenProvider.NAME_KEY, String.class);
-        String imageUrl = claims.get(SignUpTokenProvider.IMAGE_URL_KEY, String.class);
+        Provider provider = Provider.valueOf(claims.get(Messages.PROVIDER_KEY.message(), String.class));
+        String providerId = claims.get(Messages.PROVIDER_ID_KEY.message(), String.class);
+        String name = claims.get(Messages.NAME_KEY.message(), String.class);
+        String imageUrl = claims.get(Messages.IMAGE_URL_KEY.message(), String.class);
 
         // 2. 이메일 중복 확인 (혹시 모를 재시도나 비정상적인 흐름 방지)
         if (userRepository.findByEmail(email).isPresent()) {
@@ -108,7 +109,8 @@ public class AuthServiceImpl implements AuthService {
         // 7. 최종 JWT 생성 (로그인 처리)
         // CustomUserDetails를 사용하여 Authentication 객체 생성
         CustomUserDetails userDetails = new CustomUserDetails(newUser, null); // attributes는 필요 없으므로 null
-        Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+        Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null,
+                userDetails.getAuthorities());
 
         Jwt jwt = jwtTokenProvider.generateJwt(authentication);
         log.debug(LOG_PREFIX + "최종 가입 후 JWT 생성 완료: {}", newUser.getEmail());
