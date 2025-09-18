@@ -5,8 +5,10 @@ import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 @Component
 public class ProductValidator {
@@ -76,7 +78,7 @@ public class ProductValidator {
      * @param category 검증할 카테고리 문자열
      */
     public void validateCategory(final String category) {
-        if (category == null || category.trim().isEmpty()) {
+        if (!StringUtils.hasText(category)) {
             return; // null이나 빈 문자열은 전체 카테고리 조회로 허용
         }
 
@@ -94,7 +96,7 @@ public class ProductValidator {
      * @param userSsal 사용자 보유 쌀
      */
     public void validateAdTier(final Integer adTierId, final int userSsal) {
-        if (adTierId == null) {
+        if (Objects.isNull(adTierId)) {
             return;
         }
 
