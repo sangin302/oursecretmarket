@@ -49,7 +49,7 @@ spring:
 # OAuth2 Redirect URI (prod)
 # ===================================================================
 oauth2:
-  redirect-uri: ${OAUTH2_KAKAO_REDIRECT_URI_PROD}
+  signup-redirect-uri: ${OAUTH2_KAKAO_REDIRECT_URI_PROD}
   error-redirect-uri: ${OAUTH2_KAKAO_ERROR_REDIRECT_URI_PROD}
 
 # ===================================================================
