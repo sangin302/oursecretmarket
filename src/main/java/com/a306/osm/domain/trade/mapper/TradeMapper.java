@@ -30,15 +30,33 @@ import org.springframework.data.domain.Page;
 )
 public interface TradeMapper {
 
+    /**
+     * 판매 내역 페이지(Page&lt;TradeHistory&gt;)를 SalesHistoryResponse DTO로 변환합니다.
+     *
+     * @param salesHistory 판매 내역을 담고 있는 Page 객체
+     * @return 판매 내역 리스트와 페이지네이션 정보를 포함한 응답 DTO
+     */
     @Mapping(target = "sales", expression = "java(mapSalesInfoFromTradeHistory(salesHistory.getContent()))")
     @Mapping(target = "pagination", expression = "java(mapPaginationInfo(salesHistory))")
     SalesHistoryResponse toSalesHistoryResponse(Page<TradeHistory> salesHistory);
 
+    /**
+     * 구매 내역 페이지(Page&lt;TradeHistory&gt;)를 PurchasesHistoryResponse DTO로 변환합니다.
+     *
+     * @param purchasesHistory 구매 내역을 담고 있는 Page 객체
+     * @return 구매 내역 리스트와 페이지네이션 정보를 포함한 응답 DTO
+     */
     @Mapping(target = "purchases", expression = "java(mapPurchasesInfoFromTradeHistory(purchasesHistory.getContent()))")
     @Mapping(target = "pagination", expression = "java(mapPaginationInfo(purchasesHistory))")
     PurchasesHistoryResponse toPurchasesHistoryResponse(Page<TradeHistory> purchasesHistory);
 
 
+    /**
+     * TradeHistory 엔티티를 TradeDetailResponse DTO로 변환합니다.
+     *
+     * @param tradeHistory 변환할 거래 내역 엔티티
+     * @return 변환된 거래 상세 정보 DTO
+     */
     @Mapping(target = "id", source = "id")
     @Mapping(target = "price", source = "price")
     @Mapping(target = "type", expression = "java(tradeHistory.getTradeType().getDescription())")
@@ -50,6 +68,17 @@ public interface TradeMapper {
     @Mapping(target = "participants", ignore = true)
     TradeDetailResponse toTradeDetailResponse(TradeHistory tradeHistory);
 
+    /**
+     * 주어진 조건에 따라 사용자의 거래 통계 정보를 계산하여 TradeStatisticsApiResponse DTO로 변환합니다.
+     *
+     * @param userId                 사용자 ID
+     * @param startDate              조회 시작일
+     * @param endDate                조회 종료일
+     * @param tradeTypeFilter        필터링할 거래 타입
+     * @param categoryFilter         필터링할 상품 카테고리
+     * @param tradeHistoryRepository 거래 내역 조회를 위한 리포지토리
+     * @return 계산된 거래 통계 정보를 담은 응답 DTO
+     */
     default TradeStatisticsApiResponse toTradeStatisticsApiResponse(int userId, LocalDateTime startDate,
                                                                     LocalDateTime endDate,
                                                                     TradeType tradeTypeFilter,
@@ -85,6 +114,15 @@ public interface TradeMapper {
 
     // === 통계 계산 헬퍼 메서드들 ===
 
+    /**
+     * 사용자의 거래 완료율을 계산합니다.
+     *
+     * @param userId                 사용자 ID
+     * @param startDate              조회 시작일
+     * @param endDate                조회 종료일
+     * @param tradeHistoryRepository 거래 내역 조회를 위한 리포지토리
+     * @return 거래 완료율 (백분율)
+     */
     default double calculateCompletionRate(int userId, LocalDateTime startDate, LocalDateTime endDate,
                                            TradeHistoryRepository tradeHistoryRepository) {
         long totalTrades = tradeHistoryRepository.countTotalTradesByUserId(userId, startDate, endDate);
@@ -97,6 +135,15 @@ public interface TradeMapper {
         return (double) completedTrades / totalTrades * 100.0;
     }
 
+    /**
+     * 거래 유형(판매/구매)별 통계를 계산합니다.
+     *
+     * @param userId                 사용자 ID
+     * @param startDate              조회 시작일
+     * @param endDate                조회 종료일
+     * @param tradeHistoryRepository 거래 내역 조회를 위한 리포지토리
+     * @return 거래 유형별 통계 정보 리스트
+     */
     default List<TradeStatisticsApiResponse.TypeStatistics> calculateTypeStatistics(int userId, LocalDateTime startDate,
                                                                                     LocalDateTime endDate,
                                                                                     TradeHistoryRepository tradeHistoryRepository) {
@@ -119,6 +166,15 @@ public interface TradeMapper {
                 .toList();
     }
 
+    /**
+     * 시간대별(일별) 거래 통계를 계산합니다.
+     *
+     * @param userId                 사용자 ID
+     * @param startDate              조회 시작일
+     * @param endDate                조회 종료일
+     * @param tradeHistoryRepository 거래 내역 조회를 위한 리포지토리
+     * @return 일별 거래 통계 정보 리스트
+     */
     default List<TradeStatisticsApiResponse.TimelineStatistics> calculateTimelineStatistics(int userId,
                                                                                             LocalDateTime startDate,
                                                                                             LocalDateTime endDate,
@@ -136,6 +192,15 @@ public interface TradeMapper {
                 .toList();
     }
 
+    /**
+     * 카테고리별 거래 통계를 계산합니다.
+     *
+     * @param userId                 사용자 ID
+     * @param startDate              조회 시작일
+     * @param endDate                조회 종료일
+     * @param tradeHistoryRepository 거래 내역 조회를 위한 리포지토리
+     * @return 카테고리별 거래 통계 정보 리스트
+     */
     default List<TradeStatisticsApiResponse.CategoryStatistics> calculateCategoryStatistics(int userId,
                                                                                             LocalDateTime startDate,
                                                                                             LocalDateTime endDate,
@@ -159,6 +224,15 @@ public interface TradeMapper {
                 .toList();
     }
 
+    /**
+     * 가격대별 거래 분포를 계산합니다.
+     *
+     * @param userId                 사용자 ID
+     * @param startDate              조회 시작일
+     * @param endDate                조회 종료일
+     * @param tradeHistoryRepository 거래 내역 조회를 위한 리포지토리
+     * @return 가격대별 거래 분포 정보 리스트
+     */
     default List<TradeStatisticsApiResponse.PriceDistribution> calculatePriceDistribution(int userId,
                                                                                           LocalDateTime startDate,
                                                                                           LocalDateTime endDate,
@@ -183,13 +257,24 @@ public interface TradeMapper {
 
     // === 헬퍼 메서드들 ===
 
-    // 단순화된 판매 내역 매핑 (TradeHistory 기반)
+    /**
+     * 거래 내역 리스트(List&lt;TradeHistory&gt;)를 판매 정보(SaleInfo) 리스트로 변환합니다.
+     *
+     * @param tradeHistories 거래 내역 엔티티 리스트
+     * @return 변환된 판매 정보 DTO 리스트
+     */
     default List<SalesHistoryResponse.SaleInfo> mapSalesInfoFromTradeHistory(List<TradeHistory> tradeHistories) {
         return tradeHistories.stream()
                 .map(this::mapSaleInfoFromTradeHistory)
                 .toList();
     }
 
+    /**
+     * 단일 거래 내역(TradeHistory)을 판매 정보(SaleInfo) DTO로 변환합니다.
+     *
+     * @param tradeHistory 거래 내역 엔티티
+     * @return 변환된 판매 정보 DTO
+     */
     default SalesHistoryResponse.SaleInfo mapSaleInfoFromTradeHistory(TradeHistory tradeHistory) {
         return new SalesHistoryResponse.SaleInfo(
                 tradeHistory.getId(),                    // productId 대신 tradeHistory ID 사용
@@ -201,13 +286,25 @@ public interface TradeMapper {
         );
     }
 
-    // 단순화된 구매 내역 매핑 (TradeHistory 기반)
-    default List<PurchasesHistoryResponse.PurchaseInfo> mapPurchasesInfoFromTradeHistory(List<TradeHistory> tradeHistories) {
+    /**
+     * 거래 내역 리스트(List<TradeHistory>)를 구매 정보(PurchaseInfo) 리스트로 변환합니다.
+     *
+     * @param tradeHistories 거래 내역 엔티티 리스트
+     * @return 변환된 구매 정보 DTO 리스트
+     */
+    default List<PurchasesHistoryResponse.PurchaseInfo> mapPurchasesInfoFromTradeHistory(
+            List<TradeHistory> tradeHistories) {
         return tradeHistories.stream()
                 .map(this::mapPurchaseInfoFromTradeHistory)
                 .toList();
     }
 
+    /**
+     * 단일 거래 내역(TradeHistory)을 구매 정보(PurchaseInfo) DTO로 변환합니다.
+     *
+     * @param tradeHistory 거래 내역 엔티티
+     * @return 변환된 구매 정보 DTO
+     */
     default PurchasesHistoryResponse.PurchaseInfo mapPurchaseInfoFromTradeHistory(TradeHistory tradeHistory) {
         return new PurchasesHistoryResponse.PurchaseInfo(
                 tradeHistory.getId(),                    // depositId 대신 tradeHistory ID 사용
@@ -222,6 +319,12 @@ public interface TradeMapper {
         );
     }
 
+    /**
+     * Spring Data의 Page 객체에서 페이지네이션 정보를 추출하여 PaginationInfo DTO로 변환합니다.
+     *
+     * @param page Page 객체
+     * @return 변환된 페이지네이션 정보 DTO
+     */
     default ProductListResponse.PaginationInfo mapPaginationInfo(Page<?> page) {
         return new ProductListResponse.PaginationInfo(
                 page.getNumber() + 1,
