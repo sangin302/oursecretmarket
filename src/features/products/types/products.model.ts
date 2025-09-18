@@ -20,34 +20,34 @@ export interface Product {
 }
 
 export interface ProductsListParams {
-  cursor?: string;
-  limit?: number;
+  page?: number;
+  size?: number;
   category?: ProductCategory | string;
+  type?: ProductType | string;
   boolSold?: boolean;
   sortBy?: ProductSortBy;
   order?: ProductOrder;
 }
 
 export interface RawProduct {
-  id: number;
+  productId: number;
   name: string;
-  text: string;
-  imageUrl: string[] | null;
-  type?: 'ITEM' | 'MANITO';
+  thumbnailImage: string;
+  type: 'ITEM' | 'MANITO';
   category: ProductCategory | 'STATIONERY' | 'CLOTHING' | 'HOBBIES' | 'BEAUTY' | 'BOOKS' | 'OTHERS';
   price: number;
   boolSold: boolean;
+  adTierId: number | null;
   createdAt: string;
-  updatedAt: string;
-  deletedAt: string | null;
-  userId: number;
-  boolActive: boolean;
 }
 
-export interface ProductsCursor {
-  current: string;
-  next: string | null;
+export interface ProductsPagination {
+  currentPage: number;
+  pageSize: number;
+  totalElements: number;
+  totalPages: number;
   hasNext: boolean;
+  hasPrevious: boolean;
 }
 
 export interface ProductsListResponse {
@@ -56,7 +56,7 @@ export interface ProductsListResponse {
   status: number;
   data: {
     products: RawProduct[];
-    cursor: ProductsCursor;
+    pagination: ProductsPagination;
   };
   timestamp: string;
 }

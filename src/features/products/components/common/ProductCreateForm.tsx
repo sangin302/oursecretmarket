@@ -10,6 +10,7 @@ import ImageUploadSection from './ImageUploadSecion';
 import InputText from '../../../../components/atoms/InputText';
 import { DropdownSelect } from '../../../../components/blocks/DropdownSelect';
 import { ConfirmModal } from '../../../../components/blocks/ConfirmModal';
+import { AD_TIER_PRESETS, formatMoney } from '../../types/adtier.model';
 
 type BaseFormState = {
   name: string;
@@ -25,12 +26,6 @@ type Props = {
   initial?: Partial<BaseFormState & { category?: ProductCategory }>;
   maxFiles?: number; // 기본 3
 };
-
-const AD_TIER_OPTIONS = [
-  { label: '프리미엄 광고', value: ProductAdTier.PREMIUM },
-  { label: '베이직 광고', value: ProductAdTier.BASIC },
-  { label: '라이트 광고', value: ProductAdTier.LITE },
-];
 
 export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: Props) {
   const navigate = useNavigate();
@@ -54,10 +49,13 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
   const [activeIdx, setActiveIdx] = useState(0);
   const activeImg = previewUrls[activeIdx];
 
-  // ── UI 상태
+  // ── UI 상태 (모달)
   const [submitting, setSubmitting] = useState(false);
   const [showErrorModal, setShowErrorModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [errorHeading, setErrorHeading] = useState('입력 오류');
+  const [errorConfirmText, setErrorConfirmText] = useState('확인');
+  const [errorOnConfirm, setErrorOnConfirm] = useState<(() => void) | null>(null);
 
   // 미리보기 생성/정리
   useEffect(() => {
@@ -72,7 +70,10 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
       if (!list) return;
       const arr = Array.from(list);
       if (arr.length > maxFiles) {
+        setErrorHeading('입력 오류');
         setErrorMessage(`최대 ${maxFiles}개의 파일만 선택할 수 있습니다.`);
+        setErrorConfirmText('확인');
+        setErrorOnConfirm(() => null);
         setShowErrorModal(true);
         return;
       }
@@ -86,17 +87,38 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
   // 제출
   const handleSubmit = useCallback(async () => {
     if (!name.trim()) {
+      setErrorHeading('입력 오류');
       setErrorMessage(`${noun}명을 입력해주세요.`);
+      setErrorConfirmText('확인');
+      setErrorOnConfirm(() => null);
       setShowErrorModal(true);
       return;
     }
-    if (!price.trim()) {
+
+    const priceNum = parseInt(price.replace(/,/g, ''), 10);
+    if (!Number.isFinite(priceNum)) {
+      setErrorHeading('입력 오류');
       setErrorMessage('가격을 입력해주세요.');
+      setErrorConfirmText('확인');
+      setErrorOnConfirm(() => null);
       setShowErrorModal(true);
       return;
     }
+    // 서버 정책 미리 검증: 100원 이상 & 10원 단위
+    if (priceNum < 100 || priceNum % 10 !== 0) {
+      setErrorHeading('입력 오류');
+      setErrorMessage('가격은 100원 이상이며 10원 단위여야 합니다.');
+      setErrorConfirmText('확인');
+      setErrorOnConfirm(() => null);
+      setShowErrorModal(true);
+      return;
+    }
+
     if (adEnabled && files.length === 0) {
+      setErrorHeading('입력 오류');
       setErrorMessage('광고 활성화 시 최소 1개의 이미지가 필요합니다.');
+      setErrorConfirmText('확인');
+      setErrorOnConfirm(() => null);
       setShowErrorModal(true);
       return;
     }
@@ -107,10 +129,10 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
       const payload: CreateProductRequest = {
         name: name.trim(),
         text: text.trim(),
-        images: files, // File[] 그대로 → service에서 S3 업로드/URL 변환
+        images: files,
         type: fixedType,
         category: showCategory ? category : ProductCategory.OTHERS,
-        price: parseInt(price) || 0, // 문자열을 숫자로 변환
+        price: priceNum,
         adTierId: adEnabled ? adTierId : undefined,
       } as any;
 
@@ -119,7 +141,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
 
       const id = String((res as any)?.data?.id ?? (res as any)?.productId ?? '');
       const t = String((res as any)?.data?.type ?? fixedType).toLowerCase();
-      // 상품 OR 마니또 등록 후, 상세 페이지로 이동
+
       navigate(
         id
           ? `/products/${t === ProductType.MANITO ? 'manito' : 'item'}/${id}`
@@ -127,8 +149,86 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
         { replace: true },
       );
     } catch (e: any) {
-      console.error('등록 실패:', e);
-      setErrorMessage(`등록 실패: ${e?.message ?? '요청 오류'}`);
+      // ---- 예외 처리 시작 ----
+      const err = e?.response?.data ?? e ?? {};
+      const code = err?.code;
+      const status = err?.status;
+
+      // 1) 인증 실패
+      if (status === 401 || code === 'UNAUTHORIZED') {
+        setErrorHeading('로그인이 필요합니다');
+        setErrorMessage('인증이 필요합니다. 로그인 페이지로 이동할게요.');
+        setErrorConfirmText('로그인하기');
+        setErrorOnConfirm(() => () => navigate('/login'));
+        setShowErrorModal(true);
+        return;
+      }
+
+      // 2) 쌀 부족으로 광고 등록 실패
+      if (code === 'PRODUCT_INSUFFICIENT_SSAL') {
+        setErrorHeading('광고 설정 실패');
+        setErrorMessage(
+          err?.message ??
+            '쌀이 부족하여 광고 티어를 설정할 수 없습니다. 광고를 비활성화하거나 낮은 티어를 선택해 주세요.',
+        );
+        setErrorConfirmText('광고 비활성화');
+        setErrorOnConfirm(() => () => {
+          setAdEnabled(false);
+          setAdTierId(undefined);
+        });
+        setShowErrorModal(true);
+        return;
+      }
+
+      // 3) 입력값 오류(400) - 세부 필드 메시지 정리
+      if (code === 'VALIDATION_FAILED' || (status === 400 && err?.data?.errors)) {
+        const errors: Array<{
+          field?: string;
+          code?: string;
+          reason?: string;
+          rejectedValue?: unknown;
+        }> = err?.data?.errors ?? [];
+
+        const fieldName: Record<string, string> = {
+          price: '가격',
+          images: '이미지',
+          image: '이미지',
+          name: '이름',
+          text: '설명',
+          category: '카테고리',
+        };
+
+        const detail = errors
+          .map((x) => {
+            const f = x.field ? (fieldName[x.field] ?? x.field) : '';
+            const reason = x.reason ?? x.code ?? '유효하지 않습니다';
+            return f ? `• ${f}: ${reason}` : `• ${reason}`;
+          })
+          .join('\n');
+
+        setErrorHeading('입력값 오류');
+        setErrorMessage(detail || (err?.message ?? '입력값이 유효하지 않습니다.'));
+        setErrorConfirmText('확인');
+        setErrorOnConfirm(() => null);
+        setShowErrorModal(true);
+        return;
+      }
+
+      // 4) 서버 오류(500)
+      if (status >= 500 || code === 'INTERNAL_SERVER_ERROR') {
+        setErrorHeading('서버 오류');
+        setErrorMessage('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+        setErrorConfirmText('확인');
+        setErrorOnConfirm(() => null);
+        setShowErrorModal(true);
+        return;
+      }
+
+      // 5) 그 외 기본 처리
+      setErrorHeading('등록 실패');
+      setErrorMessage(err?.message ?? '요청 처리 중 오류가 발생했습니다.');
+      setErrorConfirmText('확인');
+      setErrorOnConfirm(() => null);
       setShowErrorModal(true);
     } finally {
       setSubmitting(false);
@@ -247,11 +347,17 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                 <div>
                   <label className="mb-1 block text-sm font-medium">광고 티어 선택</label>
                   <DropdownSelect
-                    options={AD_TIER_OPTIONS.map((o) => ({ ...o, value: o.value.toString() }))}
-                    value={(adTierId || 1).toString()}
+                    options={AD_TIER_PRESETS.map((t) => ({
+                      // 드롭다운에서 한 눈에 보이도록 가격/가중치 포함
+                      label: `${t.name} · ${formatMoney(t.price)} ssal · 가중치 ${t.weight}`,
+                      value: String(t.id), // ← 서버에 보낼 adTierId
+                    }))}
+                    value={String(adTierId || 1)}
                     onChange={(v) => setAdTierId(Number(v))}
                   />
-                  <p className="mt-1 text-xs text-gray-500">티어가 높을수록 더 많이 노출됩니다.</p>
+
+                  {/* 선택된 티어 상세 안내 */}
+                  <AdTierHint adTierId={adTierId} />
                 </div>
               )}
 
@@ -295,13 +401,38 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
       <ConfirmModal
         open={showErrorModal}
         title="알림"
-        heading="입력 오류"
+        heading={errorHeading}
         description={errorMessage}
-        confirmText="확인"
-        onConfirm={() => setShowErrorModal(false)}
-        onCancel={() => setShowErrorModal(false)}
+        confirmText={errorConfirmText}
+        onConfirm={() => {
+          setShowErrorModal(false);
+          errorOnConfirm?.();
+          setErrorOnConfirm(null);
+        }}
+        onCancel={() => {
+          setShowErrorModal(false);
+          setErrorOnConfirm(null);
+        }}
         variant="warning"
       />
+    </div>
+  );
+}
+// ── 선택된 티어 상세 안내(가격·가중치)
+function AdTierHint({ adTierId }: { adTierId?: number }) {
+  const tier = AD_TIER_PRESETS.find((t) => t.id === (adTierId ?? 1));
+  if (!tier) return null;
+  return (
+    <div className="mt-2 rounded-lg border bg-amber-50 px-3 py-2 text-[13px] text-amber-800">
+      <div className="font-semibold">
+        {tier.name} : {formatMoney(tier.price)} ssal
+      </div>
+      <div className="mt-0.5">
+        노출 가중치: <span className="font-semibold">{tier.weight}</span>
+      </div>
+      <div className="mt-1 text-[12px] text-amber-700/80">
+        티어가 높을수록 상단 노출 가능성이 커집니다.
+      </div>
     </div>
   );
 }
