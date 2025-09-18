@@ -33,87 +33,102 @@ const SigninForm: React.FC = () => {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="mx-auto flex w-full max-w-md flex-col gap-6 rounded-xl bg-white bg-opacity-80 p-10 shadow-lg"
-    >
-      <div className="mb-2">
-        <div className="mt-4 text-3xl font-extrabold text-gray-900">로그인</div>
-        <div className="mt-1 font-medium text-gray-700">
-          우비장에 오신걸 환영합니다!
-          <br />
-          이메일과 비밀번호를 입력하여 로그인하세요!
+    <>
+      <form
+        onSubmit={handleSubmit}
+        className="screen-h flex w-full max-w-xl flex-col gap-6"
+      >
+        <div className="mb-5">
+          <div className="text-3xl font-bold tracking-tight text-gray-900">로그인</div>
         </div>
-      </div>
 
-      <button
-        type="button"
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white py-3 font-semibold text-gray-800 shadow-sm hover:bg-gray-50"
-      >
-        <img
-          src="https://cdn.jsdelivr.net/gh/woorim960/woowahan-icon@main/icon/kakao.svg"
-          alt="카카오"
-          className="h-6 w-6"
-        />
-        카카오로 로그인
-      </button>
+        <div>
+          <label htmlFor="email" className="mb-1 block font-bold text-gray-800">
+            이메일*
+          </label>
+          <input
+            id="email"
+            type="email"
+            placeholder="이메일 입력해주세요."
+            className="w-full rounded-md border border-gray-300 px-4 py-3 text-md outline-none placeholder-gray-400"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
 
-      <div className="my-2 flex items-center">
-        <div className="flex-grow border-t border-gray-200" />
-        <span className="mx-3 text-sm text-gray-400">또는</span>
-        <div className="flex-grow border-t border-gray-200" />
-      </div>
+        <div>
+          <label htmlFor="pw" className="mb-1 block font-bold text-gray-800">
+            비밀번호*
+          </label>
+          <input
+            id="pw"
+            type="password"
+            className="w-full rounded-md border border-gray-300 px-4 py-3 text-md outline-none placeholder-gray-400"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
-      <div>
-        <label htmlFor="email" className="mb-1 block font-bold text-gray-800">
-          이메일*
-        </label>
-        <input
-          id="email"
-          type="email"
-          placeholder="Enter your email"
-          className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-green-300"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-      </div>
+        <div className="my-2 flex items-center">
+          <div className="flex-grow border-t border-gray-200" />
+          <span className="mx-3 text-sm text-gray-400">또는</span>
+          <div className="flex-grow border-t border-gray-200" />
+        </div>
 
-      <div>
-        <label htmlFor="pw" className="mb-1 block font-bold text-gray-800">
-          비밀번호*
-        </label>
-        <input
-          id="pw"
-          type="password"
-          placeholder="********"
-          className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-green-300"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-      </div>
+        <button
+          type="button"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white py-3 font-semibold text-gray-800 shadow-sm hover:bg-gray-50"
+        >
+          <img
+            src="src/assets/images/auth/카카오이미지-removebg-preview.png"
+            alt="카카오"
+            className="h-6 w-6"
+          />
+          카카오로 로그인
+        </button>
 
-      <div className="-mb-3 mt-1 flex items-center justify-end">
-        <Link to="/reset-password" className="text-sm font-semibold text-red-400 hover:underline">
-          Forgot password?
-        </Link>
-      </div>
+        <div className="-mb-3 mt-1 flex items-center justify-end">
+          <Link to="/reset-password" className="text-sm font-semibold text-red-400 hover:underline">
+            Forgot password?
+          </Link>
+        </div>
 
-      <button
-        type="submit"
-        className="mt-3 w-full rounded-md bg-green-400 py-3 text-lg font-extrabold text-white transition hover:bg-green-500"
-      >
-        로그인
-      </button>
+        <button
+          type="submit"
+          className="mt-3 w-full rounded-md bg-green-400 py-3 text-lg font-extrabold text-white transition hover:bg-green-500"
+        >
+          로그인
+        </button>
 
-      <div className="mt-3 text-center text-sm text-gray-700">
-        이미 계정이 없으신가요?{' '}
-        <Link to="/signup" className="font-bold text-blue-600 hover:underline">
-          회원가입
-        </Link>
-      </div>
-    </form>
+        <div className="mt-3 text-center text-sm text-gray-700">
+          이미 계정이 없으신가요?{' '}
+          <Link to="/signup" className="font-bold text-blue-600 hover:underline">
+            회원가입
+          </Link>
+        </div>
+      </form>
+
+      <style>
+        {`
+          input[type="password"] {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+              Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+          }
+          input[type="password"] {
+            color: black;
+            -webkit-text-security: disc;
+          }
+
+          /* 이메일 입력 placeholder만 얇게 */
+          input#email::placeholder {
+          font-weight: 100;
+          }
+
+        `}
+      </style>
+    </>
   );
 };
 

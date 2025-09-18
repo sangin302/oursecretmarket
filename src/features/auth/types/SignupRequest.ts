@@ -6,7 +6,8 @@ export interface SignupRequest {
   nickname: string; // 별명
   password: string; // 비밀번호
   passwordConfirm: string; // 비밀번호 확인
-  schoolName: string; // 학교 이름
+  schoolId: number | null; // 학교 이름
+  schoolName: string;
   grade: number; // 학년
   className: string; // 반(클래스 이름/번호)
   agreePrivacy: boolean; // 개인정보 보호 동의
@@ -25,6 +26,21 @@ export interface NicknameDuplicateResponse {
 }
 
 // 학교 검색 응답 타입
+// 단일 학교 정보 타입
+export interface School {
+  schoolId: number | null;
+  name: string;
+  city?: string;
+  level?: string
+}
+
+// 학교 검색 응답 전체 타입
 export interface SchoolSearchResponse {
-  schools: string[];
+  code: string;
+  message: string;
+  status: number;
+  timestamp: string;
+  data: {
+    items: School[];
+  };
 }

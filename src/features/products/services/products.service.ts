@@ -5,12 +5,15 @@ import type { CreateProductRequest, CreateProductResponse } from '../types/produ
 
 /** S3 키/파일명에 쓸 안전한 세그먼트 */
 function safeSegment(s: string) {
-  return (s || '')
-    .trim()
-    .replace(/[\/\\?#%\u0000-\u001F%]+/g, '-') // 위험 문자 제거
-    .replace(/\s+/g, '-')                       // 공백 → 하이픈
-    .replace(/-+/g, '-')                        // 하이픈 중복 축소
-    .replace(/^-|-$/g, '');                     // 양끝 하이픈 제거
+  return (
+    (s || '')
+      .trim()
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\\?#%\u0000-\u001F%]+/g, '-')
+      .replace(/\s+/g, '-') // 공백 → 하이픈
+      .replace(/-+/g, '-') // 하이픈 중복 축소
+      .replace(/^-|-$/g, '')
+  ); // 양끝 하이픈 제거
 }
 
 async function toPngFile(file: File): Promise<File> {

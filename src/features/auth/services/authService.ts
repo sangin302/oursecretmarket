@@ -5,6 +5,7 @@ import type {
   NicknameDuplicateRequest,
   NicknameDuplicateResponse,
   SchoolSearchResponse,
+  School,
 } from '../../auth/types/SignupRequest';
 import type { SigninRequest, SigninResponse } from '../../auth/types/SigninRequest';
 
@@ -27,7 +28,11 @@ export async function checkNicknameDuplicate(
 
 // 학교 검색 API
 export async function searchSchools(query: string): Promise<SchoolSearchResponse> {
-  return await GET<SchoolSearchResponse>(`/api/users/schools?query=${encodeURIComponent(query)}`);
+  return await GET<SchoolSearchResponse>(`/api/users/schools?name=${encodeURIComponent(query)}`);
+}
+
+export async function getSchoolId(schoolId: number): Promise<School> {
+  return await GET<School>(`/api/users/schools/${schoolId}`);
 }
 
 // 사용자 로그인 API

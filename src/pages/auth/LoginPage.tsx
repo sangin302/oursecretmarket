@@ -3,10 +3,20 @@ import SigninForm from '../../features/auth/components/SigninForm';
 
 const LoginPage = () => {
   return (
-    <div style={{ maxWidth: 400, margin: '0 auto', padding: 20, paddingTop: 'calc(var(--navbar-h, 64px) + 20px)' }}>
-      <h1>로그인</h1>
+  <div className="flex items-center justify-center bg-gradient-to-r from-white to-green-200 pt-[var(--navbar-h,64px)] min-h-screen">
+    <div
+      style={{
+        maxWidth: 600,
+        margin: 'auto',
+        padding: 20,
+        paddingTop: 'calc(var(--navbar-h, 64px) + 20px)',
+        width: '100%'
+      }}
+    >
       <SigninForm />
     </div>
+  </div>
+
   );
 };
 
