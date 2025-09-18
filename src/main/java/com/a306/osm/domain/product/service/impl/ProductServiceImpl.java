@@ -218,9 +218,9 @@ public class ProductServiceImpl implements ProductService {
 
     private void deductSsalForAdTier(final User user, final int adTierId) {
         final int requiredSsal = switch (adTierId) {
-            case 1 -> 100000; // PREMIUM
-            case 2 -> 70000;  // LITE
-            case 3 -> 50000;  // BASIC
+            case 1 -> 200_000; // PREMIUM
+            case 2 -> 140_000;  // BASIC
+            case 3 -> 100_000;  // LITE
             default -> 0;
         };
 
