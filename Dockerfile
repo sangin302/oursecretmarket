@@ -24,8 +24,7 @@ RUN apk add --no-cache tzdata && \
     echo "Asia/Seoul" > /etc/timezone && \
     apk del tzdata
 
-# nginx 설정 복사
-COPY nginx.conf /etc/nginx/nginx.conf
+# 빌드된 파일 복사
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 # 헬스체크 파일 생성
