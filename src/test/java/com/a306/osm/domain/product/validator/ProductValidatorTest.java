@@ -162,7 +162,7 @@ class ProductValidatorTest {
     void Premium_광고티어에_충분한_쌀이_있으면_성공한다() {
         // given
         Integer adTierId = 1; // PREMIUM
-        int userSsal = 150000;
+        int userSsal = 200_000;
 
         // when & then
         assertThatNoException().isThrownBy(() -> productValidator.validateAdTier(adTierId, userSsal));
@@ -172,7 +172,7 @@ class ProductValidatorTest {
     void Lite_광고티어에_충분한_쌀이_있으면_성공한다() {
         // given
         Integer adTierId = 2; // LITE
-        int userSsal = 80000;
+        int userSsal = 140_000;
 
         // when & then
         assertThatNoException().isThrownBy(() -> productValidator.validateAdTier(adTierId, userSsal));
@@ -182,7 +182,7 @@ class ProductValidatorTest {
     void Basic_광고티어에_충분한_쌀이_있으면_성공한다() {
         // given
         Integer adTierId = 3; // BASIC
-        int userSsal = 60000;
+        int userSsal = 100_000;
 
         // when & then
         assertThatNoException().isThrownBy(() -> productValidator.validateAdTier(adTierId, userSsal));
