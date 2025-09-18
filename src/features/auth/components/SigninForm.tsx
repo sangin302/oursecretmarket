@@ -14,31 +14,32 @@ const SigninForm: React.FC = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-
-    console.log('로그인 요청 시작', { email, password });
-
     try {
       const response = await signinApi({ email, password });
 
-      console.log('API 응답 받음', response);
-
       if (response.code === 'SIGN_IN_SUCCESS') {
-        console.log('로그인 성공:', response.message);
-
-        if (response.data?.accessToken) {
-          await login(response.data.accessToken);
+        const token = response.data?.accessToken;
+        if (token) {
+          await login(token);
           alert('로그인 성공! 메인 페이지로 이동합니다.');
           navigate('/');
         } else {
-          alert('로그인 응답에 토큰이 없습니다.');
+          alert('로그인 응답에 토큰이 없습니다. 관리자에게 문의하세요.');
         }
       } else {
-        console.log('로그인 실패:', response.message);
         alert(`로그인 실패: ${response.message ?? '알 수 없는 오류'}`);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('서버 호출 중 에러 발생:', error);
-      alert('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+      if (error.response?.status === 401) {
+        alert('이메일 또는 비밀번호가 잘못되었습니다.');
+      } else if (error.response?.status >= 500) {
+        alert('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+      } else if (error.code === 'NETWORK_ERROR' || !error.response) {
+        alert('네트워크 연결을 확인해주세요.');
+      } else {
+        alert(`로그인 실패: ${error.response?.data?.message || '알 수 없는 오류가 발생했습니다.'}`);
+      }
     }
   };
 

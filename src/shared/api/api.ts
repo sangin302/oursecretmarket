@@ -13,7 +13,7 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
 
 // 1. Axios 인스턴스 설정
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_BACK_URL || 'http://localhost:8080',
+  baseURL: import.meta.env.VITE_BACK_URL,
   timeout: 5000,
   headers: {
     'Content-Type': 'application/json',
@@ -54,10 +54,11 @@ axiosInstance.interceptors.request.use(
 
     // 인증 불필요 API 경로 배열 (토큰 첨부 안 함)
     const noAuthUrls = ['/api/users/emails', '/api/users/nicknames', '/api/auth/sign-in'];
-    // 회원가입은 POST /api/users 이므로 별도 처리
+    // 회원가입 POST /api/users만 토큰 제외 (정확한 매칭)
     const isSignupRequest = config.method === 'post' && config.url === '/api/users';
 
-    if (config.url && (noAuthUrls.some((url) => config.url?.startsWith(url)) || isSignupRequest)) {
+    const needsAuth = !noAuthUrls.some((url) => config.url === url) && !isSignupRequest;
+    if (!needsAuth) {
       return config;
     }
 
@@ -80,7 +81,8 @@ axiosInstance.interceptors.response.use(
       error.response?.status === 401 &&
       originalRequest &&
       !originalRequest._retry &&
-      !originalRequest.url?.includes('/api/auth/token')
+      !originalRequest.url?.includes('/api/auth/token') &&
+      !originalRequest.url?.includes('/api/auth/sign-in')
     ) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
