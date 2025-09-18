@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class DepositServiceImpl implements DepositService {
 
-    private static final String DEPOSIT_PREFIX = "[DepositService] ";
+    private static final String LOG_PREFIX = "[DepositService] ";
 
     private final DepositRepository depositRepository;
     private final ProductRepository productRepository;
@@ -47,7 +47,7 @@ public class DepositServiceImpl implements DepositService {
         // 2. 사용자 조회 및 쌀 잔액 검증
         final User user = getUserById(userId);
         log.info("{} 예치금 등록 시도 - 사용자: {}, 상품: {}, 금액: {}",
-                DEPOSIT_PREFIX, user.getId(), product.getId(), request.price());
+                LOG_PREFIX, user.getId(), product.getId(), request.price());
         depositValidator.validateUserForDeposit(user, request.price());
 
         // 3. 중복 예치금 검증
@@ -68,14 +68,14 @@ public class DepositServiceImpl implements DepositService {
 
         final Deposit savedDeposit = depositRepository.save(deposit);
 
-        log.info("{} 예치금 등록 완료 - ID: {}", DEPOSIT_PREFIX, savedDeposit.getId());
+        log.info("{} 예치금 등록 완료 - ID: {}", LOG_PREFIX, savedDeposit.getId());
         return depositMapper.toDepositCreateResponse(savedDeposit, user);
     }
 
     @Override
     @Transactional
     public void cancelDeposit(final Integer depositId, final Integer userId) {
-        log.info("{} 예치금 취소 시도 - 예치금: {}, 사용자: {}", DEPOSIT_PREFIX, depositId, userId);
+        log.info("{} 예치금 취소 시도 - 예치금: {}, 사용자: {}", LOG_PREFIX, depositId, userId);
 
         // 1. 예치금 조회 및 검증
         final Deposit deposit = getActiveDepositById(depositId);
@@ -88,14 +88,14 @@ public class DepositServiceImpl implements DepositService {
         // 3. 예치금 삭제
         depositRepository.delete(deposit);
 
-        log.info("{} 예치금 취소 완료 - ID: {}", DEPOSIT_PREFIX, depositId);
+        log.info("{} 예치금 취소 완료 - ID: {}", LOG_PREFIX, depositId);
     }
 
     @Override
     @Transactional
     public DepositCompleteResponse completeDeposit(final DepositCompleteRequest request, final User seller) {
         log.info("{} 거래 체결 시도 - 예치금: {}, 판매자: {}, 최종가격: {}",
-                DEPOSIT_PREFIX, request.depositId(), seller.getId(), request.finalPrice());
+                LOG_PREFIX, request.depositId(), seller.getId(), request.finalPrice());
 
         // 1. 예치금 조회
         final Deposit deposit = getActiveDepositById(request.depositId());
@@ -134,7 +134,7 @@ public class DepositServiceImpl implements DepositService {
         // 10. 나머지 예치금들 자동 반환
         refundRemainingDeposits(product.getId(), deposit.getId());
 
-        log.info("{} 거래 체결 완료 - 예치금: {}", DEPOSIT_PREFIX, request.depositId());
+        log.info("{} 거래 체결 완료 - 예치금: {}", LOG_PREFIX, request.depositId());
         return depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, request.finalPrice());
     }
 
@@ -154,26 +154,26 @@ public class DepositServiceImpl implements DepositService {
     }
 
     private void deductUserSsal(final User user, final int amount) {
-        log.info("{} 사용자 {}의 쌀 {}개 차감 시작 - 현재 보유: {}", DEPOSIT_PREFIX, user.getId(), amount, user.getSsal());
+        log.info("{} 사용자 {}의 쌀 {}개 차감 시작 - 현재 보유: {}", LOG_PREFIX, user.getId(), amount, user.getSsal());
         user.deductSsal(amount);
         userRepository.save(user);
-        log.info("{} 사용자 {}의 쌀 {}개 차감 완료 - 잔여: {}", DEPOSIT_PREFIX, user.getId(), amount, user.getSsal());
+        log.info("{} 사용자 {}의 쌀 {}개 차감 완료 - 잔여: {}", LOG_PREFIX, user.getId(), amount, user.getSsal());
     }
 
     private void refundUserSsal(final User user, final int amount) {
-        log.info("{} 사용자 {}에게 쌀 {}개 반환 시작 - 현재 보유: {}", DEPOSIT_PREFIX, user.getId(), amount, user.getSsal());
+        log.info("{} 사용자 {}에게 쌀 {}개 반환 시작 - 현재 보유: {}", LOG_PREFIX, user.getId(), amount, user.getSsal());
         user.addSsal(amount);
         userRepository.save(user);
-        log.info("{} 사용자 {}에게 쌀 {}개 반환 완료 - 현재 보유: {}", DEPOSIT_PREFIX, user.getId(), amount, user.getSsal());
+        log.info("{} 사용자 {}에게 쌀 {}개 반환 완료 - 현재 보유: {}", LOG_PREFIX, user.getId(), amount, user.getSsal());
     }
 
     private void transferSsalToSeller(final User seller, final int amount) {
-        log.info("{} 판매자 {}에게 쌀 {}개 지급 시작 - 현재 보유: {}", DEPOSIT_PREFIX, seller.getId(), amount, seller.getSsal());
+        log.info("{} 판매자 {}에게 쌀 {}개 지급 시작 - 현재 보유: {}", LOG_PREFIX, seller.getId(), amount, seller.getSsal());
         seller.addSsal(amount);
         seller.updateAccumulatedSsal(amount);
         userRepository.save(seller);
         log.info("{} 판매자 {}에게 쌀 {}개 지급 완료 - 현재 보유: {}, 누적: {}",
-                DEPOSIT_PREFIX, seller.getId(), amount, seller.getSsal(), seller.getAccumulatedSsal());
+                LOG_PREFIX, seller.getId(), amount, seller.getSsal(), seller.getAccumulatedSsal());
     }
 
     /**
@@ -193,13 +193,13 @@ public class DepositServiceImpl implements DepositService {
         final int difference = Integer.compare(finalPrice, depositPrice);
         if (difference > 0) {
             // 최종 가격이 더 높으면 구매자에게서 추가 차감
-            log.info("{} 가격 차액 처리 - 구매자 {}에게서 추가 쌀 {}개 차감", DEPOSIT_PREFIX, buyer.getId(), difference);
+            log.info("{} 가격 차액 처리 - 구매자 {}에게서 추가 쌀 {}개 차감", LOG_PREFIX, buyer.getId(), difference);
             buyer.deductSsal(difference);
             userRepository.save(buyer);
         } else if (difference < 0) {
             // 최종 가격이 더 낮으면 구매자에게 차액 반환
             final int refundAmount = Math.abs(difference);
-            log.info("{} 가격 차액 처리 - 구매자 {}에게 쌀 {}개 반환", DEPOSIT_PREFIX, buyer.getId(), refundAmount);
+            log.info("{} 가격 차액 처리 - 구매자 {}에게 쌀 {}개 반환", LOG_PREFIX, buyer.getId(), refundAmount);
             buyer.addSsal(refundAmount);
             userRepository.save(buyer);
         }
@@ -211,11 +211,11 @@ public class DepositServiceImpl implements DepositService {
                 completedDepositId);
 
         if (remainingDeposits.isEmpty()) {
-            log.info("{} 상품 {}에 대한 나머지 예치금 없음", DEPOSIT_PREFIX, productId);
+            log.info("{} 상품 {}에 대한 나머지 예치금 없음", LOG_PREFIX, productId);
             return;
         }
 
-        log.info("{} 상품 {}에 대한 나머지 예치금 {}개 자동 반환 시작", DEPOSIT_PREFIX, productId, remainingDeposits.size());
+        log.info("{} 상품 {}에 대한 나머지 예치금 {}개 자동 반환 시작", LOG_PREFIX, productId, remainingDeposits.size());
 
         for (final Deposit deposit : remainingDeposits) {
             final User depositUser = getUserById(deposit.getUser().getId());
@@ -228,9 +228,9 @@ public class DepositServiceImpl implements DepositService {
             depositRepository.save(deposit);
 
             log.info("{} 예치금 자동 반환 완료 - 예치금 ID: {}, 사용자: {}, 금액: {}",
-                    DEPOSIT_PREFIX, deposit.getId(), depositUser.getId(), deposit.getPrice());
+                    LOG_PREFIX, deposit.getId(), depositUser.getId(), deposit.getPrice());
         }
 
-        log.info("{} 상품 {}에 대한 모든 나머지 예치금 반환 완료", DEPOSIT_PREFIX, productId);
+        log.info("{} 상품 {}에 대한 모든 나머지 예치금 반환 완료", LOG_PREFIX, productId);
     }
 }
