@@ -3,8 +3,8 @@ package com.a306.osm.domain.trade.validator;
 import com.a306.osm.domain.trade.entity.TradeHistory;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
-import java.util.Arrays;
-import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -16,9 +16,9 @@ public class TradeValidator {
 
     private static final String LOG_PREFIX = "[TradeValidator] ";
 
-    private static final List<String> VALID_PERIODS = Arrays.asList("DAILY", "WEEKLY", "MONTHLY", "ALL");
-    private static final List<String> VALID_TYPES = Arrays.asList("MANITO", "ITEM", "ALL");
-    private static final List<String> VALID_CATEGORIES = Arrays.asList("STATIONERY", "CLOTHING", "HOBBIES", "BEAUTY",
+    private static final Set<String> VALID_PERIODS = Set.of("DAILY", "WEEKLY", "MONTHLY", "ALL");
+    private static final Set<String> VALID_TYPES = Set.of("MANITO", "ITEM", "ALL");
+    private static final Set<String> VALID_CATEGORIES = Set.of("STATIONERY", "CLOTHING", "HOBBIES", "BEAUTY",
             "BOOKS", "OTHERS", "ALL");
 
     /**
@@ -45,20 +45,21 @@ public class TradeValidator {
      * @param type     거래 타입
      * @param category 상품 카테고리
      */
-    public void validateStatisticsParameters(final String period, final String type, final String category) {
-        if (period != null && !VALID_PERIODS.contains(period)) {
-            log.warn("{} 유효하지 않은 조회 기간: {}", LOG_PREFIX, period);
-            throw new BusinessException(ErrorCode.INVALID_PERIOD);
-        }
+    public void validateStatisticsParameters(final String period,
+                                             final String type,
+                                             final String category) {
+        validateParameter(period, VALID_PERIODS, ErrorCode.INVALID_PERIOD, "조회 기간");
+        validateParameter(type, VALID_TYPES, ErrorCode.INVALID_TRADE_TYPE, "거래 타입");
+        validateParameter(category, VALID_CATEGORIES, ErrorCode.INVALID_TRADE_CATEGORY, "상품 카테고리");
+    }
 
-        if (type != null && !VALID_TYPES.contains(type)) {
-            log.warn("{} 유효하지 않은 거래 타입: {}", LOG_PREFIX, type);
-            throw new BusinessException(ErrorCode.INVALID_TRADE_TYPE);
-        }
-
-        if (category != null && !VALID_CATEGORIES.contains(category)) {
-            log.warn("{} 유효하지 않은 상품 카테고리: {}", LOG_PREFIX, category);
-            throw new BusinessException(ErrorCode.INVALID_TRADE_CATEGORY);
+    private void validateParameter(final String value,
+                                   final Set<String> validValues,
+                                   final ErrorCode errorCode,
+                                   final String fieldName) {
+        if (!Objects.isNull(value) && !validValues.contains(value)) {
+            log.warn("{} 유효하지 않은 {}: {}", LOG_PREFIX, fieldName, value);
+            throw new BusinessException(errorCode);
         }
     }
 }
