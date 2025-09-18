@@ -1,5 +1,6 @@
 package com.a306.osm.domain.product.dto.request;
 
+import com.a306.osm.global.annotation.ExcludeFromLogging;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -20,6 +21,7 @@ public record ProductUpdateRequest(
         @Schema(description = "상품 설명", example = "깨끗한 상태의 아이폰입니다")
         String text,
 
+        @ExcludeFromLogging
         @Size(max = 3, message = "PRODUCT_IMAGES_TOO_MANY")
         @Schema(description = "상품 이미지 URL 배열 (최대 3개)", example = "[\"https://cdn.example.com/products/image1.jpg\", \"https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.png\"]")
         List<String> images,

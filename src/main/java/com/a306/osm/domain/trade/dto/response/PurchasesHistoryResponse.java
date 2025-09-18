@@ -1,6 +1,7 @@
 package com.a306.osm.domain.trade.dto.response;
 
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
+import com.a306.osm.global.annotation.ExcludeFromLogging;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -35,6 +36,7 @@ public record PurchasesHistoryResponse(
             @Schema(description = "상품명", example = "수학 문제집")
             String productName,
 
+            @ExcludeFromLogging
             @Schema(description = "상품 이미지 URL 배열", example = "[\"https://cdn.example.com/image1.jpg\"]")
             String[] productImageUrl,
 
