@@ -1,7 +1,7 @@
 // src/components/blocks/AppNavbar.tsx
 import { NavLink, useLocation } from 'react-router-dom';
-import { useLoginStatusStore } from '../../features/auth/stores/useLoginInfoStore';
-import { useLayoutEffect, useRef } from 'react';
+import { useLoginInfoStore } from '../../features/auth/stores/useLoginInfoStore';
+import { useLayoutEffect, useRef, useEffect } from 'react';
 import clsx from 'clsx';
 import { Button } from '../atoms/Button';
 import logoImage from '../../assets/logo.png';
@@ -11,9 +11,13 @@ function formatNumber(n: number) {
 }
 
 export const AppNavbar: React.FC = () => {
-  const { user, logout } = useLoginStatusStore();
+  const { userInfo, logout, checkLogin } = useLoginInfoStore();
   const ref = useRef<HTMLElement>(null);
   const location = useLocation();
+
+  useEffect(() => {
+    checkLogin();
+  }, []);
 
   useLayoutEffect(() => {
     const update = () => {
@@ -134,19 +138,11 @@ export const AppNavbar: React.FC = () => {
             {/* 아바타 + 환영 */}
             <div className="flex h-full items-center gap-2 md:gap-3">
               <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow md:h-10 md:w-10">
-                {user?.avatarUrl ? (
-                  <img
-                    src={user.avatarUrl}
-                    alt={`${user.name} 프로필`}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span className="text-base md:text-lg">🥚</span>
-                )}
+                <span className="text-base md:text-lg">🥚</span>
               </div>
               <div className="hidden leading-tight lg:block">
                 <p className="text-xs font-extrabold text-brand-main-500 md:text-sm">
-                  {user ? `${user.name} 님` : '게스트 님'}
+                  {userInfo ? `${userInfo.nickname} 님` : '게스트 님'}
                 </p>
                 <p className="-mt-0.5 text-[11px] font-extrabold text-brand-main-500/55 md:text-xs">
                   환영합니다
@@ -157,12 +153,12 @@ export const AppNavbar: React.FC = () => {
             {/* 잔액 */}
             <div className="hidden h-10 items-center justify-center rounded-full bg-white/90 px-4 shadow-inner lg:inline-flex">
               <span className="text-lg font-extrabold text-brand-main-700 md:text-xl">
-                {formatNumber(user?.ssal ?? 0)} <span className="font-bold">쌀</span>
+                {formatNumber(userInfo?.accumulatedSsal ?? 0)} <span className="font-bold">쌀</span>
               </span>
             </div>
 
             {/* 인증 버튼 */}
-            {user ? (
+            {userInfo ? (
               <Button
                 onClick={logout}
                 className="h-9 rounded-full bg-brand-main-500 px-4 text-xs font-extrabold text-white shadow-md hover:brightness-95 md:h-10 md:px-5 md:text-sm"

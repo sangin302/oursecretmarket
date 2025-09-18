@@ -2,11 +2,15 @@ import React, { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { signinApi } from '../../auth/services/authService';
+import InputText from '../../../components/atoms/InputText';
+import { Button } from '../../../components/atoms/Button';
+import { useLoginInfoStore } from '../stores/useLoginInfoStore';
 
 const SigninForm: React.FC = () => {
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const navigate = useNavigate();
+  const { login } = useLoginInfoStore();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -20,8 +24,14 @@ const SigninForm: React.FC = () => {
 
       if (response.code === 'SIGN_IN_SUCCESS') {
         console.log('로그인 성공:', response.message);
-        alert('로그인 성공! 메인 페이지로 이동합니다.');
-        navigate('/'); // 성공 시 메인 페이지 이동
+
+        if (response.data?.accessToken) {
+          await login(response.data.accessToken);
+          alert('로그인 성공! 메인 페이지로 이동합니다.');
+          navigate('/');
+        } else {
+          alert('로그인 응답에 토큰이 없습니다.');
+        }
       } else {
         console.log('로그인 실패:', response.message);
         alert(`로그인 실패: ${response.message ?? '알 수 없는 오류'}`);
@@ -68,11 +78,10 @@ const SigninForm: React.FC = () => {
         <label htmlFor="email" className="mb-1 block font-bold text-gray-800">
           이메일*
         </label>
-        <input
+        <InputText
           id="email"
-          type="email"
+          size="lg"
           placeholder="Enter your email"
-          className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-green-300"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -83,11 +92,11 @@ const SigninForm: React.FC = () => {
         <label htmlFor="pw" className="mb-1 block font-bold text-gray-800">
           비밀번호*
         </label>
-        <input
+        <InputText
           id="pw"
+          size="lg"
           type="password"
-          placeholder="********"
-          className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-green-300"
+          placeholder="●●●●●●●●"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -100,12 +109,9 @@ const SigninForm: React.FC = () => {
         </Link>
       </div>
 
-      <button
-        type="submit"
-        className="mt-3 w-full rounded-md bg-green-400 py-3 text-lg font-extrabold text-white transition hover:bg-green-500"
-      >
+      <Button size="lg" type="submit">
         로그인
-      </button>
+      </Button>
 
       <div className="mt-3 text-center text-sm text-gray-700">
         이미 계정이 없으신가요?{' '}

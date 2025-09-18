@@ -21,7 +21,6 @@ export function ManitoList() {
     handleNext,
   } = useManitoList();
 
-  // const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const isLoggedIn = true;
 
   return (

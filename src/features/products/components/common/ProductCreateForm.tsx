@@ -174,6 +174,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
               <div>
                 <label className="mb-1 block text-sm font-medium">{noun}명</label>
                 <InputText
+                  id="name"
                   size="lg"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -203,6 +204,8 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                 <div>
                   <label className="mb-1 block text-sm font-medium">가격(원)</label>
                   <InputText
+                    id="price"
+                    type="number"
                     size="lg"
                     value={price}
                     onChange={(e) => {

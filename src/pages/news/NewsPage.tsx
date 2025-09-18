@@ -391,13 +391,13 @@ export function NewsPage() {
 
   return (
     <DndProvider backend={backend as any} options={backendOptions as any}>
-      <div className="min-h-screen bg-gray-50 pt-16">
+      <div className="bg-gray-50 pt-[var(--navbar-h,64px)]">
         {/* 본문 */}
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* 좌측: 드래그 가능한 목록 (데스크톱) - 캐러셀 뉴스 사용 */}
-            <div className="hidden lg:col-span-3 lg:block">
-              <div className="sticky top-20">
+            <div className="sticky hidden lg:col-span-3 lg:block">
+              <div className="sticky top-[var(--navbar-h,64px)]">
                 <DraggableNewsList
                   articles={carouselNews}
                   title="주요 뉴스 (드래그 가능)"
@@ -424,18 +424,18 @@ export function NewsPage() {
 
             {/* 우측: 드롭존 + 사이드바 */}
             <div className="lg:col-span-3">
-              <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4">
-                <div className="flex items-center gap-2 text-blue-700">
-                  <span className="text-lg">💡</span>
-                  <div>
-                    <p className="text-sm font-medium">드래그 앤 드롭 기능</p>
-                    <p className="text-xs text-blue-600">
-                      캐러셀과 목록의 기사를 드래그해서 위 카드에 저장하세요!
-                    </p>
+              <div className="space-y-6 lg:sticky lg:top-20">
+                <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4">
+                  <div className="flex items-center gap-2 text-blue-700">
+                    <span className="text-lg">💡</span>
+                    <div>
+                      <p className="text-sm font-medium">드래그 앤 드롭 기능</p>
+                      <p className="text-xs text-blue-600">
+                        캐러셀과 목록의 기사를 드래그해서 위 카드에 저장하세요!
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="space-y-6 lg:sticky lg:top-20">
                 <div className="space-y-4">
                   {/* 즐겨찾기 드롭존 */}
                   <DroppableNewsCard

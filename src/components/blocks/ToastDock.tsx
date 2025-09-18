@@ -21,7 +21,7 @@ export const ToastDock: React.FC<Props> = ({
 }) => {
   return (
     <div
-      className="fixed left-4 z-[60]"
+      className="fixed left-1/2 z-[60] -translate-x-1/2"
       style={{ top: `calc(var(--navbar-h, 64px) + ${offsetPx}px)` }}
     >
       <ToastMessage

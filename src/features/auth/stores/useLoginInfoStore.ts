@@ -1,53 +1,92 @@
-// src/features/auth/stores/login-status.ts
+// src/features/auth/stores/useLoginInfoStore.ts
 import { create } from 'zustand';
-export interface UserProfile {
-  id: number;
+import { GET } from '../../../shared/api/api';
+
+type ApiResponse<T> = {
+  code: string;
+  message: string;
+  status: number;
+  data: T;
+  timestamp: string;
+};
+
+// ── 백엔드 응답 원본 타입(필드명 그대로: accumulated_ssal)
+type UserSummaryApi = {
   nickname: string;
-  grade: number;
-  class: string;
-  schoolId: number;
-  ssal: number;
+  accumulated_ssal: number;
+};
+
+// ── 앱 내부에서 사용할 정규화 타입
+export interface UserSummary {
+  nickname: string;
   accumulatedSsal: number;
-  quizStreak: number;
-  boolActive: boolean;
-  boolBlocked: boolean;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  deletedAt?: string | null;
-  blockExpiredAt?: string | null;
-  blockStartedAt?: string | null;
 }
-export const HARDCODED_USER: UserProfile = {
-  accumulatedSsal: 0,
-  boolActive: true,
-  boolBlocked: false,
-  grade: 3,
-  quizStreak: 0,
-  schoolId: 1,
-  ssal: 0,
-  createdAt: '2025-09-15 12:34:50.468470',
-  deletedAt: null,
-  id: 1,
-  updatedAt: '2025-09-15 12:34:50.468470',
-  class: '10',
-  nickname: '우갸갹',
-  blockExpiredAt: null,
-  blockStartedAt: null,
-};
-export type User = {
-  name: string;
-  avatarUrl?: string;
-  ssal: number;
-};
 
-type SessionState = {
-  user?: User;
-  login: (u: User) => void;
+interface AuthState {
+  isLoggedIn: boolean;
+  hasChecked: boolean;
+  userInfo: UserSummary | null;
+
+  setIsLoggedIn: (value: boolean) => void;
+  setUserInfo: (u: UserSummary | null) => void;
+  login: (token: string) => Promise<void>;
   logout: () => void;
-};
 
-export const useLoginStatusStore = create<SessionState>((set) => ({
-  user: { name: HARDCODED_USER.nickname, ssal: HARDCODED_USER.ssal, avatarUrl: '' },
-  login: (u) => set({ user: u }),
-  logout: () => set({ user: undefined }),
+  checkLogin: () => Promise<void>;
+}
+
+/** API 응답을 UserSummary로 정규화 */
+function normalizeUserMe(apiData: UserSummaryApi): UserSummary {
+  return {
+    nickname: String(apiData.nickname ?? ''),
+    accumulatedSsal: Number(apiData.accumulated_ssal ?? 0),
+  };
+}
+
+export const useLoginInfoStore = create<AuthState>((set) => ({
+  isLoggedIn: false,
+  hasChecked: false,
+  userInfo: null,
+
+  setIsLoggedIn: (value) => set({ isLoggedIn: value }),
+  setUserInfo: (u) => set({ userInfo: u }),
+
+  checkLogin: async () => {
+    try {
+      const token = localStorage.getItem('accessToken');
+      if (!token) {
+        set({ isLoggedIn: false, userInfo: null, hasChecked: true });
+        return;
+      }
+
+      const resp = await GET<ApiResponse<UserSummaryApi>>('/api/users/me/summary');
+      const user = normalizeUserMe(resp.data);
+
+      set({ isLoggedIn: true, userInfo: user, hasChecked: true });
+    } catch (err) {
+      console.error('checkLogin 실패:', err);
+      set({ isLoggedIn: false, userInfo: null, hasChecked: true });
+    }
+  },
+
+  login: async (token) => {
+    try {
+      localStorage.setItem('accessToken', token);
+
+      const resp = await GET<ApiResponse<UserSummaryApi>>('/api/users/me/summary');
+      const user = normalizeUserMe(resp.data);
+
+      set({ isLoggedIn: true, userInfo: user, hasChecked: true });
+    } catch (err) {
+      console.error('login 실패:', err);
+      localStorage.removeItem('accessToken');
+      set({ isLoggedIn: false, userInfo: null, hasChecked: true });
+      throw err;
+    }
+  },
+
+  logout: () => {
+    localStorage.removeItem('accessToken');
+    set({ isLoggedIn: false, userInfo: null, hasChecked: true });
+  },
 }));

@@ -12,6 +12,22 @@ export interface SigninResponse {
   data?: {
     accessToken?: string;
     refreshToken?: string;
-    // 기타 필요한 필드 추가
+    user?: {
+      id: number;
+      nickname: string;
+      grade: number;
+      class: string;
+      schoolId: number;
+      ssal: number;
+      accumulatedSsal: number;
+      quizStreak: number;
+      boolActive: boolean;
+      boolBlocked: boolean;
+      createdAt?: string | null;
+      updatedAt?: string | null;
+      deletedAt?: string | null;
+      blockExpiredAt?: string | null;
+      blockStartedAt?: string | null;
+    };
   };
 }

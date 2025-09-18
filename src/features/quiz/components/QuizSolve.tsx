@@ -293,7 +293,10 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
   }
 
   return (
-    <div className="flex flex-col items-center bg-gray-100 px-6 py-8 pt-[var(--navbar-h,64px)]">
+    <div
+      className="relative flex min-h-screen w-full flex-col items-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50"
+      style={{ paddingTop: 'var(--navbar-h, 64px)' }}
+    >
       {/* 상단 문제 번호 */}
       <div className="flex w-full max-w-6xl flex-row items-start justify-start gap-8">
         {/* 왼쪽: 학습 현황 + 쌀 보상 */}

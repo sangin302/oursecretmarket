@@ -81,10 +81,9 @@ export const QuizEnd: React.FC<QuizEndProps> = ({ questions, selectedAnswers, el
 
   return (
     <div
-      className="relative flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-green-50 px-4 py-12"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-green-50 px-4 py-12"
       style={{
-        minHeight: 'calc(100svh - var(--navbar-h, 64px))',
-        scrollMarginTop: 'var(--navbar-h, 64px)',
+        paddingTop: 'var(--navbar-h, 64px)',
       }}
     >
       {/* 배경 요소 - QuizMain 코드 재활용 */}

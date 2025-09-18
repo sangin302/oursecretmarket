@@ -5,7 +5,7 @@ import ProductsLayout from '../pages/products/ProductsLayout';
 import ItemListPage from '../pages/products/ItemListPage';
 import ManitoListPage from '../pages/products/ManitoListPage';
 import ItemDetailPage from '../pages/products/ItemDetailPage';
-import { useAuthStore } from '../shared/stores/useAuthStore';
+import { useLoginInfoStore } from '../features/auth/stores/useLoginInfoStore';
 import ItemCreatePage from '../pages/products/ItemCreatePage';
 import ManitoCreatePage from '../pages/products/ManitoCreatePage';
 
@@ -20,7 +20,7 @@ const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 // ── Route Guards
 function Protected({ children }: { children: JSX.Element }) {
-  const isLoggedIn = useAuthStore((s: any) => s.isLoggedIn);
+  const isLoggedIn = useLoginInfoStore((s) => s.isLoggedIn);
   const hasToken = !!localStorage.getItem('accessToken');
   const location = useLocation();
 
@@ -31,7 +31,7 @@ function Protected({ children }: { children: JSX.Element }) {
 }
 
 function GuestOnly({ children }: { children: JSX.Element }) {
-  const isLoggedIn = useAuthStore((s: any) => s.isLoggedIn);
+  const isLoggedIn = useLoginInfoStore((s) => s.isLoggedIn);
   const hasToken = !!localStorage.getItem('accessToken');
   if (isLoggedIn || hasToken) {
     return <Navigate to="/" replace />;
@@ -47,13 +47,24 @@ export function AppRoutes() {
     // 퀴즈 (Navbar "퀴즈" 버튼)
     {
       path: '/quiz',
-      element: <QuizMainPage />,
+      element: (
+        <Protected>
+          <QuizMainPage />
+        </Protected>
+      ),
       children: [
         // { path: 'solve', element: <QuizSolvePage /> },
         //   { path: 'finance', element: lazy(() => import('../pages/quiz/FinanceQuizPage')) },
       ],
     },
-    { path: '/quiz/solve', element: <QuizSolvePage /> },
+    {
+      path: '/quiz/solve',
+      element: (
+        <Protected>
+          <QuizSolvePage />
+        </Protected>
+      ),
+    },
     { path: '/login', element: <LoginPage /> },
     { path: '/signup', element: <SignupPage /> },
 
@@ -107,7 +118,11 @@ export function AppRoutes() {
     // 뉴스 (Navbar "뉴스" 버튼)
     {
       path: '/news',
-      element: <NewsPage />,
+      element: (
+        <Protected>
+          <NewsPage />
+        </Protected>
+      ),
     },
 
     // 회원가입 (Navbar "회원가입" 버튼)
