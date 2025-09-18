@@ -153,7 +153,7 @@ export const AppNavbar: React.FC = () => {
             {/* 잔액 */}
             <div className="hidden h-10 items-center justify-center rounded-full bg-white/90 px-4 shadow-inner lg:inline-flex">
               <span className="text-lg font-extrabold text-brand-main-700 md:text-xl">
-                {formatNumber(userInfo?.accumulatedSsal ?? 0)} <span className="font-bold">쌀</span>
+                {formatNumber(userInfo?.ssal ?? 0)} <span className="font-bold">쌀</span>
               </span>
             </div>
 
