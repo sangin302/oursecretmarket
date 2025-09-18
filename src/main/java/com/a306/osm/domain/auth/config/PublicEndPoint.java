@@ -21,19 +21,19 @@ public enum PublicEndPoint {
     ACTUATOR_HEALTH("/actuator/prometheus"),
 
     // auth
-    AUTH_SIGN_IN("/api/auth/sign-in"),
-    AUTH_TOKEN("/api/auth/token"),
+    AUTH_SIGN_IN("/auth/sign-in"),
+    AUTH_TOKEN("/auth/token"),
 
     // kakao
     OAUTH("/oauth2/**"),
-    KAKAO_LOGIN("/api/auth/sign-in/kakao"),
-    KAKAO_CALLBACK("/api/auth/kakao/callback"),
+    KAKAO_LOGIN("/auth/sign-in/kakao"),
+    KAKAO_CALLBACK("/auth/kakao/callback"),
 
     // users
-    USERS_SIGNUP("/api/users"),
-    USERS_EMAIL_CHECK("/api/users/emails"),
-    USERS_NICKNAME_CHECK("/api/users/nicknames"),
-    USERS_SCHOOLS("/api/users/schools");
+    USERS_SIGNUP("/users"),
+    USERS_EMAIL_CHECK("/users/emails"),
+    USERS_NICKNAME_CHECK("/users/nicknames"),
+    USERS_SCHOOLS("/users/schools");
     // Todo: 추후 CDN 변경
     // USERS_PROFILE_IMAGE_UPLOAD_URL("/api/users/profile-image/upload-url"),
 
