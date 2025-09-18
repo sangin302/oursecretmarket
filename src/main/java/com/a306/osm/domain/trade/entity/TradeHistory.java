@@ -28,24 +28,16 @@ public class TradeHistory extends BaseEntity {
     @Column(name = "enum", nullable = false)
     private TradeType tradeType;
 
-    @Column(name = "product_id", columnDefinition = "MEDIUMINT")
-    private Integer productId;
-
-    @Column(name = "deposit_id", columnDefinition = "MEDIUMINT")
-    private Integer depositId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 
     @Builder
-    public TradeHistory(final int price, final TradeType tradeType, final User user,
-                        final Integer productId, final Integer depositId) {
+    public TradeHistory(final int price, final TradeType tradeType, final User user) {
         this.price = price;
         this.tradeType = tradeType;
         this.user = user;
-        this.productId = productId;
-        this.depositId = depositId;
     }
 
     public boolean isIncome() {

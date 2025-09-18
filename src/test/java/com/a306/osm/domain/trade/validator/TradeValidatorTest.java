@@ -6,14 +6,17 @@ import static com.a306.osm.global.constants.ErrorCode.INVALID_TRADE_TYPE;
 import static com.a306.osm.global.constants.ErrorCode.TRADE_ACCESS_DENIED;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
 
 import com.a306.osm.domain.trade.entity.TradeHistory;
 import com.a306.osm.domain.trade.entity.TradeType;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.exception.BusinessException;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -22,6 +25,7 @@ class TradeValidatorTest {
 
     @InjectMocks
     private TradeValidator tradeValidator;
+
 
     @Test
     void 거래_접근권한_검증을_성공한다() {
@@ -34,8 +38,6 @@ class TradeValidatorTest {
                 .price(50000)
                 .tradeType(TradeType.ITEM)
                 .user(user) // Use the mock user
-                .productId(1)
-                .depositId(1)
                 .build();
 
         // when & then
@@ -57,8 +59,6 @@ class TradeValidatorTest {
                 .price(50000)
                 .tradeType(TradeType.ITEM)
                 .user(ownerUser) // Use the mock owner user
-                .productId(1)
-                .depositId(1)
                 .build();
 
         // when & then
@@ -66,6 +66,7 @@ class TradeValidatorTest {
                 .isInstanceOf(BusinessException.class)
                 .hasFieldOrPropertyWithValue("errorCode", TRADE_ACCESS_DENIED);
     }
+
 
     @Test
     void 통계파라미터_검증을_성공한다() {

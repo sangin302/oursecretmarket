@@ -50,11 +50,9 @@ public interface TradeService {
     /**
      * ITEM 거래 완료시 거래 내역을 생성합니다.
      *
-     * @param productId 상품 ID
      * @param buyerId 구매자 ID
      * @param sellerId 판매자 ID
      * @param finalPrice 최종 거래 가격
-     * @param depositId 예치금 ID
      */
-    void createItemTradeHistories(int productId, int buyerId, int sellerId, int finalPrice, int depositId);
+    void createItemTradeHistories(int buyerId, int sellerId, int finalPrice);
 }

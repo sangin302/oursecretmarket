@@ -1,9 +1,14 @@
 package com.a306.osm.domain.product.validator;
 
+import com.a306.osm.domain.product.entity.AdTier;
+import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
-import org.springframework.stereotype.Component;
 import java.util.List;
+import java.util.Objects;
+import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 @Component
 public class ProductValidator {
@@ -15,7 +20,7 @@ public class ProductValidator {
 //    // CloudFront CDN URL 패턴 - 사용 안함
 //    private static final String CLOUDFRONT_URL_PATTERN = 
 //        "^https://cdn\\.example\\.com/products/.*\\.(jpg|jpeg|png|gif)$";
-    
+
     private static final String PROFANITY_PATTERN = ".*[욕설|금칙어].*";
 
     /**
@@ -45,13 +50,12 @@ public class ProductValidator {
     }
 
     /**
-     * 이미지 URL들이 유효한 형식인지 검증합니다.
-     * 개발/테스트 환경에서는 검증을 완화합니다.
+     * 이미지 URL들이 유효한 형식인지 검증합니다. 개발/테스트 환경에서는 검증을 완화합니다.
      *
      * @param imageUrls 이미지 URL 배열
      */
     public void validateImageUrls(final List<String> imageUrls) {
-        if (imageUrls == null || imageUrls.isEmpty()) {
+        if (CollectionUtils.isEmpty(imageUrls)) {
             return;
         }
 
@@ -69,22 +73,36 @@ public class ProductValidator {
     }
 
     /**
+     * 상품 카테고리가 유효한지 검증합니다. null이거나 빈 문자열인 경우는 모든 카테고리 조회로 간주하여 허용합니다.
+     *
+     * @param category 검증할 카테고리 문자열
+     */
+    public void validateCategory(final String category) {
+        if (!StringUtils.hasText(category)) {
+            return; // null이나 빈 문자열은 전체 카테고리 조회로 허용
+        }
+
+        try {
+            ProductCategory.valueOf(category.trim());
+        } catch (IllegalArgumentException e) {
+            throw new BusinessException(ErrorCode.PRODUCT_CATEGORY_INVALID);
+        }
+    }
+
+    /**
      * 광고 티어 설정 시 사용자의 쌀이 충분한지 검증합니다.
      *
-     * @param adTierId   광고 티어 ID
-     * @param userSsal   사용자 보유 쌀
+     * @param adTierId 광고 티어 ID
+     * @param userSsal 사용자 보유 쌀
      */
     public void validateAdTier(final Integer adTierId, final int userSsal) {
-        if (adTierId == null) {
+        if (Objects.isNull(adTierId)) {
             return;
         }
 
-        int requiredSsal = switch (adTierId) {
-            case 1 -> 100; // PREMIUM
-            case 2 -> 50;  // BASIC
-            case 3 -> 20;  // LITE
-            default -> throw new BusinessException(ErrorCode.PRODUCT_AD_TIER_INVALID);
-        };
+        final int requiredSsal = AdTier.fromId(adTierId)
+                .map(AdTier::getRequiredSsal)
+                .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_AD_TIER_INVALID));
 
         if (userSsal < requiredSsal) {
             throw new BusinessException(ErrorCode.PRODUCT_INSUFFICIENT_SSAL);

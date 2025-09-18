@@ -54,8 +54,6 @@ class TradeHistoryRepositoryTest {
                 .price(50000)
                 .tradeType(TradeType.ITEM)
                 .user(user)
-                .productId(1)
-                .depositId(1)
                 .build();
 
         // 지출 거래 내역
@@ -63,8 +61,6 @@ class TradeHistoryRepositoryTest {
                 .price(-30000)
                 .tradeType(TradeType.ITEM)
                 .user(user)
-                .productId(2)
-                .depositId(2)
                 .build();
 
         entityManager.persistAndFlush(incomeTradeHistory);
@@ -145,33 +141,6 @@ class TradeHistoryRepositoryTest {
         assertThat(transactionCount).isEqualTo(2);
     }
 
-    @Test
-    void 상품별_거래내역_조회를_성공한다() {
-        // given
-        int productId = 1;
-        Pageable pageable = PageRequest.of(0, 10);
-
-        // when
-        Page<TradeHistory> result = tradeHistoryRepository.findByProductId(productId, pageable);
-
-        // then
-        assertThat(result.getContent()).hasSize(1);
-        assertThat(result.getContent().get(0).getProductId()).isEqualTo(productId);
-    }
-
-    @Test
-    void 예치금별_거래내역_조회를_성공한다() {
-        // given
-        int depositId = 1;
-        Pageable pageable = PageRequest.of(0, 10);
-
-        // when
-        Page<TradeHistory> result = tradeHistoryRepository.findByDepositId(depositId, pageable);
-
-        // then
-        assertThat(result.getContent()).hasSize(1);
-        assertThat(result.getContent().get(0).getDepositId()).isEqualTo(depositId);
-    }
 
     @Test
     void 거래타입별_기간내_거래횟수_조회를_성공한다() {
@@ -194,8 +163,6 @@ class TradeHistoryRepositoryTest {
                 .price(10000)
                 .tradeType(TradeType.QUIZ)
                 .user(user)
-                .productId(null)
-                .depositId(null)
                 .build();
         entityManager.persistAndFlush(quizTradeHistory);
 
