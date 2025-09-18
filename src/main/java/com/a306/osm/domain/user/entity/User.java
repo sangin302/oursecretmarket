@@ -4,7 +4,6 @@ import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.trade.entity.TradeHistory;
-import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.global.annotation.ExcludeFromLogging;
 import com.a306.osm.global.annotation.Sensitive;
 import com.a306.osm.global.constants.ErrorCode;
@@ -167,5 +166,10 @@ public class User extends BaseEntity {
 
     public void updateQuizStreak(final int streak) {
         this.quizStreak = streak;
+    }
+
+    public void updateOAuthInfo(final Provider provider, final String providerId) {
+        this.provider = provider;
+        this.providerId = providerId;
     }
 }
