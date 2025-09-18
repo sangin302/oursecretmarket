@@ -15,7 +15,8 @@ spring:
             client-id: ${OAUTH2_KAKAO_CLIENT_ID}
             client-secret: ${OAUTH2_KAKAO_CLIENT_SECRET}
             authorization-grant-type: authorization_code
-            client-authentication-method: POST
+            client-authentication-method: client_secret_post
+            redirect-uri: "{baseUrl}/api/auth/sign-in/kakao"
             client-name: Kakao
             scope:
               - name

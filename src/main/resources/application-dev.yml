@@ -31,16 +31,6 @@ spring:
       enabled: true # H2 콘솔 활성화
       path: /h2-console # H2 콘솔 접속 경로
 
-  # ===================================================================
-  # OAuth2 Redirect URI (dev)
-  # ===================================================================
-  security:
-    oauth2:
-      client:
-        registration:
-          kakao:
-            redirect-uri: ${OAUTH2_KAKAO_CALLBACK_URI_DEV}
-
 # ===================================================================
 # OAuth2 Redirect URI (dev)
 # ===================================================================
@@ -56,3 +46,4 @@ logging:
     com.a306.osm: TRACE
     org.hibernate.SQL: DEBUG # Hibernate가 실행하는 SQL 로그 출력
     org.hibernate.type.descriptor.sql: TRACE # SQL 바인딩 파라미터 로그 출력
+    org.springframework.security: DEBUG

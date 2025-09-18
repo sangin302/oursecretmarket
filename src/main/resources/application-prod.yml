@@ -35,16 +35,6 @@ spring:
         dialect: org.hibernate.dialect.MySQL8Dialect # MySQL 8 방언 사용
         format_sql: true                             # SQL을 보기 좋게 포맷팅
 
-  # ===================================================================
-  # OAuth2 Redirect URI (prod)
-  # ===================================================================
-  security:
-    oauth2:
-      client:
-        registration:
-          kakao:
-            redirect-uri: ${OAUTH2_KAKAO_CALLBACK_URI_PROD}
-
 # ===================================================================
 # OAuth2 Redirect URI (prod)
 # ===================================================================
