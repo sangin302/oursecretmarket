@@ -7,6 +7,7 @@ import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.exception.NewUserAuthenticationException;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Slf4j
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
+
     private static final String PREFIX = "[CustomOAuth2UserService]";
 
     private final UserRepository userRepository;
@@ -42,13 +44,29 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             throw new OAuth2AuthenticationException("Unsupported provider: " + provider);
         }
 
-        User user = userRepository.findByProviderAndProviderId(provider, oAuth2UserInfo.getProviderId())
-            .orElseThrow(() -> {
-                log.info("{} New user detected. Throwing NewUserAuthenticationException.", PREFIX);
-                return new NewUserAuthenticationException("New user", oAuth2UserInfo);
-            });
+        // 1. Provider와 ProviderId로 사용자 조회
+        Optional<User> userOptional = userRepository.findByProviderAndProviderId(provider,
+                oAuth2UserInfo.getProviderId());
 
-        log.info("{} Existing user found: {}", PREFIX, user.getEmail());
+        User user;
+        if (userOptional.isPresent()) {
+            // 2. 이미 소셜 계정으로 가입된 경우
+            user = userOptional.get();
+            log.info("{} Existing social user found: {}", PREFIX, user.getEmail());
+        } else {
+            // 3. 소셜 계정 정보가 없는 경우, 이메일로 기존 계정 확인 (계정 연동)
+            userOptional = userRepository.findByEmail(oAuth2UserInfo.getEmail());
+            if (userOptional.isPresent()) {
+                // 4. 이메일이 일치하는 기존 계정이 있는 경우 -> 계정 연동
+                user = userOptional.get();
+                user.updateOAuthInfo(provider, oAuth2UserInfo.getProviderId());
+                log.info("{} Existing email user found. Linking account: {}", PREFIX, user.getEmail());
+            } else {
+                // 5. 진짜 신규 사용자인 경우
+                log.info("{} New user detected. Throwing NewUserAuthenticationException.", PREFIX);
+                throw new NewUserAuthenticationException("New user", oAuth2UserInfo);
+            }
+        }
 
         return new CustomUserDetails(user, oAuth2User.getAttributes());
     }
