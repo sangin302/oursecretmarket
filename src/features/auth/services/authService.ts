@@ -37,5 +37,5 @@ export async function getSchoolId(schoolId: number): Promise<School> {
 
 // 사용자 로그인 API
 export async function signinApi(data: SigninRequest): Promise<SigninResponse> {
-  return await POST<SigninRequest, SigninResponse>('/auth/sign-in', data);
+  return await POST<SigninRequest, SigninResponse>('/api/auth/sign-in', data);
 }

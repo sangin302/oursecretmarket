@@ -53,7 +53,7 @@ axiosInstance.interceptors.request.use(
     const token = localStorage.getItem('accessToken');
 
     // 인증 불필요 API 경로 배열 (토큰 첨부 안 함)
-    const noAuthUrls = ['/users/emails', '/users/nicknames', '/auth/sign-in'];
+    const noAuthUrls = ['/users/emails', '/users/nicknames', '/api/auth/sign-in'];
     // 회원가입 POST /users만 토큰 제외 (정확한 매칭)
     const isSignupRequest = config.method === 'post' && config.url === '/users';
 
@@ -81,8 +81,8 @@ axiosInstance.interceptors.response.use(
       error.response?.status === 401 &&
       originalRequest &&
       !originalRequest._retry &&
-      !originalRequest.url?.includes('/auth/token') &&
-      !originalRequest.url?.includes('/auth/sign-in')
+      !originalRequest.url?.includes('/api/auth/token') &&
+      !originalRequest.url?.includes('/api/auth/sign-in')
     ) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
