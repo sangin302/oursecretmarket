@@ -25,6 +25,7 @@ public enum PublicEndPoint {
     AUTH_TOKEN("/api/auth/token"),
 
     // kakao
+    OAUTH("/oauth2/**"),
     KAKAO_LOGIN("/api/auth/sign-in/kakao"),
     KAKAO_CALLBACK("/api/auth/kakao/callback"),
 
