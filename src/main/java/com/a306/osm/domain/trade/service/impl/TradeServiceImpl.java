@@ -15,6 +15,7 @@ import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
+import io.micrometer.common.util.StringUtils;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -95,7 +96,7 @@ public class TradeServiceImpl implements TradeService {
     }
 
     private LocalDateTime[] calculateDateRange(final String period) {
-        if (period == null || "ALL".equals(period)) {
+        if (StringUtils.isBlank(period) || "ALL".equals(period)) {
             return new LocalDateTime[]{null, null};
         }
 
