@@ -13,7 +13,7 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
 
 // 1. Axios 인스턴스 설정
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_BACK_URL,
+  baseURL: import.meta.env.VITE_BACK_URL || 'https://api.fintech-osm.store',
   timeout: 5000,
   headers: {
     'Content-Type': 'application/json',

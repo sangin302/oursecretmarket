@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import type { FormEvent } from 'react';
-import type { SignupRequest, School, SchoolSearchResponse } from '../../../features/auth/types/SignupRequest';
+import type {
+  SignupRequest,
+  School,
+  SchoolSearchResponse,
+} from '../../../features/auth/types/SignupRequest';
 import { checkNicknameDuplicate, searchSchools } from '../../auth/services/authService';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
-const BACK_URL = import.meta.env.VITE_BACK_URL;
+const BACK_URL = import.meta.env.VITE_BACK_URL || 'https://api.fintech-osm.store';
 
 const SignUpForm: React.FC = () => {
   const [gender, setGender] = useState<'male' | 'female' | ''>('');
@@ -25,7 +29,7 @@ const SignUpForm: React.FC = () => {
     imageUrl:
       'https://img.freepik.com/free-vector/graident-ai-robot-vectorart_78370-4114.jpg?semt=ais_incoming&w=740&q=80',
   });
-  
+
   const [schoolResults, setSchoolResults] = useState<School[]>([]);
   const [selectedSchoolId, setSelectedSchoolId] = useState<number | null>(null);
 
@@ -60,7 +64,7 @@ const SignUpForm: React.FC = () => {
       return;
     }
     try {
-      const response : SchoolSearchResponse = await searchSchools(formData.schoolName);
+      const response: SchoolSearchResponse = await searchSchools(formData.schoolName);
       console.log(`response : ${JSON.stringify(response)}`);
 
       // response.data.items가 배열인지 우선 확인
@@ -79,8 +83,6 @@ const SignUpForm: React.FC = () => {
       alert('학교 검색 중 오류가 발생했습니다.');
     }
   };
-
-
 
   const onSelectSchool = (school: School) => {
     setSelectedSchoolId(school.schoolId);
@@ -114,13 +116,12 @@ const SignUpForm: React.FC = () => {
     try {
       const response = await axios.post(`${BACK_URL}/api/users`, formData);
       console.log(`response : ${JSON.stringify(response)}`);
-      
+
       // 회원가입 성공 모달 띄우기
       alert('회원가입이 완료되었습니다.');
 
       // 로그인 페이지로 이동 (예: "/login")
       navigate('/login');
-      
     } catch (error) {
       console.error(error);
       alert('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
