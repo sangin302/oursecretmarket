@@ -1,20 +1,22 @@
 import React, { useState } from 'react';
 import type { FormEvent } from 'react';
-import type { SignupRequest } from '../../../features/auth/types/SignupRequest';
-import { checkNicknameDuplicate } from '../../auth/services/authService';
-// import { signupApi, checkNicknameDuplicate } from '../../auth/services/authService';
+import type { SignupRequest, School, SchoolSearchResponse } from '../../../features/auth/types/SignupRequest';
+import { checkNicknameDuplicate, searchSchools } from '../../auth/services/authService';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 const BACK_URL = import.meta.env.VITE_BACK_URL;
 
 const SignUpForm: React.FC = () => {
   const [gender, setGender] = useState<'male' | 'female' | ''>('');
+  const [, setIsActive] = useState(false);
   const [formData, setFormData] = useState<SignupRequest>({
     name: '',
     email: '',
     nickname: '',
     password: '',
     passwordConfirm: '',
+    schoolId: null,
     schoolName: '',
     grade: 1,
     className: '',
@@ -23,12 +25,14 @@ const SignUpForm: React.FC = () => {
     imageUrl:
       'https://img.freepik.com/free-vector/graident-ai-robot-vectorart_78370-4114.jpg?semt=ais_incoming&w=740&q=80',
   });
+  
+  const [schoolResults, setSchoolResults] = useState<School[]>([]);
+  const [selectedSchoolId, setSelectedSchoolId] = useState<number | null>(null);
 
-  const handleChange = (field: keyof SignupRequest, value: string | number | boolean) => {
+  const handleChange = (field: keyof SignupRequest, value: string | boolean | number) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // 닉네임 중복 검사 함수
   const handleNicknameCheck = async () => {
     if (!formData.nickname) {
       alert('닉네임을 입력해주세요.');
@@ -38,19 +42,59 @@ const SignUpForm: React.FC = () => {
       const result = await checkNicknameDuplicate({ nickname: formData.nickname });
       if (result.isDuplicate) {
         alert('이미 사용 중인 닉네임입니다.');
+        setIsActive(false);
       } else {
         alert('사용 가능한 닉네임입니다.');
+        setIsActive(true);
       }
     } catch (error) {
       console.error(error);
       alert('닉네임 중복 검사 중 오류가 발생했습니다. 다시 시도해주세요.');
+      setIsActive(false);
     }
   };
 
+  const handleSchoolSearch = async () => {
+    if (!formData.schoolName) {
+      alert('학교 이름을 입력해주세요.');
+      return;
+    }
+    try {
+      const response : SchoolSearchResponse = await searchSchools(formData.schoolName);
+      console.log(`response : ${JSON.stringify(response)}`);
+
+      // response.data.items가 배열인지 우선 확인
+      const schools = Array.isArray(response.data.items) ? response.data.items : [];
+
+      if (schools.length > 0) {
+        setSchoolResults(schools); // 검색 결과 리스트 업데이트
+        setSelectedSchoolId(null); // 선택 초기화
+      } else {
+        setSchoolResults([]);
+        setSelectedSchoolId(null);
+        alert('검색 결과가 없습니다.');
+      }
+    } catch (error) {
+      console.error(error);
+      alert('학교 검색 중 오류가 발생했습니다.');
+    }
+  };
+
+
+
+  const onSelectSchool = (school: School) => {
+    setSelectedSchoolId(school.schoolId);
+    setFormData((prev) => ({
+      ...prev,
+      schoolId: school.schoolId,
+      schoolName: school.name,
+    }));
+  };
+
+  const navigate = useNavigate();
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-
-    console.log('제출 데이터:', formData);
     if (!formData.email.includes('@')) {
       alert('이메일 형식을 확인하세요.');
       return;
@@ -67,55 +111,30 @@ const SignUpForm: React.FC = () => {
       alert('약관에 동의해주세요.');
       return;
     }
-    console.log('try 이전입니다.');
     try {
-      //   const response = await signupApi(formData);
-      console.log(`BACK_URL : ${BACK_URL}`);
       const response = await axios.post(`${BACK_URL}/api/users`, formData);
       console.log(`response : ${JSON.stringify(response)}`);
-      //   if (response.success) {
-      //     alert('회원가입이 성공적으로 완료되었습니다!');
-      //     // 예: 페이지 이동 등 추가 처리
-      //   } else {
-      //     alert(`회원가입 실패: ${response.message ?? '알 수 없는 오류'}`);
-      //   }
+      
+      // 회원가입 성공 모달 띄우기
+      alert('회원가입이 완료되었습니다.');
+
+      // 로그인 페이지로 이동 (예: "/login")
+      navigate('/login');
+      
     } catch (error) {
       console.error(error);
       alert('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
     }
   };
-
   return (
     <>
       <form
         onSubmit={handleSubmit}
-        className="mx-auto flex w-full max-w-xl flex-col gap-6 rounded-xl bg-white bg-opacity-80 p-10 shadow-lg"
+        className="screen-h mx-auto flex w-full max-w-xl flex-col gap-6 p-10"
         noValidate
       >
         {/* 타이틀 및 안내문구 */}
-        <div>
-          <h2 className="mb-1 text-3xl font-extrabold tracking-tight text-gray-900">회원가입</h2>
-          <div className="mb-3 font-medium text-gray-600">
-            우비장에 오신걸 환영합니다! <br />
-            이메일과 비밀번호를 입력하여 로그인하세요!
-          </div>
-        </div>
-
-        {/* 소셜 로그인 */}
-        <button
-          type="button"
-          className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-gray-100 py-3 font-semibold text-gray-900 shadow-sm hover:bg-gray-200"
-        >
-          <img src="/images/google-icon.svg" alt="Google" className="h-5 w-5" />
-          카카오로 회원가입
-        </button>
-
-        {/* 구분선 */}
-        <div className="flex items-center">
-          <div className="flex-grow border-t border-gray-200" />
-          <span className="mx-2 text-sm text-gray-400">또는</span>
-          <div className="flex-grow border-t border-gray-200" />
-        </div>
+        <h2 className="text-3xl font-bold tracking-tight text-gray-900">회원가입</h2>
 
         {/* 성별 버튼 */}
         <div className="flex items-center gap-4">
@@ -125,9 +144,9 @@ const SignUpForm: React.FC = () => {
           <button
             type="button"
             onClick={() => setGender('male')}
-            className={`flex-1 rounded-md border py-3 font-bold transition ${
+            className={`flex-1 rounded-md border py-1 transition ${
               gender === 'male'
-                ? 'border-green-200 bg-green-200 text-green-900'
+                ? 'border-green-200 bg-green-600 text-white'
                 : 'border-gray-300 bg-white text-gray-700'
             }`}
           >
@@ -136,9 +155,9 @@ const SignUpForm: React.FC = () => {
           <button
             type="button"
             onClick={() => setGender('female')}
-            className={`flex-1 rounded-md border py-3 font-bold transition ${
+            className={`flex-1 rounded-md border py-1 transition ${
               gender === 'female'
-                ? 'border-green-200 bg-green-200 text-green-900'
+                ? 'border-green-200 bg-green-600 text-white'
                 : 'border-gray-300 bg-white text-gray-700'
             }`}
           >
@@ -147,15 +166,16 @@ const SignUpForm: React.FC = () => {
         </div>
 
         {/* 이메일 입력 */}
-        <div>
-          <label className="mb-1 block font-semibold text-gray-700">
+        <div className="flex items-center gap-4">
+          <label htmlFor="email" className="whitespace-nowrap font-semibold text-gray-700">
             이메일<sup className="text-red-500">*</sup>
           </label>
           <input
+            id="email"
             type="email"
             value={formData.email}
             onChange={(e) => handleChange('email', e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-green-300"
+            className="flex-1 rounded-md border border-gray-300 px-2 py-2 text-sm placeholder-gray-400 outline-none"
             placeholder="이메일을 입력하세요."
             required
           />
@@ -163,85 +183,112 @@ const SignUpForm: React.FC = () => {
 
         {/* 닉네임 입력과 중복 확인 버튼 */}
         <div className="flex items-center gap-2">
-          <div className="flex-grow">
-            <label className="mb-1 block font-semibold text-gray-700">
-              닉네임<sup className="text-red-500">*</sup>
-            </label>
-            <input
-              type="text"
-              value={formData.nickname}
-              onChange={(e) => handleChange('nickname', e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-green-300"
-              placeholder="닉네임을 입력하세요"
-              required
-            />
-          </div>
+          <label className="mb-1 block whitespace-nowrap font-semibold text-gray-700">
+            닉네임<sup className="text-red-500">*</sup>
+          </label>
+          <input
+            type="text"
+            value={formData.nickname}
+            onChange={(e) => handleChange('nickname', e.target.value)}
+            className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm placeholder-gray-400 outline-none"
+            placeholder="닉네임을 입력하세요."
+            required
+          />
           <button
             type="button"
+            className="w-40 rounded-md bg-green-600 py-1 text-white"
             onClick={handleNicknameCheck}
-            className="rounded-md bg-green-400 px-4 py-3 text-white hover:bg-green-500"
           >
             중복 확인
           </button>
         </div>
 
-        {/* 나머지 입력 필드 */}
-        <div>
-          <label className="mb-1 block font-semibold text-gray-700">
+        {/* 이름 입력 */}
+        <div className="flex items-center gap-4">
+          <label className="mb-1 whitespace-nowrap font-semibold text-gray-700">
             이름<sup className="text-red-500">*</sup>
           </label>
           <input
             type="text"
             value={formData.name}
             onChange={(e) => handleChange('name', e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-green-300"
+            className="flex-1 rounded-md border border-gray-300 px-2 py-2 text-sm placeholder-gray-400 outline-none"
             placeholder="이름을 입력하세요."
             required
           />
         </div>
 
-        <div>
-          <label className="mb-1 block font-semibold text-gray-700">
+        {/* 비밀번호 입력 */}
+        <div className="flex items-center gap-4">
+          <label className="mb-1 whitespace-nowrap font-semibold text-gray-700">
             비밀번호<sup className="text-red-500">*</sup>
           </label>
           <input
             type="password"
             value={formData.password}
             onChange={(e) => handleChange('password', e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg text-black outline-none focus:ring-2 focus:ring-green-300"
+            className="flex-1 rounded-md border border-gray-300 px-2 py-2 text-sm text-black outline-none focus:ring-2 focus:ring-green-300"
             required
           />
         </div>
 
-        <div>
-          <label className="mb-1 block font-semibold text-gray-700">
+        {/* 비밀번호 확인 입력 */}
+        <div className="flex items-center gap-4">
+          <label className="mb-1 whitespace-nowrap font-semibold text-gray-700">
             비밀번호 확인<sup className="text-red-500">*</sup>
           </label>
           <input
             type="password"
             value={formData.passwordConfirm}
             onChange={(e) => handleChange('passwordConfirm', e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg text-black outline-none focus:ring-2 focus:ring-green-300"
+            className="flex-1 rounded-md border border-gray-300 px-2 py-2 text-sm text-black outline-none focus:ring-2 focus:ring-green-300"
             required
           />
         </div>
 
-        <div>
-          <label className="mb-1 block font-semibold text-gray-700">
+        {/* 학교 이름 입력과 검색 버튼 */}
+        <div className="flex items-center gap-2">
+          <label className="mb-1 block whitespace-nowrap font-semibold text-gray-700">
             학교 이름<sup className="text-red-500">*</sup>
           </label>
           <input
             type="text"
             value={formData.schoolName}
             onChange={(e) => handleChange('schoolName', e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-green-300"
+            className="flex-1 rounded-md border border-gray-300 px-2 py-2 text-sm placeholder-gray-400 outline-none"
             placeholder="학교 이름을 검색해주세요."
             required
           />
+          <button
+            type="button"
+            className="rounded-md bg-green-600 px-6 py-1 text-white transition hover:bg-green-700"
+            onClick={handleSchoolSearch}
+          >
+            검색
+          </button>
         </div>
 
         <div>
-          <label className="mb-1 block font-semibold text-gray-700">
+          {schoolResults.map((school) => (
+            <div
+              key={school.schoolId}
+              onClick={() => onSelectSchool(school)}
+              style={{
+                cursor: 'pointer',
+                backgroundColor: selectedSchoolId === school.schoolId ? 'lightgray' : 'white',
+                padding: '4px',
+                marginTop: '2px',
+                borderRadius: '4px',
+              }}
+            >
+              {school.name} {school.city && `(${school.city})`}
+            </div>
+          ))}
+        </div>
+
+        {/* 학년과 반 입력 같은 줄 배치 */}
+        <div className="flex items-center gap-4">
+          <label className="mb-1 whitespace-nowrap font-semibold text-gray-700">
             학년<sup className="text-red-500">*</sup>
           </label>
           <input
@@ -250,25 +297,45 @@ const SignUpForm: React.FC = () => {
             max={3}
             value={formData.grade}
             onChange={(e) => handleChange('grade', Number(e.target.value))}
-            className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-green-300"
+            className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm placeholder-gray-400 outline-none"
+            placeholder="ex) 10"
             required
           />
-        </div>
 
-        <div>
-          <label className="mb-1 block font-semibold text-gray-700">
+          <label className="mb-1 whitespace-nowrap font-semibold text-gray-700">
             반<sup className="text-red-500">*</sup>
           </label>
           <input
             type="text"
             value={formData.className}
             onChange={(e) => handleChange('className', e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-4 py-3 text-lg outline-none focus:ring-2 focus:ring-green-300"
-            placeholder="10"
+            className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm placeholder-gray-400 outline-none"
+            placeholder="ex) 10"
             required
           />
         </div>
 
+        {/* 구분선 */}
+        <div className="flex items-center">
+          <div className="flex-grow border-t border-gray-200" />
+          <span className="mx-2 text-sm text-gray-400">또는</span>
+          <div className="flex-grow border-t border-gray-200" />
+        </div>
+
+        {/* 소셜 로그인 */}
+        <button
+          type="button"
+          className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white py-2 text-gray-900 shadow-sm hover:bg-gray-200"
+        >
+          <img
+            src="src/assets/images/auth/카카오이미지-removebg-preview.png"
+            alt="kakao"
+            className="h-5 w-5"
+          />
+          카카오로 회원가입
+        </button>
+
+        {/* 개인정보 동의 */}
         <div className="mt-2 flex items-center gap-3">
           <input
             type="checkbox"
@@ -282,6 +349,7 @@ const SignUpForm: React.FC = () => {
           </label>
         </div>
 
+        {/* 이용 약관 동의 */}
         <div className="flex items-center gap-3">
           <input
             type="checkbox"
@@ -295,6 +363,7 @@ const SignUpForm: React.FC = () => {
           </label>
         </div>
 
+        {/* 회원가입 버튼 */}
         <button
           type="submit"
           className="mt-4 w-full rounded-md bg-green-400 py-3 text-lg font-extrabold text-white transition hover:bg-green-500"
@@ -305,6 +374,10 @@ const SignUpForm: React.FC = () => {
 
       <style>
         {`
+          input[type="password"] {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+              Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+          }
           input[type="password"] {
             color: black;
             -webkit-text-security: disc;

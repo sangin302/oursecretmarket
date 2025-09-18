@@ -6,14 +6,15 @@ import { ToastDock } from '../../components/blocks/ToastDock';
 
 const LoginPage = () => {
   const location = useLocation();
+  const state = (location.state as { from?: string } | null) || null;
   const [showToast, setShowToast] = useState(false);
 
   useEffect(() => {
     // 다른 페이지에서 리다이렉트되어 온 경우 토스트 메시지 표시
-    if (location.state?.from) {
+    if (state?.from) {
       setShowToast(true);
     }
-  }, [location.state]);
+  }, [state]);
 
   return (
     <>
@@ -23,16 +24,23 @@ const LoginPage = () => {
         message="로그인 후 이용해 주세요"
         onClose={() => setShowToast(false)}
       />
-      <div
-        style={{
-          maxWidth: 400,
-          margin: '0 auto',
-          padding: 20,
-          paddingTop: 'calc(var(--navbar-h, 64px) + 20px)',
-        }}
-      >
-        <h1>로그인</h1>
-        <SigninForm />
+
+      <div className="min-h-screen bg-gradient-to-r from-white to-green-200 pt-[var(--navbar-h,64px)]">
+        <div
+          style={{
+            maxWidth: 600,
+            margin: '0 auto',
+            padding: 20,
+            width: '100%',
+          }}
+          className="flex items-center justify-center"
+        >
+          <div className="w-full">
+            {/* 필요 시 제목 노출 */}
+            {/* <h1 className="mb-4 text-center text-2xl font-bold">로그인</h1> */}
+            <SigninForm />
+          </div>
+        </div>
       </div>
     </>
   );
