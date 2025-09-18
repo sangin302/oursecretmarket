@@ -48,7 +48,12 @@ const SigninForm: React.FC = () => {
 
   return (
     <>
-      <form onSubmit={handleSubmit} className="screen-h flex w-full max-w-xl flex-col gap-6">
+      <form
+        onSubmit={handleSubmit}
+        method="POST"
+        action="/api/auth/sign-in"
+        className="screen-h flex w-full max-w-xl flex-col gap-6"
+      >
         <div className="mb-5">
           <div className="text-3xl font-bold tracking-tight text-gray-900">로그인</div>
         </div>
