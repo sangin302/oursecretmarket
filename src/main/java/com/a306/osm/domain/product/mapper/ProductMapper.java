@@ -1,11 +1,11 @@
 package com.a306.osm.domain.product.mapper;
 
+import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
+import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.product.dto.response.CategoryListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
-import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
-import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.user.entity.User;
@@ -21,10 +21,8 @@ import org.springframework.data.domain.Page;
 /**
  * Product 도메인의 Entity와 DTO 간 변환을 담당하는 MapStruct 매퍼
  *
- * @Mapping 어노테이션 사용 정책:
- * - 단순 Entity ↔ DTO 변환: @Mapping으로 명시적 매핑
- * - 복잡한 로직 (enum 배열, 조건부 변환): default method 사용
- * - 헬퍼 메소드: private default method 사용
+ * @Mapping 어노테이션 사용 정책: - 단순 Entity ↔ DTO 변환: @Mapping으로 명시적 매핑 - 복잡한 로직 (enum 배열, 조건부 변환): default method 사용 - 헬퍼 메소드:
+ * private default method 사용
  */
 @Mapper(
         componentModel = "spring",
@@ -111,7 +109,8 @@ public interface ProductMapper {
     @Mapping(target = "deposits", expression = "java(mapDepositInfos(depositPage.getContent(), userRepository))")
     @Mapping(target = "totalAmount", source = "totalAmount")
     @Mapping(target = "pagination", expression = "java(mapPaginationInfo(depositPage))")
-    DepositListResponse toDepositListResponse(Page<Deposit> depositPage, int totalAmount, UserRepository userRepository);
+    DepositListResponse toDepositListResponse(Page<Deposit> depositPage, int totalAmount,
+                                              UserRepository userRepository);
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
     default String getThumbnailImage(List<String> imageUrls) {
@@ -119,7 +118,8 @@ public interface ProductMapper {
     }
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
-    default List<DepositListResponse.DepositInfo> mapDepositInfos(List<Deposit> deposits, UserRepository userRepository) {
+    default List<DepositListResponse.DepositInfo> mapDepositInfos(List<Deposit> deposits,
+                                                                  UserRepository userRepository) {
         return deposits.stream()
                 .map(deposit -> {
                     final User user = userRepository.findById((deposit.getUser().getId())).orElse(null);
@@ -147,5 +147,4 @@ public interface ProductMapper {
                 depositPage.hasPrevious()
         );
     }
-
 }
