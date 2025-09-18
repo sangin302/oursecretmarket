@@ -1,7 +1,5 @@
 package com.a306.osm.domain.trade.service.impl;
 
-import com.a306.osm.domain.deposit.entity.Deposit;
-import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.trade.dto.response.PurchasesHistoryResponse;
 import com.a306.osm.domain.trade.dto.response.SalesHistoryResponse;
@@ -33,6 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class TradeServiceImpl implements TradeService {
 
+    private static final String LOG_PREFIX = "[TradeService] ";
+
     private final TradeHistoryRepository tradeHistoryRepository;
     private final UserRepository userRepository;
     private final TradeMapper tradeMapper;
@@ -40,7 +40,7 @@ public class TradeServiceImpl implements TradeService {
 
     @Override
     public SalesHistoryResponse getSalesHistory(final int userId, final int page, final int size) {
-        log.info("판매 내역 조회 - 사용자: {}, 페이지: {}, 크기: {}", userId, page, size);
+        log.info("{} 판매 내역 조회 - 사용자: {}, 페이지: {}, 크기: {}", LOG_PREFIX, userId, page, size);
 
         final Pageable pageable = PageRequest.of(page - 1, size);
         final Page<TradeHistory> salesHistory = tradeHistoryRepository.findSalesHistoryByUserId(userId, pageable);
@@ -50,17 +50,18 @@ public class TradeServiceImpl implements TradeService {
 
     @Override
     public PurchasesHistoryResponse getPurchasesHistory(final int userId, final int page, final int size) {
-        log.info("구매 내역 조회 - 사용자: {}, 페이지: {}, 크기: {}", userId, page, size);
+        log.info("{} 구매 내역 조회 - 사용자: {}, 페이지: {}, 크기: {}", LOG_PREFIX, userId, page, size);
 
         final Pageable pageable = PageRequest.of(page - 1, size);
-        final Page<TradeHistory> purchasesHistory = tradeHistoryRepository.findPurchasesHistoryByUserId(userId, pageable);
+        final Page<TradeHistory> purchasesHistory = tradeHistoryRepository.findPurchasesHistoryByUserId(userId,
+                pageable);
 
         return tradeMapper.toPurchasesHistoryResponse(purchasesHistory);
     }
 
     @Override
     public TradeDetailResponse getTradeDetail(final Integer tradeId, final int userId) {
-        log.info("거래 상세 조회 - 거래 ID: {}, 사용자: {}", tradeId, userId);
+        log.info("{} 거래 상세 조회 - 거래 ID: {}, 사용자: {}", LOG_PREFIX, tradeId, userId);
 
         final TradeHistory tradeHistory = tradeHistoryRepository.findById(tradeId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.TRADE_NOT_FOUND));
@@ -75,7 +76,7 @@ public class TradeServiceImpl implements TradeService {
     @Override
     public TradeStatisticsApiResponse getTradeStatistics(final int userId, final String period,
                                                          final String type, final String category) {
-        log.info("거래 통계 조회 - 사용자: {}, 기간: {}, 타입: {}, 카테고리: {}", userId, period, type, category);
+        log.info("{} 거래 통계 조회 - 사용자: {}, 기간: {}, 타입: {}, 카테고리: {}", LOG_PREFIX, userId, period, type, category);
 
         // 파라미터 검증
         tradeValidator.validateStatisticsParameters(period, type, category);
@@ -142,7 +143,7 @@ public class TradeServiceImpl implements TradeService {
     @Override
     @Transactional
     public void createItemTradeHistories(final int buyerId, final int sellerId, final int finalPrice) {
-        log.info("ITEM 거래 내역 생성 - 구매자: {}, 판매자: {}, 가격: {}", buyerId, sellerId, finalPrice);
+        log.info("{} ITEM 거래 내역 생성 - 구매자: {}, 판매자: {}, 가격: {}", LOG_PREFIX, buyerId, sellerId, finalPrice);
 
         User buyer = userRepository.findById(buyerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
@@ -165,6 +166,6 @@ public class TradeServiceImpl implements TradeService {
                 .build();
 
         tradeHistoryRepository.saveAll(List.of(buyerTradeHistory, sellerTradeHistory));
-        log.info("ITEM 거래 내역 생성 완료");
+        log.info("{} ITEM 거래 내역 생성 완료", LOG_PREFIX);
     }
 }
