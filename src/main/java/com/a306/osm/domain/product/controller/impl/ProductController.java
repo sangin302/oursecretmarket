@@ -49,7 +49,7 @@ public class ProductController implements ProductApi {
             @Valid @RequestBody final ProductCreateRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
         final ProductCreateResponse response = productService.createProduct(request,
-                userDetails.getUserId().intValue());
+                userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_CREATE_SUCCESS, response);
     }
 
@@ -152,7 +152,7 @@ public class ProductController implements ProductApi {
             @Valid @RequestBody final ProductUpdateRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
         final ProductDetailResponse response = productService.updateProduct(productId, request,
-                userDetails.getUserId().intValue());
+                userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_UPDATE_SUCCESS, response);
     }
 
@@ -161,7 +161,7 @@ public class ProductController implements ProductApi {
     public ResponseEntity<? extends BaseResponse> deleteProduct(
             @PathVariable final Integer productId,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
-        productService.deleteProduct(productId, userDetails.getUserId().intValue());
+        productService.deleteProduct(productId, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_DELETE_SUCCESS);
     }
 
@@ -181,7 +181,7 @@ public class ProductController implements ProductApi {
             @RequestParam(defaultValue = "20") final int size,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
         final DepositListResponse response = productService.getDeposits(productId, page, size,
-                userDetails.getUserId().intValue());
+                userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.DEPOSIT_LIST_SUCCESS, response);
     }
 }

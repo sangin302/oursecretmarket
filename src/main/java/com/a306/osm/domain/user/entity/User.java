@@ -1,9 +1,16 @@
 package com.a306.osm.domain.user.entity;
 
+import com.a306.osm.domain.deposit.entity.Deposit;
+import com.a306.osm.domain.product.entity.Product;
+import com.a306.osm.domain.school.entity.School;
+import com.a306.osm.domain.trade.entity.TradeHistory;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.global.annotation.ExcludeFromLogging;
 import com.a306.osm.global.annotation.Sensitive;
+import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.entity.BaseEntity;
+import com.a306.osm.global.exception.BusinessException;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -11,9 +18,12 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -88,6 +98,19 @@ public class User extends BaseEntity {
     @JoinColumn(name = "school_id")
     private School school;
 
+    @OneToMany(mappedBy = "user", cascade = {
+            CascadeType.PERSIST,
+            CascadeType.MERGE,
+            CascadeType.DETACH,
+            CascadeType.REFRESH})
+    private List<TradeHistory> tradeHistories = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Product> products = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Deposit> deposits = new ArrayList<>();
+
     @Builder
     public User(final UUID uuid, final String name, final String email, final String nickname, final String password,
                 final int grade, final String className, final String imageUrl, final int ssal,
@@ -109,5 +132,40 @@ public class User extends BaseEntity {
         this.quizStreak = quizStreak;
         this.boolActive = boolActive;
         this.school = school;
+    }
+
+    // TradeHistory 관련 코드 - gonagi씨 확인 필
+    // =======================================
+    public void deductSsal(final int amount) {
+        if (amount <= 0) {
+            throw new BusinessException(ErrorCode.INVALID_TRADE_PRICE);
+        }
+        if (this.ssal < amount) {
+            throw new BusinessException(ErrorCode.INSUFFICIENT_SSAL);
+        }
+        this.ssal -= amount;
+    }
+
+    public void addSsal(final int amount) {
+        if (amount <= 0) {
+            throw new BusinessException(ErrorCode.INVALID_TRADE_PRICE);
+        }
+        this.ssal += amount;
+    }
+
+    public void updateAccumulatedSsal(final int amount) {
+        if (amount > 0) {
+            this.accumulatedSsal += amount;
+        }
+    }
+
+    public boolean hasSufficientSsal(final int amount) {
+        return this.ssal >= amount;
+    }
+
+    // =======================================
+
+    public void updateQuizStreak(final int streak) {
+        this.quizStreak = streak;
     }
 }

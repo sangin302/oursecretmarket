@@ -1,8 +1,13 @@
 package com.a306.osm.domain.deposit.entity;
 
+import com.a306.osm.domain.product.entity.Product;
+import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
@@ -16,12 +21,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Deposit extends BaseEntity {
 
-    @Column(name = "product_id", columnDefinition = "MEDIUMINT", nullable = false)
-    private Integer productId;
-
-    @Column(name = "user_id", columnDefinition = "MEDIUMINT", nullable = false)
-    private Integer userId;
-
     @Column(name = "price", columnDefinition = "INT", nullable = false)
     private int price;
 
@@ -31,10 +30,18 @@ public class Deposit extends BaseEntity {
     @Column(name = "processed_at")
     private LocalDateTime processedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id", nullable = false)
+    private Product product;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     @Builder
-    public Deposit(final Integer productId, final Integer userId, final int price) {
-        this.productId = productId;
-        this.userId = userId;
+    public Deposit(final Product product, final User user, final int price) {
+        this.product = product;
+        this.user = user;
         this.price = price;
         this.boolProcessed = false;
     }

@@ -124,13 +124,17 @@ public enum ErrorCode {
     FINAL_PRICE_TOO_LOW("FINAL_PRICE_TOO_LOW", "최종 가격은 100원 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     FINAL_PRICE_INVALID_UNIT("FINAL_PRICE_INVALID_UNIT", "최종 가격은 10원 단위여야 합니다.", HttpStatus.BAD_REQUEST.value()),
 
-    // 거래 내역 관련
-    TRADE_HISTORY_NOT_FOUND("TRADE_HISTORY_NOT_FOUND", "요청한 거래 내역을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
-    TRADE_HISTORY_ACCESS_DENIED("TRADE_HISTORY_ACCESS_DENIED", "해당 거래 내역에 대한 권한이 없습니다.", HttpStatus.FORBIDDEN.value()),
     INVALID_DATE_RANGE("INVALID_DATE_RANGE", "시작 일시는 종료 일시보다 이전이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     INVALID_DATE_FORMAT("INVALID_DATE_FORMAT", "올바르지 않은 날짜 형식입니다. (yyyy-MM-dd)", HttpStatus.BAD_REQUEST.value()),
     INVALID_PERIOD_FORMAT("INVALID_PERIOD_FORMAT", "올바르지 않은 조회 기간입니다. (day, week, month, year)", HttpStatus.BAD_REQUEST.value()),
     INVALID_TRADE_PRICE("INVALID_TRADE_PRICE", "거래 금액은 0이 될 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
+
+    // 거래 API 관련
+    TRADE_NOT_FOUND("TRADE_NOT_FOUND", "요청한 거래를 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
+    TRADE_ACCESS_DENIED("TRADE_ACCESS_DENIED", "해당 거래에 대한 권한이 없습니다.", HttpStatus.FORBIDDEN.value()),
+    INVALID_PERIOD("INVALID_PERIOD", "유효하지 않은 조회 기간입니다. (DAILY, WEEKLY, MONTHLY, ALL)", HttpStatus.BAD_REQUEST.value()),
+    INVALID_TRADE_TYPE("INVALID_TRADE_TYPE", "유효하지 않은 거래 타입입니다. (MANITO, ITEM, ALL)", HttpStatus.BAD_REQUEST.value()),
+    INVALID_TRADE_CATEGORY("INVALID_TRADE_CATEGORY", "유효하지 않은 상품 카테고리입니다. (STATIONERY, CLOTHING, HOBBIES, BEAUTY, BOOKS, OTHERS, ALL)", HttpStatus.BAD_REQUEST.value()),
 
     // 외부 서비스 통신 관련
     EXTERNAL_SERVICE_ERROR("EXTERNAL_SERVICE_ERROR", "외부 서비스 연동 중 오류가 발생했습니다.",

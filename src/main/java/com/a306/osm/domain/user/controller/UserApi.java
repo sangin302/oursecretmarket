@@ -190,24 +190,40 @@ public interface UserApi {
                     @ApiResponse(responseCode = "200", description = "학교 검색 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = SchoolListResponse.class),
                             examples = @ExampleObject(name = "SchoolSearchSuccess", summary = "학교 검색 성공 예시", value = """
-                                    {
-                                      "code": "SCHOOL_SEARCH_SUCCESS",
-                                      "message": "검색된 학교 목록입니다.",
-                                      "status": 200,
-                                      "timestamp": "2025-09-07T12:20:00Z",
-                                      "data": {
-                                        "schools": [
-                                          {
-                                            "schoolId": 201,
-                                            "name": "영일고등학교"
-                                          },
-                                          {
-                                            "schoolId": 202,
-                                            "name": "영일여자고등학교"
-                                          }
-                                        ]
+                                      {
+                                        "code": "SCHOOL_SEARCH_SUCCESS",
+                                        "message": "검색된 학교 목록입니다.",
+                                        "status": 200,
+                                        "timestamp": "2025-09-07T12:20:00Z",
+                                        "data": {
+                                          "items": [
+                                            {
+                                              "schoolId": 511,
+                                              "name": "영일고등학교",
+                                              "city": "서울특별시",
+                                              "level": "HIGH"
+                                            },
+                                            {
+                                              "schoolId": 2717,
+                                              "name": "영일중학교",
+                                              "city": "경기도",
+                                              "level": "MIDDLE"
+                                            },
+                                            {
+                                              "schoolId": 4937,
+                                              "name": "영일고등학교",
+                                              "city": "경상북도",
+                                              "level": "HIGH"
+                                            },
+                                            {
+                                              "schoolId": 4938,
+                                              "name": "영일중학교",
+                                              "city": "경상북도",
+                                              "level": "MIDDLE"
+                                            }
+                                          ]
+                                        }
                                       }
-                                    }
                                     """
                             ))),
                     @ApiResponse(responseCode = "400", description = "유효성 실패", content = @Content(mediaType = "application/json",
