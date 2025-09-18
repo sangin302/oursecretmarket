@@ -67,7 +67,6 @@ pipeline {
                     rm -rf ${SHARED_DIR}/*
                     cp -r dist ${SHARED_DIR}/
                     cp Dockerfile ${SHARED_DIR}/
-                    cp nginx.conf ${SHARED_DIR}/
 
                     cat > ${SHARED_DIR}/build-info.txt << EOF
 BUILD_DATE=$(date)
