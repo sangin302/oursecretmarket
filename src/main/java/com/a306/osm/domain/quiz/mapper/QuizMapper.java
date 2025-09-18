@@ -1,5 +1,6 @@
 package com.a306.osm.domain.quiz.mapper;
 
+import com.a306.osm.domain.news.entity.News;
 import com.a306.osm.domain.quiz.dto.request.QuizResult;
 import com.a306.osm.domain.quiz.dto.response.DailyQuizResponse;
 import com.a306.osm.domain.quiz.dto.response.QuizWithNews;
@@ -20,7 +21,11 @@ import org.mapstruct.ReportingPolicy;
 public interface QuizMapper {
 
     @Mapping(source = "id", target = "quizId")
+    @Mapping(source = "news", target = "news")
     QuizWithNews toQuizWithNews(Quiz quiz);
+
+    @Mapping(source = "id", target = "newsId")
+    QuizWithNews.RelatedNews toNewsResponse(News news);
     
     List<QuizWithNews> toQuizWithNews(List<Quiz> quizzes);
 
