@@ -72,6 +72,9 @@ public class User extends BaseEntity {
     @Column(name = "provider")
     private Provider provider;
 
+    @Column(name = "provider_id")
+    private String providerId;
+
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
@@ -110,8 +113,8 @@ public class User extends BaseEntity {
     @Builder
     public User(final UUID uuid, final String name, final String email, final String nickname, final String password,
                 final int grade, final String className, final String imageUrl, final int ssal,
-                final int accumulatedSsal, final Provider provider, final boolean boolBlocked, final int quizStreak,
-                final boolean boolActive, final School school) {
+                final int accumulatedSsal, final Provider provider, final String providerId, final boolean boolBlocked,
+                final int quizStreak, final boolean boolActive, final School school) {
         this.uuid = uuid;
         this.name = name;
         this.email = email;
@@ -123,6 +126,7 @@ public class User extends BaseEntity {
         this.ssal = ssal;
         this.accumulatedSsal = accumulatedSsal;
         this.provider = provider;
+        this.providerId = providerId;
         this.boolBlocked = boolBlocked;
         this.quizStreak = quizStreak;
         this.boolActive = boolActive;
@@ -162,5 +166,10 @@ public class User extends BaseEntity {
 
     public void updateQuizStreak(final int streak) {
         this.quizStreak = streak;
+    }
+
+    public void updateOAuthInfo(final Provider provider, final String providerId) {
+        this.provider = provider;
+        this.providerId = providerId;
     }
 }

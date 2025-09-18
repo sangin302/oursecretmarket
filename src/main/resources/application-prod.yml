@@ -36,6 +36,13 @@ spring:
         format_sql: true                             # SQL을 보기 좋게 포맷팅
 
 # ===================================================================
+# OAuth2 Redirect URI (prod)
+# ===================================================================
+oauth2:
+  signup-redirect-uri: ${OAUTH2_KAKAO_REDIRECT_URI_PROD}
+  error-redirect-uri: ${OAUTH2_KAKAO_ERROR_REDIRECT_URI_PROD}
+
+# ===================================================================
 # Spring Boot Actuator 설정
 # ===================================================================
 management:

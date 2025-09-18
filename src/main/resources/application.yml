@@ -2,6 +2,8 @@
 # 기본 애플리케이션 설정 (모든 프로필에 공통)
 # ===================================================================
 spring:
+  config:
+    import: "optional:classpath:/application-oauth2.yml"
   application:
     name: osm
   profiles:
