@@ -16,7 +16,7 @@ export interface CategoryNewsResponse {
 
 // 랜덤 뉴스 조회 (캐러셀용 - 3개)
 export async function getRandomNews(): Promise<RandomNewsResponse> {
-  return await GET<RandomNewsResponse>('/api/news/random');
+  return await GET<RandomNewsResponse>('/news/random');
 }
 
 // 카테고리별 뉴스 조회 (그리드용 - 6개씩 페이징)
@@ -35,5 +35,5 @@ export async function getCategoryNews(
     params.append('category', category);
   }
 
-  return await GET<CategoryNewsResponse>(`/api/news/category?${params.toString()}`);
+  return await GET<CategoryNewsResponse>(`/news/category?${params.toString()}`);
 }

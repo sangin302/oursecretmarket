@@ -111,7 +111,7 @@ export async function createProduct(
 
   // ── API 호출
   try {
-    const res = await POST('/api/products', createProductRequest);
+    const res = await POST('/products', createProductRequest);
     if (!res) {
       throw new Error('상품 등록 실패: 빈 응답');
     }
@@ -148,7 +148,7 @@ export async function listProductsByType(
   if (typeof params.boolSold === 'boolean') qp.boolSold = params.boolSold;
   if (params.sortBy) qp.sortBy = params.sortBy;
   if (params.order) qp.order = params.order;
-  const res = await GET<ProductsListResponse>(`/api/products/list/${pathType}`, { params: qp });
+  const res = await GET<ProductsListResponse>(`/products/list/${pathType}`, { params: qp });
   if (!res) throw new Error('상품 목록 조회 실패: 빈 응답');
   return res;
 }

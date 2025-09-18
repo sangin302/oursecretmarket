@@ -11,7 +11,7 @@ import type { SigninRequest, SigninResponse } from '../../auth/types/SigninReque
 
 // 회원가입 API
 export async function signupApi(data: SignupRequest) {
-  return await POST<SignupRequest, { success: boolean; message?: string }>('/api/users', data);
+  return await POST<SignupRequest, { success: boolean; message?: string }>('/users', data);
 }
 
 // 닉네임 중복 검사 API
@@ -19,7 +19,7 @@ export async function checkNicknameDuplicate(
   data: NicknameDuplicateRequest,
 ): Promise<NicknameDuplicateResponse> {
   const result = await POST<NicknameDuplicateRequest, NicknameDuplicateResponse>(
-    '/api/users/nicknames',
+    '/users/nicknames',
     data,
   );
   console.log(`result ${JSON.stringify(result)}`);
@@ -28,14 +28,14 @@ export async function checkNicknameDuplicate(
 
 // 학교 검색 API
 export async function searchSchools(query: string): Promise<SchoolSearchResponse> {
-  return await GET<SchoolSearchResponse>(`/api/users/schools?name=${encodeURIComponent(query)}`);
+  return await GET<SchoolSearchResponse>(`/users/schools?name=${encodeURIComponent(query)}`);
 }
 
 export async function getSchoolId(schoolId: number): Promise<School> {
-  return await GET<School>(`/api/users/schools/${schoolId}`);
+  return await GET<School>(`/users/schools/${schoolId}`);
 }
 
 // 사용자 로그인 API
 export async function signinApi(data: SigninRequest): Promise<SigninResponse> {
-  return await POST<SigninRequest, SigninResponse>('/api/auth/sign-in', data);
+  return await POST<SigninRequest, SigninResponse>('/auth/sign-in', data);
 }

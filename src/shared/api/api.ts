@@ -34,7 +34,7 @@ const processQueue = (token: string | null = null) => {
 // 4. Access Token 갱신 함수
 async function refreshAccessToken(): Promise<string | null> {
   try {
-    const response = await axiosInstance.post<{ accessToken: string }>('/api/auth/token');
+    const response = await axiosInstance.post<{ accessToken: string }>('/auth/token');
     const newAccessToken = response.data.accessToken;
     localStorage.setItem('accessToken', newAccessToken);
     return newAccessToken;
@@ -53,9 +53,9 @@ axiosInstance.interceptors.request.use(
     const token = localStorage.getItem('accessToken');
 
     // 인증 불필요 API 경로 배열 (토큰 첨부 안 함)
-    const noAuthUrls = ['/api/users/emails', '/api/users/nicknames', '/api/auth/sign-in'];
-    // 회원가입 POST /api/users만 토큰 제외 (정확한 매칭)
-    const isSignupRequest = config.method === 'post' && config.url === '/api/users';
+    const noAuthUrls = ['/users/emails', '/users/nicknames', '/auth/sign-in'];
+    // 회원가입 POST /users만 토큰 제외 (정확한 매칭)
+    const isSignupRequest = config.method === 'post' && config.url === '/users';
 
     const needsAuth = !noAuthUrls.some((url) => config.url === url) && !isSignupRequest;
     if (!needsAuth) {
@@ -81,8 +81,8 @@ axiosInstance.interceptors.response.use(
       error.response?.status === 401 &&
       originalRequest &&
       !originalRequest._retry &&
-      !originalRequest.url?.includes('/api/auth/token') &&
-      !originalRequest.url?.includes('/api/auth/sign-in')
+      !originalRequest.url?.includes('/auth/token') &&
+      !originalRequest.url?.includes('/auth/sign-in')
     ) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
