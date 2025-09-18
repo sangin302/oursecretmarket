@@ -11,6 +11,7 @@ import com.a306.osm.domain.product.dto.response.CategoryListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
+import com.a306.osm.domain.product.entity.AdTier;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.product.entity.ProductType;
@@ -253,12 +254,9 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private void deductSsalForAdTier(final User user, final int adTierId) {
-        final int requiredSsal = switch (adTierId) {
-            case 1 -> 200_000; // PREMIUM
-            case 2 -> 140_000;  // BASIC
-            case 3 -> 100_000;  // LITE
-            default -> 0;
-        };
+        final int requiredSsal = AdTier.fromId(adTierId)
+                .map(AdTier::getRequiredSsal)
+                .orElse(0);
 
         // 실제 쌀 차감 로직은 User 서비스에서 처리하거나 별도 구현 필요
         if (requiredSsal > 0) {
