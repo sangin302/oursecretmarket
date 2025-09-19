@@ -2,7 +2,7 @@ package com.a306.osm.domain.trade.controller;
 
 import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.trade.dto.request.TradeHistoryRequest;
-import com.a306.osm.domain.trade.entity.TradeType;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.config.swagger.annotation.ApiInternalServerError;
 import com.a306.osm.global.config.swagger.annotation.ApiUnauthorizedError;
 import com.a306.osm.global.dto.response.BaseResponse;

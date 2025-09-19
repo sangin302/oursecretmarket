@@ -1,6 +1,7 @@
 package com.a306.osm.domain.trade.entity;
 
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -4,7 +4,7 @@ import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.trade.controller.TradeApi;
 import com.a306.osm.domain.trade.dto.request.TradeHistoryRequest;
 import com.a306.osm.domain.trade.dto.response.TradeListResponse;
-import com.a306.osm.domain.trade.entity.TradeType;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.global.constants.SuccessCode;
 import com.a306.osm.global.dto.response.ApiResponseFactory;

@@ -1,7 +1,7 @@
 package com.a306.osm.domain.trade.repository;
 
 import com.a306.osm.domain.trade.entity.TradeHistory;
-import com.a306.osm.domain.trade.entity.TradeType;
+import com.a306.osm.global.constants.TradeType;
 import java.time.LocalDateTime;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

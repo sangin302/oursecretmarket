@@ -2,7 +2,7 @@ package com.a306.osm.domain.product.repository;
 
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
-import com.a306.osm.domain.product.entity.ProductType;
+import com.a306.osm.global.constants.TradeType;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,7 +27,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
             "p.createdAt DESC")
     Page<Product> findProductsWithFilters(
             @Param("schoolId") Integer schoolId,
-            @Param("type") ProductType type,
+            @Param("type") TradeType type,
             @Param("category") ProductCategory category,
             @Param("boolSold") Boolean boolSold,
             @Param("sortBy") String sortBy,
@@ -48,7 +48,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     Page<Product> searchProducts(
             @Param("schoolId") Integer schoolId,
             @Param("keyword") String keyword,
-            @Param("type") ProductType type,
+            @Param("type") TradeType type,
             @Param("category") ProductCategory category,
             @Param("priceMin") Integer priceMin,
             @Param("priceMax") Integer priceMax,

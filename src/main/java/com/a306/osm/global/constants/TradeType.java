@@ -1,4 +1,4 @@
-package com.a306.osm.domain.trade.entity;
+package com.a306.osm.global.constants;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

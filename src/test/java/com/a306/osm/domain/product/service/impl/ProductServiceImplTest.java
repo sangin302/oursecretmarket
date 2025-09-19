@@ -26,13 +26,13 @@ import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
-import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.validator.ProductValidator;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -111,7 +111,7 @@ class ProductServiceImplTest {
             given(school.getId()).willReturn(1);
             doNothing().when(productValidator).validateCategory(null);
             given(productRepository.findProductsWithFilters(
-                    eq(1), eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"),
+                    eq(1), eq(TradeType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"),
                     any(PageRequest.class)))
                     .willReturn(productPage);
             given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
@@ -123,7 +123,7 @@ class ProductServiceImplTest {
             assertThat(result).isNotNull();
             verify(productValidator, times(1)).validateCategory(null);
             verify(productRepository, times(1)).findProductsWithFilters(
-                    eq(1), eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"),
+                    eq(1), eq(TradeType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"),
                     any(PageRequest.class));
         }
 
@@ -139,7 +139,7 @@ class ProductServiceImplTest {
             given(school.getId()).willReturn(1);
             doNothing().when(productValidator).validateCategory("OTHERS");
             given(productRepository.findProductsWithFilters(
-                    eq(1), eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"),
+                    eq(1), eq(TradeType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"),
                     any(PageRequest.class)))
                     .willReturn(productPage);
             given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
@@ -151,7 +151,7 @@ class ProductServiceImplTest {
             assertThat(result).isNotNull();
             verify(productValidator, times(1)).validateCategory("OTHERS");
             verify(productRepository, times(1)).findProductsWithFilters(
-                    eq(1), eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"),
+                    eq(1), eq(TradeType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"),
                     any(PageRequest.class));
         }
     }
@@ -170,7 +170,7 @@ class ProductServiceImplTest {
             given(school.getId()).willReturn(1);
             doNothing().when(productValidator).validateCategory("OTHERS");
             given(productRepository.searchProducts(
-                    eq(1), eq("아이폰"), eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(10000), eq(100000),
+                    eq(1), eq("아이폰"), eq(TradeType.ITEM), eq(ProductCategory.OTHERS), eq(10000), eq(100000),
                     any(PageRequest.class)))
                     .willReturn(productPage);
             given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
@@ -182,7 +182,7 @@ class ProductServiceImplTest {
             assertThat(result).isNotNull();
             verify(productValidator, times(1)).validateCategory("OTHERS");
             verify(productRepository, times(1)).searchProducts(
-                    eq(1), eq("아이폰"), eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(10000), eq(100000),
+                    eq(1), eq("아이폰"), eq(TradeType.ITEM), eq(ProductCategory.OTHERS), eq(10000), eq(100000),
                     any(PageRequest.class));
         }
     }
