@@ -49,11 +49,13 @@ pipeline {
                         echo "VITE_S3_SECRET_ACCESS_KEY: $(grep -q '^VITE_S3_SECRET_ACCESS_KEY=' .env && echo '✅ configured' || echo '❌ missing')"
                         
                         echo "🧪 Node.js environment variable test:"
-                        node -e "
-                            require('dotenv').config();
-                            console.log('VITE_BACK_URL loaded:', process.env.VITE_BACK_URL || 'undefined');
-                            console.log('VITE_S3_BUCKET_NAME loaded:', process.env.VITE_S3_BUCKET_NAME || 'undefined');
-                        " 2>/dev/null || echo "⚠️ dotenv test skipped (module not available)"
+                        if command -v node >/dev/null 2>&1; then
+                            echo "const dotenv = require('dotenv'); dotenv.config(); console.log('VITE_BACK_URL loaded:', process.env.VITE_BACK_URL || 'undefined'); console.log('VITE_S3_BUCKET_NAME loaded:', process.env.VITE_S3_BUCKET_NAME || 'undefined');" > test-env.js
+                            node test-env.js 2>/dev/null || echo "⚠️ dotenv test skipped (module not available)"
+                            rm -f test-env.js
+                        else
+                            echo "⚠️ Node.js not available for environment test"
+                        fi
                     '''
                 }
             }
@@ -110,16 +112,23 @@ pipeline {
                     
                     # 빌드된 JS 파일에서 환경변수 치환 확인
                     echo "📋 Checking environment variable substitution in build:"
-                    if grep -r "fintech-osm" dist/assets/ >/dev/null 2>&1; then
-                        echo "✅ Environment variables found in build files"
-                        echo "📄 Sample URLs found:"
-                        grep "fintech-osm" dist/assets/*.js | head -3 || echo "No specific URLs found"
-                    else
-                        echo "❌ Environment variables NOT found in build files"
-                        echo "🔍 Checking for undefined values:"
-                        if grep -r "undefined" dist/assets/ >/dev/null 2>&1; then
-                            echo "⚠️ undefined values found in build - potential issue"
+                    if find dist/assets -name "*.js" -type f | head -1 >/dev/null 2>&1; then
+                        if find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} \; 2>/dev/null | head -1; then
+                            echo "✅ Environment variables found in build files"
+                            echo "📄 Sample URLs found:"
+                            find dist/assets -name "*.js" -exec grep -h "fintech-osm" {} \; 2>/dev/null | head -3 || echo "No specific URLs found"
+                        else
+                            echo "❌ Environment variables NOT found in build files"
                         fi
+                        
+                        echo "🔍 Checking for undefined values:"
+                        if find dist/assets -name "*.js" -exec grep -l "undefined" {} \; 2>/dev/null | head -1; then
+                            echo "⚠️ undefined values found in build - check configuration"
+                        else
+                            echo "✅ No undefined values detected"
+                        fi
+                    else
+                        echo "❌ No JavaScript files found in dist/assets/"
                     fi
                     
                     echo "📊 Build artifacts summary:"
@@ -141,7 +150,7 @@ BRANCH_NAME=${BRANCH_NAME}
 BUILD_NUMBER=${BUILD_NUMBER}
 GIT_COMMIT=${GIT_COMMIT}
 NODE_VERSION=${NODE_VERSION}
-ENV_VARS_FOUND=$(grep -l "fintech-osm" dist/assets/*.js 2>/dev/null | wc -l)
+ENV_VARS_FOUND=$(find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} \; 2>/dev/null | wc -l)
 EOF
                 '''
             }
