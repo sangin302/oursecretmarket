@@ -48,6 +48,12 @@ pipeline {
                         echo "VITE_S3_ACCESS_KEY_ID: $(grep -q '^VITE_S3_ACCESS_KEY_ID=' .env && echo '✅ configured' || echo '❌ missing')"
                         echo "VITE_S3_SECRET_ACCESS_KEY: $(grep -q '^VITE_S3_SECRET_ACCESS_KEY=' .env && echo '✅ configured' || echo '❌ missing')"
                         
+                        echo "=== S3 Environment Variables Detail Check ==="
+                        echo "VITE_S3_REGION exists: $(grep '^VITE_S3_REGION=' .env || echo 'NOT FOUND')"
+                        echo "VITE_S3_BUCKET_NAME exists: $(grep '^VITE_S3_BUCKET_NAME=' .env || echo 'NOT FOUND')"
+                        echo "VITE_S3_ACCESS_KEY_ID exists: $(grep '^VITE_S3_ACCESS_KEY_ID=' .env || echo 'NOT FOUND')"
+                        echo "VITE_S3_SECRET_ACCESS_KEY exists: $(grep '^VITE_S3_SECRET_ACCESS_KEY=' .env || echo 'NOT FOUND')"
+                        
                         echo "🧪 Node.js environment variable test:"
                         if command -v node >/dev/null 2>&1; then
                             echo "const dotenv = require('dotenv'); dotenv.config(); console.log('VITE_BACK_URL loaded:', process.env.VITE_BACK_URL || 'undefined'); console.log('VITE_S3_BUCKET_NAME loaded:', process.env.VITE_S3_BUCKET_NAME || 'undefined');" > test-env.js
