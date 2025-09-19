@@ -48,7 +48,7 @@ export const useLoginInfoStore = create<AuthState>((set) => ({
         return;
       }
 
-      const resp = await GET<ApiResponse<UserSummaryApi>>('/users/me/summary');
+      const resp = await GET<ApiResponse<UserSummaryApi>>('/api/users/me/summary');
       const user = normalizeUserMe(resp.data);
 
       set({ isLoggedIn: true, userInfo: user, hasChecked: true });
@@ -64,7 +64,7 @@ export const useLoginInfoStore = create<AuthState>((set) => ({
       // 토큰 저장 후 약간의 지연을 두어 localStorage 동기화 보장
       await new Promise(resolve => setTimeout(resolve, 100));
 
-      const resp = await GET<ApiResponse<UserSummaryApi>>('/users/me/summary');
+      const resp = await GET<ApiResponse<UserSummaryApi>>('/api/users/me/summary');
       const user = normalizeUserMe(resp.data);
 
       set({ isLoggedIn: true, userInfo: user, hasChecked: true });
