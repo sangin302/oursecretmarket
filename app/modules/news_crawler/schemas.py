@@ -67,7 +67,7 @@ class CrawlResponse(BaseModel):
 class SummaryRequest(BaseModel):
     """요약 요청 스키마"""
     text: str
-    method: Optional[str] = "textrank"  # "textrank" 또는 "simple"
+    method: Optional[str] = "textrank"  
 
 
 class SummaryResponse(BaseModel):
