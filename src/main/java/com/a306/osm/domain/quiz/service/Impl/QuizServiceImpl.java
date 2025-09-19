@@ -12,7 +12,11 @@ import com.a306.osm.domain.quiz.repository.QuizAnswerRepository;
 import com.a306.osm.domain.quiz.repository.QuizRepository;
 import com.a306.osm.domain.quiz.service.QuizService;
 import com.a306.osm.domain.quiz.validator.QuizValidator;
+import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.domain.user.repository.UserRepository;
 
+import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.exception.BusinessException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +35,7 @@ public class QuizServiceImpl implements QuizService {
     private final QuizAnswerRepository quizAnswerRepository;
     private final QuizMapper quizMapper;
     private final QuizValidator quizValidator;
+    private final UserRepository userRepository;
 
     @Override
     public DailyQuizResponse getDailyQuizzes(Integer userId) {
@@ -74,7 +79,27 @@ public class QuizServiceImpl implements QuizService {
     }
 
     private void saveQuizAnswers(QuizResultsRequest request, Integer userId) {
-        List<QuizAnswer> quizAnswers = quizMapper.toQuizAnswersList(request.results(), userId);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        List<QuizAnswer> quizAnswers = request.results().stream()
+                .map(result -> {
+                    Quiz quiz = quizRepository.findById(result.quizId())
+                            .orElseThrow(() -> new BusinessException(ErrorCode.QUIZ_NOT_FOUND));
+
+                    QuizAnswer quizAnswer = quizMapper.toQuizAnswer(result);
+                    return QuizAnswer.builder()
+                            .boolCorrect(quizAnswer.isBoolCorrect())
+                            .quizAnswer(quizAnswer.getQuizAnswer())
+                            .userAnswer(quizAnswer.getUserAnswer())
+                            .earnSsal(quizAnswer.getEarnSsal())
+                            .solvedAt(quizAnswer.getSolvedAt())
+                            .user(user)
+                            .quiz(quiz)
+                            .build();
+                })
+                .toList();
+
         log.debug(LOG_PREFIX + "퀴즈 결과 DTO 매핑 완료");
 
         quizAnswerRepository.saveAll(quizAnswers);
