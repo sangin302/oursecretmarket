@@ -127,11 +127,11 @@ class TradeServiceImplTest {
         TradeHistory buyerHistory = capturedHistories.stream().filter(h -> h.getPrice() > 0).findFirst().orElseThrow();
         TradeHistory sellerHistory = capturedHistories.stream().filter(h -> h.getPrice() < 0).findFirst().orElseThrow();
 
-        assertThat(buyerHistory.getUser()).isEqualTo(buyer);
+        assertThat(buyerHistory.getUser().getId()).isEqualTo(buyer.getId());
         assertThat(buyerHistory.getTitle()).isEqualTo(productName);
         assertThat(buyerHistory.getPrice()).isEqualTo(price);
 
-        assertThat(sellerHistory.getUser()).isEqualTo(seller);
+        assertThat(sellerHistory.getUser().getId()).isEqualTo(seller.getId());
         assertThat(sellerHistory.getTitle()).isEqualTo(productName);
         assertThat(sellerHistory.getPrice()).isEqualTo(-price);
     }
@@ -169,7 +169,6 @@ class TradeServiceImplTest {
 
         TradeListResponse expectedResponse = new TradeListResponse(new ArrayList<>(), null);
 
-        when(tradeValidator.parseDateTime(any())).thenReturn(null);
         when(tradeHistoryRepository.findTrades(eq(userId), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(page);
         when(tradeMapper.toTradeListResponse(page)).thenReturn(expectedResponse);

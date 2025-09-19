@@ -40,9 +40,13 @@ public class TradeServiceImpl implements TradeService {
                                                final TradeHistoryRequest request) {
         log.info("{} 거래 내역 조회 요청 - userId={}, tradeType={}, page={}, pageSize={}",
                 LOG_PREFIX, userId, tradeType, request.page(), request.pageSize());
-        LocalDateTime fromDate = tradeValidator.parseDateTime(request.fromDate());
-        LocalDateTime toDate = tradeValidator.parseDateTime(request.toDate());
-        log.debug("{} 필터 파싱 - fromDate={}, toDate={}", LOG_PREFIX, fromDate, toDate);
+
+        LocalDateTime startDateTime = (request.fromDate() != null)
+                ? request.fromDate().atStartOfDay() : null;
+        LocalDateTime endDateTime = (request.toDate() != null)
+                ? request.toDate().atTime(23, 59, 59, 999999999) : null;
+
+        log.debug("{} 필터 파싱 - fromDate={}, toDate={}", LOG_PREFIX, startDateTime, endDateTime);
 
         Pageable pageable = PageRequest.of(request.page() - 1, request.pageSize());
         log.debug("{} 페이지네이션 설정 - page={}, size={}", LOG_PREFIX, request.page(), request.pageSize());
@@ -50,8 +54,8 @@ public class TradeServiceImpl implements TradeService {
         Page<TradeHistory> tradeHistoryPage = tradeHistoryRepository.findTrades(
                 userId,
                 tradeType,
-                fromDate,
-                toDate,
+                startDateTime,
+                endDateTime,
                 pageable
         );
 
