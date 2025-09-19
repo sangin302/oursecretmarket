@@ -110,15 +110,15 @@ pipeline {
                     
                     # 빌드된 JS 파일에서 환경변수 치환 확인
                     echo "📋 Checking environment variable substitution in build:"
-                    if find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} + | head -1; then
+                    if grep -r "fintech-osm" dist/assets/ >/dev/null 2>&1; then
                         echo "✅ Environment variables found in build files"
-                        FOUND_FILE=$(find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} + | head -1)
-                        echo "📄 Sample from $FOUND_FILE:"
-                        grep -o "fintech-osm[^\"']*" "$FOUND_FILE" | head -3 || echo "No specific URLs found"
+                        FOUND_FILE=$(grep -l "fintech-osm" dist/assets/*.js | head -1)
+                        echo "📄 Sample from build files:"
+                        grep -o "fintech-osm[^\"']*" dist/assets/*.js | head -3 || echo "No specific URLs found"
                     else
                         echo "❌ Environment variables NOT found in build files"
                         echo "🔍 Checking for undefined values:"
-                        if find dist/assets -name "*.js" -exec grep -l "undefined" {} + | head -1; then
+                        if grep -r "undefined" dist/assets/ >/dev/null 2>&1; then
                             echo "⚠️ 'undefined' values found in build - potential issue"
                         fi
                     fi
@@ -128,7 +128,7 @@ pipeline {
                     echo "📁 JS files: $(find dist -name "*.js" | wc -l)"
                     echo "📁 CSS files: $(find dist -name "*.css" | wc -l)"
                     echo "📊 Largest files:"
-                    find dist -type f -exec ls -lh {} \; | sort -k5 -hr | head -3 | awk '{print $5, $9}'
+                    ls -lhS dist/assets/ | head -3
                     
                     echo "📤 Copying to shared directory..."
                     mkdir -p ${SHARED_DIR}
@@ -142,7 +142,7 @@ BRANCH_NAME=${BRANCH_NAME}
 BUILD_NUMBER=${BUILD_NUMBER}
 GIT_COMMIT=${GIT_COMMIT}
 NODE_VERSION=${NODE_VERSION}
-ENV_VARS_FOUND=$(find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} + | wc -l)
+ENV_VARS_FOUND=$(grep -l "fintech-osm" dist/assets/*.js 2>/dev/null | wc -l)
 EOF
                 '''
             }
