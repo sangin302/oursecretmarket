@@ -32,6 +32,8 @@ export const uploadToS3 = async (file: File, key?: string): Promise<string> => {
 
   try {
     await s3.send(new PutObjectCommand(params));
+    console.log(`BUCKET_NAME : ${BUCKET_NAME}`);
+    console.log(`REGION : ${REGION}`);
     return `https://${BUCKET_NAME}.s3.${REGION}.amazonaws.com/${encodeURIComponent(keyName)}`;
   } catch (error: any) {
     console.error('S3 업로드 상세 오류:', error);
