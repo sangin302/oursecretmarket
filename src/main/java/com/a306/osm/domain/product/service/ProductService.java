@@ -29,7 +29,7 @@ public interface ProductService {
      * @param request 상품 목록 조회 요청 DTO
      * @return 조회된 상품 목록 응답 DTO
      */
-    ProductListResponse getProductList(String type, ProductListRequest request);
+    ProductListResponse getProductList(String type, ProductListRequest request, User user);
 
     /**
      * 상품을 검색합니다.
@@ -37,7 +37,7 @@ public interface ProductService {
      * @param request 상품 검색 요청 DTO
      * @return 검색된 상품 목록 응답 DTO
      */
-    ProductListResponse searchProducts(ProductSearchRequest request);
+    ProductListResponse searchProducts(ProductSearchRequest request, User user);
 
     /**
      * 상품 상세 정보를 조회합니다.
@@ -45,7 +45,7 @@ public interface ProductService {
      * @param productId 조회할 상품 ID
      * @return 상품 상세 정보 응답 DTO
      */
-    ProductDetailResponse getProductDetail(Integer productId);
+    ProductDetailResponse getProductDetail(Integer productId, User user);
 
     /**
      * 상품을 수정합니다.
