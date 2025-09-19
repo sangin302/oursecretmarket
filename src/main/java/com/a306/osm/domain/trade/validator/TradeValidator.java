@@ -27,10 +27,16 @@ public class TradeValidator {
             return parsed;
         } catch (DateTimeParseException e) {
             log.warn("{} 날짜 문자열 파싱 실패: input='{}'", LOG_PREFIX, dateTimeStr);
-            throw new BusinessException(
-                    ErrorCode.INVALID_INPUT_VALUE,
-                    "날짜 형식이 올바르지 않습니다: " + dateTimeStr
-            );
+            throw new BusinessException(ErrorCode.INVALID_DATE_FORMAT);
         }
+    }
+
+    public void validateSameUser(final Integer buyerId, final Integer sellerId) {
+        log.debug("{} 구매자와 판매자가 같은 사용자인지 검증 시작: buyerId={}, sellerId={}", LOG_PREFIX, buyerId, sellerId);
+        if (buyerId.equals(sellerId)) {
+            log.warn("{} 구매자와 판매자가 같은 사용자입니다: buyerId={}, sellerId={}", LOG_PREFIX, buyerId, sellerId);
+            throw new BusinessException(ErrorCode.TRADE_SAME_USER);
+        }
+        log.debug("{} 구매자와 판매자가 다른 사용자입니다: buyerId={}, sellerId={}", LOG_PREFIX, buyerId, sellerId);
     }
 }

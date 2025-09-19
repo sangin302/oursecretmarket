@@ -90,6 +90,7 @@ public class TradeServiceImpl implements TradeService {
     public void createTradeHistories(final Integer buyerId, final Integer sellerId, final String productName,
                                      final int price,
                                      TradeType tradeType) {
+        tradeValidator.validateSameUser(buyerId, sellerId);
         createTradeHistory(buyerId, productName, price, tradeType);
         createTradeHistory(sellerId, productName, -price, tradeType);
     }
