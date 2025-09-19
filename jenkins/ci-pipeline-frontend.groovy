@@ -32,15 +32,28 @@ pipeline {
                 withCredentials([file(credentialsId: 'frontend-env-file', variable: 'ENV_FILE')]) {
                     sh '''
                         cp "${ENV_FILE}" .env
-                        chmod 600 .env
+                        chmod 644 .env
                         echo "✅ Environment file prepared for build"
                         
-                        echo "📋 Verifying environment variables for build:"
+                        echo "🔍 Environment file verification:"
+                        echo "📍 Current directory: $(pwd)"
+                        echo "📁 File exists: $(ls -la .env 2>/dev/null && echo 'YES' || echo 'NO')"
+                        echo "📋 File permissions: $(ls -la .env | awk '{print $1}')"
+                        echo "📄 File size: $(ls -la .env | awk '{print $5}') bytes"
+                        
+                        echo "📋 Environment variables verification:"
                         echo "VITE_BACK_URL: $(grep -q '^VITE_BACK_URL=' .env && echo '✅ configured' || echo '❌ missing')"
                         echo "VITE_S3_BUCKET_NAME: $(grep -q '^VITE_S3_BUCKET_NAME=' .env && echo '✅ configured' || echo '❌ missing')"
                         echo "VITE_S3_REGION: $(grep -q '^VITE_S3_REGION=' .env && echo '✅ configured' || echo '❌ missing')"
                         echo "VITE_S3_ACCESS_KEY_ID: $(grep -q '^VITE_S3_ACCESS_KEY_ID=' .env && echo '✅ configured' || echo '❌ missing')"
                         echo "VITE_S3_SECRET_ACCESS_KEY: $(grep -q '^VITE_S3_SECRET_ACCESS_KEY=' .env && echo '✅ configured' || echo '❌ missing')"
+                        
+                        echo "🧪 Node.js environment variable test:"
+                        node -e "
+                            require('dotenv').config();
+                            console.log('VITE_BACK_URL loaded:', process.env.VITE_BACK_URL || 'undefined');
+                            console.log('VITE_S3_BUCKET_NAME loaded:', process.env.VITE_S3_BUCKET_NAME || 'undefined');
+                        " 2>/dev/null || echo "⚠️ dotenv test skipped (module not available)"
                     '''
                 }
             }
@@ -73,16 +86,51 @@ pipeline {
                 echo "🔨 Building React application"
                 nodejs(nodeJSInstallationName: "NodeJS-${NODE_VERSION}") {
                     sh '''
+                        echo "🔍 Pre-build environment check:"
+                        echo "📁 .env file status: $(test -f .env && echo 'EXISTS' || echo 'MISSING')"
+                        echo "📋 .env file content preview:"
+                        head -3 .env 2>/dev/null || echo "❌ Cannot read .env file"
+                        
+                        echo "🚀 Starting Vite build..."
                         npm run build
+                        
+                        echo "✅ Build completed. Verifying build output..."
+                        echo "📁 Dist directory: $(ls -la dist/ | head -5)"
+                        echo "📊 Dist size: $(du -sh dist/)"
                     '''
                 }
             }
         }
 
-        stage('Copy to Shared Directory') {
+        stage('Verify Build & Copy to Shared Directory') {
             steps {
-                echo "📤 Copying build artifacts to shared directory"
+                echo "🔍 Verifying build artifacts and copying to shared directory"
                 sh '''
+                    echo "🧪 Build verification:"
+                    
+                    # 빌드된 JS 파일에서 환경변수 치환 확인
+                    echo "📋 Checking environment variable substitution in build:"
+                    if find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} \; | head -1; then
+                        echo "✅ Environment variables found in build files"
+                        FOUND_FILE=$(find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} \; | head -1)
+                        echo "📄 Sample from $FOUND_FILE:"
+                        grep -o "fintech-osm[^\"']*" "$FOUND_FILE" | head -3 || echo "No specific URLs found"
+                    else
+                        echo "❌ Environment variables NOT found in build files"
+                        echo "🔍 Checking for undefined values:"
+                        if find dist/assets -name "*.js" -exec grep -l "undefined" {} \; | head -1; then
+                            echo "⚠️ 'undefined' values found in build - potential issue"
+                        fi
+                    fi
+                    
+                    echo "📊 Build artifacts summary:"
+                    echo "📁 Total files: $(find dist -type f | wc -l)"
+                    echo "📁 JS files: $(find dist -name "*.js" | wc -l)"
+                    echo "📁 CSS files: $(find dist -name "*.css" | wc -l)"
+                    echo "📊 Largest files:"
+                    find dist -type f -exec ls -lh {} \; | sort -k5 -hr | head -3 | awk '{print $5, $9}'
+                    
+                    echo "📤 Copying to shared directory..."
                     mkdir -p ${SHARED_DIR}
                     rm -rf ${SHARED_DIR}/*
                     cp -r dist ${SHARED_DIR}/
@@ -94,6 +142,7 @@ BRANCH_NAME=${BRANCH_NAME}
 BUILD_NUMBER=${BUILD_NUMBER}
 GIT_COMMIT=${GIT_COMMIT}
 NODE_VERSION=${NODE_VERSION}
+ENV_VARS_FOUND=$(find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} \; | wc -l)
 EOF
                 '''
             }
