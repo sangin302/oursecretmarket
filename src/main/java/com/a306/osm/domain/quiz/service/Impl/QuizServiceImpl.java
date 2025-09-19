@@ -61,7 +61,7 @@ public class QuizServiceImpl implements QuizService {
         // TODO: user ssal, accumulatedSsal, quizStreak 업데이트
 
         // 각 결과에 대한 유효성 검증
-        validateQuizResults(request);
+        quizValidator.validateQuizResults(request);
 
         // 퀴즈 답변 매핑 및 저장
         saveQuizAnswers(request, user);
@@ -70,13 +70,6 @@ public class QuizServiceImpl implements QuizService {
         return calculateQuizResultsResponse(request);
     }
 
-    // TODO: 퀴즈 ID를 반복문으로 검증하는 부분을 QuizValidator에 일괄 검증 메서드로 분리하기
-    private void validateQuizResults(QuizResultsRequest request) {
-        for (QuizResult result : request.results()) {
-            quizValidator.validateQuizExistence(result.quizId());
-        }
-        log.debug(LOG_PREFIX + "퀴즈 결과 개별 유효성 검증 완료");
-    }
 
     private void saveQuizAnswers(QuizResultsRequest request, User user) {
         List<QuizAnswer> quizAnswers = request.results().stream()
