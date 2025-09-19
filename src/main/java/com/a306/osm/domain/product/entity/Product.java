@@ -2,6 +2,7 @@ package com.a306.osm.domain.product.entity;
 
 import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.entity.BaseEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -46,7 +47,7 @@ public class Product extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
-    private ProductType type;
+    private TradeType type;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false)
@@ -75,7 +76,7 @@ public class Product extends BaseEntity {
     private List<Deposit> deposits = new ArrayList<>();
 
     @Builder
-    public Product(final String name, final String text, final List<String> imageUrls, final ProductType type,
+    public Product(final String name, final String text, final List<String> imageUrls, final TradeType type,
                    final ProductCategory category, final int price, final User user, final Integer adTierId) {
         this.name = name;
         this.text = text;

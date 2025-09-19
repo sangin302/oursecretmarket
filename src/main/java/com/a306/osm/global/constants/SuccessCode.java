@@ -47,10 +47,7 @@ public enum SuccessCode {
 
 
     // 거래 API
-    SALES_HISTORY_SUCCESS("SALES_HISTORY_SUCCESS", "판매 내역 조회가 완료되었습니다.", HttpStatus.OK.value()),
-    PURCHASES_HISTORY_SUCCESS("PURCHASES_HISTORY_SUCCESS", "구매 내역 조회가 완료되었습니다.", HttpStatus.OK.value()),
-    TRADE_DETAIL_SUCCESS("TRADE_DETAIL_SUCCESS", "거래 상세 조회가 완료되었습니다.", HttpStatus.OK.value()),
-    TRADE_STATISTICS_API_SUCCESS("TRADE_STATISTICS_API_SUCCESS", "거래 통계 조회가 완료되었습니다.", HttpStatus.OK.value());
+    TRADE_LIST_SUCCESS("TRADE_LIST_SUCCESS", "거래 내역을 성공적으로 조회했습니다.", HttpStatus.OK.value());
 
     private final String code;
     private final String message;

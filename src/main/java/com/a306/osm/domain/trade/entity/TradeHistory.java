@@ -1,6 +1,7 @@
 package com.a306.osm.domain.trade.entity;
 
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,22 +22,26 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TradeHistory extends BaseEntity {
 
-    @Column(name = "price", columnDefinition = "MEDIUMINT", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "title", length = 100, nullable = false)
+    private String title;
+
+    @Column(name = "price", nullable = false)
     private int price;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "enum", nullable = false)
+    @Column(name = "trade_type", nullable = false)
     private TradeType tradeType;
-    
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    private User user;
 
     @Builder
-    public TradeHistory(final int price, final TradeType tradeType, final User user) {
+    public TradeHistory(final User user, final String title, final int price, final TradeType tradeType) {
+        this.user = user;
+        this.title = title;
         this.price = price;
         this.tradeType = tradeType;
-        this.user = user;
     }
 
     public boolean isIncome() {

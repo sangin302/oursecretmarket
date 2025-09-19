@@ -1,38 +1,39 @@
 package com.a306.osm.domain.trade.service.impl;
 
-import static com.a306.osm.global.constants.ErrorCode.TRADE_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.times;
-import static org.mockito.BDDMockito.verify;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import com.a306.osm.domain.trade.dto.response.PurchasesHistoryResponse;
-import com.a306.osm.domain.trade.dto.response.SalesHistoryResponse;
-import com.a306.osm.domain.trade.dto.response.TradeDetailResponse;
-import com.a306.osm.domain.trade.dto.response.TradeStatisticsApiResponse;
+import com.a306.osm.domain.trade.dto.request.TradeHistoryRequest;
+import com.a306.osm.domain.trade.dto.response.TradeListResponse;
 import com.a306.osm.domain.trade.entity.TradeHistory;
-import com.a306.osm.domain.trade.entity.TradeType;
 import com.a306.osm.domain.trade.mapper.TradeMapper;
 import com.a306.osm.domain.trade.repository.TradeHistoryRepository;
 import com.a306.osm.domain.trade.validator.TradeValidator;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
-import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 @ExtendWith(MockitoExtension.class)
@@ -43,155 +44,162 @@ class TradeServiceImplTest {
 
     @Mock
     private TradeHistoryRepository tradeHistoryRepository;
+
     @Mock
     private UserRepository userRepository;
+
     @Mock
     private TradeMapper tradeMapper;
+
     @Mock
     private TradeValidator tradeValidator;
 
     @Test
-    void 판매내역_조회를_성공한다() {
+    void 거래_내역_생성을_성공한다() {
         // given
-        int userId = 1;
-        User user = createUser(userId);
-        int page = 1;
-        int size = 20;
-        TradeHistory tradeHistory = createTradeHistory(1, user);
-        Page<TradeHistory> tradeHistoryPage = new PageImpl<>(List.of(tradeHistory));
-        SalesHistoryResponse response = createSalesHistoryResponse();
+        Integer userId = 1;
+        String title = "테스트 아이템";
+        int price = 10000;
+        TradeType tradeType = TradeType.ITEM;
+        User user = User.builder().build();
 
-        given(tradeHistoryRepository.findSalesHistoryByUserId(eq(userId), any(Pageable.class)))
-                .willReturn(tradeHistoryPage);
-        given(tradeMapper.toSalesHistoryResponse(any(Page.class)))
-                .willReturn(response);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(tradeHistoryRepository.save(any(TradeHistory.class))).thenAnswer(i -> i.getArguments()[0]);
 
         // when
-        SalesHistoryResponse result = tradeService.getSalesHistory(userId, page, size);
+        tradeService.createTradeHistory(userId, title, price, tradeType);
 
         // then
-        assertThat(result).isNotNull();
-        verify(tradeHistoryRepository, times(1)).findSalesHistoryByUserId(eq(userId), any());
-        verify(tradeMapper, times(1)).toSalesHistoryResponse(tradeHistoryPage);
+        ArgumentCaptor<TradeHistory> captor = ArgumentCaptor.forClass(TradeHistory.class);
+        verify(tradeHistoryRepository, times(1)).save(captor.capture());
+        TradeHistory savedHistory = captor.getValue();
+
+        assertThat(savedHistory.getUser()).isEqualTo(user);
+        assertThat(savedHistory.getTitle()).isEqualTo(title);
+        assertThat(savedHistory.getPrice()).isEqualTo(price);
+        assertThat(savedHistory.getTradeType()).isEqualTo(tradeType);
     }
 
     @Test
-    void 구매내역_조회를_성공한다() {
+    void createTradeHistory_userNotFound() {
         // given
-        int userId = 1;
-        User user = createUser(userId);
-        int page = 1;
-        int size = 20;
-        TradeHistory tradeHistory = createTradeHistory(1, user);
-        Page<TradeHistory> tradeHistoryPage = new PageImpl<>(List.of(tradeHistory));
-        PurchasesHistoryResponse response = createPurchasesHistoryResponse();
+        Integer userId = 999; // Non-existent user
+        String title = "테스트 아이템";
+        int price = 10000;
+        TradeType tradeType = TradeType.ITEM;
 
-        given(tradeHistoryRepository.findPurchasesHistoryByUserId(eq(userId), any(Pageable.class)))
-                .willReturn(tradeHistoryPage);
-        given(tradeMapper.toPurchasesHistoryResponse(any(Page.class)))
-                .willReturn(response);
-
-        // when
-        PurchasesHistoryResponse result = tradeService.getPurchasesHistory(userId, page, size);
-
-        // then
-        assertThat(result).isNotNull();
-        verify(tradeHistoryRepository, times(1)).findPurchasesHistoryByUserId(eq(userId), any());
-        verify(tradeMapper, times(1)).toPurchasesHistoryResponse(tradeHistoryPage);
-    }
-
-    @Test
-    void 거래상세조회를_성공한다() {
-        // given
-        Integer tradeId = 1;
-        int userId = 1;
-        User user = createUser(userId);
-        TradeHistory tradeHistory = createTradeHistory(tradeId, user);
-        TradeDetailResponse response = createTradeDetailResponse();
-
-        given(tradeHistoryRepository.findById(tradeId)).willReturn(Optional.of(tradeHistory));
-        given(tradeMapper.toTradeDetailResponse(any(TradeHistory.class))).willReturn(response);
-
-        // when
-        TradeDetailResponse result = tradeService.getTradeDetail(tradeId, userId);
-
-        // then
-        assertThat(result).isNotNull();
-        verify(tradeValidator, times(1)).validateTradeAccess(tradeHistory, userId);
-        verify(tradeHistoryRepository, times(1)).findById(tradeId);
-    }
-
-    @Test
-    void 존재하지않는_거래상세조회시_예외발생() {
-        // given
-        Integer tradeId = 999;
-        int userId = 1;
-
-        given(tradeHistoryRepository.findById(tradeId)).willReturn(Optional.empty());
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         // when & then
-        assertThatThrownBy(() -> tradeService.getTradeDetail(tradeId, userId))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", TRADE_NOT_FOUND);
+        BusinessException exception = assertThrows(BusinessException.class, () ->
+                tradeService.createTradeHistory(userId, title, price, tradeType)
+        );
+
+        assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.USER_NOT_FOUND);
+        verify(tradeHistoryRepository, never()).save(any());
     }
 
     @Test
-    void 거래통계조회를_성공한다() {
+    void 구매자_판매자의_거래_내역을_성공적으로_생성한다() {
         // given
-        int userId = 1;
-        String period = "MONTHLY";
-        String type = "ITEM";
-        String category = "BOOKS";
-        TradeStatisticsApiResponse response = createTradeStatisticsResponse();
+        Integer buyerId = 1;
+        Integer sellerId = 2;
+        String productName = "테스트 상품";
+        int price = 5000;
+        TradeType tradeType = TradeType.ITEM;
 
-        given(tradeMapper.toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any(),
-                any(TradeHistoryRepository.class)))
-                .willReturn(response);
+        User buyer = User.builder().build();
+        User seller = User.builder().build();
+
+        when(userRepository.findById(buyerId)).thenReturn(Optional.of(buyer));
+        when(userRepository.findById(sellerId)).thenReturn(Optional.of(seller));
 
         // when
-        TradeStatisticsApiResponse result = tradeService.getTradeStatistics(userId, period, type, category);
+        tradeService.createTradeHistories(buyerId, sellerId, productName, price, tradeType);
 
         // then
-        assertThat(result).isNotNull();
-        verify(tradeValidator, times(1)).validateStatisticsParameters(period, type, category);
-        verify(tradeMapper, times(1)).toTradeStatisticsApiResponse(eq(userId), any(), any(), any(), any(),
-                any(TradeHistoryRepository.class));
+        ArgumentCaptor<TradeHistory> captor = ArgumentCaptor.forClass(TradeHistory.class);
+        verify(tradeHistoryRepository, times(2)).save(captor.capture());
+        verify(userRepository, times(1)).findById(buyerId);
+        verify(userRepository, times(1)).findById(sellerId);
+
+        List<TradeHistory> capturedHistories = captor.getAllValues();
+        TradeHistory buyerHistory = capturedHistories.stream().filter(h -> h.getPrice() > 0).findFirst().orElseThrow();
+        TradeHistory sellerHistory = capturedHistories.stream().filter(h -> h.getPrice() < 0).findFirst().orElseThrow();
+
+        assertThat(buyerHistory.getUser().getId()).isEqualTo(buyer.getId());
+        assertThat(buyerHistory.getTitle()).isEqualTo(productName);
+        assertThat(buyerHistory.getPrice()).isEqualTo(price);
+
+        assertThat(sellerHistory.getUser().getId()).isEqualTo(seller.getId());
+        assertThat(sellerHistory.getTitle()).isEqualTo(productName);
+        assertThat(sellerHistory.getPrice()).isEqualTo(-price);
     }
 
+    @Test
+    void 구매자는_거래_내역을_생성할_수_없다() {
+        // given
+        Integer userId = 1;
+        String productName = "테스트 상품";
+        int price = 5000;
+        TradeType tradeType = TradeType.ITEM;
+        User user = User.builder().build();
 
+        // when & then
+        doThrow(new BusinessException(ErrorCode.TRADE_SAME_USER))
+                .when(tradeValidator).validateSameUser(eq(userId), eq(userId));
 
-    private TradeHistory createTradeHistory(Integer id, User user) {
-        return TradeHistory.builder()
-                .price(50000)
-                .tradeType(TradeType.ITEM)
-                .user(user)
-                .build();
-    }
-
-    private User createUser(int userId) {
-        User user = Mockito.mock(User.class);
-        return user;
-    }
-
-    private SalesHistoryResponse createSalesHistoryResponse() {
-        return new SalesHistoryResponse(List.of(), null);
-    }
-
-    private PurchasesHistoryResponse createPurchasesHistoryResponse() {
-        return new PurchasesHistoryResponse(List.of(), null);
-    }
-
-    private TradeDetailResponse createTradeDetailResponse() {
-        return new TradeDetailResponse(
-                1, 50000, "ITEM", LocalDateTime.now(), LocalDateTime.now(), 1,
-                null, null, null
+        BusinessException exception = assertThrows(BusinessException.class, () ->
+                tradeService.createTradeHistories(userId, userId, productName, price, tradeType)
         );
+
+        assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.TRADE_SAME_USER);
+        verify(userRepository, never()).findById(any());
+        verify(tradeHistoryRepository, never()).save(any());
     }
 
-    private TradeStatisticsApiResponse createTradeStatisticsResponse() {
-        TradeStatisticsApiResponse.SummaryInfo summary =
-                new TradeStatisticsApiResponse.SummaryInfo(100, 1500000, 15000, 85.5);
+    @Test
+    void 거래_내역_조회를_성공한다() {
+        // given
+        Integer userId = 1;
+        TradeHistoryRequest request = new TradeHistoryRequest(1, 10, null, null);
+        Pageable pageable = PageRequest.of(0, 10);
+        List<TradeHistory> histories = new ArrayList<>();
+        Page<TradeHistory> page = new PageImpl<>(histories, pageable, histories.size());
 
-        return new TradeStatisticsApiResponse(summary, List.of(), List.of(), List.of(), List.of());
+        TradeListResponse expectedResponse = new TradeListResponse(new ArrayList<>(), null);
+
+        when(tradeHistoryRepository.findTrades(eq(userId), isNull(), isNull(), isNull(), any(Pageable.class)))
+                .thenReturn(page);
+        when(tradeMapper.toTradeListResponse(page)).thenReturn(expectedResponse);
+
+        // when
+        TradeListResponse actualResponse = tradeService.getTradeHistories(userId, null, request);
+
+        // then
+        assertThat(actualResponse).isEqualTo(expectedResponse);
+        verify(tradeHistoryRepository, times(1)).findTrades(eq(userId), isNull(), isNull(), isNull(),
+                any(Pageable.class));
+        verify(tradeMapper, times(1)).toTradeListResponse(page);
+    }
+
+    @Test
+    void 자신의_거래_내역만_조회한다() {
+        // given
+        Integer userId = 123;
+        TradeHistoryRequest request = new TradeHistoryRequest(1, 10, null, null);
+
+        when(tradeHistoryRepository.findTrades(any(), any(), any(), any(), any(Pageable.class)))
+                .thenReturn(Page.empty());
+
+        // when
+        tradeService.getTradeHistories(userId, null, request);
+
+        // then
+        ArgumentCaptor<Integer> userIdCaptor = ArgumentCaptor.forClass(Integer.class);
+        verify(tradeHistoryRepository, times(1)).findTrades(userIdCaptor.capture(), any(), any(), any(),
+                any(Pageable.class));
+
+        assertThat(userIdCaptor.getValue()).isEqualTo(userId);
     }
 }

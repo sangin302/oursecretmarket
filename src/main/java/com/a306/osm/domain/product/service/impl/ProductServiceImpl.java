@@ -14,7 +14,6 @@ import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.entity.AdTier;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
-import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.service.ProductService;
@@ -22,6 +21,7 @@ import com.a306.osm.domain.product.validator.ProductValidator;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -67,7 +67,7 @@ public class ProductServiceImpl implements ProductService {
                 .name(request.name())
                 .text(request.text())
                 .imageUrls(request.images())
-                .type(ProductType.valueOf(request.type()))
+                .type(TradeType.valueOf(request.type()))
                 .category(ProductCategory.valueOf(request.category()))
                 .price(request.price())
                 .user(user)
@@ -85,7 +85,7 @@ public class ProductServiceImpl implements ProductService {
         // 카테고리 유효성 검증
         productValidator.validateCategory(request.category());
 
-        final ProductType productType = type != null ? ProductType.valueOf(type) : null;
+        final TradeType tradeType = type != null ? TradeType.valueOf(type) : null;
         final ProductCategory category = request.category() != null && !request.category().trim().isEmpty() ?
                 ProductCategory.valueOf(request.category().trim()) : null;
 
@@ -99,7 +99,7 @@ public class ProductServiceImpl implements ProductService {
         final PageRequest pageRequest = PageRequest.of(page - 1, size); // 1-based를 0-based로 변환
 
         final Page<Product> productPage = productRepository.findProductsWithFilters(
-                user.getSchool().getId(), productType, category, request.boolSold(), sortBy, order, pageRequest);
+                user.getSchool().getId(), tradeType, category, request.boolSold(), sortBy, order, pageRequest);
         log.info(LOG_PREFIX + "상품 목록 조회 완료: totalElements={}", productPage.getTotalElements());
 
         return productMapper.toProductListResponse(productPage);
@@ -110,8 +110,8 @@ public class ProductServiceImpl implements ProductService {
         // 카테고리 유효성 검증
         productValidator.validateCategory(request.category());
 
-        final ProductType type = request.type() != null ?
-                ProductType.valueOf(request.type()) : null;
+        final TradeType type = request.type() != null ?
+                TradeType.valueOf(request.type()) : null;
         final ProductCategory category = request.category() != null && !request.category().trim().isEmpty() ?
                 ProductCategory.valueOf(request.category().trim()) : null;
 

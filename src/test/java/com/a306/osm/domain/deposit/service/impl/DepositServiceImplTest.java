@@ -18,13 +18,13 @@ import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.deposit.validator.DepositValidator;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
-import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -154,8 +154,8 @@ class DepositServiceImplTest {
         verify(depositValidator).validateSellerAuthority(product, seller);
         verify(depositRepository).save(deposit);
         verify(productRepository).save(product);
-        verify(tradeService).createItemTradeHistories(
-                buyer.getId(), seller.getId(), 5000);
+        verify(tradeService).createTradeHistories(
+                buyer.getId(), seller.getId(), product.getName(), deposit.getPrice(), product.getType());
         verify(userRepository).save(seller);
         verify(depositRepository).findRemainingDepositsByProductId(product.getId(), deposit.getId());
     }
@@ -196,8 +196,8 @@ class DepositServiceImplTest {
         verify(depositValidator).validateSellerAuthority(product, seller);
         verify(depositRepository).save(deposit);
         verify(productRepository).save(product);
-        verify(tradeService).createItemTradeHistories(
-                buyer.getId(), seller.getId(), 5000);
+        verify(tradeService).createTradeHistories(
+                buyer.getId(), seller.getId(), product.getName(), deposit.getPrice(), product.getType());
         verify(userRepository).save(seller);
         verify(depositRepository).findRemainingDepositsByProductId(product.getId(), deposit.getId());
 
@@ -213,7 +213,7 @@ class DepositServiceImplTest {
                 .name("테스트 상품")
                 .text("테스트 설명")
                 .imageUrls(List.of())
-                .type(ProductType.ITEM)
+                .type(TradeType.ITEM)
                 .category(ProductCategory.OTHERS)
                 .price(10000)
                 .user(user)
@@ -226,7 +226,7 @@ class DepositServiceImplTest {
                 .name("테스트 상품")
                 .text("테스트 설명")
                 .imageUrls(List.of())
-                .type(ProductType.ITEM)
+                .type(TradeType.ITEM)
                 .category(ProductCategory.OTHERS)
                 .price(10000)
                 .user(owner)
