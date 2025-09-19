@@ -78,7 +78,7 @@ public interface ProductService {
      * @param productId 조회할 상품 ID
      * @param page      페이지 번호 (1부터 시작)
      * @param size      페이지당 항목 수
-     * @param user      요청하는 사용자 (상품 소유자만 조회 가능)
+     * @param user      요청하는 사용자
      * @return 예치금 목록 응답 DTO
      */
     DepositListResponse getDeposits(Integer productId, int page, int size, User user);

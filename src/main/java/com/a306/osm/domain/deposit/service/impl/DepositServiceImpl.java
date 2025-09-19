@@ -94,8 +94,8 @@ public class DepositServiceImpl implements DepositService {
     @Override
     @Transactional
     public DepositCompleteResponse completeDeposit(final DepositCompleteRequest request, final User seller) {
-        log.info("{} 거래 체결 시도 - 예치금: {}, 판매자: {}, 최종가격: {}",
-                LOG_PREFIX, request.depositId(), seller.getId(), request.finalPrice());
+        log.info("{} 거래 체결 시도 - 예치금: {}, 판매자: {}",
+                LOG_PREFIX, request.depositId(), seller.getId());
 
         // 1. 예치금 조회
         final Deposit deposit = getActiveDepositById(request.depositId());
@@ -104,38 +104,32 @@ public class DepositServiceImpl implements DepositService {
         final Product product = getProductById(deposit.getProduct().getId());
         depositValidator.validateSellerAuthority(product, seller);
 
-        // 3. 최종 가격 검증
-        depositValidator.validateFinalPrice(request.finalPrice());
-
-        // 4. 구매자  정보 조회
+        // 3. 구매자  정보 조회
         final User buyer = getUserById(deposit.getUser().getId());
 
-        // 5. 가격 차액 처리
-        handlePriceDifference(buyer, seller, deposit.getPrice(), request.finalPrice());
+        // 4. 판매자에게 쌀 지급
+        transferSsalToSeller(seller, deposit.getPrice());
 
-        // 6. 판매자에게 쌀 지급
-        transferSsalToSeller(seller, request.finalPrice());
-
-        // 7. 예치금 처리 완료 표시
+        // 5. 예치금 처리 완료 표시
         deposit.processDeposit();
         depositRepository.save(deposit);
 
-        // 8. 상품 판매 완료 처리
+        // 6. 상품 판매 완료 처리
         product.markAsSold();
         productRepository.save(product);
 
-        // 9. 거래 내역 생성
+        // 7. 거래 내역 생성
         tradeService.createItemTradeHistories(
                 buyer.getId(),
                 seller.getId(),
-                request.finalPrice()
+                deposit.getPrice()
         );
 
         // 10. 나머지 예치금들 자동 반환
         refundRemainingDeposits(product.getId(), deposit.getId());
 
         log.info("{} 거래 체결 완료 - 예치금: {}", LOG_PREFIX, request.depositId());
-        return depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, request.finalPrice());
+        return depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, deposit.getPrice());
     }
 
     private Product getProductById(final Integer productId) {
@@ -174,36 +168,6 @@ public class DepositServiceImpl implements DepositService {
         userRepository.save(seller);
         log.info("{} 판매자 {}에게 쌀 {}개 지급 완료 - 현재 보유: {}, 누적: {}",
                 LOG_PREFIX, seller.getId(), amount, seller.getSsal(), seller.getAccumulatedSsal());
-    }
-
-    /**
-     * 기능: User 엔티티의 쌀(ssal) 잔액이 변경되는 경우에 대한 처리
-     * <p>
-     * 시나리오 1. difference > 0 (최종 가격이 더 높음) => userRepository.save(buyer) 호출 o 2. difference < 0 (최종 가격이 더 낮음) =>
-     * userRepository.save(buyer) 호출 o 3. difference = 0 (가격이 동일함) => userRepository.save(buyer) 호출 x - 가격이 똑같으면, 예치금
-     * 처리하면서 기존에 소비된 user의 ssal값을 갱신 안해줘도 되기 때문
-     *
-     * @param buyer
-     * @param seller
-     * @param depositPrice
-     * @param finalPrice
-     */
-    private void handlePriceDifference(final User buyer, final User seller, final int depositPrice,
-                                       final int finalPrice) {
-        final int difference = Integer.compare(finalPrice, depositPrice);
-        if (difference > 0) {
-            // 최종 가격이 더 높으면 구매자에게서 추가 차감
-            log.info("{} 가격 차액 처리 - 구매자 {}에게서 추가 쌀 {}개 차감", LOG_PREFIX, buyer.getId(), difference);
-            buyer.deductSsal(difference);
-            userRepository.save(buyer);
-        } else if (difference < 0) {
-            // 최종 가격이 더 낮으면 구매자에게 차액 반환
-            final int refundAmount = Math.abs(difference);
-            log.info("{} 가격 차액 처리 - 구매자 {}에게 쌀 {}개 반환", LOG_PREFIX, buyer.getId(), refundAmount);
-            buyer.addSsal(refundAmount);
-            userRepository.save(buyer);
-        }
-        // difference == 0인 경우는 처리할 것이 없음
     }
 
     private void refundRemainingDeposits(final Integer productId, final Integer completedDepositId) {

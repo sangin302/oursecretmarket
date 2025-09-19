@@ -2,6 +2,8 @@
 # 기본 애플리케이션 설정 (모든 프로필에 공통)
 # ===================================================================
 spring:
+  config:
+    import: "optional:classpath:/application-oauth2.yml"
   application:
     name: osm
   profiles:
@@ -38,6 +40,6 @@ logging:
 
 jwt:
   secret: ${JWT_SECRET}
-#  access-token-validity-in-seconds: 3600   # 1시간
-  access-token-validity-in-seconds: 180   # 3분
+  access-token-validity-in-seconds: 3600   # 1시간
+#  access-token-validity-in-seconds: 180   # 3분
   refresh-token-validity-in-seconds: 604800 # 7일

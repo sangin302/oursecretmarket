@@ -17,6 +17,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -108,7 +109,10 @@ public class Product extends BaseEntity {
     }
 
     public boolean isOwner(final User user) {
-        return this.user.equals(user);
+        if (Objects.isNull(this.user) || Objects.isNull(user)) {
+            return false;
+        }
+        return this.user.getId().equals(user.getId());
     }
 
     public boolean canBeModified() {

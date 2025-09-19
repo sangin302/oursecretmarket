@@ -2,6 +2,7 @@ package com.a306.osm.domain.auth.controller.impl;
 
 import com.a306.osm.domain.auth.controller.AuthApi;
 import com.a306.osm.domain.auth.dto.request.SignInRequest;
+import com.a306.osm.domain.auth.dto.request.SignUpRequest;
 import com.a306.osm.domain.auth.dto.response.SignInResponse;
 import com.a306.osm.domain.auth.dto.response.TokenRefreshResponse;
 import com.a306.osm.domain.auth.jwt.Jwt;
@@ -32,6 +33,15 @@ public class AuthController implements AuthApi {
     private final AuthService authService;
     private final AuthMapper authMapper;
     private final CookieUtil cookieUtil;
+
+    @PostMapping("/sign-up")
+    @Override
+    public ResponseEntity<? extends BaseResponse> signUp(@Valid @RequestBody final SignUpRequest request) {
+        Jwt jwt = authService.completeSignUp(request);
+        ResponseCookie cookie = cookieUtil.createRefreshTokenCookie(jwt.getRefreshToken());
+        SignInResponse data = authMapper.toSignInResponse(jwt);
+        return ApiResponseFactory.success(SuccessCode.USER_SIGNUP, data, cookie);
+    }
 
     /**
      * 사용자 로그인을 처리합니다.

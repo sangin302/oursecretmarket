@@ -19,6 +19,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestBody;
 
+@ApiUnauthorizedError
+@ApiInternalServerError
 @Tag(name = "Quiz API", description = "퀴즈 관련 API")
 public interface QuizApi {
 
@@ -62,8 +64,6 @@ public interface QuizApi {
                             )))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getDailyQuiz(
             @AuthenticationPrincipal final CustomUserDetails userDetails
     );
@@ -123,8 +123,6 @@ public interface QuizApi {
                             )))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> submitQuiz(
             @Valid @RequestBody QuizResultsRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails

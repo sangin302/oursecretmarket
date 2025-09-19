@@ -226,16 +226,9 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public DepositListResponse getDeposits(final Integer productId, final int page, final int size,
                                            final User user) {
+
         log.info(LOG_PREFIX + "예치금 목록 조회 시도: productId={}, userId={}, page={}, size={}", productId, user.getId(), page,
                 size);
-        final Product product = getProductById(productId);
-
-        // 상품 소유자만 예치금 목록을 조회할 수 있음
-        if (!product.isOwner(user)) {
-            log.warn(LOG_PREFIX + "예치금 목록 조회 권한 없음: productId={}, userId={}", productId, user.getId());
-            throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
-        }
-
         final PageRequest pageRequest = PageRequest.of(page - 1, size); // 1-based를 0-based로 변환
         final Page<Deposit> depositPage = depositRepository.findActiveDepositsByProductId(productId, pageRequest);
         final int totalAmount = depositRepository.getTotalPriceByProductId(productId);

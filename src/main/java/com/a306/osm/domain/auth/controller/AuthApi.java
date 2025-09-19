@@ -1,6 +1,7 @@
 package com.a306.osm.domain.auth.controller;
 
 import com.a306.osm.domain.auth.dto.request.SignInRequest;
+import com.a306.osm.domain.auth.dto.request.SignUpRequest;
 import com.a306.osm.domain.auth.dto.response.SignInResponse;
 import com.a306.osm.domain.auth.dto.response.TokenRefreshResponse;
 import com.a306.osm.global.config.swagger.annotation.ApiInternalServerError;
@@ -21,8 +22,21 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.RequestBody;
 
+@ApiInternalServerError
 @Tag(name = "Auth API", description = "사용자 인증 관련 API")
 public interface AuthApi {
+
+    @Operation(
+            summary = "OAuth2 신규 회원 최종 가입",
+            description = "OAuth2로 로그인한 신규 회원이 추가 정보를 입력하여 최종 가입을 완료합니다. 성공 시 AccessToken을 발급하고 RefreshToken을 HttpOnly 쿠키로 설정합니다.",
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "회원가입 성공",
+                            headers = @Header(name = "Set-Cookie", description = "리프레시 토큰을 담은 HttpOnly 쿠키", schema = @Schema(type = "string")),
+                            content = @Content(mediaType = "application/json",
+                                    schema = @Schema(implementation = SignInResponse.class)))
+            }
+    )
+    ResponseEntity<? extends BaseResponse> signUp(@Valid @RequestBody SignUpRequest request);
 
     @Operation(
             summary = "사용자 로그인",
@@ -79,7 +93,6 @@ public interface AuthApi {
                             )))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> signIn(@Valid @RequestBody SignInRequest request);
 
     @Operation(
@@ -119,7 +132,6 @@ public interface AuthApi {
                             )))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> reissueToken(String authHeader, String refreshToken);
 
     @Operation(
@@ -142,6 +154,5 @@ public interface AuthApi {
             }
     )
     @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> signOut(Authentication authentication);
 }

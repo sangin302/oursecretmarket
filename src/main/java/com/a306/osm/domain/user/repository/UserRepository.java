@@ -1,5 +1,6 @@
 package com.a306.osm.domain.user.repository;
 
+import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,4 +21,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findByEmail(String email);
 
     Optional<User> findByUuid(UUID uuid);
+
+    Optional<User> findByProviderAndProviderId(Provider provider, String providerId);
 }
