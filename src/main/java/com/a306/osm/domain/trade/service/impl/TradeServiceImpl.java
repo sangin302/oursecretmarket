@@ -67,10 +67,10 @@ public class TradeServiceImpl implements TradeService {
 
     @Override
     @Transactional
-    public void createTradeHistory(final Integer userId, final String title, final int price,
+    public void createTradeHistory(final Integer userId, final String title, final int ssal,
                                    final TradeType tradeType) {
-        log.info("{} 거래 내역 생성 요청 - userId={}, title={}, price={}, tradeType={}",
-                LOG_PREFIX, userId, title, price, tradeType);
+        log.info("{} 거래 내역 생성 요청 - userId={}, title={}, ssal={}, tradeType={}",
+                LOG_PREFIX, userId, title, ssal, tradeType);
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> {
@@ -81,7 +81,7 @@ public class TradeServiceImpl implements TradeService {
         TradeHistory tradeHistory = TradeHistory.builder()
                 .user(user)
                 .title(title)
-                .price(price)
+                .ssal(ssal)
                 .tradeType(tradeType)
                 .build();
 
@@ -92,10 +92,10 @@ public class TradeServiceImpl implements TradeService {
     @Override
     @Transactional
     public void createTradeHistories(final Integer buyerId, final Integer sellerId, final String productName,
-                                     final int price,
+                                     final int ssal,
                                      TradeType tradeType) {
         tradeValidator.validateSameUser(buyerId, sellerId);
-        createTradeHistory(buyerId, productName, -price, tradeType);
-        createTradeHistory(sellerId, productName, price, tradeType);
+        createTradeHistory(buyerId, productName, -ssal, tradeType);
+        createTradeHistory(sellerId, productName, ssal, tradeType);
     }
 }
