@@ -1,7 +1,7 @@
 // src/components/blocks/AppNavbar.tsx
 import { NavLink, useLocation } from 'react-router-dom';
 import { useLoginInfoStore } from '../../features/auth/stores/useLoginInfoStore';
-import { useLayoutEffect, useRef, useEffect } from 'react';
+import { useLayoutEffect, useRef, useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { Button } from '../atoms/Button';
 import logoImage from '../../assets/logo.png';
@@ -14,9 +14,21 @@ export const AppNavbar: React.FC = () => {
   const { userInfo, logout, checkLogin } = useLoginInfoStore();
   const ref = useRef<HTMLElement>(null);
   const location = useLocation();
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
     checkLogin();
+  }, []);
+
+  // 스크롤 이벤트 리스너
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      setIsScrolled(scrollTop > 20); // 20px 이상 스크롤하면 배경 표시
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useLayoutEffect(() => {
@@ -36,7 +48,12 @@ export const AppNavbar: React.FC = () => {
       ref={ref}
       role="navigation"
       aria-label="Global"
-      className="fixed top-0 z-50 w-full bg-transparent pb-2 pt-4"
+      className={clsx(
+        "fixed top-0 z-50 w-full pb-2 pt-4 transition-all duration-300",
+        isScrolled
+          ? "bg-white/95 backdrop-blur-md shadow-lg"
+          : "bg-transparent"
+      )}
     >
       {/* 좌 | 중 | 우 */}
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-2 px-4 py-2 md:gap-3 md:px-6 md:py-3">

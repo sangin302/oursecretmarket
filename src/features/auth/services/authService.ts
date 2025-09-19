@@ -11,10 +11,7 @@ import type { SigninRequest, SigninResponse } from '../../auth/types/SigninReque
 
 // 회원가입 API
 export async function signupApi(data: SignupRequest) {
-  return await POST<SignupRequest, { success: boolean; message?: string }>(
-    '/api/users',
-    data,
-  );
+  return await POST<SignupRequest, { success: boolean; message?: string }>('/api/users', data);
 }
 
 // 닉네임 중복 검사 API
@@ -41,4 +38,11 @@ export async function getSchoolId(schoolId: number): Promise<School> {
 // 사용자 로그인 API
 export async function signinApi(data: SigninRequest): Promise<SigninResponse> {
   return await POST<SigninRequest, SigninResponse>('/api/auth/sign-in', data);
+}
+
+// Kakao OAuth 로그인 API
+export async function kakaoSigninApi(authCode: string): Promise<SigninResponse> {
+  return await POST<{ code: string }, SigninResponse>('/api/auth/kakao/sign-in', {
+    code: authCode,
+  });
 }

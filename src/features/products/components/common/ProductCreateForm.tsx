@@ -301,7 +301,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                 )}
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium">가격(원)</label>
+                  <label className="mb-1 block text-sm font-medium">가격(쌀)</label>
                   <InputText
                     id="price"
                     type="number"

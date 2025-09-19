@@ -192,6 +192,8 @@ export function ItemList() {
               price={product.price}
               imageUrl={product.imageUrl}
               onClick={() => navigate(`/products/item/${product.id}`)}
+              boolSold={product.boolSold}
+              type="ITEM"
             />
           ))}
         </div>

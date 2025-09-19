@@ -45,7 +45,9 @@ function normalizeDeposits(resp: DepositsResponse): Deposit[] {
 async function fetchDepositsPage(productId: string, cursor?: string) {
   try {
     const qs = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
-    const res = await fetch(`${import.meta.env.VITE_BACK_URL}/api/products/item/${productId}/deposits${qs}`);
+    const res = await fetch(
+      `${import.meta.env.VITE_BACK_URL}/products/item/${productId}/deposits${qs}`,
+    );
     if (!res.ok) throw new Error('fetch fail');
     const json = (await res.json()) as DepositsResponse;
     return { items: normalizeDeposits(json), nextCursor: json?.data?.pageInfo?.nextCursor };

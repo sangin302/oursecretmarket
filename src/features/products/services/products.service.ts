@@ -9,6 +9,7 @@ import type {
   Product,
   ProductsListParams,
   ProductsListResponse,
+  ProductDetailResponse,
   RawProduct,
 } from '../types/products.model';
 
@@ -133,6 +134,7 @@ function normalize(r: RawProduct): Product {
     createdAt: r.createdAt,
     updatedAt: r.createdAt, // API 응답에 updatedAt이 없으므로 createdAt 사용
     userId: '', // API 응답에 userId가 없으므로 빈 문자열
+    boolSold: r.boolSold,
   };
 }
 
@@ -145,12 +147,35 @@ export async function listProductsByType(
   if (params.page) qp.page = params.page;
   if (params.size) qp.size = params.size;
   if (params.category) qp.category = params.category;
-  if (typeof params.boolSold === 'boolean') qp.boolSold = params.boolSold;
   if (params.sortBy) qp.sortBy = params.sortBy;
   if (params.order) qp.order = params.order;
   const res = await GET<ProductsListResponse>(`/api/products/list/${pathType}`, { params: qp });
   if (!res) throw new Error('상품 목록 조회 실패: 빈 응답');
   return res;
+}
+
+// 상품 상세 조회 함수
+export async function getProductDetail(productId: string): Promise<ProductDetailResponse> {
+  const res = await GET<ProductDetailResponse>(`/api/products/${productId}`);
+  if (!res) throw new Error('상품 상세 조회 실패: 빈 응답');
+  return res;
+}
+
+// 상품 상세 데이터 정규화 함수
+export function normalizeProductDetail(data: ProductDetailResponse['data']): Product {
+  return {
+    id: String(data.id),
+    name: data.name,
+    text: data.text,
+    price: data.price,
+    imageUrl: Array.isArray(data.imageUrl) ? data.imageUrl : undefined,
+    category: data.category as ProductCategory,
+    type: data.type as ProductType,
+    createdAt: data.createdAt,
+    updatedAt: data.updatedAt,
+    userId: String(data.userId),
+    boolSold: data.boolSold,
+  };
 }
 
 export const ProductsNormalizer = { normalize };

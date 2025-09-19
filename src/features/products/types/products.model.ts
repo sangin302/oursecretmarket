@@ -17,6 +17,7 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
   userId: string;
+  boolSold?: boolean;
 }
 
 export interface ProductsListParams {
@@ -83,4 +84,28 @@ export interface CreateProductResponse {
 }
 export interface UpdateProductRequest extends Partial<CreateProductRequest> {
   id: string;
+}
+
+// 상품 상세 조회 응답 타입
+export interface ProductDetailResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: {
+    id: number;
+    name: string;
+    text: string;
+    imageUrl: string[];
+    type: ProductType;
+    category: ProductCategory;
+    price: number;
+    boolSold: boolean;
+    adTierId: number | null;
+    createdAt: string;
+    updatedAt: string;
+    deletedAt: string | null;
+    userId: number;
+    boolActive: boolean;
+  };
+  timestamp: string;
 }

@@ -5,9 +5,9 @@ import { signinApi } from '../../auth/services/authService';
 import InputText from '../../../components/atoms/InputText';
 import { Button } from '../../../components/atoms/Button';
 import { useLoginInfoStore } from '../stores/useLoginInfoStore';
-
-// 카카오 아이콘을 정적 import (vite/webpack 모두 안전)
-import kakaoLogo from '../../../assets/images/auth/카카오이미지-removebg-preview.png';
+import { KakaoOAuthService } from '../services/kakaoOAuth';
+import kakaoLogo from '../../../assets/images/auth/kakao-logo.png';
+import IconButton from '../../../components/atoms/IconButton';
 
 const SigninForm: React.FC = () => {
   const [email, setEmail] = useState<string>('');
@@ -46,6 +46,10 @@ const SigninForm: React.FC = () => {
     }
   };
 
+  const handleKakaoLogin = () => {
+    KakaoOAuthService.login();
+  };
+
   return (
     <>
       <form
@@ -60,11 +64,9 @@ const SigninForm: React.FC = () => {
 
         {/* 이메일 */}
         <div>
-          <label htmlFor="email" className="mb-1 block font-bold text-gray-800">
-            이메일*
-          </label>
           <InputText
             id="email"
+            label="이메일"
             size="lg"
             type="email"
             placeholder="이메일을 입력해주세요"
@@ -76,11 +78,9 @@ const SigninForm: React.FC = () => {
 
         {/* 비밀번호 */}
         <div>
-          <label htmlFor="pw" className="mb-1 block font-bold text-gray-800">
-            비밀번호*
-          </label>
           <InputText
             id="pw"
+            label="비밀번호"
             size="lg"
             type="password"
             placeholder="●●●●●●●●"
@@ -105,14 +105,13 @@ const SigninForm: React.FC = () => {
         </div>
 
         {/* 소셜 로그인 (카카오) */}
-        <button
-          type="button"
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white py-3 font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50"
-          // onClick={handleKakaoLogin} // 실제 연동 시 연결
+        <IconButton
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-yellow-400 py-3 font-semibold text-gray-800 shadow-sm transition hover:bg-yellow-500"
+          onClick={handleKakaoLogin}
         >
           <img src={kakaoLogo} alt="카카오" className="h-6 w-6" />
           카카오로 로그인
-        </button>
+        </IconButton>
 
         {/* 제출 버튼 */}
         <Button size="lg" type="submit" className="mt-3">

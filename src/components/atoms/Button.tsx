@@ -18,14 +18,14 @@ export const Button: React.FC<Props> = ({
   return (
     <button
       className={clsx(
-        'h-9 px-4 text-sm font-semibold transition-colors',
+        'flex h-9 items-center justify-center px-4 text-sm font-semibold transition-colors',
         rounded === 'full' ? 'rounded-full' : 'rounded-md',
         variant === 'primary' && 'bg-[#4CAC67] text-white hover:brightness-95 active:brightness-90',
-        variant === 'ghost' && 'bg-transparent text-gray-700 hover:bg-black/5 active:bg-black/10',
+        variant === 'ghost' && 'bg-gray-100 text-gray-700 hover:bg-gray-200 active:bg-gray-300',
         size === 'xs' && 'px-2 py-1 text-xs',
         size === 'sm' && 'px-3 py-1.5 text-sm',
         size === 'md' && 'px-4 py-2 text-sm',
-        size === 'lg' && 'px-6 py-3 text-base',
+        size === 'lg' && 'px-6 py-3 text-lg',
         className,
       )}
       {...rest}
