@@ -20,6 +20,8 @@ public record TradeListResponse(
             String title,
             @Schema(description = "거래 쌀", example = "20000")
             int ssal,
+            @Schema(description = "거래 후 총 쌀", example = "150000")
+            int totalSsal,
             @Schema(description = "거래 타입", example = "ITEM")
             String tradeType,
             @Schema(description = "생성 일시", example = "2025-01-12T09:00:00Z")
