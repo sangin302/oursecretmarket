@@ -23,6 +23,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
+@ApiInternalServerError
 @Tag(name = "User API", description = "사용자 관련 API")
 public interface UserApi {
 
@@ -74,7 +75,6 @@ public interface UserApi {
                             )))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> signup(@Valid @RequestBody UserSignupRequest request);
 
     @Operation(
@@ -127,7 +127,6 @@ public interface UserApi {
                             )))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> validateEmail(@Valid @RequestBody EmailValidationRequest request);
 
     @Operation(
@@ -180,7 +179,6 @@ public interface UserApi {
                             )))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> validateNickname(@Valid @RequestBody NicknameValidationRequest request);
 
     @Operation(
@@ -250,7 +248,6 @@ public interface UserApi {
                             )))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> searchSchools(@RequestParam("name") String schoolName);
 
     @Operation(
@@ -275,7 +272,6 @@ public interface UserApi {
             }
     )
     @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getUserSummary(@AuthenticationPrincipal CustomUserDetails userDetails);
 
     /***   // Todo: 추후 CDN 변경
@@ -286,7 +282,7 @@ public interface UserApi {
      *                             schema = @Schema(implementation = ProfileImageUploadUrlResponse.class)))
      *             }
      *     )
-     *     @ApiInternalServerError
+     *
      *     ResponseEntity<? extends BaseResponse> getProfileImageUploadUrl(
      *             @Valid @RequestBody ProfileImageUploadUrlRequest request);
      */

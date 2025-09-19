@@ -1,11 +1,12 @@
 package com.a306.osm.domain.product.controller;
 
+import com.a306.osm.domain.auth.model.CustomUserDetails;
+import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.product.dto.request.ProductCreateRequest;
 import com.a306.osm.domain.product.dto.request.ProductListRequest;
 import com.a306.osm.domain.product.dto.request.ProductSearchRequest;
 import com.a306.osm.domain.product.dto.request.ProductUpdateRequest;
 import com.a306.osm.domain.product.dto.response.CategoryListResponse;
-import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
@@ -28,8 +29,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
-import com.a306.osm.domain.auth.model.CustomUserDetails;
 
+@ApiUnauthorizedError
+@ApiInternalServerError
 @Tag(name = "Product API", description = "상품 관련 API")
 public interface ProductApi {
 
@@ -84,8 +86,7 @@ public interface ProductApi {
                             )))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
+
     ResponseEntity<? extends BaseResponse> createProduct(
             @Valid @RequestBody ProductCreateRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails);
@@ -276,7 +277,7 @@ public interface ProductApi {
                                     """)))
             }
     )
-    @ApiInternalServerError
+
     ResponseEntity<? extends BaseResponse> getProductDetail(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId
@@ -358,8 +359,7 @@ public interface ProductApi {
                                     """)))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
+
     ResponseEntity<? extends BaseResponse> updateProduct(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId,
@@ -414,8 +414,7 @@ public interface ProductApi {
                                     """)))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
+
     ResponseEntity<? extends BaseResponse> deleteProduct(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId,
@@ -467,7 +466,7 @@ public interface ProductApi {
                                     """)))
             }
     )
-    @ApiInternalServerError
+
     ResponseEntity<? extends BaseResponse> getCategories();
 
     @Operation(
@@ -541,8 +540,7 @@ public interface ProductApi {
                                     """)))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
+
     ResponseEntity<? extends BaseResponse> getDeposits(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId,
