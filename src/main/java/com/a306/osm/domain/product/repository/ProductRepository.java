@@ -14,7 +14,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
     Optional<Product> findByIdAndBoolActiveTrue(Integer id);
 
-    @Query("SELECT p FROM Product p WHERE p.boolActive = true " +
+    @Query("SELECT p FROM Comment p WHERE p.boolActive = true " +
             "AND (:type IS NULL OR p.type = :type) " +
             "AND (:category IS NULL OR p.category = :category) " +
             "AND (:boolSold IS NULL OR p.boolSold = :boolSold) " +
@@ -34,7 +34,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
             Pageable pageable
     );
 
-    @Query("SELECT p FROM Product p WHERE p.boolActive = true " +
+    @Query("SELECT p FROM Comment p WHERE p.boolActive = true " +
             "AND (LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "     OR LOWER(p.text) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
             "AND (:type IS NULL OR p.type = :type) " +
