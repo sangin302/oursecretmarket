@@ -14,10 +14,10 @@ const s3 = new S3Client({
   },
 });
 
-/** (변경) 원하는 S3 Key를 직접 넘길 수 있게 key?: string 추가 */
 export const uploadToS3 = async (file: File, key?: string): Promise<string> => {
   if (!(file instanceof File)) throw new Error('업로드 대상이 File 객체가 아닙니다.');
-
+  console.log(`BUCKET_NAME : ${BUCKET_NAME}`);
+  console.log(`REGION : ${REGION}`);
   const keyName = key ?? `${Date.now()}_${file.name}`;
   const arrayBuffer = await file.arrayBuffer();
   const body = new Uint8Array(arrayBuffer);
@@ -32,6 +32,8 @@ export const uploadToS3 = async (file: File, key?: string): Promise<string> => {
 
   try {
     await s3.send(new PutObjectCommand(params));
+    console.log(`try BUCKET_NAME : ${BUCKET_NAME}`);
+    console.log(`try REGION : ${REGION}`);
     return `https://${BUCKET_NAME}.s3.${REGION}.amazonaws.com/${encodeURIComponent(keyName)}`;
   } catch (error: any) {
     console.error('S3 업로드 상세 오류:', error);
