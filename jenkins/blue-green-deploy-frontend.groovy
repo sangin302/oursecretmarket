@@ -23,8 +23,8 @@ pipeline {
                             echo "VITE_BACK_URL=$(grep '^VITE_BACK_URL=' .env | cut -d'=' -f2 || echo 'not set')"
                             echo "VITE_S3_BUCKET_NAME=$(grep '^VITE_S3_BUCKET_NAME=' .env | cut -d'=' -f2 || echo 'not set')"
                             echo "VITE_S3_REGION=$(grep '^VITE_S3_REGION=' .env | cut -d'=' -f2 || echo 'not set')"
-                            echo "VITE_S3_ACCESS_KEY_ID=$(grep '^VITE_S3_ACCESS_KEY_ID=' .env | cut -d'=' -f2 | sed 's/\(.\{4\}\).*/\1***/' || echo 'not set')"
-                            echo "VITE_S3_SECRET_ACCESS_KEY=$(grep '^VITE_S3_SECRET_ACCESS_KEY=' .env | cut -d'=' -f2 | sed 's/\(.\{4\}\).*/\1***/' || echo 'not set')"
+                            echo "VITE_S3_ACCESS_KEY_ID=$(grep '^VITE_S3_ACCESS_KEY_ID=' .env | cut -d'=' -f2 | cut -c1-4 || echo 'not set')***"
+                            echo "VITE_S3_SECRET_ACCESS_KEY=$(grep '^VITE_S3_SECRET_ACCESS_KEY=' .env | cut -d'=' -f2 | cut -c1-4 || echo 'not set')***"
                             
                             echo "🔍 Checking for missing critical environment variables:"
                             if ! grep -q '^VITE_BACK_URL=' .env; then
