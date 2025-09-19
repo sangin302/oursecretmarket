@@ -29,14 +29,18 @@ public interface QuizMapper {
     
     List<QuizWithNews> toQuizWithNews(List<Quiz> quizzes);
 
+    @Mapping(source = "result.quizAnswer", target = "quizAnswer")
+    @Mapping(source = "result.userAnswer", target = "userAnswer")
+    @Mapping(source = "result.boolCorrect", target = "boolCorrect")
     @Mapping(source = "result.earnedSsal", target = "earnSsal")
     @Mapping(target = "solvedAt", expression = "java(LocalDate.now())")
-    @Mapping(source = "userId", target = "userId")
-    QuizAnswer toQuizAnswer(QuizResult result, Integer userId);
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "quiz", ignore = true)
+    QuizAnswer toQuizAnswer(QuizResult result);
 
-    default List<QuizAnswer> toQuizAnswersList(List<QuizResult> results, Integer userId) {
+    default List<QuizAnswer> toQuizAnswersList(List<QuizResult> results) {
         return results.stream()
-                .map(result -> toQuizAnswer(result, userId))
+                .map(this::toQuizAnswer)
                 .toList();
     }
 }
