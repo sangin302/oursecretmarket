@@ -15,12 +15,6 @@ import com.a306.osm.domain.product.service.ProductService;
 import com.a306.osm.global.constants.SuccessCode;
 import com.a306.osm.global.dto.response.ApiResponseFactory;
 import com.a306.osm.global.dto.response.BaseResponse;
-import com.a306.osm.global.dto.response.ErrorResponse;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -57,24 +51,27 @@ public class ProductController implements ProductApi {
     @GetMapping("/list/{type}")
     public ResponseEntity<? extends BaseResponse> getProductList(
             @PathVariable final String type,
-            @Valid final ProductListRequest request) {
-        final ProductListResponse response = productService.getProductList(type, request);
+            @Valid final ProductListRequest request,
+            @AuthenticationPrincipal final CustomUserDetails userDetails) {
+        final ProductListResponse response = productService.getProductList(type, request, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_LIST_SUCCESS, response);
     }
 
     @Override
     @GetMapping("/search")
-    @SecurityRequirement(name = "")
-    public ResponseEntity<? extends BaseResponse> searchProducts(@Valid final ProductSearchRequest request) {
-        final ProductListResponse response = productService.searchProducts(request);
+    @SecurityRequirement(name = "BearerAuthentication")
+    public ResponseEntity<? extends BaseResponse> searchProducts(@Valid final ProductSearchRequest request,
+                                                                 @AuthenticationPrincipal final CustomUserDetails userDetails) {
+        final ProductListResponse response = productService.searchProducts(request, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_SEARCH_SUCCESS, response);
     }
 
     @Override
     @GetMapping("/{productId}")
-    @SecurityRequirement(name = "")
-    public ResponseEntity<? extends BaseResponse> getProductDetail(@PathVariable final Integer productId) {
-        final ProductDetailResponse response = productService.getProductDetail(productId);
+    @SecurityRequirement(name = "BearerAuthentication")
+    public ResponseEntity<? extends BaseResponse> getProductDetail(@PathVariable final Integer productId,
+                                                                   @AuthenticationPrincipal final CustomUserDetails userDetails) {
+        final ProductDetailResponse response = productService.getProductDetail(productId, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_DETAIL_SUCCESS, response);
     }
 

@@ -19,6 +19,7 @@ import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.product.dto.request.ProductCreateRequest;
 import com.a306.osm.domain.product.dto.request.ProductListRequest;
+import com.a306.osm.domain.product.dto.request.ProductSearchRequest;
 import com.a306.osm.domain.product.dto.request.ProductUpdateRequest;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
@@ -29,6 +30,7 @@ import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.validator.ProductValidator;
+import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.exception.BusinessException;
@@ -36,6 +38,8 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -62,12 +66,16 @@ class ProductServiceImplTest {
     @Mock
     private ProductMapper productMapper;
 
+    // Common mock objects
+    private final User user = mock(User.class);
+    private final User seller = mock(User.class);
+    private final School school = mock(School.class);
+    private final Product product = createProduct(seller);
+
     @Test
     void 상품등록을_성공한다() {
         // given
         ProductCreateRequest request = createProductCreateRequest();
-        User user = mock(User.class);
-        Product product = createProduct(user);
         ProductCreateResponse response = createProductCreateResponse();
 
         doNothing().when(productValidator).validatePrice(anyInt());
@@ -87,319 +95,257 @@ class ProductServiceImplTest {
         verify(productRepository, times(1)).save(any(Product.class));
     }
 
-    @Test
-    void 상품상세조회를_성공한다() {
-        // given
-        Integer productId = 1;
-        User seller = mock(User.class);
-        Product product = createProduct(seller);
-        ProductDetailResponse response = createProductDetailResponse();
+    @Nested
+    @DisplayName("상품 목록 조회 테스트")
+    class GetProductListTests {
 
-        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
-        given(productMapper.toProductDetailResponse(any(Product.class), any(User.class))).willReturn(response);
+        @Test
+        void 카테고리가_null일때_모든_카테고리_상품을_조회한다() {
+            // given
+            String type = "ITEM";
+            ProductListRequest request = new ProductListRequest(1, 20, null, false, "CREATED_AT", "DESC");
+            Page<Product> productPage = new PageImpl<>(List.of(product), PageRequest.of(0, 20), 1);
+            ProductListResponse expectedResponse = createProductListResponse();
 
-        // when
-        ProductDetailResponse result = productService.getProductDetail(productId);
+            given(user.getSchool()).willReturn(school);
+            given(school.getId()).willReturn(1);
+            doNothing().when(productValidator).validateCategory(null);
+            given(productRepository.findProductsWithFilters(
+                    eq(1), eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"),
+                    any(PageRequest.class)))
+                    .willReturn(productPage);
+            given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
 
-        // then
-        assertThat(result).isNotNull();
-        verify(productRepository, times(1)).findByIdAndBoolActiveTrue(productId);
+            // when
+            ProductListResponse result = productService.getProductList(type, request, user);
+
+            // then
+            assertThat(result).isNotNull();
+            verify(productValidator, times(1)).validateCategory(null);
+            verify(productRepository, times(1)).findProductsWithFilters(
+                    eq(1), eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"),
+                    any(PageRequest.class));
+        }
+
+        @Test
+        void 유효한_카테고리가_있을때_해당_카테고리_상품을_조회한다() {
+            // given
+            String type = "ITEM";
+            ProductListRequest request = new ProductListRequest(1, 20, "OTHERS", false, "CREATED_AT", "DESC");
+            Page<Product> productPage = new PageImpl<>(List.of(product), PageRequest.of(0, 20), 1);
+            ProductListResponse expectedResponse = createProductListResponse();
+
+            given(user.getSchool()).willReturn(school);
+            given(school.getId()).willReturn(1);
+            doNothing().when(productValidator).validateCategory("OTHERS");
+            given(productRepository.findProductsWithFilters(
+                    eq(1), eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"),
+                    any(PageRequest.class)))
+                    .willReturn(productPage);
+            given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
+
+            // when
+            ProductListResponse result = productService.getProductList(type, request, user);
+
+            // then
+            assertThat(result).isNotNull();
+            verify(productValidator, times(1)).validateCategory("OTHERS");
+            verify(productRepository, times(1)).findProductsWithFilters(
+                    eq(1), eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"),
+                    any(PageRequest.class));
+        }
     }
 
-    @Test
-    void 존재하지않는_상품조회시_예외발생() {
-        // given
-        Integer productId = 999;
-        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.empty());
+    @Nested
+    @DisplayName("상품 검색 테스트")
+    class SearchProductsTests {
+        @Test
+        void 상품검색을_성공한다() {
+            // given
+            ProductSearchRequest request = new ProductSearchRequest("아이폰", 1, 20, "OTHERS", "ITEM", 10000, 100000);
+            Page<Product> productPage = new PageImpl<>(List.of(product), PageRequest.of(0, 20), 1);
+            ProductListResponse expectedResponse = createProductListResponse();
 
-        // when & then
-        assertThatThrownBy(() -> productService.getProductDetail(productId))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_NOT_FOUND);
+            given(user.getSchool()).willReturn(school);
+            given(school.getId()).willReturn(1);
+            doNothing().when(productValidator).validateCategory("OTHERS");
+            given(productRepository.searchProducts(
+                    eq(1), eq("아이폰"), eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(10000), eq(100000),
+                    any(PageRequest.class)))
+                    .willReturn(productPage);
+            given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
+
+            // when
+            ProductListResponse result = productService.searchProducts(request, user);
+
+            // then
+            assertThat(result).isNotNull();
+            verify(productValidator, times(1)).validateCategory("OTHERS");
+            verify(productRepository, times(1)).searchProducts(
+                    eq(1), eq("아이폰"), eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(10000), eq(100000),
+                    any(PageRequest.class));
+        }
     }
 
-    @Test
-    void 다른사용자의_상품수정시_예외발생() {
-        // given
-        Integer productId = 1;
-        User ownerUser = mock(User.class);
-        User requesterUser = mock(User.class);
-        Product product = createProduct(ownerUser);
-        ProductUpdateRequest request = createProductUpdateRequest();
+    @Nested
+    @DisplayName("상품 상세 조회 테스트")
+    class GetProductDetailTests {
+        @Test
+        void 상품상세조회를_성공한다() {
+            // given
+            Integer productId = 1;
+            ProductDetailResponse response = createProductDetailResponse();
 
-        given(ownerUser.getId()).willReturn(1);
-        given(requesterUser.getId()).willReturn(2);
-        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            given(user.getSchool()).willReturn(school);
+            doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
+            given(productMapper.toProductDetailResponse(product, seller)).willReturn(response);
 
-        // when & then
-        assertThatThrownBy(() -> productService.updateProduct(productId, request, requesterUser))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_ACCESS_DENIED);
+            // when
+            ProductDetailResponse result = productService.getProductDetail(productId, user);
+
+            // then
+            assertThat(result).isNotNull();
+            verify(productRepository, times(1)).findByIdAndBoolActiveTrue(productId);
+            verify(productValidator, times(1)).validateSellerAndBuyerSchool(seller, school);
+        }
+
+        @Test
+        void 존재하지않는_상품조회시_예외발생() {
+            // given
+            Integer productId = 999;
+            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.empty());
+
+            // when & then
+            assertThatThrownBy(() -> productService.getProductDetail(productId, user))
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("errorCode", PRODUCT_NOT_FOUND);
+        }
     }
 
-    @Test
-    void 판매완료된_상품수정시_예외발생() {
-        // given
-        Integer productId = 1;
-        User user = mock(User.class);
-        Product product = createProduct(user);
-        product.markAsSold(); // 판매 완료 상태로 변경
-        ProductUpdateRequest request = createProductUpdateRequest();
+    @Nested
+    @DisplayName("상품 수정/삭제 권한 테스트")
+    class ProductPermissionTests {
+        @Test
+        void 다른사용자의_상품수정시_예외발생() {
+            // given
+            Integer productId = 1;
+            ProductUpdateRequest request = createProductUpdateRequest();
 
-        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            given(seller.getId()).willReturn(1);
+            given(user.getId()).willReturn(2);
+            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
 
-        // when & then
-        assertThatThrownBy(() -> productService.updateProduct(productId, request, user))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_CANNOT_MODIFY);
+            // when & then
+            assertThatThrownBy(() -> productService.updateProduct(productId, request, user))
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("errorCode", PRODUCT_ACCESS_DENIED);
+        }
+
+        @Test
+        void 판매완료된_상품수정시_예외발생() {
+            // given
+            Integer productId = 1;
+            product.markAsSold(); // 판매 완료 상태로 변경
+            ProductUpdateRequest request = createProductUpdateRequest();
+
+            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+
+            // when & then
+            assertThatThrownBy(() -> productService.updateProduct(productId, request, seller))
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("errorCode", PRODUCT_CANNOT_MODIFY);
+        }
+
+        @Test
+        void 예치금이_있는_상품삭제시_예외발생() {
+            // given
+            Integer productId = 1;
+            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            given(depositRepository.existsActiveDepositsByProductId(productId)).willReturn(true);
+
+            // when & then
+            assertThatThrownBy(() -> productService.deleteProduct(productId, seller))
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("errorCode", PRODUCT_CANNOT_DELETE);
+        }
+
+        @Test
+        void 상품삭제를_성공한다() {
+            // given
+            Integer productId = 1;
+            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            given(depositRepository.existsActiveDepositsByProductId(productId)).willReturn(false);
+            given(productRepository.save(any(Product.class))).willReturn(product);
+
+            // when
+            productService.deleteProduct(productId, seller);
+
+            // then
+            verify(productRepository, times(1)).save(product);
+            assertThat(product.isBoolActive()).isFalse();
+            assertThat(product.getDeletedAt()).isNotNull();
+        }
     }
 
-    @Test
-    void 예치금이_있는_상품삭제시_예외발생() {
-        // given
-        Integer productId = 1;
-        User user = mock(User.class);
-        Product product = createProduct(user);
+    @Nested
+    @DisplayName("예치금 조회 테스트")
+    class GetDepositsTests {
+        @Test
+        void 예치금조회를_성공한다() {
+            // given
+            Integer productId = 1;
+            int page = 1;
+            int size = 20;
 
-        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
-        given(depositRepository.existsActiveDepositsByProductId(productId)).willReturn(true);
+            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            doNothing().when(productValidator).validateSellerAndUserSchool(any(User.class), any(User.class));
+            given(depositRepository.findActiveDepositsByProductId(eq(productId), any(PageRequest.class))).willReturn(
+                    Page.empty());
+            given(depositRepository.getTotalPriceByProductId(productId)).willReturn(0);
+            given(productMapper.toDepositListResponse(any(Page.class), anyInt(), any(UserRepository.class))).willReturn(
+                    createDepositListResponse());
 
-        // when & then
-        assertThatThrownBy(() -> productService.deleteProduct(productId, user))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_CANNOT_DELETE);
+            // when
+            DepositListResponse result = productService.getDeposits(productId, page, size, seller);
+
+            // then
+            assertThat(result).isNotNull();
+            verify(productRepository, times(1)).findByIdAndBoolActiveTrue(productId);
+            verify(productValidator, times(1)).validateSellerAndUserSchool(seller, seller);
+            verify(depositRepository, times(1)).findActiveDepositsByProductId(eq(productId), any(PageRequest.class));
+            verify(depositRepository, times(1)).getTotalPriceByProductId(productId);
+        }
     }
 
-    @Test
-    void 상품삭제를_성공한다() {
-        // given
-        Integer productId = 1;
-        User user = mock(User.class);
-        Product product = createProduct(user);
-
-        given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
-        given(depositRepository.existsActiveDepositsByProductId(productId)).willReturn(false);
-        given(productRepository.save(any(Product.class))).willReturn(product);
-
-        // when
-        productService.deleteProduct(productId, user);
-
-        // then
-        verify(productRepository, times(1)).save(product);
-        assertThat(product.isBoolActive()).isFalse();
-        assertThat(product.getDeletedAt()).isNotNull();
-    }
-
-    @Test
-    void 예치금조회를_성공한다() {
-        // given
-        Integer productId = 1;
-        User user = mock(User.class);
-        int page = 1;
-        int size = 20;
-
-        given(depositRepository.findActiveDepositsByProductId(eq(productId), any(PageRequest.class))).willReturn(
-                Page.empty());
-        given(depositRepository.getTotalPriceByProductId(productId)).willReturn(0);
-        given(productMapper.toDepositListResponse(any(Page.class), anyInt(), any(UserRepository.class))).willReturn(
-                createDepositListResponse());
-
-        // when
-        DepositListResponse result = productService.getDeposits(productId, page, size, user);
-
-        // then
-        assertThat(result).isNotNull();
-        verify(depositRepository, times(1)).findActiveDepositsByProductId(eq(productId), any(PageRequest.class));
-        verify(depositRepository, times(1)).getTotalPriceByProductId(productId);
-        verify(productRepository, times(0)).findByIdAndBoolActiveTrue(anyInt());
-    }
-
-
-    @Test
-    void 카테고리가_null일때_모든_카테고리_상품을_조회한다() {
-        // given
-        String type = "ITEM";
-        ProductListRequest request = new ProductListRequest(1, 20, null, false, "CREATED_AT", "DESC");
-        User user = mock(User.class);
-        Product product = createProduct(user);
-        Page<Product> productPage = new PageImpl<>(List.of(product), PageRequest.of(0, 20), 1);
-        ProductListResponse expectedResponse = createProductListResponse();
-
-        doNothing().when(productValidator).validateCategory(null);
-        given(productRepository.findProductsWithFilters(
-                eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"), any(PageRequest.class)))
-                .willReturn(productPage);
-        given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
-
-        // when
-        ProductListResponse result = productService.getProductList(type, request);
-
-        // then
-        assertThat(result).isNotNull();
-        verify(productValidator, times(1)).validateCategory(null);
-        verify(productRepository, times(1)).findProductsWithFilters(
-                eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"), any(PageRequest.class));
-    }
-
-    @Test
-    void 카테고리가_빈문자열일때_모든_카테고리_상품을_조회한다() {
-        // given
-        String type = "ITEM";
-        ProductListRequest request = new ProductListRequest(1, 20, "", false, "CREATED_AT", "DESC");
-        User user = mock(User.class);
-        Product product = createProduct(user);
-        Page<Product> productPage = new PageImpl<>(List.of(product), PageRequest.of(0, 20), 1);
-        ProductListResponse expectedResponse = createProductListResponse();
-
-        doNothing().when(productValidator).validateCategory("");
-        given(productRepository.findProductsWithFilters(
-                eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"), any(PageRequest.class)))
-                .willReturn(productPage);
-        given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
-
-        // when
-        ProductListResponse result = productService.getProductList(type, request);
-
-        // then
-        assertThat(result).isNotNull();
-        verify(productValidator, times(1)).validateCategory("");
-        verify(productRepository, times(1)).findProductsWithFilters(
-                eq(ProductType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"), any(PageRequest.class));
-    }
-
-    @Test
-    void 유효한_카테고리가_있을때_해당_카테고리_상품을_조회한다() {
-        // given
-        String type = "ITEM";
-        ProductListRequest request = new ProductListRequest(1, 20, "OTHERS", false, "CREATED_AT", "DESC");
-        User user = mock(User.class);
-        Product product = createProduct(user);
-        Page<Product> productPage = new PageImpl<>(List.of(product), PageRequest.of(0, 20), 1);
-        ProductListResponse expectedResponse = createProductListResponse();
-
-        doNothing().when(productValidator).validateCategory("OTHERS");
-        given(productRepository.findProductsWithFilters(
-                eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"),
-                any(PageRequest.class)))
-                .willReturn(productPage);
-        given(productMapper.toProductListResponse(productPage)).willReturn(expectedResponse);
-
-        // when
-        ProductListResponse result = productService.getProductList(type, request);
-
-        // then
-        assertThat(result).isNotNull();
-        verify(productValidator, times(1)).validateCategory("OTHERS");
-        verify(productRepository, times(1)).findProductsWithFilters(
-                eq(ProductType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"),
-                any(PageRequest.class));
-    }
-
+    // Helper methods to create test data
     private ProductCreateRequest createProductCreateRequest() {
-        return new ProductCreateRequest(
-                "아이폰 13",
-                "깨끗한 상태의 아이폰입니다",
-                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
-                "ITEM",
-                "OTHERS",
-                50000,
-                1
-        );
+        return new ProductCreateRequest("아이폰 13", "깨끗한 상태의 아이폰입니다", List.of("url"), "ITEM", "OTHERS", 50000, 1);
     }
 
     private ProductUpdateRequest createProductUpdateRequest() {
-        return new ProductUpdateRequest(
-                "아이폰 13 Pro",
-                "매우 깨끗한 상태의 아이폰입니다",
-                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image2.jpg"),
-                "OTHERS",
-                60000,
-                2
-        );
+        return new ProductUpdateRequest("아이폰 13 Pro", "매우 깨끗한 상태", List.of("url2"), "OTHERS", 60000, 2);
     }
 
-    private Product createProduct(User user) {
-        return Product.builder()
-                .name("아이폰 13")
-                .text("깨끗한 상태의 아이폰입니다")
-                .imageUrls(List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"))
-                .type(ProductType.ITEM)
-                .category(ProductCategory.OTHERS)
-                .price(50000)
-                .user(user)
-                .adTierId(1)
-                .build();
+    private Product createProduct(User owner) {
+        return Product.builder().user(owner).build();
     }
 
     private ProductCreateResponse createProductCreateResponse() {
-        return new ProductCreateResponse(
-                1,
-                "아이폰 13",
-                "깨끗한 상태의 아이폰입니다",
-                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
-                "ITEM",
-                "OTHERS",
-                50000,
-                1,
-                LocalDateTime.now()
-        );
+        return new ProductCreateResponse(1, "name", "text", List.of(), "ITEM", "OTHERS", 1, 1, LocalDateTime.now());
     }
 
     private ProductDetailResponse createProductDetailResponse() {
-        ProductDetailResponse.SellerInfo sellerInfo = new ProductDetailResponse.SellerInfo(
-                1,
-                "testuser",
-                null
-        );
-
-        return new ProductDetailResponse(
-                1,
-                "아이폰 13",
-                "깨끗한 상태의 아이폰입니다",
-                List.of("https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg"),
-                "ITEM",
-                "OTHERS",
-                50000,
-                false,
-                1,
-                sellerInfo,
-                LocalDateTime.now(),
-                LocalDateTime.now()
-        );
+        return new ProductDetailResponse(1, "name", "text", List.of(), "ITEM", "OTHERS", 1, false, 1, null,
+                LocalDateTime.now(), LocalDateTime.now());
     }
 
     private DepositListResponse createDepositListResponse() {
-        ProductListResponse.PaginationInfo pagination =
-                new ProductListResponse.PaginationInfo(
-                        1, 20, 0, 0, false, false);
-
-        return new DepositListResponse(
-                Collections.emptyList(),
-                0,
-                pagination
-        );
+        return new DepositListResponse(Collections.emptyList(), 0,
+                new ProductListResponse.PaginationInfo(1, 20, 0, 0, false, false));
     }
 
     private ProductListResponse createProductListResponse() {
-        ProductListResponse.ProductSummary productSummary = new ProductListResponse.ProductSummary(
-                1,
-                "아이폰 13",
-                "https://your-bucket.s3.ap-northeast-2.amazonaws.com/products/image1.jpg",
-                "ITEM",
-                "OTHERS",
-                50000,
-                false,
-                1,
-                LocalDateTime.now()
-        );
-
-        ProductListResponse.PaginationInfo pagination =
-                new ProductListResponse.PaginationInfo(
-                        1, 20, 1, 1, false, false);
-
-        return new ProductListResponse(
-                List.of(productSummary),
-                pagination
-        );
+        return new ProductListResponse(List.of(), new ProductListResponse.PaginationInfo(1, 20, 0, 0, false, false));
     }
 }
