@@ -101,20 +101,4 @@ public class DepositValidator {
         }
         log.info("{} 상품 판매자 권한 검증 완료 - 상품 ID: {}, 사용자 ID: {}", LOG_PREFIX, product.getId(), user.getId());
     }
-
-    /**
-     * 최종 거래 가격이 유효한지 검증합니다.
-     */
-    public void validateFinalPrice(final int finalPrice) {
-        log.info("{} 최종 거래 가격 유효성 검증 시작 - 가격: {}", LOG_PREFIX, finalPrice);
-        if (finalPrice < 100) {
-            log.warn("{} 최종 거래 가격이 너무 낮습니다. - 가격: {}", LOG_PREFIX, finalPrice);
-            throw new BusinessException(ErrorCode.FINAL_PRICE_TOO_LOW);
-        }
-        if (finalPrice % 10 != 0) {
-            log.warn("{} 최종 거래 가격 단위가 유효하지 않습니다. - 가격: {}", LOG_PREFIX, finalPrice);
-            throw new BusinessException(ErrorCode.FINAL_PRICE_INVALID_UNIT);
-        }
-        log.info("{} 최종 거래 가격 유효성 검증 완료 - 가격: {}", LOG_PREFIX, finalPrice);
-    }
 }
