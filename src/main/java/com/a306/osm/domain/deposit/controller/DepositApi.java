@@ -24,6 +24,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 
+@ApiUnauthorizedError
+@ApiInternalServerError
 @Tag(name = "Deposits API", description = "예치금 관련 API")
 public interface DepositApi {
 
@@ -71,8 +73,6 @@ public interface DepositApi {
                             schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> createDeposit(
             @Valid @RequestBody DepositCreateRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails);
@@ -90,8 +90,6 @@ public interface DepositApi {
                             schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> cancelDeposit(
             @Parameter(description = "예치금 ID", example = "9876")
             @PathVariable Integer depositId,
@@ -112,8 +110,6 @@ public interface DepositApi {
                             schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> completeDeposit(
             @Valid @RequestBody DepositCompleteRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails);
