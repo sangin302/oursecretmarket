@@ -10,38 +10,24 @@ pipeline {
     }
 
     stages {
-        stage('Prepare Environment') {
+        stage('Verify Deployment Prerequisites') {
             steps {
-                dir('infra/dev') {
-                    withCredentials([file(credentialsId: 'frontend-env-file', variable: 'ENV_FILE')]) {
-                        sh '''
-                            cp "${ENV_FILE}" .env
-                            chmod 600 .env
-                            echo "✅ Environment file prepared"
-                            
-                            echo "📋 Environment variables loaded from credentials:"
-                            echo "VITE_BACK_URL=$(grep '^VITE_BACK_URL=' .env | cut -d'=' -f2 || echo 'not set')"
-                            echo "VITE_S3_BUCKET_NAME=$(grep '^VITE_S3_BUCKET_NAME=' .env | cut -d'=' -f2 || echo 'not set')"
-                            echo "VITE_S3_REGION=$(grep '^VITE_S3_REGION=' .env | cut -d'=' -f2 || echo 'not set')"
-                            echo "VITE_S3_ACCESS_KEY_ID=$(grep '^VITE_S3_ACCESS_KEY_ID=' .env | cut -d'=' -f2 | cut -c1-4 || echo 'not set')***"
-                            echo "VITE_S3_SECRET_ACCESS_KEY=$(grep '^VITE_S3_SECRET_ACCESS_KEY=' .env | cut -d'=' -f2 | cut -c1-4 || echo 'not set')***"
-                            
-                            echo "🔍 Checking for missing critical environment variables:"
-                            if ! grep -q '^VITE_BACK_URL=' .env; then
-                                echo "⚠️ VITE_BACK_URL not found in credentials"
-                            fi
-                            if ! grep -q '^VITE_S3_BUCKET_NAME=' .env; then
-                                echo "⚠️ VITE_S3_BUCKET_NAME not found in credentials"
-                            fi
-                            if ! grep -q '^VITE_S3_ACCESS_KEY_ID=' .env; then
-                                echo "⚠️ VITE_S3_ACCESS_KEY_ID not found in credentials"
-                            fi
-                            if ! grep -q '^VITE_S3_SECRET_ACCESS_KEY=' .env; then
-                                echo "⚠️ VITE_S3_SECRET_ACCESS_KEY not found in credentials"
-                            fi
-                        '''
-                    }
-                }
+                echo "🔍 Verifying deployment prerequisites"
+                sh '''
+                    # Docker 이미지 존재 확인
+                    if ! docker images | grep -q "${SERVICE_NAME}.*latest"; then
+                        echo "❌ Docker image not found: ${IMAGE_NAME}"
+                        exit 1
+                    fi
+                    echo "✅ Docker image verified: ${IMAGE_NAME}"
+                    
+                    # 배포 스크립트 존재 확인
+                    if [ ! -f "infra/dev/scripts/deploy.sh" ]; then
+                        echo "❌ Deploy script not found: infra/dev/scripts/deploy.sh"
+                        exit 1
+                    fi
+                    echo "✅ Deploy script verified"
+                '''
             }
         }
 
@@ -113,7 +99,7 @@ pipeline {
             echo "❌ Frontend deployment failed!"
         }
         always {
-            sh 'rm -f infra/dev/.env || true'
+            echo "🧹 Cleaning up deployment workspace"
         }
     }
 }

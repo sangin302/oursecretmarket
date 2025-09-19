@@ -26,6 +26,26 @@ pipeline {
             }
         }
 
+        stage('Prepare Environment') {
+            steps {
+                echo "🔧 Preparing environment variables"
+                withCredentials([file(credentialsId: 'frontend-env-file', variable: 'ENV_FILE')]) {
+                    sh '''
+                        cp "${ENV_FILE}" .env
+                        chmod 600 .env
+                        echo "✅ Environment file prepared for build"
+                        
+                        echo "📋 Verifying environment variables for build:"
+                        echo "VITE_BACK_URL: $(grep -q '^VITE_BACK_URL=' .env && echo '✅ configured' || echo '❌ missing')"
+                        echo "VITE_S3_BUCKET_NAME: $(grep -q '^VITE_S3_BUCKET_NAME=' .env && echo '✅ configured' || echo '❌ missing')"
+                        echo "VITE_S3_REGION: $(grep -q '^VITE_S3_REGION=' .env && echo '✅ configured' || echo '❌ missing')"
+                        echo "VITE_S3_ACCESS_KEY_ID: $(grep -q '^VITE_S3_ACCESS_KEY_ID=' .env && echo '✅ configured' || echo '❌ missing')"
+                        echo "VITE_S3_SECRET_ACCESS_KEY: $(grep -q '^VITE_S3_SECRET_ACCESS_KEY=' .env && echo '✅ configured' || echo '❌ missing')"
+                    '''
+                }
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
                 echo "📦 Installing dependencies"
@@ -89,6 +109,7 @@ EOF
             echo "❌ CI Build failed!"
         }
         always {
+            sh 'rm -f .env || true'
             cleanWs()
         }
     }
