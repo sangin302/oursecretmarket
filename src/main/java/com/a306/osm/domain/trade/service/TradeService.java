@@ -7,4 +7,6 @@ import com.a306.osm.domain.trade.entity.TradeType;
 public interface TradeService {
 
     TradeListResponse getTradeHistories(Integer userId, TradeType tradeType, TradeHistoryRequest request);
+
+    void createTradeHistory(Integer userId, String title, int price, TradeType tradeType);
 }
