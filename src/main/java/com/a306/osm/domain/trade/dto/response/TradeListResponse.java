@@ -18,8 +18,8 @@ public record TradeListResponse(
             Integer userId,
             @Schema(description = "제목", example = "허니버터칩")
             String title,
-            @Schema(description = "거래 금액", example = "20000")
-            int price,
+            @Schema(description = "거래 쌀", example = "20000")
+            int ssal,
             @Schema(description = "거래 타입", example = "ITEM")
             String tradeType,
             @Schema(description = "생성 일시", example = "2025-01-12T09:00:00Z")

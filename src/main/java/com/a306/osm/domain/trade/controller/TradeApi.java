@@ -2,9 +2,9 @@ package com.a306.osm.domain.trade.controller;
 
 import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.domain.trade.dto.request.TradeHistoryRequest;
-import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.config.swagger.annotation.ApiInternalServerError;
 import com.a306.osm.global.config.swagger.annotation.ApiUnauthorizedError;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.dto.response.BaseResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -41,7 +41,7 @@ public interface TradeApi {
                                             "tradeId": 101,
                                             "userId": 1001,
                                             "title": "허니버터칩",
-                                            "price": 15000,
+                                            "ssal": 15000,
                                             "tradeType": "ITEM",
                                             "createdAt": "2025-01-10T12:30:00Z"
                                           }
@@ -82,7 +82,7 @@ public interface TradeApi {
                                             "tradeId": 201,
                                             "userId": 1001,
                                             "title": "허니버터칩",
-                                            "price": 20000,
+                                            "ssal": 20000,
                                             "tradeType": "ITEM",
                                             "createdAt": "2025-01-12T09:00:00Z"
                                           }

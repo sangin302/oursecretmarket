@@ -8,7 +8,7 @@ public interface TradeService {
 
     TradeListResponse getTradeHistories(Integer userId, TradeType tradeType, TradeHistoryRequest request);
 
-    void createTradeHistory(Integer userId, String title, int price, TradeType tradeType);
+    void createTradeHistory(Integer userId, String title, int ssal, TradeType tradeType);
 
-    void createTradeHistories(Integer buyerId, Integer sellerId, String productName, int price, TradeType tradeType);
+    void createTradeHistories(Integer buyerId, Integer sellerId, String productName, int ssal, TradeType tradeType);
 }

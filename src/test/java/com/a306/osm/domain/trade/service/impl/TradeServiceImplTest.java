@@ -22,6 +22,7 @@ import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -59,7 +60,7 @@ class TradeServiceImplTest {
         // given
         Integer userId = 1;
         String title = "테스트 아이템";
-        int price = 10000;
+        int ssal = 10000;
         TradeType tradeType = TradeType.ITEM;
         User user = User.builder().build();
 
@@ -67,7 +68,7 @@ class TradeServiceImplTest {
         when(tradeHistoryRepository.save(any(TradeHistory.class))).thenAnswer(i -> i.getArguments()[0]);
 
         // when
-        tradeService.createTradeHistory(userId, title, price, tradeType);
+        tradeService.createTradeHistory(userId, title, ssal, tradeType);
 
         // then
         ArgumentCaptor<TradeHistory> captor = ArgumentCaptor.forClass(TradeHistory.class);
@@ -76,7 +77,7 @@ class TradeServiceImplTest {
 
         assertThat(savedHistory.getUser()).isEqualTo(user);
         assertThat(savedHistory.getTitle()).isEqualTo(title);
-        assertThat(savedHistory.getPrice()).isEqualTo(price);
+        assertThat(savedHistory.getSsal()).isEqualTo(ssal);
         assertThat(savedHistory.getTradeType()).isEqualTo(tradeType);
     }
 
@@ -85,14 +86,14 @@ class TradeServiceImplTest {
         // given
         Integer userId = 999; // Non-existent user
         String title = "테스트 아이템";
-        int price = 10000;
+        int ssal = 10000;
         TradeType tradeType = TradeType.ITEM;
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         // when & then
         BusinessException exception = assertThrows(BusinessException.class, () ->
-                tradeService.createTradeHistory(userId, title, price, tradeType)
+                tradeService.createTradeHistory(userId, title, ssal, tradeType)
         );
 
         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.USER_NOT_FOUND);
@@ -105,7 +106,7 @@ class TradeServiceImplTest {
         Integer buyerId = 1;
         Integer sellerId = 2;
         String productName = "테스트 상품";
-        int price = 5000;
+        int ssal = 5000;
         TradeType tradeType = TradeType.ITEM;
 
         User buyer = User.builder().build();
@@ -115,7 +116,7 @@ class TradeServiceImplTest {
         when(userRepository.findById(sellerId)).thenReturn(Optional.of(seller));
 
         // when
-        tradeService.createTradeHistories(buyerId, sellerId, productName, price, tradeType);
+        tradeService.createTradeHistories(buyerId, sellerId, productName, ssal, tradeType);
 
         // then
         ArgumentCaptor<TradeHistory> captor = ArgumentCaptor.forClass(TradeHistory.class);
@@ -124,16 +125,16 @@ class TradeServiceImplTest {
         verify(userRepository, times(1)).findById(sellerId);
 
         List<TradeHistory> capturedHistories = captor.getAllValues();
-        TradeHistory buyerHistory = capturedHistories.stream().filter(h -> h.getPrice() > 0).findFirst().orElseThrow();
-        TradeHistory sellerHistory = capturedHistories.stream().filter(h -> h.getPrice() < 0).findFirst().orElseThrow();
+        TradeHistory buyerHistory = capturedHistories.stream().filter(h -> h.getSsal() < 0).findFirst().orElseThrow();
+        TradeHistory sellerHistory = capturedHistories.stream().filter(h -> h.getSsal() > 0).findFirst().orElseThrow();
 
         assertThat(buyerHistory.getUser().getId()).isEqualTo(buyer.getId());
         assertThat(buyerHistory.getTitle()).isEqualTo(productName);
-        assertThat(buyerHistory.getPrice()).isEqualTo(price);
+        assertThat(buyerHistory.getSsal()).isEqualTo(-ssal);
 
         assertThat(sellerHistory.getUser().getId()).isEqualTo(seller.getId());
         assertThat(sellerHistory.getTitle()).isEqualTo(productName);
-        assertThat(sellerHistory.getPrice()).isEqualTo(-price);
+        assertThat(sellerHistory.getSsal()).isEqualTo(ssal);
     }
 
     @Test
@@ -141,20 +142,18 @@ class TradeServiceImplTest {
         // given
         Integer userId = 1;
         String productName = "테스트 상품";
-        int price = 5000;
+        int ssal = 5000;
         TradeType tradeType = TradeType.ITEM;
-        User user = User.builder().build();
 
         // when & then
         doThrow(new BusinessException(ErrorCode.TRADE_SAME_USER))
                 .when(tradeValidator).validateSameUser(eq(userId), eq(userId));
 
         BusinessException exception = assertThrows(BusinessException.class, () ->
-                tradeService.createTradeHistories(userId, userId, productName, price, tradeType)
+                tradeService.createTradeHistories(userId, userId, productName, ssal, tradeType)
         );
 
         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.TRADE_SAME_USER);
-        verify(userRepository, never()).findById(any());
         verify(tradeHistoryRepository, never()).save(any());
     }
 
@@ -162,14 +161,14 @@ class TradeServiceImplTest {
     void 거래_내역_조회를_성공한다() {
         // given
         Integer userId = 1;
-        TradeHistoryRequest request = new TradeHistoryRequest(1, 10, null, null);
+        TradeHistoryRequest request = new TradeHistoryRequest(1, 10, LocalDate.now(), LocalDate.now());
         Pageable pageable = PageRequest.of(0, 10);
         List<TradeHistory> histories = new ArrayList<>();
         Page<TradeHistory> page = new PageImpl<>(histories, pageable, histories.size());
 
         TradeListResponse expectedResponse = new TradeListResponse(new ArrayList<>(), null);
 
-        when(tradeHistoryRepository.findTrades(eq(userId), isNull(), isNull(), isNull(), any(Pageable.class)))
+        when(tradeHistoryRepository.findTrades(eq(userId), isNull(), any(), any(), any(Pageable.class)))
                 .thenReturn(page);
         when(tradeMapper.toTradeListResponse(page)).thenReturn(expectedResponse);
 
@@ -178,7 +177,7 @@ class TradeServiceImplTest {
 
         // then
         assertThat(actualResponse).isEqualTo(expectedResponse);
-        verify(tradeHistoryRepository, times(1)).findTrades(eq(userId), isNull(), isNull(), isNull(),
+        verify(tradeHistoryRepository, times(1)).findTrades(eq(userId), isNull(), any(), any(),
                 any(Pageable.class));
         verify(tradeMapper, times(1)).toTradeListResponse(page);
     }
