@@ -86,7 +86,6 @@ public interface ProductApi {
                             )))
             }
     )
-
     ResponseEntity<? extends BaseResponse> createProduct(
             @Valid @RequestBody ProductCreateRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails);
@@ -162,7 +161,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getProductList(
             @Parameter(description = "상품 타입", example = "ITEM", schema = @Schema(allowableValues = {"MANITO", "ITEM"}))
             @PathVariable String type,
@@ -230,7 +228,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> searchProducts(@Valid ProductSearchRequest request);
 
     @Operation(
@@ -277,7 +274,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-
     ResponseEntity<? extends BaseResponse> getProductDetail(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId
@@ -359,7 +355,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-
     ResponseEntity<? extends BaseResponse> updateProduct(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId,
@@ -414,7 +409,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-
     ResponseEntity<? extends BaseResponse> deleteProduct(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId,
@@ -466,7 +460,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-
     ResponseEntity<? extends BaseResponse> getCategories();
 
     @Operation(
@@ -540,7 +533,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-
     ResponseEntity<? extends BaseResponse> getDeposits(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId,
