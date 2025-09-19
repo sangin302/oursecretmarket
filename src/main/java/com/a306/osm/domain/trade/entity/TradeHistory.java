@@ -27,8 +27,7 @@ public class TradeHistory extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "enum", nullable = false)
     private TradeType tradeType;
-
-
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
