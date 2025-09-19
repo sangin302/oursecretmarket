@@ -1,10 +1,14 @@
 package com.a306.osm.domain.quiz.entity;
 
+import com.a306.osm.domain.news.entity.News;
 import com.a306.osm.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -36,18 +40,19 @@ public class Quiz extends BaseEntity {
     @Column(name = "explanation", nullable = false, columnDefinition = "TEXT")
     private String explanation;
 
-    @Column(name = "news_id", nullable = false)
-    private Integer newsId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "news_id")
+    private News news;
 
     @Builder
     public Quiz(final String question, final QuizType type, final int ssal, final String answer,
-                final String choiceList, final String explanation, final Integer newsId) {
+                final String choiceList, final String explanation, final News news) {
         this.question = question;
         this.type = type;
         this.ssal = ssal;
         this.answer = answer;
         this.choiceList = choiceList;
         this.explanation = explanation;
-        this.newsId = newsId;
+        this.news = news;
     }
 }
