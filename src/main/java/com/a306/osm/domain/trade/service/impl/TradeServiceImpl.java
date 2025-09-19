@@ -91,7 +91,7 @@ public class TradeServiceImpl implements TradeService {
                                      final int price,
                                      TradeType tradeType) {
         tradeValidator.validateSameUser(buyerId, sellerId);
-        createTradeHistory(buyerId, productName, price, tradeType);
-        createTradeHistory(sellerId, productName, -price, tradeType);
+        createTradeHistory(buyerId, productName, -price, tradeType);
+        createTradeHistory(sellerId, productName, price, tradeType);
     }
 }
