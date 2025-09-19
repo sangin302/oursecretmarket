@@ -16,12 +16,12 @@ import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.deposit.mapper.DepositMapper;
 import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.deposit.validator.DepositValidator;
-import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.school.entity.School;
+import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
@@ -130,7 +130,7 @@ class DepositServiceImplTest {
     @DisplayName("거래 체결 성공")
     void completeDeposit_Success() {
         // given
-        final DepositCompleteRequest request = new DepositCompleteRequest(1, 5000);
+        final DepositCompleteRequest request = new DepositCompleteRequest(1);
         final int sellerId = 456;
 
         final User buyer = createTestUser(123, 0);
@@ -164,7 +164,7 @@ class DepositServiceImplTest {
     @DisplayName("거래 체결 성공 - 나머지 예치금 자동 반환")
     void completeDeposit_WithRemainingDeposits_Success() {
         // given
-        final DepositCompleteRequest request = new DepositCompleteRequest(1, 5000);
+        final DepositCompleteRequest request = new DepositCompleteRequest(1);
         final int sellerId = 456;
 
         final User buyer = createTestUser(123, 0);
