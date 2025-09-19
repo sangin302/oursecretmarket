@@ -112,21 +112,20 @@ pipeline {
                     echo "📋 Checking environment variable substitution in build:"
                     if grep -r "fintech-osm" dist/assets/ >/dev/null 2>&1; then
                         echo "✅ Environment variables found in build files"
-                        FOUND_FILE=$(grep -l "fintech-osm" dist/assets/*.js | head -1)
-                        echo "📄 Sample from build files:"
-                        grep -o "fintech-osm[^\"']*" dist/assets/*.js | head -3 || echo "No specific URLs found"
+                        echo "📄 Sample URLs found:"
+                        grep "fintech-osm" dist/assets/*.js | head -3 || echo "No specific URLs found"
                     else
                         echo "❌ Environment variables NOT found in build files"
                         echo "🔍 Checking for undefined values:"
                         if grep -r "undefined" dist/assets/ >/dev/null 2>&1; then
-                            echo "⚠️ 'undefined' values found in build - potential issue"
+                            echo "⚠️ undefined values found in build - potential issue"
                         fi
                     fi
                     
                     echo "📊 Build artifacts summary:"
                     echo "📁 Total files: $(find dist -type f | wc -l)"
-                    echo "📁 JS files: $(find dist -name "*.js" | wc -l)"
-                    echo "📁 CSS files: $(find dist -name "*.css" | wc -l)"
+                    echo "📁 JS files: $(find dist -name '*.js' | wc -l)"
+                    echo "📁 CSS files: $(find dist -name '*.css' | wc -l)"
                     echo "📊 Largest files:"
                     ls -lhS dist/assets/ | head -3
                     
