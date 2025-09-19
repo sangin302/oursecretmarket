@@ -7,6 +7,7 @@ import com.a306.osm.domain.quiz.dto.response.QuizWithNews;
 import com.a306.osm.domain.quiz.entity.Quiz;
 import com.a306.osm.domain.quiz.entity.QuizAnswer;
 import com.a306.osm.domain.quiz.entity.QuizType;
+import com.a306.osm.domain.user.entity.User;
 import java.time.LocalDate;
 import java.util.List;
 import org.mapstruct.Mapper;
@@ -34,13 +35,13 @@ public interface QuizMapper {
     @Mapping(source = "result.boolCorrect", target = "boolCorrect")
     @Mapping(source = "result.earnedSsal", target = "earnSsal")
     @Mapping(target = "solvedAt", expression = "java(LocalDate.now())")
-    @Mapping(target = "user", ignore = true)
-    @Mapping(target = "quiz", ignore = true)
-    QuizAnswer toQuizAnswer(QuizResult result);
+    @Mapping(source = "user", target = "user")
+    @Mapping(source = "quiz", target = "quiz")
+    QuizAnswer toQuizAnswer(QuizResult result, User user, Quiz quiz);
 
-    default List<QuizAnswer> toQuizAnswersList(List<QuizResult> results) {
+    default List<QuizAnswer> toQuizAnswersList(List<QuizResult> results, User user, Quiz quiz) {
         return results.stream()
-                .map(this::toQuizAnswer)
+                .map(result -> toQuizAnswer(result, user, quiz))
                 .toList();
     }
 }

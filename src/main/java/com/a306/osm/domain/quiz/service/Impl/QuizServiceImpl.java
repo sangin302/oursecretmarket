@@ -55,8 +55,8 @@ public class QuizServiceImpl implements QuizService {
 
     @Override
     @Transactional
-    public QuizResultsResponse submitQuizResults(QuizResultsRequest request, Integer userId) {
-        log.info(LOG_PREFIX + "퀴즈 결과 제출 시도 - 사용자 ID: {}", userId);
+    public QuizResultsResponse submitQuizResults(QuizResultsRequest request, User user) {
+        log.info(LOG_PREFIX + "퀴즈 결과 제출 시도 - 사용자 ID: {}", user.getId());
 
         // TODO: user ssal, accumulatedSsal, quizStreak 업데이트
 
@@ -64,7 +64,7 @@ public class QuizServiceImpl implements QuizService {
         validateQuizResults(request);
 
         // 퀴즈 답변 매핑 및 저장
-        saveQuizAnswers(request, userId);
+        saveQuizAnswers(request, user);
 
         // 응답 데이터 계산 및 반환
         return calculateQuizResultsResponse(request);
@@ -78,25 +78,12 @@ public class QuizServiceImpl implements QuizService {
         log.debug(LOG_PREFIX + "퀴즈 결과 개별 유효성 검증 완료");
     }
 
-    private void saveQuizAnswers(QuizResultsRequest request, Integer userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
-
+    private void saveQuizAnswers(QuizResultsRequest request, User user) {
         List<QuizAnswer> quizAnswers = request.results().stream()
                 .map(result -> {
                     Quiz quiz = quizRepository.findById(result.quizId())
                             .orElseThrow(() -> new BusinessException(ErrorCode.QUIZ_NOT_FOUND));
-
-                    QuizAnswer quizAnswer = quizMapper.toQuizAnswer(result);
-                    return QuizAnswer.builder()
-                            .boolCorrect(quizAnswer.isBoolCorrect())
-                            .quizAnswer(quizAnswer.getQuizAnswer())
-                            .userAnswer(quizAnswer.getUserAnswer())
-                            .earnSsal(quizAnswer.getEarnSsal())
-                            .solvedAt(quizAnswer.getSolvedAt())
-                            .user(user)
-                            .quiz(quiz)
-                            .build();
+                    return quizMapper.toQuizAnswer(result, user, quiz);
                 })
                 .toList();
 
