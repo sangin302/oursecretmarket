@@ -3,7 +3,6 @@ package com.a306.osm.domain.trade.service.impl;
 import com.a306.osm.domain.trade.dto.request.TradeHistoryRequest;
 import com.a306.osm.domain.trade.dto.response.TradeListResponse;
 import com.a306.osm.domain.trade.entity.TradeHistory;
-import com.a306.osm.domain.trade.entity.TradeType;
 import com.a306.osm.domain.trade.mapper.TradeMapper;
 import com.a306.osm.domain.trade.repository.TradeHistoryRepository;
 import com.a306.osm.domain.trade.service.TradeService;
@@ -11,6 +10,7 @@ import com.a306.osm.domain.trade.validator.TradeValidator;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
@@ -83,5 +83,14 @@ public class TradeServiceImpl implements TradeService {
 
         tradeHistoryRepository.save(tradeHistory);
         log.info("{} 거래 내역 생성 완료 - tradeHistoryId={}", LOG_PREFIX, tradeHistory.getId());
+    }
+
+    @Override
+    @Transactional
+    public void createTradeHistories(final Integer buyerId, final Integer sellerId, final String productName,
+                                     final int price,
+                                     TradeType tradeType) {
+        createTradeHistory(buyerId, productName, price, tradeType);
+        createTradeHistory(sellerId, productName, -price, tradeType);
     }
 }
