@@ -113,16 +113,16 @@ pipeline {
                     # 빌드된 JS 파일에서 환경변수 치환 확인
                     echo "📋 Checking environment variable substitution in build:"
                     if find dist/assets -name "*.js" -type f | head -1 >/dev/null 2>&1; then
-                        if find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} \; 2>/dev/null | head -1; then
+                        if find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} \\; 2>/dev/null | head -1; then
                             echo "✅ Environment variables found in build files"
                             echo "📄 Sample URLs found:"
-                            find dist/assets -name "*.js" -exec grep -h "fintech-osm" {} \; 2>/dev/null | head -3 || echo "No specific URLs found"
+                            find dist/assets -name "*.js" -exec grep -h "fintech-osm" {} \\; 2>/dev/null | head -3 || echo "No specific URLs found"
                         else
                             echo "❌ Environment variables NOT found in build files"
                         fi
                         
                         echo "🔍 Checking for undefined values:"
-                        if find dist/assets -name "*.js" -exec grep -l "undefined" {} \; 2>/dev/null | head -1; then
+                        if find dist/assets -name "*.js" -exec grep -l "undefined" {} \\; 2>/dev/null | head -1; then
                             echo "⚠️ undefined values found in build - check configuration"
                         else
                             echo "✅ No undefined values detected"
@@ -150,7 +150,7 @@ BRANCH_NAME=${BRANCH_NAME}
 BUILD_NUMBER=${BUILD_NUMBER}
 GIT_COMMIT=${GIT_COMMIT}
 NODE_VERSION=${NODE_VERSION}
-ENV_VARS_FOUND=$(find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} \; 2>/dev/null | wc -l)
+ENV_VARS_FOUND=$(find dist/assets -name "*.js" -exec grep -l "fintech-osm" {} \\; 2>/dev/null | wc -l)
 EOF
                 '''
             }
