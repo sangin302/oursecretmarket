@@ -14,7 +14,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
     Optional<Product> findByIdAndBoolActiveTrue(Integer id);
 
-    @Query("SELECT p FROM Product p WHERE p.boolActive = true AND p.user.school.id = :schoolId " +
+    @Query("SELECT p FROM Comment p WHERE p.boolActive = true " +
             "AND (:type IS NULL OR p.type = :type) " +
             "AND (:category IS NULL OR p.category = :category) " +
             "AND (:boolSold IS NULL OR p.boolSold = :boolSold) " +
@@ -26,8 +26,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
             "CASE WHEN :sortBy = 'AD_TIER' THEN p.adTierId END DESC NULLS LAST, " +
             "p.createdAt DESC")
     Page<Product> findProductsWithFilters(
-            @Param("schoolId") Integer schoolId,
-            @Param("type") TradeType type,
+            @Param("type") ProductType type,
             @Param("category") ProductCategory category,
             @Param("boolSold") Boolean boolSold,
             @Param("sortBy") String sortBy,
@@ -35,7 +34,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
             Pageable pageable
     );
 
-    @Query("SELECT p FROM Product p WHERE p.boolActive = true AND p.user.school.id = :schoolId " +
+    @Query("SELECT p FROM Comment p WHERE p.boolActive = true " +
             "AND (LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "     OR LOWER(p.text) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
             "AND (:type IS NULL OR p.type = :type) " +
@@ -46,9 +45,8 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
             "CASE WHEN p.adTierId IS NOT NULL THEN p.adTierId END ASC, " +
             "p.createdAt DESC")
     Page<Product> searchProducts(
-            @Param("schoolId") Integer schoolId,
             @Param("keyword") String keyword,
-            @Param("type") TradeType type,
+            @Param("type") ProductType type,
             @Param("category") ProductCategory category,
             @Param("priceMin") Integer priceMin,
             @Param("priceMax") Integer priceMax,
