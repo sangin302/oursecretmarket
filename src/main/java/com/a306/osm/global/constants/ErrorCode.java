@@ -149,6 +149,24 @@ public enum ErrorCode {
             "유효하지 않은 상품 카테고리입니다. (STATIONERY, CLOTHING, HOBBIES, BEAUTY, BOOKS, OTHERS, ALL)",
             HttpStatus.BAD_REQUEST.value()),
 
+    // 댓글 관련
+    INVALID_OFFSET("INVALID_OFFSET", "offset은 0 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_LIMIT_MIN("INVALID_LIMIT_MIN", "limit은 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_LIMIT_MAX("INVALID_LIMIT_MAX", "limit은 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    COMMENT_NOT_FOUND("COMMENT_NOT_FOUND", "댓글을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
+    PRODUCT_NOT_FOUND_FOR_COMMENT("PRODUCT_NOT_FOUND_FOR_COMMENT", "댓글 작성 가능한 상품을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
+    COMMENT_CONTENT_REQUIRED("COMMENT_CONTENT_REQUIRED", "댓글 내용은 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    COMMENT_CONTENT_TOO_LONG("COMMENT_CONTENT_TOO_LONG", "댓글 내용은 255자 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    COMMENT_CONTENT_TOO_SHORT("COMMENT_CONTENT_TOO_SHORT", "댓글 내용은 1자 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    COMMENT_PROFANITY_DETECTED("COMMENT_PROFANITY_DETECTED", "댓글에 부적절한 내용이 포함되어 있습니다.", HttpStatus.BAD_REQUEST.value()),
+    COMMENT_HTML_TAGS_DETECTED("COMMENT_HTML_TAGS_DETECTED", "댓글에 HTML 태그가 포함되어 있습니다.", HttpStatus.BAD_REQUEST.value()),
+    COMMENT_DEPTH_LIMIT_EXCEEDED("COMMENT_DEPTH_LIMIT_EXCEEDED", "댓글 답글 깊이 제한을 초과했습니다.", HttpStatus.BAD_REQUEST.value()),
+    COMMENT_GROUP_ORDER_LIMIT_EXCEEDED("COMMENT_GROUP_ORDER_LIMIT_EXCEEDED", "댓글 그룹 순서 제한을 초과했습니다.", HttpStatus.BAD_REQUEST.value()),
+    COMMENT_SPAM_DETECTED("COMMENT_SPAM_DETECTED", "연속 댓글 작성 제한을 초과했습니다.", HttpStatus.TOO_MANY_REQUESTS.value()),
+    COMMENT_SCHOOL_MISMATCH("COMMENT_SCHOOL_MISMATCH", "다른 학교 상품에는 댓글을 작성할 수 없습니다.", HttpStatus.FORBIDDEN.value()),
+    COMMENT_PRODUCT_MISMATCH("COMMENT_PRODUCT_MISMATCH", "부모 댓글이 다른 상품에 속해 있습니다.", HttpStatus.BAD_REQUEST.value()),
+    COMMENT_NOT_MODIFIABLE("COMMENT_NOT_MODIFIABLE", "해당 상품에는 댓글을 작성할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
+
     // 외부 서비스 통신 관련
     EXTERNAL_SERVICE_ERROR("EXTERNAL_SERVICE_ERROR", "외부 서비스 연동 중 오류가 발생했습니다.",
             HttpStatus.INTERNAL_SERVER_ERROR.value());
