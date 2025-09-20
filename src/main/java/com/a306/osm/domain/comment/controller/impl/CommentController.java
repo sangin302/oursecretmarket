@@ -39,20 +39,20 @@ public class CommentController implements CommentApi {
             @Valid final CommentListRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
 
-        final CommentListResponse response = commentService.getCommentsByProduct(
+        CommentListResponse response = commentService.getCommentsByProduct(
                 productId, request, userDetails.getUser());
 
         return ApiResponseFactory.success(SuccessCode.COMMENT_LIST_SUCCESS, response);
     }
 
     @Override
-    @PostMapping("/products/{productId}/comments")
+    @PostMapping("/comments/{productId}")
     public ResponseEntity<? extends BaseResponse> createComment(
             @PathVariable final Integer productId,
             @Valid @RequestBody final CommentCreateRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
 
-        final CommentCreateResponse response = commentService.createComment(
+        CommentCreateResponse response = commentService.createComment(
                 productId, request, userDetails.getUser());
 
         return ApiResponseFactory.success(SuccessCode.COMMENT_CREATE_SUCCESS, response);
@@ -65,7 +65,7 @@ public class CommentController implements CommentApi {
             @Valid @RequestBody final CommentUpdateRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
 
-        final CommentUpdateResponse response = commentService.updateComment(
+        CommentUpdateResponse response = commentService.updateComment(
                 commentId, request, userDetails.getUser());
 
         return ApiResponseFactory.success(SuccessCode.COMMENT_UPDATE_SUCCESS, response);

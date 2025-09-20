@@ -1,6 +1,7 @@
 package com.a306.osm.domain.comment.repository;
 
 import com.a306.osm.domain.comment.entity.Comment;
+import com.a306.osm.domain.user.entity.User;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -13,12 +14,12 @@ public interface CommentRepository extends JpaRepository<Comment, Integer> {
 
     @Query("SELECT c FROM Comment c " +
            "WHERE c.product.id = :productId " +
-           "ORDER BY c.groupNo ASC, c.groupOrder ASC")
+           "ORDER BY c.groupNo DESC, c.groupOrder ASC")
     List<Comment> findByProductIdOrderByGroupStructure(@Param("productId") Integer productId);
 
     @Query(value = "SELECT * FROM comments c " +
                    "WHERE c.product_id = :productId " +
-                   "ORDER BY c.group_no ASC, c.group_order ASC " +
+                   "ORDER BY c.group_no DESC, c.group_order ASC " +
                    "LIMIT :limit OFFSET :offset",
            nativeQuery = true)
     List<Comment> findByProductIdWithOffset(@Param("productId") Integer productId,
@@ -37,7 +38,7 @@ public interface CommentRepository extends JpaRepository<Comment, Integer> {
            "JOIN FETCH c.user u " +
            "JOIN FETCH c.product p " +
            "WHERE c.product.id = :productId " +
-           "ORDER BY c.groupNo ASC, c.groupOrder ASC")
+           "ORDER BY c.groupNo DESC, c.groupOrder ASC")
     List<Comment> findByProductIdWithFetchJoin(@Param("productId") Integer productId);
 
     boolean existsByIdAndUser_Id(Integer commentId, Integer userId);
@@ -54,6 +55,12 @@ public interface CommentRepository extends JpaRepository<Comment, Integer> {
            "WHERE c.groupNo = :groupNo AND c.groupOrder > :groupOrder")
     int incrementGroupOrderAfter(@Param("groupNo") Integer groupNo,
                                @Param("groupOrder") Integer groupOrder);
+
+    @Modifying
+    @Query("UPDATE Comment c SET c.groupOrder = c.groupOrder + 1 " +
+           "WHERE c.groupNo = :groupNo AND c.groupOrder >= :groupOrder")
+    int incrementGroupOrderFrom(@Param("groupNo") Integer groupNo,
+                              @Param("groupOrder") Integer groupOrder);
 
     @Query("SELECT COALESCE(MAX(c.groupOrder), -1) + 1 FROM Comment c " +
            "WHERE c.groupNo = :groupNo")
@@ -91,4 +98,16 @@ public interface CommentRepository extends JpaRepository<Comment, Integer> {
            "ORDER BY c.groupOrder ASC")
     List<Comment> findRepliesByGroupNoAndParentDepth(@Param("groupNo") Integer groupNo,
                                                     @Param("parentDepth") Integer parentDepth);
+
+    long countByGroupNo(Integer groupNo);
+
+    long countByUserAndCreatedAtAfter(User user, LocalDateTime createdAt);
+
+    @Query("SELECT COALESCE(MAX(c.groupOrder), :parentGroupOrder) FROM Comment c " +
+           "WHERE c.groupNo = :groupNo " +
+           "AND c.depth = :targetDepth " +
+           "AND c.groupOrder > :parentGroupOrder")
+    Integer findMaxGroupOrderByDepth(@Param("groupNo") Integer groupNo,
+                                   @Param("targetDepth") Integer targetDepth,
+                                   @Param("parentGroupOrder") Integer parentGroupOrder);
 }

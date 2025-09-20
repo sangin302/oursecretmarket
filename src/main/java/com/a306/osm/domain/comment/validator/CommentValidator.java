@@ -36,17 +36,17 @@ public class CommentValidator {
 
         if (!StringUtils.hasText(content)) {
             log.warn("{} 댓글 내용이 비어있음", LOG_PREFIX);
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.COMMENT_CONTENT_REQUIRED);
         }
 
         if (content.matches(PROFANITY_PATTERN)) {
             log.warn("{} 댓글에 금칙어 감지됨", LOG_PREFIX);
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.COMMENT_PROFANITY_DETECTED);
         }
 
         if (containsHtmlTags(content)) {
             log.warn("{} 댓글에 HTML 태그 포함됨", LOG_PREFIX);
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.COMMENT_HTML_TAGS_DETECTED);
         }
 
         log.debug("{} 댓글 내용 검증 완료", LOG_PREFIX);
@@ -55,20 +55,20 @@ public class CommentValidator {
     public void validateCommentLength(final String content) {
         if (content.trim().length() > 255) {
             log.warn("{} 댓글 내용이 너무 김: length={}", LOG_PREFIX, content.length());
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.COMMENT_CONTENT_TOO_LONG);
         }
         if (content.trim().length() < 1) {
             log.warn("{} 댓글 내용이 너무 짧음", LOG_PREFIX);
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.COMMENT_CONTENT_TOO_SHORT);
         }
     }
 
     public Comment validateCommentExists(final Integer commentId) {
         log.debug("{} 댓글 존재 확인: commentId={}", LOG_PREFIX, commentId);
-        return commentRepository.findByIdWithUserAndProduct(commentId)
+        return commentRepository.findById(commentId)
                 .orElseThrow(() -> {
                     log.warn("{} 댓글을 찾을 수 없음: commentId={}", LOG_PREFIX, commentId);
-                    return new BusinessException(ErrorCode.VALIDATION_ERROR);
+                    return new BusinessException(ErrorCode.COMMENT_NOT_FOUND);
                 });
     }
 
@@ -99,15 +99,15 @@ public class CommentValidator {
     public Product validateProductForComment(final Integer productId) {
         log.debug("{} 상품 댓글 작성 가능 여부 확인: productId={}", LOG_PREFIX, productId);
 
-        Product product = productRepository.findByIdAndBoolActiveTrue(productId)
+        Product product = productRepository.findById(productId)
                 .orElseThrow(() -> {
                     log.warn("{} 상품을 찾을 수 없음: productId={}", LOG_PREFIX, productId);
-                    return new BusinessException(ErrorCode.VALIDATION_ERROR);
+                    return new BusinessException(ErrorCode.PRODUCT_NOT_FOUND_FOR_COMMENT);
                 });
 
         if (!product.canBeModified()) {
             log.warn("{} 댓글 작성 불가능한 상품: productId={}", LOG_PREFIX, productId);
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.COMMENT_NOT_MODIFIABLE);
         }
 
         log.debug("{} 상품 댓글 작성 가능 검증 완료", LOG_PREFIX);
@@ -121,7 +121,7 @@ public class CommentValidator {
         if (!product.getUser().getSchool().getId().equals(user.getSchool().getId())) {
             log.warn("{} 다른 학교 상품에 댓글 작성 시도: productSchoolId={}, userSchoolId={}",
                      LOG_PREFIX, product.getUser().getSchool().getId(), user.getSchool().getId());
-            throw new BusinessException(ErrorCode.FORBIDDEN);
+            throw new BusinessException(ErrorCode.COMMENT_SCHOOL_MISMATCH);
         }
         log.debug("{} 상품 학교 검증 완료", LOG_PREFIX);
     }
@@ -135,7 +135,7 @@ public class CommentValidator {
         if (!parentComment.getProduct().getId().equals(product.getId())) {
             log.warn("{} 부모 댓글이 다른 상품에 속함: parentCommentProductId={}, targetProductId={}",
                      LOG_PREFIX, parentComment.getProduct().getId(), product.getId());
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.COMMENT_PRODUCT_MISMATCH);
         }
 
         log.debug("{} 부모 댓글 검증 완료", LOG_PREFIX);
@@ -147,7 +147,7 @@ public class CommentValidator {
 
         if (parentComment.getDepth() >= MAX_DEPTH) {
             log.warn("{} 답글 깊이 한계 도달: currentDepth={}", LOG_PREFIX, parentComment.getDepth());
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.COMMENT_DEPTH_LIMIT_EXCEEDED);
         }
         log.debug("{} 답글 깊이 제한 검증 완료", LOG_PREFIX);
     }
@@ -155,9 +155,10 @@ public class CommentValidator {
     public void validateGroupOrderLimit(final Integer groupNo) {
         log.debug("{} 그룹 순서 제한 검증: groupNo={}", LOG_PREFIX, groupNo);
 
-        if (commentRepository.hasReachedMaxGroupOrder(groupNo, MAX_GROUP_ORDER)) {
+        long count = commentRepository.countByGroupNo(groupNo);
+        if (count >= MAX_GROUP_ORDER) {
             log.warn("{} 그룹 순서 한계 도달: groupNo={}", LOG_PREFIX, groupNo);
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.COMMENT_GROUP_ORDER_LIMIT_EXCEEDED);
         }
         log.debug("{} 그룹 순서 제한 검증 완료", LOG_PREFIX);
     }
@@ -167,12 +168,17 @@ public class CommentValidator {
 
         if (offset < 0) {
             log.warn("{} 잘못된 오프셋 값: offset={}", LOG_PREFIX, offset);
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.INVALID_OFFSET);
         }
 
-        if (limit <= 0 || limit > 100) {
+        if (limit <= 0) {
             log.warn("{} 잘못된 제한 값: limit={}", LOG_PREFIX, limit);
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.INVALID_LIMIT_MIN);
+        }
+
+        if (limit > 100) {
+            log.warn("{} 잘못된 제한 값: limit={}", LOG_PREFIX, limit);
+            throw new BusinessException(ErrorCode.INVALID_LIMIT_MAX);
         }
         log.debug("{} 페이지네이션 파라미터 검증 완료", LOG_PREFIX);
     }
@@ -181,12 +187,12 @@ public class CommentValidator {
         log.debug("{} 스팸 댓글 패턴 검증: userId={}", LOG_PREFIX, user.getId());
 
         LocalDateTime recentTime = LocalDateTime.now().minusMinutes(SPAM_CHECK_MINUTES);
-        long recentCommentCount = commentRepository.countByDateRange(recentTime, LocalDateTime.now());
+        long recentCommentCount = commentRepository.countByUserAndCreatedAtAfter(user, recentTime);
 
         if (recentCommentCount >= MAX_CONSECUTIVE_COMMENTS) {
             log.warn("{} 연속 댓글 작성 제한 초과: userId={}, recentCount={}",
                      LOG_PREFIX, user.getId(), recentCommentCount);
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR);
+            throw new BusinessException(ErrorCode.COMMENT_SPAM_DETECTED);
         }
         log.debug("{} 스팸 댓글 패턴 검증 완료", LOG_PREFIX);
     }

@@ -3,6 +3,7 @@ package com.a306.osm.domain.comment.entity;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.entity.BaseEntity;
+import java.util.Objects;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -60,7 +61,7 @@ public class Comment extends BaseEntity {
                                           final User user, final Product product) {
         return Comment.builder()
                 .content(content)
-                .groupNo(null)
+                .groupNo(0)  // 임시로 0으로 설정, save 후 ID로 업데이트됨
                 .groupOrder(0)
                 .depth(1)
                 .nickname(nickname)
@@ -121,4 +122,5 @@ public class Comment extends BaseEntity {
     public boolean isGroupOrderLimitExceeded() {
         return this.groupOrder >= 20;
     }
+
 }
