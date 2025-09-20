@@ -59,8 +59,12 @@ public class Comment extends BaseEntity {
 
     public static Comment createRootComment(final String content, final String nickname,
                                           final User user, final Product product) {
+        validateContent(content);
+        validateUser(user);
+        validateProduct(product);
+
         return Comment.builder()
-                .content(content)
+                .content(content.trim())
                 .groupNo(0)  // 임시로 0으로 설정, save 후 ID로 업데이트됨
                 .groupOrder(0)
                 .depth(1)
@@ -73,8 +77,13 @@ public class Comment extends BaseEntity {
     public static Comment createReplyComment(final String content, final String nickname,
                                            final User user, final Product product,
                                            final Comment parentComment) {
+        validateContent(content);
+        validateUser(user);
+        validateProduct(product);
+        validateParentComment(parentComment);
+
         return Comment.builder()
-                .content(content)
+                .content(content.trim())
                 .groupNo(parentComment.getGroupNo())
                 .groupOrder(parentComment.getGroupOrder() + 1)
                 .depth(parentComment.getDepth() + 1)
@@ -112,7 +121,8 @@ public class Comment extends BaseEntity {
     }
 
     public void updateContent(final String content) {
-        this.content = content;
+        validateContent(content);
+        this.content = content.trim();
     }
 
     public boolean isDepthLimitExceeded() {
@@ -121,6 +131,30 @@ public class Comment extends BaseEntity {
 
     public boolean isGroupOrderLimitExceeded() {
         return this.groupOrder >= 20;
+    }
+
+    private static void validateContent(final String content) {
+        if (Objects.isNull(content) || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("댓글 내용은 필수입니다.");
+        }
+    }
+
+    private static void validateUser(final User user) {
+        if (Objects.isNull(user)) {
+            throw new IllegalArgumentException("사용자는 필수입니다.");
+        }
+    }
+
+    private static void validateProduct(final Product product) {
+        if (Objects.isNull(product)) {
+            throw new IllegalArgumentException("상품은 필수입니다.");
+        }
+    }
+
+    private static void validateParentComment(final Comment parentComment) {
+        if (Objects.isNull(parentComment)) {
+            throw new IllegalArgumentException("부모 댓글은 필수입니다.");
+        }
     }
 
 }
