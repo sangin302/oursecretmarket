@@ -62,9 +62,20 @@ export function KakaoCallbackPage() {
             navigate('/login?error=kakao_signup_info_failed');
           }
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error('Kakao 콜백 처리 중 오류:', error);
-        navigate('/login?error=kakao_callback_error');
+
+        // 상세한 에러 정보 로깅
+        const errorMessage = error?.message || 'unknown';
+        const errorCode = error?.response?.status || 'no_status';
+        console.log('Error details:', { errorMessage, errorCode, fullError: error });
+
+        // authorization_request_not_found 같은 특정 에러 처리
+        if (errorMessage.includes('authorization_request_not_found')) {
+          navigate('/login?error=auth_expired');
+        } else {
+          navigate('/login?error=kakao_callback_error');
+        }
       }
     };
 

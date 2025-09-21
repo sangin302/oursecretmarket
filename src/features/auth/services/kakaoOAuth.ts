@@ -14,12 +14,13 @@ export class KakaoOAuthService {
       return;
     }
 
+    const state = `login_${Date.now()}_${Math.random().toString(36).substring(2)}`;
     const params = new URLSearchParams({
       client_id: this.CLIENT_ID,
       redirect_uri: this.REDIRECT_URI,
       response_type: 'code',
       scope: 'profile_image,account_email,name',
-      state: 'login', // 로그인 구분
+      state: state, // 고유한 state 값
     });
 
     const authUrl = `${this.AUTHORIZATION_URI}?${params.toString()}`;
@@ -39,12 +40,13 @@ export class KakaoOAuthService {
     // 회원가입용 별도 리다이렉트 URI
     // const signupRedirectUri = `${window.location.origin}/signup`;
 
+    const state = `signup_${Date.now()}_${Math.random().toString(36).substring(2)}`;
     const params = new URLSearchParams({
       client_id: this.CLIENT_ID,
       redirect_uri: this.REDIRECT_URI,
       response_type: 'code',
       scope: 'profile_image,account_email,name',
-      state: 'signup', // 회원가입 구분
+      state: state, // 고유한 state 값
     });
 
     const authUrl = `${this.AUTHORIZATION_URI}?${params.toString()}`;
