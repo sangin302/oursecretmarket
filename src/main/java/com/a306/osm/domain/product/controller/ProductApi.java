@@ -86,7 +86,6 @@ public interface ProductApi {
                             )))
             }
     )
-
     ResponseEntity<? extends BaseResponse> createProduct(
             @Valid @RequestBody ProductCreateRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails);
@@ -94,6 +93,7 @@ public interface ProductApi {
     @Operation(
             summary = "상품 목록 조회",
             description = "상품 타입별로 상품 목록을 조회합니다.",
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "상품 목록 조회 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ProductListResponse.class),
@@ -162,17 +162,18 @@ public interface ProductApi {
                                     """)))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getProductList(
             @Parameter(description = "상품 타입", example = "ITEM", schema = @Schema(allowableValues = {"MANITO", "ITEM"}))
             @PathVariable String type,
             @Parameter(description = "상품 목록 조회 조건")
-            @Valid ProductListRequest request
+            @Valid ProductListRequest request,
+            @AuthenticationPrincipal CustomUserDetails userDetails
     );
 
     @Operation(
             summary = "상품 검색",
             description = "키워드로 상품을 검색합니다.",
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "상품 검색 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ProductListResponse.class),
@@ -230,12 +231,13 @@ public interface ProductApi {
                                     """)))
             }
     )
-    @ApiInternalServerError
-    ResponseEntity<? extends BaseResponse> searchProducts(@Valid ProductSearchRequest request);
+    ResponseEntity<? extends BaseResponse> searchProducts(@Valid ProductSearchRequest request,
+                                                          @AuthenticationPrincipal CustomUserDetails userDetails);
 
     @Operation(
             summary = "상품 상세 조회",
             description = "상품의 상세 정보를 조회합니다.",
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "상품 상세 조회 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ProductDetailResponse.class),
@@ -277,10 +279,10 @@ public interface ProductApi {
                                     """)))
             }
     )
-
     ResponseEntity<? extends BaseResponse> getProductDetail(
             @Parameter(description = "상품 ID", example = "1")
-            @PathVariable Integer productId
+            @PathVariable Integer productId,
+            @AuthenticationPrincipal CustomUserDetails userDetails
     );
 
     @Operation(
@@ -359,7 +361,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-
     ResponseEntity<? extends BaseResponse> updateProduct(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId,
@@ -414,7 +415,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-
     ResponseEntity<? extends BaseResponse> deleteProduct(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId,
@@ -466,7 +466,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-
     ResponseEntity<? extends BaseResponse> getCategories();
 
     @Operation(
@@ -540,7 +539,6 @@ public interface ProductApi {
                                     """)))
             }
     )
-
     ResponseEntity<? extends BaseResponse> getDeposits(
             @Parameter(description = "상품 ID", example = "1")
             @PathVariable Integer productId,

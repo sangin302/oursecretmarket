@@ -14,7 +14,6 @@ import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.entity.AdTier;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
-import com.a306.osm.domain.product.entity.ProductType;
 import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.service.ProductService;
@@ -22,6 +21,7 @@ import com.a306.osm.domain.product.validator.ProductValidator;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -67,7 +67,7 @@ public class ProductServiceImpl implements ProductService {
                 .name(request.name())
                 .text(request.text())
                 .imageUrls(request.images())
-                .type(ProductType.valueOf(request.type()))
+                .type(TradeType.valueOf(request.type()))
                 .category(ProductCategory.valueOf(request.category()))
                 .price(request.price())
                 .user(user)
@@ -81,11 +81,11 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductListResponse getProductList(final String type, final ProductListRequest request) {
+    public ProductListResponse getProductList(final String type, final ProductListRequest request, final User user) {
         // 카테고리 유효성 검증
         productValidator.validateCategory(request.category());
 
-        final ProductType productType = type != null ? ProductType.valueOf(type) : null;
+        final TradeType tradeType = type != null ? TradeType.valueOf(type) : null;
         final ProductCategory category = request.category() != null && !request.category().trim().isEmpty() ?
                 ProductCategory.valueOf(request.category().trim()) : null;
 
@@ -99,19 +99,19 @@ public class ProductServiceImpl implements ProductService {
         final PageRequest pageRequest = PageRequest.of(page - 1, size); // 1-based를 0-based로 변환
 
         final Page<Product> productPage = productRepository.findProductsWithFilters(
-                productType, category, request.boolSold(), sortBy, order, pageRequest);
+                user.getSchool().getId(), tradeType, category, request.boolSold(), sortBy, order, pageRequest);
         log.info(LOG_PREFIX + "상품 목록 조회 완료: totalElements={}", productPage.getTotalElements());
 
         return productMapper.toProductListResponse(productPage);
     }
 
     @Override
-    public ProductListResponse searchProducts(final ProductSearchRequest request) {
+    public ProductListResponse searchProducts(final ProductSearchRequest request, final User user) {
         // 카테고리 유효성 검증
         productValidator.validateCategory(request.category());
 
-        final ProductType type = request.type() != null ?
-                ProductType.valueOf(request.type()) : null;
+        final TradeType type = request.type() != null ?
+                TradeType.valueOf(request.type()) : null;
         final ProductCategory category = request.category() != null && !request.category().trim().isEmpty() ?
                 ProductCategory.valueOf(request.category().trim()) : null;
 
@@ -123,17 +123,20 @@ public class ProductServiceImpl implements ProductService {
                 size);
 
         final Page<Product> productPage = productRepository.searchProducts(
-                request.keyword(), type, category, request.priceMin(), request.priceMax(), pageRequest);
+                user.getSchool().getId(), request.keyword(), type, category, request.priceMin(), request.priceMax(),
+                pageRequest);
         log.info(LOG_PREFIX + "상품 검색 완료: totalElements={}", productPage.getTotalElements());
 
         return productMapper.toProductListResponse(productPage);
     }
 
     @Override
-    public ProductDetailResponse getProductDetail(final Integer productId) {
-        log.info(LOG_PREFIX + "상품 상세 조회 시도: productId={}", productId);
+    public ProductDetailResponse getProductDetail(final Integer productId, final User user) {
+        log.info(LOG_PREFIX + "상품 상세 조회 시도: productId={}, userId={}", productId, user.getId());
         final Product product = getProductById(productId);
         final User seller = product.getUser();
+
+        productValidator.validateSellerAndBuyerSchool(seller, user.getSchool());
         log.debug(LOG_PREFIX + "상품 상세 조회 완료: productId={}, sellerId={}", product.getId(), seller.getId());
 
         return productMapper.toProductDetailResponse(product, seller);
@@ -229,6 +232,8 @@ public class ProductServiceImpl implements ProductService {
 
         log.info(LOG_PREFIX + "예치금 목록 조회 시도: productId={}, userId={}, page={}, size={}", productId, user.getId(), page,
                 size);
+        Product product = getProductById(productId);
+        productValidator.validateSellerAndUserSchool(product.getUser(), user);
         final PageRequest pageRequest = PageRequest.of(page - 1, size); // 1-based를 0-based로 변환
         final Page<Deposit> depositPage = depositRepository.findActiveDepositsByProductId(productId, pageRequest);
         final int totalAmount = depositRepository.getTotalPriceByProductId(productId);

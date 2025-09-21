@@ -12,7 +12,11 @@ import com.a306.osm.domain.quiz.repository.QuizAnswerRepository;
 import com.a306.osm.domain.quiz.repository.QuizRepository;
 import com.a306.osm.domain.quiz.service.QuizService;
 import com.a306.osm.domain.quiz.validator.QuizValidator;
+import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.domain.user.repository.UserRepository;
 
+import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.exception.BusinessException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +35,7 @@ public class QuizServiceImpl implements QuizService {
     private final QuizAnswerRepository quizAnswerRepository;
     private final QuizMapper quizMapper;
     private final QuizValidator quizValidator;
+    private final UserRepository userRepository;
 
     @Override
     public DailyQuizResponse getDailyQuizzes(Integer userId) {
@@ -50,31 +55,31 @@ public class QuizServiceImpl implements QuizService {
 
     @Override
     @Transactional
-    public QuizResultsResponse submitQuizResults(QuizResultsRequest request, Integer userId) {
-        log.info(LOG_PREFIX + "퀴즈 결과 제출 시도 - 사용자 ID: {}", userId);
+    public QuizResultsResponse submitQuizResults(QuizResultsRequest request, User user) {
+        log.info(LOG_PREFIX + "퀴즈 결과 제출 시도 - 사용자 ID: {}", user.getId());
 
         // TODO: user ssal, accumulatedSsal, quizStreak 업데이트
 
         // 각 결과에 대한 유효성 검증
-        validateQuizResults(request);
+        quizValidator.validateQuizResults(request);
 
         // 퀴즈 답변 매핑 및 저장
-        saveQuizAnswers(request, userId);
+        saveQuizAnswers(request, user);
 
         // 응답 데이터 계산 및 반환
         return calculateQuizResultsResponse(request);
     }
 
-    // TODO: 퀴즈 ID를 반복문으로 검증하는 부분을 QuizValidator에 일괄 검증 메서드로 분리하기
-    private void validateQuizResults(QuizResultsRequest request) {
-        for (QuizResult result : request.results()) {
-            quizValidator.validateQuizExistence(result.quizId());
-        }
-        log.debug(LOG_PREFIX + "퀴즈 결과 개별 유효성 검증 완료");
-    }
 
-    private void saveQuizAnswers(QuizResultsRequest request, Integer userId) {
-        List<QuizAnswer> quizAnswers = quizMapper.toQuizAnswersList(request.results(), userId);
+    private void saveQuizAnswers(QuizResultsRequest request, User user) {
+        List<QuizAnswer> quizAnswers = request.results().stream()
+                .map(result -> {
+                    Quiz quiz = quizRepository.findById(result.quizId())
+                            .orElseThrow(() -> new BusinessException(ErrorCode.QUIZ_NOT_FOUND));
+                    return quizMapper.toQuizAnswer(result, user, quiz);
+                })
+                .toList();
+
         log.debug(LOG_PREFIX + "퀴즈 결과 DTO 매핑 완료");
 
         quizAnswerRepository.saveAll(quizAnswers);

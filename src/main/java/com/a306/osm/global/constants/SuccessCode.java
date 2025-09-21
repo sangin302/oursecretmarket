@@ -47,10 +47,13 @@ public enum SuccessCode {
 
 
     // 거래 API
-    SALES_HISTORY_SUCCESS("SALES_HISTORY_SUCCESS", "판매 내역 조회가 완료되었습니다.", HttpStatus.OK.value()),
-    PURCHASES_HISTORY_SUCCESS("PURCHASES_HISTORY_SUCCESS", "구매 내역 조회가 완료되었습니다.", HttpStatus.OK.value()),
-    TRADE_DETAIL_SUCCESS("TRADE_DETAIL_SUCCESS", "거래 상세 조회가 완료되었습니다.", HttpStatus.OK.value()),
-    TRADE_STATISTICS_API_SUCCESS("TRADE_STATISTICS_API_SUCCESS", "거래 통계 조회가 완료되었습니다.", HttpStatus.OK.value()),
+    TRADE_LIST_SUCCESS("TRADE_LIST_SUCCESS", "거래 내역을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+
+    // 댓글
+    COMMENT_LIST_SUCCESS("COMMENT_LIST_SUCCESS", "댓글 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+    COMMENT_CREATE_SUCCESS("COMMENT_CREATE_SUCCESS", "댓글이 성공적으로 작성되었습니다.", HttpStatus.CREATED.value()),
+    COMMENT_UPDATE_SUCCESS("COMMENT_UPDATE_SUCCESS", "댓글이 성공적으로 수정되었습니다.", HttpStatus.OK.value()),
+    COMMENT_DELETE_SUCCESS("COMMENT_DELETE_SUCCESS", "댓글이 성공적으로 삭제되었습니다.", HttpStatus.OK.value()),
 
     // 광고
     ADVERTISEMENT_PRODUCT_LIST_SUCCESS("ADVERTISEMENT_PRODUCT_LIST_SUCCESS", "광고 상품 조회가 완료되었습니다.", HttpStatus.OK.value());

@@ -119,11 +119,8 @@ public class DepositServiceImpl implements DepositService {
         productRepository.save(product);
 
         // 7. 거래 내역 생성
-        tradeService.createItemTradeHistories(
-                buyer.getId(),
-                seller.getId(),
-                deposit.getPrice()
-        );
+        tradeService.createTradeHistories(buyer.getId(), seller.getId(), product.getName(), deposit.getPrice(),
+                product.getType());
 
         // 10. 나머지 예치금들 자동 반환
         refundRemainingDeposits(product.getId(), deposit.getId());
