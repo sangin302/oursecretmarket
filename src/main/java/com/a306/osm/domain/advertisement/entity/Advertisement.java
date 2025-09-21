@@ -1,11 +1,11 @@
 package com.a306.osm.domain.advertisement.entity;
 
+import com.a306.osm.domain.advertisement.converter.AdTierConverter;
 import com.a306.osm.domain.product.entity.AdTier;
 import com.a306.osm.domain.product.entity.Product;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -46,7 +46,7 @@ public class Advertisement {
     @JoinColumn(name = "product_id", columnDefinition = "MEDIUMINT", nullable = false)
     private Product product;
 
-    @Enumerated(EnumType.ORDINAL)   // enum 순서(1, 2, 3)를 DB에 저장
+    @Convert(converter = AdTierConverter.class)
     @Column(name = "ad_tier_id", columnDefinition = "MEDIUMINT", nullable = false)
     private AdTier adTier;
 
