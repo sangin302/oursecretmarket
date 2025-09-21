@@ -1,6 +1,6 @@
 // src/features/products/services/products.service.ts
 import { GET, POST } from '../../../shared/api/api';
-import { uploadToS3 } from '../../../shared/utils/s3';
+import { uploadToS3, safeSegment, toPngFile } from '../../../shared/utils/s3';
 import type { ProductCategory } from '../types/enum/product.category.enum';
 import type { ProductType } from '../types/enum/product.type.enum';
 import type {
@@ -12,71 +12,6 @@ import type {
   ProductDetailResponse,
   RawProduct,
 } from '../types/products.model';
-
-/** S3 키/파일명에 쓸 안전한 세그먼트 */
-function safeSegment(s: string) {
-  return (
-    (s || '')
-      .trim()
-      // eslint-disable-next-line no-control-regex
-      .replace(/[/\\?#%\u0000-\u001F%]+/g, '-') // 위험 문자 제거
-      .replace(/\s+/g, '-') // 공백 → 하이픈
-      .replace(/-+/g, '-') // 하이픈 중복 축소
-      .replace(/^-|-$/g, '')
-  ); // 양끝 하이픈 제거
-}
-
-async function toPngFile(file: File): Promise<File> {
-  if (!(file instanceof File)) {
-    throw new Error('파일 타입이 유효하지 않습니다.');
-  }
-  if (!file.type.startsWith('image/')) {
-    throw new Error(`이미지 파일만 업로드할 수 있습니다. (현재: ${file.type || 'unknown'})`);
-  }
-  if (file.type === 'image/png') return file;
-
-  const blobUrl = URL.createObjectURL(file);
-  try {
-    let width = 0;
-    let height = 0;
-    let draw: (ctx: CanvasRenderingContext2D) => void;
-
-    if ('createImageBitmap' in window) {
-      const bmp = await createImageBitmap(file);
-      width = bmp.width;
-      height = bmp.height;
-      draw = (ctx) => ctx.drawImage(bmp, 0, 0);
-    } else {
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const i = new Image();
-        i.onload = () => resolve(i);
-        i.onerror = reject;
-        i.src = blobUrl;
-      });
-      width = img.width;
-      height = img.height;
-      draw = (ctx) => ctx.drawImage(img, 0, 0);
-    }
-
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('캔버스 컨텍스트 생성 실패');
-
-    draw(ctx);
-
-    const pngBlob: Blob = await new Promise((resolve, reject) => {
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG 변환 실패'))), 'image/png');
-    });
-
-    const base = file.name.replace(/\.[^.]+$/, ''); // 확장자 제거
-    const pngFile = new File([pngBlob], `${base}.png`, { type: 'image/png' });
-    return pngFile;
-  } finally {
-    URL.revokeObjectURL(blobUrl);
-  }
-}
 
 export async function createProduct(
   createProductRequest: CreateProductRequest,

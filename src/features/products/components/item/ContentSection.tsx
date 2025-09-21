@@ -94,7 +94,7 @@ export default function ContentSection(props: {
         ) : (
           <QnaTab
             comments={comments}
-            onSubmitComment={(content, parentId) => {
+            onSubmitComment={() => {
               // TODO: POST /api/products/{id}/comments
               // body: { content, parentId }
             }}
