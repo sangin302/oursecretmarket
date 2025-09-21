@@ -1,0 +1,33 @@
+package com.a306.osm.domain.advertisement.dto.response;
+
+import com.a306.osm.global.annotation.ExcludeFromLogging;
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
+
+public record AdvertisementSummary(
+        @Schema(description = "상품 ID", example = "1")
+        Integer productId,
+
+        @Schema(description = "상품명", example = "아이폰 13")
+        String name,
+
+        @ExcludeFromLogging
+        @Schema(description = "대표 이미지 URL", example = "https://cdn.example.com/products/image1.jpg")
+        String thumbnailImage,
+
+        @Schema(description = "상품 타입", example = "ITEM")
+        String type,
+
+        @Schema(description = "상품 카테고리", example = "OTHERS")
+        String category,
+
+        @Schema(description = "상품 가격", example = "50000")
+        int price,
+
+        @Schema(description = "광고 티어 ID", example = "1")
+        Integer adTierId,
+
+        @Schema(description = "등록 일시", example = "2025-01-01T00:00:00Z")
+        LocalDateTime createdAt
+) {
+}
