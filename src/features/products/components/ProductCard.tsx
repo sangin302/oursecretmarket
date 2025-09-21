@@ -50,7 +50,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         'border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-300',
         !isSoldOut && 'hover:border-emerald-200',
         !isSoldOut && onClick && 'cursor-pointer',
-        isSoldOut && 'opacity-60 grayscale cursor-not-allowed',
+        isSoldOut && 'cursor-not-allowed opacity-60 grayscale',
         className,
       )}
     >

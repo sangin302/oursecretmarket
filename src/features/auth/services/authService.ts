@@ -22,7 +22,6 @@ export async function checkNicknameDuplicate(
     '/api/users/nicknames',
     data,
   );
-  console.log(`result ${JSON.stringify(result)}`);
   return result;
 }
 

@@ -7,13 +7,22 @@ import { Button } from '../../../components/atoms/Button';
 import { useLoginInfoStore } from '../stores/useLoginInfoStore';
 import { KakaoOAuthService } from '../services/kakaoOAuth';
 import kakaoLogo from '../../../assets/images/auth/kakao-logo.png';
-import IconButton from '../../../components/atoms/IconButton';
+import { ToastDock } from '../../../components/blocks/ToastDock';
 
 const SigninForm: React.FC = () => {
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
+  const [toastMessage, setToastMessage] = useState<string>('');
+  const [toastVariant, setToastVariant] = useState<'success' | 'error'>('success');
+  const [showToast, setShowToast] = useState<boolean>(false);
   const navigate = useNavigate();
   const { login } = useLoginInfoStore();
+
+  const showToastMessage = (message: string, variant: 'success' | 'error') => {
+    setToastMessage(message);
+    setToastVariant(variant);
+    setShowToast(true);
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -24,24 +33,27 @@ const SigninForm: React.FC = () => {
         const token = response.data?.accessToken;
         if (token) {
           await login(token);
-          alert('로그인 성공! 메인 페이지로 이동합니다.');
-          navigate('/');
+          showToastMessage('로그인 성공! 메인 페이지로 이동합니다.', 'success');
+          setTimeout(() => navigate('/'), 1500);
         } else {
-          alert('로그인 응답에 토큰이 없습니다. 관리자에게 문의하세요.');
+          showToastMessage('로그인 응답에 토큰이 없습니다. 관리자에게 문의하세요.', 'error');
         }
       } else {
-        alert(`로그인 실패: ${response.message ?? '알 수 없는 오류'}`);
+        showToastMessage(`로그인 실패: ${response.message ?? '알 수 없는 오류'}`, 'error');
       }
     } catch (error: any) {
       console.error('서버 호출 중 에러 발생:', error);
       if (error.response?.status === 401) {
-        alert('이메일 또는 비밀번호가 잘못되었습니다.');
+        showToastMessage('이메일 또는 비밀번호가 잘못되었습니다.', 'error');
       } else if (error.response?.status >= 500) {
-        alert('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+        showToastMessage('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.', 'error');
       } else if (error.code === 'NETWORK_ERROR' || !error.response) {
-        alert('네트워크 연결을 확인해주세요.');
+        showToastMessage('네트워크 연결을 확인해주세요.', 'error');
       } else {
-        alert(`로그인 실패: ${error.response?.data?.message || '알 수 없는 오류가 발생했습니다.'}`);
+        showToastMessage(
+          `로그인 실패: ${error.response?.data?.message || '알 수 없는 오류가 발생했습니다.'}`,
+          'error',
+        );
       }
     }
   };
@@ -52,6 +64,13 @@ const SigninForm: React.FC = () => {
 
   return (
     <>
+      <ToastDock
+        open={showToast}
+        variant={toastVariant}
+        message={toastMessage}
+        onClose={() => setShowToast(false)}
+      />
+
       <form
         onSubmit={handleSubmit}
         method="POST"
@@ -83,7 +102,7 @@ const SigninForm: React.FC = () => {
             label="비밀번호"
             size="lg"
             type="password"
-            placeholder="●●●●●●●●"
+            placeholder="비밀번호를 입력해주세요"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -97,6 +116,16 @@ const SigninForm: React.FC = () => {
           </Link>
         </div>
 
+        {/* 제출 버튼 */}
+        <Button
+          type="submit"
+          variant="primary"
+          rounded="full"
+          size="lg"
+          className="mt-4 h-[52px] w-full py-3 font-bold"
+        >
+          로그인
+        </Button>
         {/* 구분선 */}
         <div className="my-2 flex items-center">
           <div className="flex-grow border-t border-gray-200" />
@@ -105,18 +134,14 @@ const SigninForm: React.FC = () => {
         </div>
 
         {/* 소셜 로그인 (카카오) */}
-        <IconButton
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-yellow-400 py-3 font-semibold text-gray-800 shadow-sm transition hover:bg-yellow-500"
+        <button
+          type="button"
+          className="mt-2 flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-yellow-300 py-3 text-lg font-bold text-gray-800 shadow-sm transition hover:bg-yellow-400"
           onClick={handleKakaoLogin}
         >
           <img src={kakaoLogo} alt="카카오" className="h-6 w-6" />
           카카오로 로그인
-        </IconButton>
-
-        {/* 제출 버튼 */}
-        <Button size="lg" type="submit" className="mt-3">
-          로그인
-        </Button>
+        </button>
 
         {/* 회원가입 링크 */}
         <div className="mt-3 text-center text-sm text-gray-700">
@@ -129,12 +154,6 @@ const SigninForm: React.FC = () => {
 
       <style>
         {`
-          input[type="password"] {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-              Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-            color: black;
-            -webkit-text-security: disc;
-          }
           /* 이메일 placeholder만 얇게 */
           input#email::placeholder { font-weight: 100; }
         `}

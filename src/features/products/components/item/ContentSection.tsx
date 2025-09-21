@@ -1,7 +1,7 @@
 // src/features/products/components/item-detail/ContentSection.tsx
 import SegmentedTabs from '../../../../components/blocks/SegmentedTabs';
 import type { Product } from '../../types/products.model';
-import type { Message } from '../../hooks/useItemDetail';
+
 import type { Deposit } from '../../hooks/useDepositsPagination';
 import ProductTab from './ProductTab';
 
@@ -13,7 +13,7 @@ export default function ContentSection(props: {
   product: Product;
   tab: 'product' | 'qna';
   onTabChange: (tab: 'product' | 'qna') => void;
-  messages: Message[];
+  messages: string[];
   draft: string;
   onDraftChange: (value: string) => void;
   onSendMessage: () => void;
@@ -97,7 +97,6 @@ export default function ContentSection(props: {
             onSubmitComment={(content, parentId) => {
               // TODO: POST /api/products/{id}/comments
               // body: { content, parentId }
-              console.log('submit', { content, parentId });
             }}
             // 상품 탭과 높이 맞추려면 전달(앞서 안내한 productHeight)
             // minHeight={productHeight}

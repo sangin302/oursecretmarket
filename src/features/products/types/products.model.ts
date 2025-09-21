@@ -34,8 +34,8 @@ export interface RawProduct {
   productId: number;
   name: string;
   thumbnailImage: string;
-  type: 'ITEM' | 'MANITO';
-  category: ProductCategory | 'STATIONERY' | 'CLOTHING' | 'HOBBIES' | 'BEAUTY' | 'BOOKS' | 'OTHERS';
+  type: ProductType;
+  category: ProductCategory;
   price: number;
   boolSold: boolean;
   adTierId: number | null;
@@ -62,7 +62,7 @@ export interface ProductsListResponse {
   timestamp: string;
 }
 
-// 생성/수정은 기존 그대로 둬도 됩니다.
+// 생성/수정은 기존 그대로
 export interface CreateProductRequest {
   name: string;
   text: string;
