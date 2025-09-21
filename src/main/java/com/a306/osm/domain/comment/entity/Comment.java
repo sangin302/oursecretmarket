@@ -3,7 +3,6 @@ package com.a306.osm.domain.comment.entity;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.entity.BaseEntity;
-import java.util.Objects;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -58,7 +57,7 @@ public class Comment extends BaseEntity {
     }
 
     public static Comment createRootComment(final String content, final String nickname,
-                                          final User user, final Product product) {
+                                            final User user, final Product product) {
         validateContent(content);
         validateUser(user);
         validateProduct(product);
@@ -75,8 +74,8 @@ public class Comment extends BaseEntity {
     }
 
     public static Comment createReplyComment(final String content, final String nickname,
-                                           final User user, final Product product,
-                                           final Comment parentComment) {
+                                             final User user, final Product product,
+                                             final Comment parentComment) {
         validateContent(content);
         validateUser(user);
         validateProduct(product);
@@ -91,6 +90,30 @@ public class Comment extends BaseEntity {
                 .user(user)
                 .product(product)
                 .build();
+    }
+
+    private static void validateContent(final String content) {
+        if (Objects.isNull(content) || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("댓글 내용은 필수입니다.");
+        }
+    }
+
+    private static void validateUser(final User user) {
+        if (Objects.isNull(user)) {
+            throw new IllegalArgumentException("사용자는 필수입니다.");
+        }
+    }
+
+    private static void validateProduct(final Product product) {
+        if (Objects.isNull(product)) {
+            throw new IllegalArgumentException("상품은 필수입니다.");
+        }
+    }
+
+    private static void validateParentComment(final Comment parentComment) {
+        if (Objects.isNull(parentComment)) {
+            throw new IllegalArgumentException("부모 댓글은 필수입니다.");
+        }
     }
 
     public void setGroupNo(final Integer groupNo) {
@@ -132,29 +155,4 @@ public class Comment extends BaseEntity {
     public boolean isGroupOrderLimitExceeded() {
         return this.groupOrder >= 20;
     }
-
-    private static void validateContent(final String content) {
-        if (Objects.isNull(content) || content.trim().isEmpty()) {
-            throw new IllegalArgumentException("댓글 내용은 필수입니다.");
-        }
-    }
-
-    private static void validateUser(final User user) {
-        if (Objects.isNull(user)) {
-            throw new IllegalArgumentException("사용자는 필수입니다.");
-        }
-    }
-
-    private static void validateProduct(final Product product) {
-        if (Objects.isNull(product)) {
-            throw new IllegalArgumentException("상품은 필수입니다.");
-        }
-    }
-
-    private static void validateParentComment(final Comment parentComment) {
-        if (Objects.isNull(parentComment)) {
-            throw new IllegalArgumentException("부모 댓글은 필수입니다.");
-        }
-    }
-
 }

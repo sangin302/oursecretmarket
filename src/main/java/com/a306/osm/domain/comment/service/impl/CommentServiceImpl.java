@@ -33,9 +33,10 @@ public class CommentServiceImpl implements CommentService {
     private final CommentMapper commentMapper;
 
     @Override
-    public CommentListResponse getCommentsByProduct(final Integer productId, final CommentListRequest request, final User user) {
+    public CommentListResponse getCommentsByProduct(final Integer productId, final CommentListRequest request,
+                                                    final User user) {
         log.info("{} 댓글 목록 조회 시작: productId={}, offset={}, limit={}",
-                 LOG_PREFIX, productId, request.offset(), request.limit());
+                LOG_PREFIX, productId, request.offset(), request.limit());
 
         commentValidator.validatePaginationParams(request.offset(), request.limit());
         commentValidator.validateProductForComment(productId);
@@ -46,16 +47,17 @@ public class CommentServiceImpl implements CommentService {
         long totalCount = commentRepository.countByProductId(productId);
 
         log.debug("{} 댓글 목록 조회 완료: productId={}, commentCount={}, totalCount={}",
-                  LOG_PREFIX, productId, comments.size(), totalCount);
+                LOG_PREFIX, productId, comments.size(), totalCount);
 
         return commentMapper.toCommentListResponse(comments, user, request.offset(), request.limit(), totalCount);
     }
 
     @Override
     @Transactional
-    public CommentCreateResponse createComment(final Integer productId, final CommentCreateRequest request, final User user) {
+    public CommentCreateResponse createComment(final Integer productId, final CommentCreateRequest request,
+                                               final User user) {
         log.info("{} 댓글 작성 시작: productId={}, userId={}, parentId={}",
-                 LOG_PREFIX, productId, user.getId(), request.parentId());
+                LOG_PREFIX, productId, user.getId(), request.parentId());
 
         Product product = commentValidator.validateProductForComment(productId);
         commentValidator.validateCommentCreation(request, user, product);
@@ -74,7 +76,8 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     @Transactional
-    public CommentUpdateResponse updateComment(final Integer commentId, final CommentUpdateRequest request, final User user) {
+    public CommentUpdateResponse updateComment(final Integer commentId, final CommentUpdateRequest request,
+                                               final User user) {
         log.info("{} 댓글 수정 시작: commentId={}, userId={}", LOG_PREFIX, commentId, user.getId());
 
         commentValidator.validateCommentUpdate(commentId, request, user);
@@ -115,14 +118,14 @@ public class CommentServiceImpl implements CommentService {
         savedComment.setGroupNo(savedComment.getId());
 
         log.debug("{} 원글 생성 완료: commentId={}, groupNo={}",
-                  LOG_PREFIX, savedComment.getId(), savedComment.getGroupNo());
+                LOG_PREFIX, savedComment.getId(), savedComment.getGroupNo());
 
         return savedComment;
     }
 
     private Comment createReplyComment(final CommentCreateRequest request, final User user, final Product product) {
         log.debug("{} 답글 생성: userId={}, productId={}, parentId={}",
-                  LOG_PREFIX, user.getId(), product.getId(), request.parentId());
+                LOG_PREFIX, user.getId(), product.getId(), request.parentId());
 
         Comment parentComment = commentValidator.validateParentComment(request.parentId(), product);
 
@@ -135,8 +138,8 @@ public class CommentServiceImpl implements CommentService {
         Comment savedComment = commentRepository.save(newComment);
 
         log.debug("{} 답글 생성 완료: commentId={}, groupNo={}, groupOrder={}, depth={}",
-                  LOG_PREFIX, savedComment.getId(), savedComment.getGroupNo(),
-                  savedComment.getGroupOrder(), savedComment.getDepth());
+                LOG_PREFIX, savedComment.getId(), savedComment.getGroupNo(),
+                savedComment.getGroupOrder(), savedComment.getDepth());
 
         return savedComment;
     }

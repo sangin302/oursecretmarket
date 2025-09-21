@@ -6,14 +6,14 @@ import jakarta.validation.constraints.Min;
 
 public record CommentListRequest(
 
-        @Min(value = 0, message = "OFFSET_INVALID")
-        @Schema(description = "오프셋", example = "0")
-        Integer offset,
+    @Min(value = 0, message = "OFFSET_INVALID")
+    @Schema(description = "오프셋", example = "0")
+    Integer offset,
 
-        @Min(value = 1, message = "LIMIT_INVALID")
-        @Max(value = 100, message = "LIMIT_TOO_LARGE")
-        @Schema(description = "조회할 댓글 수", example = "20")
-        Integer limit
+    @Min(value = 1, message = "LIMIT_INVALID")
+    @Max(value = 100, message = "LIMIT_TOO_LARGE")
+    @Schema(description = "조회할 댓글 수", example = "20")
+    Integer limit
 ) {
     public CommentListRequest {
         if (offset == null) {
