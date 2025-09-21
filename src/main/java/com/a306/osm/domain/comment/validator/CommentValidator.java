@@ -9,11 +9,12 @@ import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
-import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
+
+import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
@@ -32,7 +33,7 @@ public class CommentValidator {
 
     public void validateCommentContent(final String content) {
         log.debug("{} 댓글 내용 검증 시작: content length={}", LOG_PREFIX,
-                  content != null ? content.length() : 0);
+            content != null ? content.length() : 0);
 
         if (!StringUtils.hasText(content)) {
             log.warn("{} 댓글 내용이 비어있음", LOG_PREFIX);
@@ -66,19 +67,19 @@ public class CommentValidator {
     public Comment validateCommentExists(final Integer commentId) {
         log.debug("{} 댓글 존재 확인: commentId={}", LOG_PREFIX, commentId);
         return commentRepository.findById(commentId)
-                .orElseThrow(() -> {
-                    log.warn("{} 댓글을 찾을 수 없음: commentId={}", LOG_PREFIX, commentId);
-                    return new BusinessException(ErrorCode.COMMENT_NOT_FOUND);
-                });
+            .orElseThrow(() -> {
+                log.warn("{} 댓글을 찾을 수 없음: commentId={}", LOG_PREFIX, commentId);
+                return new BusinessException(ErrorCode.COMMENT_NOT_FOUND);
+            });
     }
 
     public void validateCommentEditPermission(final Comment comment, final User currentUser) {
         log.debug("{} 댓글 수정 권한 검증: commentId={}, userId={}",
-                  LOG_PREFIX, comment.getId(), currentUser.getId());
+            LOG_PREFIX, comment.getId(), currentUser.getId());
 
         if (!comment.canUserModify(currentUser)) {
             log.warn("{} 댓글 수정 권한 없음: commentId={}, userId={}",
-                     LOG_PREFIX, comment.getId(), currentUser.getId());
+                LOG_PREFIX, comment.getId(), currentUser.getId());
             throw new BusinessException(ErrorCode.FORBIDDEN);
         }
         log.debug("{} 댓글 수정 권한 검증 완료", LOG_PREFIX);
@@ -86,11 +87,11 @@ public class CommentValidator {
 
     public void validateCommentDeletePermission(final Comment comment, final User currentUser) {
         log.debug("{} 댓글 삭제 권한 검증: commentId={}, userId={}",
-                  LOG_PREFIX, comment.getId(), currentUser.getId());
+            LOG_PREFIX, comment.getId(), currentUser.getId());
 
         if (!comment.canUserDelete(currentUser)) {
             log.warn("{} 댓글 삭제 권한 없음: commentId={}, userId={}",
-                     LOG_PREFIX, comment.getId(), currentUser.getId());
+                LOG_PREFIX, comment.getId(), currentUser.getId());
             throw new BusinessException(ErrorCode.FORBIDDEN);
         }
         log.debug("{} 댓글 삭제 권한 검증 완료", LOG_PREFIX);
@@ -100,10 +101,10 @@ public class CommentValidator {
         log.debug("{} 상품 댓글 작성 가능 여부 확인: productId={}", LOG_PREFIX, productId);
 
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> {
-                    log.warn("{} 상품을 찾을 수 없음: productId={}", LOG_PREFIX, productId);
-                    return new BusinessException(ErrorCode.PRODUCT_NOT_FOUND_FOR_COMMENT);
-                });
+            .orElseThrow(() -> {
+                log.warn("{} 상품을 찾을 수 없음: productId={}", LOG_PREFIX, productId);
+                return new BusinessException(ErrorCode.PRODUCT_NOT_FOUND_FOR_COMMENT);
+            });
 
         if (!product.canBeModified()) {
             log.warn("{} 댓글 작성 불가능한 상품: productId={}", LOG_PREFIX, productId);
@@ -116,11 +117,11 @@ public class CommentValidator {
 
     public void validateProductSchool(final Product product, final User user) {
         log.debug("{} 상품 학교 검증: productId={}, userId={}",
-                  LOG_PREFIX, product.getId(), user.getId());
+            LOG_PREFIX, product.getId(), user.getId());
 
         if (!product.getUser().getSchool().getId().equals(user.getSchool().getId())) {
             log.warn("{} 다른 학교 상품에 댓글 작성 시도: productSchoolId={}, userSchoolId={}",
-                     LOG_PREFIX, product.getUser().getSchool().getId(), user.getSchool().getId());
+                LOG_PREFIX, product.getUser().getSchool().getId(), user.getSchool().getId());
             throw new BusinessException(ErrorCode.COMMENT_SCHOOL_MISMATCH);
         }
         log.debug("{} 상품 학교 검증 완료", LOG_PREFIX);
@@ -128,13 +129,13 @@ public class CommentValidator {
 
     public Comment validateParentComment(final Integer parentId, final Product product) {
         log.debug("{} 부모 댓글 검증: parentId={}, productId={}",
-                  LOG_PREFIX, parentId, product.getId());
+            LOG_PREFIX, parentId, product.getId());
 
         Comment parentComment = validateCommentExists(parentId);
 
         if (!parentComment.getProduct().getId().equals(product.getId())) {
             log.warn("{} 부모 댓글이 다른 상품에 속함: parentCommentProductId={}, targetProductId={}",
-                     LOG_PREFIX, parentComment.getProduct().getId(), product.getId());
+                LOG_PREFIX, parentComment.getProduct().getId(), product.getId());
             throw new BusinessException(ErrorCode.COMMENT_PRODUCT_MISMATCH);
         }
 
@@ -191,7 +192,7 @@ public class CommentValidator {
 
         if (recentCommentCount >= MAX_CONSECUTIVE_COMMENTS) {
             log.warn("{} 연속 댓글 작성 제한 초과: userId={}, recentCount={}",
-                     LOG_PREFIX, user.getId(), recentCommentCount);
+                LOG_PREFIX, user.getId(), recentCommentCount);
             throw new BusinessException(ErrorCode.COMMENT_SPAM_DETECTED);
         }
         log.debug("{} 스팸 댓글 패턴 검증 완료", LOG_PREFIX);

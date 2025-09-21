@@ -8,12 +8,13 @@ import com.a306.osm.domain.comment.dto.response.CommentUpdateResponse;
 import com.a306.osm.domain.comment.entity.Comment;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.user.entity.User;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Comment 도메인의 Entity와 DTO 간 변환을 담당하는 MapStruct 매퍼
@@ -24,8 +25,8 @@ import org.mapstruct.ReportingPolicy;
  * - 헬퍼 메서드: private default method 사용
  */
 @Mapper(
-        componentModel = "spring",
-        unmappedTargetPolicy = ReportingPolicy.IGNORE
+    componentModel = "spring",
+    unmappedTargetPolicy = ReportingPolicy.IGNORE
 )
 public interface CommentMapper {
 
@@ -52,52 +53,52 @@ public interface CommentMapper {
     @Mapping(target = "comments", expression = "java(mapCommentResponses(comments, currentUser))")
     @Mapping(target = "pagination", expression = "java(mapPaginationInfo(comments, offset, limit, totalCount))")
     CommentListResponse toCommentListResponse(List<Comment> comments, User currentUser,
-                                            int offset, int limit, long totalCount);
+                                              int offset, int limit, long totalCount);
 
     default CommentResponse.AuthorInfo mapAuthorInfo(User user) {
         if (Objects.isNull(user)) {
             return new CommentResponse.AuthorInfo(null, "알 수 없음", null);
         }
         return new CommentResponse.AuthorInfo(
-                user.getId(),
-                user.getNickname(),
-                user.getImageUrl()
+            user.getId(),
+            user.getNickname(),
+            user.getImageUrl()
         );
     }
 
     default List<CommentResponse> mapCommentResponses(List<Comment> comments, User currentUser) {
         return comments.stream()
-                .map(comment -> toCommentResponse(comment, currentUser))
-                .collect(Collectors.toList());
+            .map(comment -> toCommentResponse(comment, currentUser))
+            .collect(Collectors.toList());
     }
 
     default CommentListResponse.PaginationInfo mapPaginationInfo(List<Comment> comments,
-                                                               int offset, int limit, long totalCount) {
+                                                                 int offset, int limit, long totalCount) {
         return new CommentListResponse.PaginationInfo(
-                offset,
-                comments.size(),
-                totalCount,
-                (offset + limit) < totalCount
+            offset,
+            comments.size(),
+            totalCount,
+            (offset + limit) < totalCount
         );
     }
 
     default Comment fromCreateRequest(CommentCreateRequest request, User user, Product product) {
         return Comment.createRootComment(
-                request.content(),
-                user.getNickname(),
-                user,
-                product
+            request.content(),
+            user.getNickname(),
+            user,
+            product
         );
     }
 
     default Comment fromCreateRequestAsReply(CommentCreateRequest request, User user,
-                                           Product product, Comment parentComment) {
+                                             Product product, Comment parentComment) {
         return Comment.createReplyComment(
-                request.content(),
-                user.getNickname(),
-                user,
-                product,
-                parentComment
+            request.content(),
+            user.getNickname(),
+            user,
+            product,
+            parentComment
         );
     }
 }
