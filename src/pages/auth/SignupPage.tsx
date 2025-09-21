@@ -1,6 +1,6 @@
 // src/pages/auth/SignupPage.tsx
 import React from 'react';
-import SignUpForm from '../../features/auth/components/SginupForm';
+import SignUpForm from '../../features/auth/components/SignupForm';
 
 const SignupPage: React.FC = () => {
   return (
