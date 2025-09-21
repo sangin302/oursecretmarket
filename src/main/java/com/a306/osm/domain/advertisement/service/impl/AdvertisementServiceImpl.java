@@ -42,9 +42,12 @@ public class AdvertisementServiceImpl implements AdvertisementService {
         // type 문자열을 JPA 쿼리용 TradeType enum으로 변환
         TradeType tradeType = TradeType.valueOf(type);
         LocalDateTime now = LocalDateTime.now();
+        Integer userSchoolId = user.getSchool().getId();
+
+        log.debug("{}사용자 학교 ID: {}", LOG_PREFIX, userSchoolId);
 
         List<Advertisement> activeAdvertisements = advertisementRepository
-                .findActiveAdvertisementsByProductType(tradeType, now);
+                .findActiveAdvertisementsByProductType(tradeType, now, userSchoolId);
 
         log.info("{}활성 광고 조회 완료 - 총 {}개", LOG_PREFIX, activeAdvertisements.size());
 
@@ -69,7 +72,7 @@ public class AdvertisementServiceImpl implements AdvertisementService {
      * 시간복잡도: O(n * m) (n: 광고 개수, m: 선택할 개수)
      * 공간복잡도: O(n)
      */
-    private List<Advertisement> selectAdvertisementsWithWeightedRandom(List<Advertisement> advertisements) {
+    private List<Advertisement> selectAdvertisementsWithWeightedRandom(final List<Advertisement> advertisements) {
         if (advertisements.isEmpty()) {
             log.info("{}선택할 광고가 없습니다", LOG_PREFIX);
             return Collections.emptyList();

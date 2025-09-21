@@ -12,9 +12,11 @@ public interface AdvertisementRepository extends JpaRepository<Advertisement, In
 
     @Query("SELECT a FROM Advertisement a " +
            "JOIN FETCH a.product p " +
+           "JOIN FETCH p.user u " +
            "WHERE p.type = :type " +
            "AND a.expiredAt > :now " +
            "AND p.boolActive = true " +
-           "AND p.boolSold = false")
-    List<Advertisement> findActiveAdvertisementsByProductType(@Param("type") TradeType type, @Param("now") LocalDateTime now);
+           "AND p.boolSold = false " +
+           "AND u.school.id = :schoolId")
+    List<Advertisement> findActiveAdvertisementsByProductType(@Param("type") TradeType type, @Param("now") LocalDateTime now, @Param("schoolId") Integer schoolId);
 }
