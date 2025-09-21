@@ -5,7 +5,8 @@ import InfoStat from './InfoStat';
 import { ProductCard } from '../ProductCard';
 import Pagination from '../../../../components/blocks/Pagination';
 import type { Deposit } from '../../hooks/useDepositsPagination';
-import { formatDate, formatPrice } from '../../utils/formatters';
+import { formatDate, formatPrice, formatCategory } from '../../utils/formatters';
+import type { ProductCategory } from '../../types/enum/product.category.enum';
 
 export default function ProductTab({
   product,
@@ -48,7 +49,7 @@ export default function ProductTab({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <InfoStat label="카테고리" value={product.category} />
+        <InfoStat label="카테고리" value={formatCategory(product.category as ProductCategory)} />
         <InfoStat label="가격" value={`${formatPrice(product.price)} ssal`} strong />
         <InfoStat label="등록일" value={formatDate(product.createdAt)} />
         <InfoStat label="수정일" value={formatDate(product.updatedAt)} />
