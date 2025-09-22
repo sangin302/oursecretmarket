@@ -14,10 +14,10 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import lombok.AccessLevel;
-import org.springframework.util.StringUtils;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.util.StringUtils;
 
 @Entity
 @Table(name = "notifications")
@@ -55,7 +55,7 @@ public class Notification extends BaseEntity {
 
     @Builder
     public Notification(final String title, final NotificationType type, final String url,
-                       final User publisher, final User subscriber, final Product product) {
+                        final User publisher, final User subscriber, final Product product) {
         this.title = title;
         this.type = type;
         this.url = url;
