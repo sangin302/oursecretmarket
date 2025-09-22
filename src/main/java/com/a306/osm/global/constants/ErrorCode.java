@@ -166,6 +166,8 @@ public enum ErrorCode {
     COMMENT_PRODUCT_MISMATCH("COMMENT_PRODUCT_MISMATCH", "부모 댓글이 다른 상품에 속해 있습니다.", HttpStatus.BAD_REQUEST.value()),
     COMMENT_NOT_MODIFIABLE("COMMENT_NOT_MODIFIABLE", "해당 상품에는 댓글을 작성할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
 
+    // 카테고리 관련 (공통)
+    CATEGORY_INVALID("CATEGORY_INVALID", "유효하지 않은 카테고리입니다.", HttpStatus.BAD_REQUEST.value()),
     // 광고 관련
     ADVERTISEMENT_TYPE_INVALID("ADVERTISEMENT_TYPE_INVALID", "유효하지 않은 상품 타입입니다. ITEM 또는 MANITO만 허용됩니다.", HttpStatus.BAD_REQUEST.value()),
 
