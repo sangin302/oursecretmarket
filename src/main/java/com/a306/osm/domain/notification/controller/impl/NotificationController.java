@@ -11,6 +11,7 @@ import com.a306.osm.global.constants.SuccessCode;
 import com.a306.osm.global.dto.response.ApiResponseFactory;
 import com.a306.osm.global.dto.response.BaseResponse;
 import jakarta.validation.Valid;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,8 +23,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/notifications")
@@ -81,18 +80,6 @@ public class NotificationController implements NotificationApi {
 
     @Override
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    @CrossOrigin(
-            origins = {
-                    "https://fintech-osm.store",
-                    "https://api.fintech-osm.store",
-                    "http://localhost:3000",
-                    "http://127.0.0.1:3000",
-                    "http://localhost:5173",
-                    "http://127.0.0.1:5173"
-            },
-            allowCredentials = "true",
-            exposedHeaders = {"Content-Type", "Cache-Control", "Connection"}
-    )
     public SseEmitter connectNotificationStream(
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
 
