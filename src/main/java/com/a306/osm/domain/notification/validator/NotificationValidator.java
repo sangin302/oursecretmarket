@@ -90,7 +90,7 @@ public class NotificationValidator {
             throw new BusinessException(ErrorCode.NOTIFICATION_TITLE_REQUIRED);
         }
 
-        if (title.trim().length() > 255) {
+        if (title.trim().length() > 50) {
             log.warn("{} 알림 제목이 너무 김: length={}", LOG_PREFIX, title.length());
             throw new BusinessException(ErrorCode.NOTIFICATION_TITLE_TOO_LONG);
         }
