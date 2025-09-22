@@ -15,9 +15,11 @@ import static org.mockito.BDDMockito.times;
 import static org.mockito.BDDMockito.verify;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
 import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
+import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.product.dto.request.ProductCreateRequest;
 import com.a306.osm.domain.product.dto.request.ProductListRequest;
@@ -308,10 +310,10 @@ class ProductServiceImplTest {
 
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
             doNothing().when(productValidator).validateSellerAndUserSchool(any(User.class), any(User.class));
-            given(depositRepository.findActiveDepositsByProductId(eq(productId), any(PageRequest.class))).willReturn(
-                    Page.empty());
+            Page<Deposit> emptyPage = Page.empty();
+            given(depositRepository.findActiveDepositsByProductId(eq(productId), any(PageRequest.class))).willReturn(emptyPage);
             given(depositRepository.getTotalPriceByProductId(productId)).willReturn(0);
-            given(productMapper.toDepositListResponse(any(Page.class), anyInt(), any(UserRepository.class))).willReturn(
+            given(productMapper.toDepositListResponse(eq(emptyPage), eq(0), eq(userRepository))).willReturn(
                     createDepositListResponse());
 
             // when
@@ -376,7 +378,6 @@ class ProductServiceImplTest {
             );
             SimilarProductsResponse expectedResponse = createSimilarProductsResponse();
 
-            given(user.getId()).willReturn(1);
             given(user.getSchool()).willReturn(school);
             given(school.getId()).willReturn(1);
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
@@ -402,14 +403,12 @@ class ProductServiceImplTest {
         void 다양한_limit으로_유사상품을_조회한다(int limit) {
             // given
             Integer productId = 1;
-            Product baseProduct = createDetailedProduct(1, "테스트 상품", ProductCategory.OTHERS, TradeType.ITEM);
+            Product baseProduct = createMinimalProductWithSeller(1, "테스트 상품", ProductCategory.OTHERS, TradeType.ITEM);
             List<Product> candidateProducts = Collections.emptyList();
 
-            given(user.getId()).willReturn(1);
             given(user.getSchool()).willReturn(school);
             given(school.getId()).willReturn(1);
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
-            given(baseProduct.getUser()).willReturn(seller);
             doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
             given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class)))
                 .willReturn(candidateProducts);
@@ -431,6 +430,7 @@ class ProductServiceImplTest {
         void 잘못된_limit으로_요청시_예외발생(int limit) {
             // given
             Integer productId = 1;
+            // limit 검증에서 바로 예외가 발생하므로 mock 설정 불필요
 
             // when & then
             assertThatThrownBy(() -> productService.getSimilarProducts(productId, limit, user))
@@ -457,15 +457,11 @@ class ProductServiceImplTest {
             // given
             Integer productId = 1;
             Integer limit = 5;
-            Product baseProduct = createDetailedProduct(1, "테스트 상품", ProductCategory.OTHERS, TradeType.ITEM);
-            School otherSchool = mock(School.class);
+            Product baseProduct = createMinimalProduct(1, "테스트 상품", ProductCategory.OTHERS, TradeType.ITEM);
 
             given(user.getSchool()).willReturn(school);
-            given(school.getId()).willReturn(1);
-            given(otherSchool.getId()).willReturn(2);
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
             given(baseProduct.getUser()).willReturn(seller);
-            given(seller.getSchool()).willReturn(otherSchool);
             doThrow(new BusinessException(PRODUCT_ACCESS_DENIED))
                 .when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
 
@@ -481,9 +477,26 @@ class ProductServiceImplTest {
                                    ProductCategory baseCategory, ProductCategory candidateCategory,
                                    TradeType baseType, TradeType candidateType,
                                    double expectedMinScore) {
-            // given
-            Product baseProduct = createDetailedProduct(1, baseName, baseCategory, baseType);
-            Product candidateProduct = createDetailedProduct(2, candidateName, candidateCategory, candidateType);
+            // given - mock 대신 실제 Product 객체 생성
+            Product baseProduct = Product.builder()
+                .name(baseName)
+                .text("테스트 설명")
+                .imageUrls(List.of("image.jpg"))
+                .type(baseType)
+                .category(baseCategory)
+                .price(10000)
+                .user(createTestUser(1, "baseUser"))
+                .build();
+
+            Product candidateProduct = Product.builder()
+                .name(candidateName)
+                .text("테스트 설명")
+                .imageUrls(List.of("image.jpg"))
+                .type(candidateType)
+                .category(candidateCategory)
+                .price(10000)
+                .user(createTestUser(2, "candidateUser"))
+                .build();
 
             // when
             SimilarProductsResponse.SimilarProductInfo result = productService.calculateSimilarity(baseProduct, candidateProduct);
@@ -520,23 +533,42 @@ class ProductServiceImplTest {
             );
         }
 
+        private Product createMinimalProduct(Integer id, String name, ProductCategory category, TradeType type) {
+            Product product = mock(Product.class);
+            User productUser = mock(User.class);
+
+            // productMapper가 mock이므로 실제로는 getUser()만 사용됨
+            given(product.getUser()).willReturn(productUser);
+
+            return product;
+        }
+
+        private Product createMinimalProductWithSeller(Integer id, String name, ProductCategory category, TradeType type) {
+            Product product = mock(Product.class);
+
+            // seller를 직접 설정하여 중복 stubbing 방지
+            given(product.getUser()).willReturn(seller);
+
+            return product;
+        }
+
         private Product createDetailedProduct(Integer id, String name, ProductCategory category, TradeType type) {
             Product product = mock(Product.class);
             User productUser = mock(User.class);
 
-            given(product.getId()).willReturn(id);
-            given(product.getName()).willReturn(name);
-            given(product.getCategory()).willReturn(category);
-            given(product.getType()).willReturn(type);
-            given(product.getPrice()).willReturn(10000);
-            given(product.getImageUrls()).willReturn(List.of("image.jpg"));
-            given(product.getUser()).willReturn(productUser);
-            given(product.getCreatedAt()).willReturn(LocalDateTime.now());
+            lenient().when(product.getId()).thenReturn(id);
+            lenient().when(product.getName()).thenReturn(name);
+            lenient().when(product.getCategory()).thenReturn(category);
+            lenient().when(product.getType()).thenReturn(type);
+            lenient().when(product.getPrice()).thenReturn(10000);
+            lenient().when(product.getImageUrls()).thenReturn(List.of("image.jpg"));
+            lenient().when(product.getUser()).thenReturn(productUser);
+            lenient().when(product.getCreatedAt()).thenReturn(LocalDateTime.now());
 
-            given(productUser.getId()).willReturn(1);
-            given(productUser.getNickname()).willReturn("테스트유저");
-            given(productUser.getGrade()).willReturn(3);
-            given(productUser.getClassName()).willReturn("1반");
+            lenient().when(productUser.getId()).thenReturn(1);
+            lenient().when(productUser.getNickname()).thenReturn("테스트유저");
+            lenient().when(productUser.getGrade()).thenReturn(3);
+            lenient().when(productUser.getClassName()).thenReturn("1반");
 
             return product;
         }
@@ -550,6 +582,15 @@ class ProductServiceImplTest {
                 true, true, List.of("테스트", "상품")
             );
             return new SimilarProductsResponse(baseProduct, similarProducts, 0, criteria);
+        }
+
+        private User createTestUser(Integer id, String nickname) {
+            User testUser = mock(User.class);
+            lenient().when(testUser.getId()).thenReturn(id);
+            lenient().when(testUser.getNickname()).thenReturn(nickname);
+            lenient().when(testUser.getGrade()).thenReturn(3);
+            lenient().when(testUser.getClassName()).thenReturn("1반");
+            return testUser;
         }
     }
 }
