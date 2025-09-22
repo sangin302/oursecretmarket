@@ -5,6 +5,7 @@ import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.constants.ProductCategory;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
@@ -230,7 +231,7 @@ class CommentRepositoryTest {
                 .text("테스트 상품 설명")
                 .imageUrls(java.util.Collections.emptyList())
                 .type(com.a306.osm.global.constants.TradeType.ITEM)
-                .category(com.a306.osm.domain.product.entity.ProductCategory.BOOKS)
+                .category(ProductCategory.BOOKS)
                 .price(10000)
                 .user(testUser)
                 .build();
