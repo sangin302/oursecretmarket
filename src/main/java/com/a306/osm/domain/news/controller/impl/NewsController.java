@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,11 +26,22 @@ public class NewsController implements NewsApi {
 
     @Override
     @GetMapping
-    public ResponseEntity<? extends BaseResponse> getNewsList(
+    public ResponseEntity<? extends BaseResponse> getAllNewsList(
             @Valid final NewsListRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails
     ) {
-        NewsListResponse response = newsService.getNewsList(request, userDetails.getUser());
+        NewsListResponse response = newsService.getNewsList(null, request, userDetails.getUser());
+        return ApiResponseFactory.success(SuccessCode.NEWS_SEARCH_SUCCESS, response);
+    }
+
+    @Override
+    @GetMapping("/{category}")
+    public ResponseEntity<? extends BaseResponse> getNewsListByCategory(
+            @PathVariable final String category,
+            @Valid final NewsListRequest request,
+            @AuthenticationPrincipal final CustomUserDetails userDetails
+    ) {
+        NewsListResponse response = newsService.getNewsList(category, request, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.NEWS_SEARCH_SUCCESS, response);
     }
 }
