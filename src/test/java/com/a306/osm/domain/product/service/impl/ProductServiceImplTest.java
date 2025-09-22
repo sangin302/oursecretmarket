@@ -4,6 +4,7 @@ import static com.a306.osm.global.constants.ErrorCode.PRODUCT_ACCESS_DENIED;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_CANNOT_DELETE;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_CANNOT_MODIFY;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_NOT_FOUND;
+import static com.a306.osm.global.constants.ErrorCode.PRODUCT_INVALID_LIMIT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,6 +25,7 @@ import com.a306.osm.domain.product.dto.request.ProductUpdateRequest;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
+import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.product.mapper.ProductMapper;
@@ -38,10 +40,15 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -350,5 +357,198 @@ class ProductServiceImplTest {
 
     private ProductListResponse createProductListResponse() {
         return new ProductListResponse(List.of(), new ProductListResponse.PaginationInfo(1, 20, 0, 0, false, false));
+    }
+
+    @Nested
+    @DisplayName("getSimilarProducts 테스트")
+    class GetSimilarProductsTests {
+
+        @Test
+        void 유사상품조회를_성공한다() {
+            // given
+            Integer productId = 1;
+            Integer limit = 5;
+            Product baseProduct = createDetailedProduct(1, "아이폰 13", ProductCategory.OTHERS, TradeType.ITEM);
+            List<Product> candidateProducts = List.of(
+                createDetailedProduct(2, "아이폰 14", ProductCategory.OTHERS, TradeType.ITEM),
+                createDetailedProduct(3, "갤럭시 S23", ProductCategory.OTHERS, TradeType.ITEM)
+            );
+            SimilarProductsResponse expectedResponse = createSimilarProductsResponse();
+
+            given(user.getId()).willReturn(1);
+            given(user.getSchool()).willReturn(school);
+            given(school.getId()).willReturn(1);
+            given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
+            given(baseProduct.getUser()).willReturn(seller);
+            doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
+            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class)))
+                .willReturn(candidateProducts);
+            given(productMapper.toSimilarProductsResponse(any(Product.class), any(List.class), any(School.class)))
+                .willReturn(expectedResponse);
+
+            // when
+            SimilarProductsResponse result = productService.getSimilarProducts(productId, limit, user);
+
+            // then
+            assertThat(result).isNotNull();
+            verify(productRepository, times(1)).findActiveProductById(productId);
+            verify(productValidator, times(1)).validateSellerAndBuyerSchool(seller, school);
+            verify(productRepository, times(1)).findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class));
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {1, 3, 5, 10, 20})
+        void 다양한_limit으로_유사상품을_조회한다(int limit) {
+            // given
+            Integer productId = 1;
+            Product baseProduct = createDetailedProduct(1, "테스트 상품", ProductCategory.OTHERS, TradeType.ITEM);
+            List<Product> candidateProducts = Collections.emptyList();
+
+            given(user.getId()).willReturn(1);
+            given(user.getSchool()).willReturn(school);
+            given(school.getId()).willReturn(1);
+            given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
+            given(baseProduct.getUser()).willReturn(seller);
+            doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
+            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class)))
+                .willReturn(candidateProducts);
+            given(productMapper.toSimilarProductsResponse(any(Product.class), any(List.class), any(School.class)))
+                .willReturn(createSimilarProductsResponse());
+
+            // when
+            SimilarProductsResponse result = productService.getSimilarProducts(productId, limit, user);
+
+            // then
+            assertThat(result).isNotNull();
+            verify(productRepository, times(1)).findSimilarProductsBySchool(
+                eq(productId), eq(1), eq(PageRequest.of(0, limit * 3))
+            );
+        }
+
+        @ParameterizedTest
+        @MethodSource("provideInvalidLimits")
+        void 잘못된_limit으로_요청시_예외발생(int limit) {
+            // given
+            Integer productId = 1;
+
+            // when & then
+            assertThatThrownBy(() -> productService.getSimilarProducts(productId, limit, user))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_INVALID_LIMIT);
+        }
+
+        @Test
+        void 존재하지않는_상품조회시_예외발생() {
+            // given
+            Integer productId = 999;
+            Integer limit = 5;
+
+            given(productRepository.findActiveProductById(productId)).willReturn(Optional.empty());
+
+            // when & then
+            assertThatThrownBy(() -> productService.getSimilarProducts(productId, limit, user))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_NOT_FOUND);
+        }
+
+        @Test
+        void 다른학교_사용자_조회시_예외발생() {
+            // given
+            Integer productId = 1;
+            Integer limit = 5;
+            Product baseProduct = createDetailedProduct(1, "테스트 상품", ProductCategory.OTHERS, TradeType.ITEM);
+            School otherSchool = mock(School.class);
+
+            given(user.getSchool()).willReturn(school);
+            given(school.getId()).willReturn(1);
+            given(otherSchool.getId()).willReturn(2);
+            given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
+            given(baseProduct.getUser()).willReturn(seller);
+            given(seller.getSchool()).willReturn(otherSchool);
+            doThrow(new BusinessException(PRODUCT_ACCESS_DENIED))
+                .when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
+
+            // when & then
+            assertThatThrownBy(() -> productService.getSimilarProducts(productId, limit, user))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_ACCESS_DENIED);
+        }
+
+        @ParameterizedTest
+        @MethodSource("provideSimilarityTestCases")
+        void 유사도계산이_올바르게_동작한다(String baseName, String candidateName,
+                                   ProductCategory baseCategory, ProductCategory candidateCategory,
+                                   TradeType baseType, TradeType candidateType,
+                                   double expectedMinScore) {
+            // given
+            Product baseProduct = createDetailedProduct(1, baseName, baseCategory, baseType);
+            Product candidateProduct = createDetailedProduct(2, candidateName, candidateCategory, candidateType);
+
+            // when
+            SimilarProductsResponse.SimilarProductInfo result = productService.calculateSimilarity(baseProduct, candidateProduct);
+
+            // then
+            assertThat(result).isNotNull();
+            assertThat(result.similarityScore()).isGreaterThanOrEqualTo(expectedMinScore);
+        }
+
+        // Helper methods for ParameterizedTest
+        static Stream<Arguments> provideInvalidLimits() {
+            return Stream.of(
+                Arguments.of(0),
+                Arguments.of(-1),
+                Arguments.of(21),
+                Arguments.of(100)
+            );
+        }
+
+        static Stream<Arguments> provideSimilarityTestCases() {
+            return Stream.of(
+                // 완전 일치 (카테고리, 타입, 이름 모두 일치)
+                Arguments.of("아이폰 13", "아이폰 13", ProductCategory.OTHERS, ProductCategory.OTHERS,
+                           TradeType.ITEM, TradeType.ITEM, 1.0),
+                // 카테고리와 타입만 일치
+                Arguments.of("아이폰 13", "갤럭시 S23", ProductCategory.OTHERS, ProductCategory.OTHERS,
+                           TradeType.ITEM, TradeType.ITEM, 0.7),
+                // 카테고리만 일치
+                Arguments.of("아이폰 13", "아이폰 14", ProductCategory.OTHERS, ProductCategory.OTHERS,
+                           TradeType.ITEM, TradeType.MANITO, 0.4),
+                // 아무것도 일치하지 않음
+                Arguments.of("아이폰 13", "연필", ProductCategory.OTHERS, ProductCategory.STATIONERY,
+                           TradeType.ITEM, TradeType.MANITO, 0.0)
+            );
+        }
+
+        private Product createDetailedProduct(Integer id, String name, ProductCategory category, TradeType type) {
+            Product product = mock(Product.class);
+            User productUser = mock(User.class);
+
+            given(product.getId()).willReturn(id);
+            given(product.getName()).willReturn(name);
+            given(product.getCategory()).willReturn(category);
+            given(product.getType()).willReturn(type);
+            given(product.getPrice()).willReturn(10000);
+            given(product.getImageUrls()).willReturn(List.of("image.jpg"));
+            given(product.getUser()).willReturn(productUser);
+            given(product.getCreatedAt()).willReturn(LocalDateTime.now());
+
+            given(productUser.getId()).willReturn(1);
+            given(productUser.getNickname()).willReturn("테스트유저");
+            given(productUser.getGrade()).willReturn(3);
+            given(productUser.getClassName()).willReturn("1반");
+
+            return product;
+        }
+
+        private SimilarProductsResponse createSimilarProductsResponse() {
+            SimilarProductsResponse.BaseProductInfo baseProduct = new SimilarProductsResponse.BaseProductInfo(
+                1, "테스트 상품", "OTHERS", "ITEM"
+            );
+            List<SimilarProductsResponse.SimilarProductInfo> similarProducts = List.of();
+            SimilarProductsResponse.SearchCriteria criteria = new SimilarProductsResponse.SearchCriteria(
+                true, true, List.of("테스트", "상품")
+            );
+            return new SimilarProductsResponse(baseProduct, similarProducts, 0, criteria);
+        }
     }
 }

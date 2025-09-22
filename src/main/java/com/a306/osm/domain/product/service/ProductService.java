@@ -8,6 +8,7 @@ import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.dto.response.CategoryListResponse;
+import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
 import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.user.entity.User;
 
@@ -82,4 +83,14 @@ public interface ProductService {
      * @return 예치금 목록 응답 DTO
      */
     DepositListResponse getDeposits(Integer productId, int page, int size, User user);
+
+    /**
+     * 기준 상품과 유사한 상품들을 조회합니다.
+     *
+     * @param productId 기준 상품 ID
+     * @param limit     반환할 최대 상품 수
+     * @param user      요청하는 사용자
+     * @return 유사 상품 목록과 검색 조건이 담긴 응답 DTO
+     */
+    SimilarProductsResponse getSimilarProducts(Integer productId, Integer limit, User user);
 }

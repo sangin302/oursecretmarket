@@ -3,6 +3,7 @@ package com.a306.osm.domain.product.repository;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -56,5 +57,23 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     );
 
     Page<Product> findByUser_IdAndBoolActiveTrue(Integer userId, Pageable pageable);
-}
 
+    @Query("""
+        SELECT DISTINCT p FROM Product p
+        JOIN FETCH p.user u
+        JOIN FETCH u.school s
+        WHERE p.id != :productId
+        AND p.boolActive = true
+        AND p.boolSold = false
+        AND u.school.id = :schoolId
+        ORDER BY p.createdAt DESC
+        """)
+    List<Product> findSimilarProductsBySchool(
+        @Param("productId") Integer productId,
+        @Param("schoolId") Integer schoolId,
+        Pageable pageable
+    );
+
+    @Query("SELECT p FROM Product p JOIN FETCH p.user WHERE p.id = :productId AND p.boolActive = true")
+    Optional<Product> findActiveProductById(@Param("productId") Integer productId);
+}

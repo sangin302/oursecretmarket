@@ -106,6 +106,7 @@ public enum ErrorCode {
     PRODUCT_ACCESS_DENIED("PRODUCT_ACCESS_DENIED", "해당 상품에 대한 권한이 없습니다.", HttpStatus.FORBIDDEN.value()),
     PRODUCT_CANNOT_MODIFY("PRODUCT_CANNOT_MODIFY", "판매된 상품은 수정할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
     PRODUCT_CANNOT_DELETE("PRODUCT_CANNOT_DELETE", "예치금이 있는 상품은 삭제할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
+    PRODUCT_INVALID_LIMIT("PRODUCT_INVALID_LIMIT", "유효하지 않은 limit 값입니다. (1-20)", HttpStatus.BAD_REQUEST.value()),
     SEARCH_KEYWORD_REQUIRED("SEARCH_KEYWORD_REQUIRED", "검색 키워드는 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     SEARCH_KEYWORD_INVALID_LENGTH("SEARCH_KEYWORD_INVALID_LENGTH", "검색 키워드는 1-50자 사이여야 합니다.",
             HttpStatus.BAD_REQUEST.value()),
