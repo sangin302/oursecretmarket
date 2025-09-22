@@ -1,23 +1,5 @@
 package com.a306.osm.domain.notification.service.impl;
 
-import com.a306.osm.domain.notification.dto.response.SseNotificationResponse;
-import com.a306.osm.domain.notification.entity.Notification;
-import com.a306.osm.domain.product.entity.Product;
-import com.a306.osm.domain.product.entity.ProductCategory;
-import com.a306.osm.domain.school.entity.School;
-import com.a306.osm.domain.user.entity.Provider;
-import com.a306.osm.domain.user.entity.User;
-import java.io.IOException;
-import java.util.concurrent.ConcurrentHashMap;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.MockedStatic;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.ArgumentMatchers.any;
@@ -29,6 +11,24 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import com.a306.osm.domain.notification.dto.response.SseNotificationResponse;
+import com.a306.osm.domain.notification.entity.Notification;
+import com.a306.osm.domain.product.entity.Product;
+import com.a306.osm.domain.school.entity.School;
+import com.a306.osm.domain.user.entity.Provider;
+import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.constants.ProductCategory;
+import java.io.IOException;
+import java.util.concurrent.ConcurrentHashMap;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @ExtendWith(MockitoExtension.class)
 class SseNotificationServiceImplTest {
@@ -269,9 +269,12 @@ class SseNotificationServiceImplTest {
     @Test
     void 다수_사용자_연결_관리() {
         // Given
-        User user1 = User.builder().email("user1@test.com").nickname("user1").name("User1").provider(Provider.LOCAL).build();
-        User user2 = User.builder().email("user2@test.com").nickname("user2").name("User2").provider(Provider.LOCAL).build();
-        User user3 = User.builder().email("user3@test.com").nickname("user3").name("User3").provider(Provider.LOCAL).build();
+        User user1 = User.builder().email("user1@test.com").nickname("user1").name("User1").provider(Provider.LOCAL)
+                .build();
+        User user2 = User.builder().email("user2@test.com").nickname("user2").name("User2").provider(Provider.LOCAL)
+                .build();
+        User user3 = User.builder().email("user3@test.com").nickname("user3").name("User3").provider(Provider.LOCAL)
+                .build();
 
         ReflectionTestUtils.setField(user1, "id", 1);
         ReflectionTestUtils.setField(user2, "id", 2);

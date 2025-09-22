@@ -1,5 +1,14 @@
 package com.a306.osm.domain.notification.service.impl;
 
+import static com.a306.osm.global.constants.ProductCategory.BOOKS;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.a306.osm.domain.notification.dto.request.NotificationListRequest;
 import com.a306.osm.domain.notification.dto.response.NotificationListResponse;
 import com.a306.osm.domain.notification.dto.response.NotificationMarkReadResponse;
@@ -10,7 +19,6 @@ import com.a306.osm.domain.notification.repository.NotificationRepository;
 import com.a306.osm.domain.notification.service.SseNotificationService;
 import com.a306.osm.domain.notification.validator.NotificationValidator;
 import com.a306.osm.domain.product.entity.Product;
-import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
@@ -24,15 +32,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class NotificationServiceImplTest {
@@ -88,7 +87,7 @@ class NotificationServiceImplTest {
                 .text("테스트 상품 설명")
                 .price(10000)
                 .user(testPublisher)
-                .category(ProductCategory.BOOKS)
+                .category(BOOKS)
                 .adTierId(1)
                 .build();
 
