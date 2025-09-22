@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -30,7 +30,6 @@ public class AdvertisementServiceImpl implements AdvertisementService {
     private final AdvertisementRepository advertisementRepository;
     private final AdvertisementMapper advertisementMapper;
     private final AdvertisementValidator advertisementValidator;
-    private final Random random = new Random();
 
     @Override
     public AdvertisementListResponse getAdvertisementList(final TradeType tradeType, final User user) {
@@ -89,7 +88,7 @@ public class AdvertisementServiceImpl implements AdvertisementService {
                     .mapToInt(ad -> ad.getAdTier().getWeight())
                     .sum();
 
-            int randomValue = random.nextInt(totalWeight);
+            int randomValue = ThreadLocalRandom.current().nextInt(totalWeight);
             int cumulativeWeight = 0;
 
             for (int j = 0; j < availableAds.size(); j++) {
