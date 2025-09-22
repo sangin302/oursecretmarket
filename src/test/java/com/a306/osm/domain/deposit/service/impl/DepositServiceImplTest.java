@@ -17,7 +17,7 @@ import com.a306.osm.domain.deposit.mapper.DepositMapper;
 import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.deposit.validator.DepositValidator;
 import com.a306.osm.domain.product.entity.Product;
-import com.a306.osm.domain.product.entity.ProductCategory;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.trade.service.TradeService;
@@ -253,7 +253,7 @@ class DepositServiceImplTest {
                 .boolBlocked(false)
                 .quizStreak(0)
                 .boolActive(true)
-                .school(new School("test school", "Test City", true))
+                .school(School.builder().name("test school").city("Test City").boolMiddle(true).build())
                 .build();
         setField(user, "id", userId);
         return user;

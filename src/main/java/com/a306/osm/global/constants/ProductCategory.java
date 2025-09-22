@@ -1,4 +1,4 @@
-package com.a306.osm.domain.product.entity;
+package com.a306.osm.global.constants;
 
 public enum ProductCategory {
     BEAUTY("BEAUTY"),

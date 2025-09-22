@@ -5,6 +5,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 public record UserSummaryResponse(
 
+        @Schema(description = "사용자 ID", example = "1")
+        Integer userId,
+
         @Schema(description = "실명", example = "김싸피")
         String name,
 

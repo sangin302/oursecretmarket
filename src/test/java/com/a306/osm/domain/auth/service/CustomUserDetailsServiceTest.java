@@ -39,7 +39,7 @@ class CustomUserDetailsServiceTest {
             // given
             String email = "test@test.com";
             UUID uuid = UUID.randomUUID();
-            School school = new School("test", "Test City", true);
+            School school = School.builder().name("test").city("Test City").boolMiddle(true).build();
             User mockUser = User.builder()
                     .email(email)
                     .uuid(uuid)

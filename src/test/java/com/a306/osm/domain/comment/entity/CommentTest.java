@@ -1,7 +1,7 @@
 package com.a306.osm.domain.comment.entity;
 
 import com.a306.osm.domain.product.entity.Product;
-import com.a306.osm.domain.product.entity.ProductCategory;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.global.constants.TradeType;

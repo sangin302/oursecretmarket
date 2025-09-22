@@ -7,6 +7,7 @@ import com.a306.osm.domain.comment.repository.CommentRepository;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.exception.BusinessException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -25,7 +26,6 @@ import org.mockito.quality.Strictness;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -241,7 +241,7 @@ class CommentValidatorTest {
                 .text("테스트 상품 설명")
                 .imageUrls(java.util.Collections.emptyList())
                 .type(com.a306.osm.global.constants.TradeType.ITEM)
-                .category(com.a306.osm.domain.product.entity.ProductCategory.BOOKS)
+                .category(ProductCategory.BOOKS)
                 .price(10000)
                 .user(user)
                 .build();
@@ -257,8 +257,11 @@ class CommentValidatorTest {
     }
 
     private com.a306.osm.domain.school.entity.School createTestSchool(int schoolId) {
-        com.a306.osm.domain.school.entity.School school = new com.a306.osm.domain.school.entity.School(
-                "테스트학교", "테스트시", false);
+        com.a306.osm.domain.school.entity.School school = com.a306.osm.domain.school.entity.School.builder()
+                .name("테스트학교")
+                .city("테스트시")
+                .boolMiddle(false)
+                .build();
         setEntityId(school, schoolId);
         return school;
     }

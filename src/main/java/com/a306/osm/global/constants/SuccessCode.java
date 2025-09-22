@@ -37,6 +37,7 @@ public enum SuccessCode {
     PRODUCT_DETAIL_SUCCESS("PRODUCT_DETAIL_SUCCESS", "상품 상세 정보를 성공적으로 조회했습니다.", HttpStatus.OK.value()),
     PRODUCT_UPDATE_SUCCESS("PRODUCT_UPDATE_SUCCESS", "상품이 성공적으로 수정되었습니다.", HttpStatus.OK.value()),
     PRODUCT_DELETE_SUCCESS("PRODUCT_DELETE_SUCCESS", "상품이 성공적으로 삭제되었습니다.", HttpStatus.OK.value()),
+    SIMILAR_PRODUCTS_SUCCESS("SIMILAR_PRODUCTS_SUCCESS", "유사 품목 조회가 완료되었습니다.", HttpStatus.OK.value()),
     CATEGORY_LIST_SUCCESS("CATEGORY_LIST_SUCCESS", "카테고리 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
     DEPOSIT_LIST_SUCCESS("DEPOSIT_LIST_SUCCESS", "예치금 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
 
@@ -53,7 +54,18 @@ public enum SuccessCode {
     COMMENT_LIST_SUCCESS("COMMENT_LIST_SUCCESS", "댓글 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
     COMMENT_CREATE_SUCCESS("COMMENT_CREATE_SUCCESS", "댓글이 성공적으로 작성되었습니다.", HttpStatus.CREATED.value()),
     COMMENT_UPDATE_SUCCESS("COMMENT_UPDATE_SUCCESS", "댓글이 성공적으로 수정되었습니다.", HttpStatus.OK.value()),
-    COMMENT_DELETE_SUCCESS("COMMENT_DELETE_SUCCESS", "댓글이 성공적으로 삭제되었습니다.", HttpStatus.OK.value());
+    COMMENT_DELETE_SUCCESS("COMMENT_DELETE_SUCCESS", "댓글이 성공적으로 삭제되었습니다.", HttpStatus.OK.value()),
+
+    // 광고
+    ADVERTISEMENT_PRODUCT_LIST_SUCCESS("ADVERTISEMENT_PRODUCT_LIST_SUCCESS", "광고 상품 조회가 완료되었습니다.", HttpStatus.OK.value()),
+
+    // 알림
+    NOTIFICATION_LIST_SUCCESS("NOTIFICATION_LIST_SUCCESS", "알림 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+    NOTIFICATION_MARK_READ_SUCCESS("NOTIFICATION_MARK_READ_SUCCESS", "알림이 성공적으로 읽음 처리되었습니다.", HttpStatus.OK.value()),
+    ALL_NOTIFICATIONS_MARK_READ_SUCCESS("ALL_NOTIFICATIONS_MARK_READ_SUCCESS", "모든 알림이 성공적으로 읽음 처리되었습니다.", HttpStatus.OK.value()),
+    UNREAD_NOTIFICATION_COUNT_SUCCESS("UNREAD_NOTIFICATION_COUNT_SUCCESS", "읽지 않은 알림 개수를 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+    NOTIFICATION_CREATE_SUCCESS("NOTIFICATION_CREATE_SUCCESS", "알림이 성공적으로 생성되었습니다.", HttpStatus.CREATED.value()),
+    SSE_CONNECTION_SUCCESS("SSE_CONNECTION_SUCCESS", "실시간 알림 연결이 성공적으로 생성되었습니다.", HttpStatus.OK.value());
 
     private final String code;
     private final String message;

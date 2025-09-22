@@ -262,8 +262,20 @@ public interface UserApi {
                                           "message": "회원 정보 요약 조회가 완료되었습니다.",
                                           "status": 200,
                                           "data": {
+                                            "userId": 1,
+                                            "name": "김싸피",
+                                            "email": "ssafy@ssafy.com",
                                             "nickname": "우갸갹",
-                                            "accumulatedSsal": 10000
+                                            "grade": 3,
+                                            "className": "1반",
+                                            "imageUrl": "https://.../image.jpg",
+                                            "ssal": 5000,
+                                            "accumulatedSsal": 10000,
+                                            "quizStreak": 5,
+                                            "schoolName": "싸피중학교",
+                                            "schoolCity": "서울",
+                                            "schoolStudentsNum": 300,
+                                            "schoolTotalTax": 1000000
                                           },
                                           "timestamp": "2025-09-15T10:00:00Z"
                                         }

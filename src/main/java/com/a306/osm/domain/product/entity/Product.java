@@ -2,6 +2,7 @@ package com.a306.osm.domain.product.entity;
 
 import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.entity.BaseEntity;
 import jakarta.persistence.CascadeType;
