@@ -26,7 +26,7 @@ public class SseNotificationServiceImpl implements SseNotificationService {
 
     @Override
     public SseEmitter createConnection(final User user) {
-        if (user == null || user.getId() == null) {
+        if (Objects.isNull(user) || Objects.isNull(user.getId())) {
             log.warn("{} SSE 연결 생성 실패: 사용자 또는 사용자 ID가 null", LOG_PREFIX);
             throw new IllegalArgumentException("사용자와 사용자 ID는 null일 수 없습니다");
         }
@@ -71,7 +71,7 @@ public class SseNotificationServiceImpl implements SseNotificationService {
     @Override
     public void sendNotification(final Notification notification) {
         User subscriber = notification.getSubscriber();
-        if (subscriber == null || subscriber.getId() == null) {
+        if (Objects.isNull(subscriber) || Objects.isNull(subscriber.getId())) {
             log.debug("{} 알림 수신자 또는 수신자 ID가 null: 전송 생략", LOG_PREFIX);
             return;
         }
@@ -129,7 +129,7 @@ public class SseNotificationServiceImpl implements SseNotificationService {
 
     @Override
     public void closeConnection(final Integer userId) {
-        if (userId == null) {
+        if (Objects.isNull(userId)) {
             log.warn("{} SSE 연결 종료 실패: userId가 null", LOG_PREFIX);
             return;
         }

@@ -1,6 +1,5 @@
 package com.a306.osm.domain.notification.integration;
 
-import com.a306.osm.domain.comment.dto.request.CommentCreateRequest;
 import com.a306.osm.domain.comment.service.CommentService;
 import com.a306.osm.domain.notification.dto.request.NotificationListRequest;
 import com.a306.osm.domain.notification.dto.response.NotificationListResponse;
