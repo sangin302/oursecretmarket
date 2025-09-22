@@ -19,8 +19,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
-@ApiUnauthorizedError
-@ApiInternalServerError
+@ApiUnauthorizedError // 401 에러 처리
+@ApiInternalServerError // 500 에러 처리
 @Tag(name = "News API", description = "뉴스 관련 API")
 public interface NewsApi {
 

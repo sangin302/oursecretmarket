@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@RestController
-@RequestMapping("/api/news")
-@RequiredArgsConstructor
+@RestController // REST API 컨트롤러 설정
+@RequestMapping("/api/news") // 기본 경로 설정
+@RequiredArgsConstructor // 생성자 주입을 위한 lombok 어노테이션
 public class NewsController implements NewsApi {
 
     private final NewsService newsService;
