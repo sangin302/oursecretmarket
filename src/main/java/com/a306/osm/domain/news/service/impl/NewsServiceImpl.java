@@ -21,8 +21,8 @@ import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true) // 읽기 전용 트랜젝션 -> DB 성능 최적화 및 데이터 변경 방지지
-@Slf4j // 로깅 기능 자동 추가가
+@Transactional(readOnly = true)
+@Slf4j
 public class NewsServiceImpl implements NewsService {
 
     private static final String LOG_PREFIX = "[NewsService]";
@@ -34,42 +34,26 @@ public class NewsServiceImpl implements NewsService {
     private final NewsMapper newsMapper;
 
     @Override
-    public NewsListResponse getNewsList(final NewsListRequest request, final User user) {
+    public NewsListResponse getNewsList(final String category, final NewsListRequest request, final User user) {
         log.debug("{} 뉴스 목록 조회 요청: category={}, page={}, size={}, userId={}", LOG_PREFIX,
-                request.category(), request.page(), request.size(), user.getId());
+                category, request.page(), request.size(), user.getId());
 
         newsValidator.validateNewsListRequest(request);
+        newsValidator.validateCategory(category);
 
-        String category = request.category();
         int page = Optional.ofNullable(request.page()).orElse(DEFAULT_PAGE);
         int size = Optional.ofNullable(request.size()).orElse(DEFAULT_SIZE);
+        Pageable pageable = PageRequest.of(page - 1, size);
+        NewsCategory newsCategory = StringUtils.hasText(category)
+                ? NewsCategory.valueOf(category)
+                : null;
 
-        log.debug("{} 정규화된 파라미터: category={}, page={}, size={}", LOG_PREFIX, category, page, size);
+        Page<News> newsPage = newsRepository.findNewsByCriteria(newsCategory, pageable);
 
-        Pageable pageable = PageRequest.of(
-                page - 1,
-                size
-        );
+        log.debug("{} 조회 결과: totalElements={}, totalPages={}, currentPage={}, numberOfElements={}",
+                LOG_PREFIX, newsPage.getTotalElements(), newsPage.getTotalPages(),
+                newsPage.getNumber() + 1, newsPage.getNumberOfElements());
 
-        Page<News> newsPage;
-
-        if (StringUtils.hasText(category)) {
-            NewsCategory newsCategory = NewsCategory.valueOf(category);
-            log.debug("{} 카테고리별 뉴스 조회: category={}", LOG_PREFIX, newsCategory);
-            newsPage = newsRepository.findByCategoryOrderByIdDesc(newsCategory, pageable);
-        } else {
-            log.debug("{} 전체 뉴스 조회 (어제 이전)", LOG_PREFIX);
-            newsPage = newsRepository.findAllNewsOrderByIdDesc(pageable);
-        }
-
-        log.debug("{} 뉴스 조회 결과: totalElements={}, totalPages={}, currentPage={}, numberOfElements={}",
-                LOG_PREFIX, newsPage.getTotalElements(), newsPage.getTotalPages(), newsPage.getNumber() + 1,
-                newsPage.getNumberOfElements());
-
-        NewsListResponse response = newsMapper.toNewsListResponse(newsPage);
-
-        log.debug(LOG_PREFIX + "뉴스 목록 조회 완료: 응답 데이터 크기={}", response.content().size());
-
-        return response;
+        return newsMapper.toNewsListResponse(newsPage);
     }
 }

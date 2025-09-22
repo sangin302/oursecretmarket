@@ -13,5 +13,5 @@ public interface NewsService {
      * @param user 현재 로그인한 사용자 정보
      * @return 뉴스 목록 응답 DTO
      */
-    NewsListResponse getNewsList(NewsListRequest request, User user);
+    NewsListResponse getNewsList(String category, NewsListRequest request, User user);
 }
