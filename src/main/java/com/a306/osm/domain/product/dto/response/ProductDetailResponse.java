@@ -51,6 +51,12 @@ public record ProductDetailResponse(
             @Schema(description = "판매자 닉네임", example = "판매자123")
             String nickname,
 
+            @Schema(description = "판매자 학년", example = "3")
+            int grade,
+
+            @Schema(description = "판매자 반", example = "1반")
+            String className,
+
             @Schema(description = "판매자 프로필 이미지", example = "https://cdn.example.com/profiles/profile1.jpg")
             String profileImage
         ) {

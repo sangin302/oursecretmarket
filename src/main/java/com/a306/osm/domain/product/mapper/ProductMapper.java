@@ -7,7 +7,7 @@ import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.entity.Product;
-import com.a306.osm.domain.product.entity.ProductCategory;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import java.util.Arrays;
@@ -56,6 +56,8 @@ public interface ProductMapper {
         return new ProductDetailResponse.SellerInfo(
                 seller.getId(),
                 seller.getNickname(),
+                seller.getGrade(),
+                seller.getClassName(),
                 seller.getImageUrl()
         );
     }

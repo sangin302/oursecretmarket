@@ -169,6 +169,8 @@ public enum ErrorCode {
 
     // 카테고리 관련 (공통)
     CATEGORY_INVALID("CATEGORY_INVALID", "유효하지 않은 카테고리입니다.", HttpStatus.BAD_REQUEST.value()),
+    // 광고 관련
+    ADVERTISEMENT_TYPE_INVALID("ADVERTISEMENT_TYPE_INVALID", "유효하지 않은 상품 타입입니다. ITEM 또는 MANITO만 허용됩니다.", HttpStatus.BAD_REQUEST.value()),
 
     // 외부 서비스 통신 관련
     EXTERNAL_SERVICE_ERROR("EXTERNAL_SERVICE_ERROR", "외부 서비스 연동 중 오류가 발생했습니다.",

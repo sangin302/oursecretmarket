@@ -37,6 +37,13 @@ public class SignUpTokenProvider {
         long now = (new Date()).getTime();
         Date validity = new Date(now + this.validityInMilliseconds);
 
+        System.out.println("AAAAAAAAAAAAAAAAA");
+        System.out.println(userInfo.getProviderId());
+        System.out.println(userInfo.getProvider().name());
+        System.out.println(userInfo.getName());
+        System.out.println(userInfo.getImageUrl());
+        System.out.println(userInfo.getEmail());
+
         return Jwts.builder()
                 .setSubject(userInfo.getEmail()) // 이메일을 주체로 설정
                 .claim(Messages.PROVIDER_ID_KEY.message(), userInfo.getProviderId() )
