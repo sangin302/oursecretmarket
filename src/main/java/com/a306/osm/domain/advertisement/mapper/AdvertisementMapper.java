@@ -2,17 +2,15 @@ package com.a306.osm.domain.advertisement.mapper;
 
 import com.a306.osm.domain.advertisement.dto.response.AdvertisementSummary;
 import com.a306.osm.domain.advertisement.entity.Advertisement;
-import com.a306.osm.domain.product.entity.Product;
+import java.util.List;
+import java.util.Objects;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
-import java.util.List;
-import java.util.Objects;
-
 @Mapper(
         componentModel = "spring",
-        imports = {  },
+        imports = {},
         unmappedTargetPolicy = ReportingPolicy.IGNORE
 )
 public interface AdvertisementMapper {
@@ -41,6 +39,6 @@ public interface AdvertisementMapper {
 
     // 썸네일 이미지 가져오기
     default String getThumbnail(List<String> imageUrls) {
-        return Objects.nonNull(imageUrls) && !imageUrls.isEmpty() ? imageUrls.get(0) : null;
+        return Objects.nonNull(imageUrls) && !imageUrls.isEmpty() ? imageUrls.getFirst() : null;
     }
 }
