@@ -1,6 +1,8 @@
 package com.a306.osm.domain.advertisement.dto.response;
 
+import com.a306.osm.domain.product.entity.ProductCategory;
 import com.a306.osm.global.annotation.ExcludeFromLogging;
+import com.a306.osm.global.constants.TradeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
@@ -16,10 +18,10 @@ public record AdvertisementSummary(
         String thumbnailImage,
 
         @Schema(description = "상품 타입", example = "ITEM")
-        String type,
+        TradeType type,
 
         @Schema(description = "상품 카테고리", example = "OTHERS")
-        String category,
+        ProductCategory category,
 
         @Schema(description = "상품 가격", example = "50000")
         int price,

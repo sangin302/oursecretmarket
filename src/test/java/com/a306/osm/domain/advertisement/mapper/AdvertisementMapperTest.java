@@ -41,6 +41,8 @@ class AdvertisementMapperTest {
         assertThat(summary.productId()).isEqualTo(1);
         assertThat(summary.name()).isEqualTo("테스트 상품");
         assertThat(summary.adTierId()).isEqualTo(1);
+        assertThat(summary.type()).isEqualTo(TradeType.ITEM);
+        assertThat(summary.category()).isEqualTo(ProductCategory.BOOKS);
         assertThat(summary.createdAt()).isEqualTo(now);
     }
 
