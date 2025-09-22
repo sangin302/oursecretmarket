@@ -11,6 +11,9 @@ import com.a306.osm.domain.product.dto.response.CategoryListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
+import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
+import com.a306.osm.domain.product.dto.response.SimilarProductsResponse.SimilarProductInfo;
+import com.a306.osm.domain.product.dto.response.SimilarProductsResponse.SellerInfo;
 import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.global.constants.ProductCategory;
@@ -29,6 +32,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -241,6 +249,98 @@ public class ProductServiceImpl implements ProductService {
                 productId, depositPage.getTotalElements(), totalAmount);
 
         return productMapper.toDepositListResponse(depositPage, totalAmount, userRepository);
+    }
+
+    @Override
+    public SimilarProductsResponse getSimilarProducts(final Integer productId, final Integer limit, final User user) {
+        log.info(LOG_PREFIX + "유사 상품 조회 시도: productId={}, limit={}, userId={}", productId, limit, user.getId());
+
+        // limit 검증
+        if (limit < 1 || limit > 20) {
+            log.warn(LOG_PREFIX + "유효하지 않은 limit 값: limit={}", limit);
+            throw new BusinessException(ErrorCode.PRODUCT_INVALID_LIMIT);
+        }
+
+        Product baseProduct = productRepository.findActiveProductById(productId)
+                .orElseThrow(() -> {
+                    log.warn(LOG_PREFIX + "기준 상품을 찾을 수 없음: productId={}", productId);
+                    return new BusinessException(ErrorCode.PRODUCT_NOT_FOUND);
+                });
+
+        productValidator.validateSellerAndBuyerSchool(baseProduct.getUser(), user.getSchool());
+
+        List<Product> candidateProducts = productRepository.findSimilarProductsBySchool(
+                productId, user.getSchool().getId(), PageRequest.of(0, limit * 3));
+
+        List<SimilarProductInfo> similarProducts = candidateProducts.stream()
+                .map(product -> calculateSimilarity(baseProduct, product))
+                .sorted(Comparator.comparingDouble(SimilarProductInfo::similarityScore).reversed())
+                .limit(limit)
+                .toList();
+
+        log.info(LOG_PREFIX + "유사 상품 조회 완료: productId={}, foundSimilar={}", productId, similarProducts.size());
+
+        return productMapper.toSimilarProductsResponse(baseProduct, similarProducts, user.getSchool());
+    }
+
+    SimilarProductInfo calculateSimilarity(Product baseProduct, Product candidateProduct) {
+        double categoryScore = calculateCategoryScore(baseProduct, candidateProduct);
+        double typeScore = calculateTypeScore(baseProduct, candidateProduct);
+        double nameScore = calculateNameScore(baseProduct, candidateProduct);
+
+        double totalScore = (categoryScore * 0.4) + (typeScore * 0.3) + (nameScore * 0.3);
+
+        return new SimilarProductInfo(
+                candidateProduct.getId(),
+                candidateProduct.getName(),
+                candidateProduct.getPrice(),
+                candidateProduct.getCategory().getDescription(),
+                candidateProduct.getType().getDescription(),
+                CollectionUtils.isEmpty(candidateProduct.getImageUrls()) ? null : candidateProduct.getImageUrls().get(0),
+                new SellerInfo(
+                        candidateProduct.getUser().getId(),
+                        candidateProduct.getUser().getNickname(),
+                        candidateProduct.getUser().getGrade(),
+                        candidateProduct.getUser().getClassName()
+                ),
+                totalScore,
+                candidateProduct.getCreatedAt()
+        );
+    }
+
+    double calculateCategoryScore(Product baseProduct, Product candidateProduct) {
+        return baseProduct.getCategory().equals(candidateProduct.getCategory()) ? 1.0 : 0.0;
+    }
+
+    double calculateTypeScore(Product baseProduct, Product candidateProduct) {
+        return baseProduct.getType().equals(candidateProduct.getType()) ? 1.0 : 0.0;
+    }
+
+    double calculateNameScore(Product baseProduct, Product candidateProduct) {
+        List<String> baseKeywords = extractKeywords(baseProduct.getName());
+        List<String> candidateKeywords = extractKeywords(candidateProduct.getName());
+
+        if (baseKeywords.isEmpty() || candidateKeywords.isEmpty()) {
+            return 0.0;
+        }
+
+        long matchingKeywords = baseKeywords.stream()
+                .mapToLong(keyword -> candidateKeywords.stream()
+                        .mapToLong(candidateKeyword ->
+                                candidateKeyword.toLowerCase().contains(keyword.toLowerCase()) ||
+                                keyword.toLowerCase().contains(candidateKeyword.toLowerCase()) ? 1 : 0)
+                        .sum())
+                .sum();
+
+        return (double) matchingKeywords / Math.max(baseKeywords.size(), candidateKeywords.size());
+    }
+
+    List<String> extractKeywords(String name) {
+        return Arrays.stream(name.trim().split("\\s+"))
+                .filter(keyword -> keyword.length() > 1)
+                .map(String::toLowerCase)
+                .distinct()
+                .toList();
     }
 
     private Product getProductById(final Integer productId) {

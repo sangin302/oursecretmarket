@@ -43,7 +43,7 @@ public class Advertisement {
     private LocalDateTime expiredAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "product_id", columnDefinition = "MEDIUMINT", nullable = false)
+    @JoinColumn(name = "product_id", columnDefinition = "INT", nullable = false)
     private Product product;
 
     @Convert(converter = AdTierConverter.class)

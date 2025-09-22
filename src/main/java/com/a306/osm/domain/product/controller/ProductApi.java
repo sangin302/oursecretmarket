@@ -10,6 +10,7 @@ import com.a306.osm.domain.product.dto.response.CategoryListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
+import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
 import com.a306.osm.global.config.swagger.annotation.ApiInternalServerError;
 import com.a306.osm.global.config.swagger.annotation.ApiUnauthorizedError;
 import com.a306.osm.global.dto.response.BaseResponse;
@@ -423,6 +424,72 @@ public interface ProductApi {
             @AuthenticationPrincipal CustomUserDetails userDetails
     );
 
+    @Operation(
+            summary = "유사 품목 조회",
+            description = "지정된 상품과 유사한 상품들을 조회합니다.",
+            security = @SecurityRequirement(name = "BearerAuthentication"),
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "유사 품목 조회 성공", content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = SimilarProductsResponse.class),
+                            examples = @ExampleObject(name = "SimilarProductsSuccess", summary = "유사 품목 조회 성공 예시", value = """
+                                    {
+                                      "code": "SIMILAR_PRODUCTS_SUCCESS",
+                                      "message": "유사 품목 조회가 완료되었습니다.",
+                                      "status": 200,
+                                      "data": {
+                                        "baseProduct": {
+                                          "id": 123,
+                                          "name": "아이폰 15 프로",
+                                          "category": "기타",
+                                          "type": "아이템"
+                                        },
+                                        "similarProducts": [
+                                          {
+                                            "id": 124,
+                                            "name": "아이폰 15",
+                                            "price": 950000,
+                                            "category": "기타",
+                                            "type": "아이템",
+                                            "imageUrl": "https://cdn.example.com/products/iphone15.jpg",
+                                            "seller": {
+                                              "id": 2,
+                                              "nickname": "판매자A",
+                                              "grade": 3,
+                                              "className": "1반"
+                                            },
+                                            "similarityScore": 0.95,
+                                            "createdAt": "2025-01-01T00:00:00Z"
+                                          }
+                                        ],
+                                        "totalCount": 1,
+                                        "searchCriteria": {
+                                          "categoryMatch": true,
+                                          "typeMatch": true,
+                                          "nameKeywords": ["아이폰", "15", "프로"]
+                                        }
+                                      },
+                                      "timestamp": "2025-01-01T00:00:00Z"
+                                    }
+                                    """))),
+                    @ApiResponse(responseCode = "404", description = "상품을 찾을 수 없음", content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponse.class),
+                            examples = @ExampleObject(name = "ProductNotFound", summary = "상품을 찾을 수 없음 예시", value = """
+                                    {
+                                      "code": "PRODUCT_NOT_FOUND",
+                                      "message": "요청한 상품을 찾을 수 없습니다.",
+                                      "status": 404,
+                                      "timestamp": "2025-01-01T00:00:00Z"
+                                    }
+                                    """)))
+            }
+    )
+    ResponseEntity<? extends BaseResponse> getSimilarProducts(
+            @Parameter(description = "기준 상품 ID", example = "123")
+            @PathVariable Integer productId,
+            @Parameter(description = "조회할 유사 상품 개수 (기본값: 5, 최대값: 5)", example = "5")
+            @RequestParam(defaultValue = "5") Integer limit,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    );
 
     @Operation(
             summary = "카테고리 목록 조회",

@@ -6,7 +6,9 @@ import com.a306.osm.domain.product.dto.response.CategoryListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
+import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
 import com.a306.osm.domain.product.entity.Product;
+import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
@@ -148,5 +150,38 @@ public interface ProductMapper {
                 depositPage.hasNext(),
                 depositPage.hasPrevious()
         );
+    }
+
+    default SimilarProductsResponse toSimilarProductsResponse(Product baseProduct,
+                                                              List<SimilarProductsResponse.SimilarProductInfo> similarProducts,
+                                                              School school) {
+        SimilarProductsResponse.BaseProductInfo baseProductInfo = new SimilarProductsResponse.BaseProductInfo(
+                baseProduct.getId(),
+                baseProduct.getName(),
+                baseProduct.getCategory().getDescription(),
+                baseProduct.getType().getDescription()
+        );
+
+        List<String> nameKeywords = extractKeywords(baseProduct.getName());
+        SimilarProductsResponse.SearchCriteria searchCriteria = new SimilarProductsResponse.SearchCriteria(
+                true,
+                true,
+                nameKeywords
+        );
+
+        return new SimilarProductsResponse(
+                baseProductInfo,
+                similarProducts,
+                similarProducts.size(),
+                searchCriteria
+        );
+    }
+
+    default List<String> extractKeywords(String name) {
+        return Arrays.stream(name.trim().split("\\s+"))
+                .filter(keyword -> keyword.length() > 1)
+                .map(String::toLowerCase)
+                .distinct()
+                .collect(Collectors.toList());
     }
 }

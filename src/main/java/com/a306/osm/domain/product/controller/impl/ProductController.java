@@ -11,6 +11,7 @@ import com.a306.osm.domain.product.dto.response.CategoryListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
+import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
 import com.a306.osm.domain.product.service.ProductService;
 import com.a306.osm.global.constants.SuccessCode;
 import com.a306.osm.global.dto.response.ApiResponseFactory;
@@ -113,5 +114,16 @@ public class ProductController implements ProductApi {
         final DepositListResponse response = productService.getDeposits(productId, page, size,
                 userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.DEPOSIT_LIST_SUCCESS, response);
+    }
+
+    @Override
+    @GetMapping("/{productId}/similar")
+    public ResponseEntity<? extends BaseResponse> getSimilarProducts(
+            @PathVariable final Integer productId,
+            @RequestParam(defaultValue = "5") final Integer limit,
+            @AuthenticationPrincipal final CustomUserDetails userDetails) {
+        final SimilarProductsResponse response = productService.getSimilarProducts(productId, limit,
+                userDetails.getUser());
+        return ApiResponseFactory.success(SuccessCode.SIMILAR_PRODUCTS_SUCCESS, response);
     }
 }

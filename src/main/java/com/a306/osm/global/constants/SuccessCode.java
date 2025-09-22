@@ -37,6 +37,7 @@ public enum SuccessCode {
     PRODUCT_DETAIL_SUCCESS("PRODUCT_DETAIL_SUCCESS", "상품 상세 정보를 성공적으로 조회했습니다.", HttpStatus.OK.value()),
     PRODUCT_UPDATE_SUCCESS("PRODUCT_UPDATE_SUCCESS", "상품이 성공적으로 수정되었습니다.", HttpStatus.OK.value()),
     PRODUCT_DELETE_SUCCESS("PRODUCT_DELETE_SUCCESS", "상품이 성공적으로 삭제되었습니다.", HttpStatus.OK.value()),
+    SIMILAR_PRODUCTS_SUCCESS("SIMILAR_PRODUCTS_SUCCESS", "유사 품목 조회가 완료되었습니다.", HttpStatus.OK.value()),
     CATEGORY_LIST_SUCCESS("CATEGORY_LIST_SUCCESS", "카테고리 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
     DEPOSIT_LIST_SUCCESS("DEPOSIT_LIST_SUCCESS", "예치금 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
 
