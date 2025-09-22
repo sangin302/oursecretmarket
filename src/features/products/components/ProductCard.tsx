@@ -16,6 +16,7 @@ export type ProductCardProps = {
   onPrefetch?: () => void;
   boolSold?: boolean;
   type?: 'ITEM' | 'MANITO';
+  compact?: boolean; // 더 컴팩트한 표시용
 };
 
 const formatPrice = (n: number) => n.toLocaleString('ko-KR');
@@ -32,6 +33,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onPrefetch,
   boolSold = false,
   type = 'ITEM',
+  compact = false,
 }) => {
   const cover = images?.[0];
   const soldLabel = type === 'ITEM' ? '품절' : '매칭';
@@ -81,14 +83,28 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* 본문 */}
-      <div className={clsx('space-y-1 p-3', isAds && 'bg-orange-100')}>
+      <div className={clsx('space-y-1', compact ? 'p-2' : 'p-3', isAds && 'bg-orange-100')}>
         <h3
-          className={clsx('truncate font-semibold', isAds ? 'text-neutral-900' : 'text-gray-900')}
+          className={clsx(
+            compact ? 'text-xs line-clamp-2' : 'truncate',
+            'font-semibold',
+            isAds ? 'text-neutral-900' : 'text-gray-900'
+          )}
+          title={name}
         >
           {name}
         </h3>
-        {text && <p className="truncate text-sm text-gray-500">{text}</p>}
-        <p className="font-bold text-neutral-500">
+        {text && compact && (
+          <p className="text-xs text-gray-500 line-clamp-1" title={text}>
+            {text}
+          </p>
+        )}
+        {text && !compact && (
+          <p className="truncate text-sm text-gray-500" title={text}>
+            {text}
+          </p>
+        )}
+        <p className={clsx('font-bold text-neutral-500', compact ? 'text-xs' : 'text-sm')}>
           {formatPrice(price)}
           {currency && (
             <span className={clsx('ml-1', isAds ? 'text-amber-500' : 'text-emerald-600')}>

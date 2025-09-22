@@ -1,12 +1,18 @@
 // src/features/products/components/item-detail/ItemDetail.tsx
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import type { ProductDetailResponse } from '../../types/products.model';
+import type { ProductDetailResponse, DepositItem } from '../../types/products.model';
+import type { Deposit } from '../../hooks/useDepositsPagination';
 import {
   getProductDetail,
   normalizeProductDetail,
   deleteProduct,
+  getProductDeposits,
+  createDeposit,
+  getSimilarProducts,
+  sellToDeposit,
 } from '../../services/products.service';
+import { handleApiError } from '../../utils/errorHandler';
 import { useLoginInfoStore } from '../../../auth/stores/useLoginInfoStore';
 import ContentSection from './ContentSection';
 import { ConfirmModal } from '../../../../components/blocks/ConfirmModal';
@@ -24,6 +30,18 @@ function statDeposits(items: { amount: number }[]) {
   return { min, max, avg, count: items.length };
 }
 
+// DepositItem을 Deposit 타입으로 변환 (userId 추가)
+function convertDepositItemToDeposit(item: DepositItem): Deposit & { userId?: number } {
+  return {
+    id: String(item.depositId),
+    nickname: item.nickname,
+    amount: item.price,
+    processed: false, // API 응답에 없으므로 기본값
+    createdAt: item.createdAt,
+    userId: item.userId, // userId 추가
+  };
+}
+
 export default function ItemDetail() {
   const navigate = useNavigate();
   const { productId } = useParams<{ productId: string }>();
@@ -39,12 +57,13 @@ export default function ItemDetail() {
   const [messages, setMessages] = useState<any[]>([]);
   const [draft, setDraft] = useState('');
 
-  // 예치금(더미)
-  const [deposits] = useState<any[]>([]);
-  const [allLoaded] = useState<any[]>([]);
+  // 예치금
+  const [deposits, setDeposits] = useState<(Deposit & { userId?: number })[] | null>(null);
+  const [, setTotalAmount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages] = useState(1);
-  const [depositsLoading] = useState(false);
+  const [totalPages, setTotalPages] = useState(1);
+  const [depositsLoading, setDepositsLoading] = useState(false);
+  const [hasUserDeposit, setHasUserDeposit] = useState(false);
 
   // 삭제 확인 모달
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -91,6 +110,88 @@ export default function ItemDetail() {
     fetchProduct();
   }, [productId]);
 
+  // 예치금 데이터 가져오기
+  const fetchDeposits = useCallback(
+    async (page: number = 1) => {
+      if (!productId) return;
+
+      try {
+        setDepositsLoading(true);
+        const response = await getProductDeposits(productId, { page, size: 20 });
+        const userHasDeposit = response.data.deposits.some(
+          (d) => d.userId === Number(userInfo?.userId),
+        );
+        setHasUserDeposit(userHasDeposit);
+        const convertedDeposits = response.data.deposits.map(convertDepositItemToDeposit);
+        setDeposits(convertedDeposits);
+        setTotalAmount(response.data.totalAmount);
+        setCurrentPage(response.data.pagination.currentPage);
+        setTotalPages(response.data.pagination.totalPages);
+      } catch (err: any) {
+        console.error('예치금 목록 조회 실패:', err);
+        showToast({
+          variant: 'error',
+          title: '불러오기 실패',
+          message: '예치금 목록을 가져오지 못했습니다.',
+        });
+      } finally {
+        setDepositsLoading(false);
+      }
+    },
+    [productId],
+  );
+
+  // 유사 상품 데이터 가져오기
+  const fetchSimilarProducts = useCallback(async () => {
+    if (!productId) return;
+
+    try {
+      const response = await getSimilarProducts(productId);
+
+      // 응답 구조에 맞게 similarProducts 배열 추출
+      const similarItems = response?.data?.similarProducts || [];
+
+      // API 응답을 ProductDetailResponse['data'] 구조로 변환
+      const products = similarItems.map((item) => {
+        // API 응답을 내부 Product 구조로 변환
+        const productData: ProductDetailResponse['data'] = {
+          productId: item.id,
+          name: item.name,
+          text: '', // API에 없는 필드는 기본값
+          price: item.price,
+          images: item.imageUrl ? [item.imageUrl] : [],
+          category: item.category,
+          type: item.type,
+          createdAt: item.createdAt,
+          updatedAt: item.createdAt,
+          boolSold: false, // API에 없는 필드는 기본값
+          seller: {
+            userId: item.seller.id,
+            nickname: item.seller.nickname,
+            grade: item.seller.grade,
+            className: item.seller.className,
+            profileImage: '', // API에 없는 필드는 기본값
+          },
+        };
+
+        return productData;
+      });
+
+      setSimilarProducts(products);
+    } catch (err: any) {
+      console.error('유사 상품 조회 실패:', err);
+      setSimilarProducts([]);
+    }
+  }, [productId]);
+
+  // 상품 로드 후 예치금 데이터와 유사 상품 데이터 가져오기
+  useEffect(() => {
+    if (product && tab === 'product') {
+      fetchDeposits(1);
+      fetchSimilarProducts();
+    }
+  }, [product, tab, fetchDeposits, fetchSimilarProducts]);
+
   // 채팅 전송
   const sendMessage = useCallback(() => {
     if (!draft.trim()) return;
@@ -107,30 +208,87 @@ export default function ItemDetail() {
   // 페이지네이션
   const hasPrev = currentPage > 1;
   const hasNext = currentPage < totalPages;
-  const goPrev = useCallback(() => hasPrev && setCurrentPage((p) => p - 1), [hasPrev]);
-  const goNext = useCallback(() => hasNext && setCurrentPage((p) => p + 1), [hasNext]);
+  const goPrev = useCallback(() => {
+    if (hasPrev) {
+      const newPage = currentPage - 1;
+      setCurrentPage(newPage);
+      fetchDeposits(newPage);
+    }
+  }, [hasPrev, currentPage, fetchDeposits]);
+
+  const goNext = useCallback(() => {
+    if (hasNext) {
+      const newPage = currentPage + 1;
+      setCurrentPage(newPage);
+      fetchDeposits(newPage);
+    }
+  }, [hasNext, currentPage, fetchDeposits]);
+
   const goTo = useCallback(
     (page: number) => {
-      if (page >= 1 && page <= totalPages) setCurrentPage(page);
+      if (page >= 1 && page <= totalPages && page !== currentPage) {
+        setCurrentPage(page);
+        fetchDeposits(page);
+      }
     },
-    [totalPages],
+    [totalPages, currentPage, fetchDeposits],
   );
 
   const images = useMemo(() => (product?.images ?? []).slice(0, 3), [product]);
   const [activeIdx, setActiveIdx] = useState(0);
   const activeImg = images[activeIdx];
 
-  const depositStats = useMemo(() => statDeposits(allLoaded), [allLoaded]);
-  const similarProducts = useMemo<ProductDetailResponse['data'][]>(() => [], []);
+  const depositStats = useMemo(
+    () => statDeposits(deposits?.map((d) => ({ amount: d.amount })) ?? []),
+    [deposits],
+  );
+  const [similarProducts, setSimilarProducts] = useState<ProductDetailResponse['data'][]>([]);
 
-  const handleSellTo = useCallback((depositId: string) => {
-    console.log('sell to deposit id:', depositId);
-    showToast({
-      variant: 'hint',
-      title: '요청 전송',
-      message: '판매하기 요청이 전달되었습니다.',
-    });
-  }, []);
+  const handleSellTo = useCallback(
+    async (depositId: string) => {
+      if (!product?.productId) return;
+
+      try {
+        if (!depositId) {
+          showToast({
+            variant: 'error',
+            title: '판매 실패',
+            message: '유효한 입금 정보를 찾을 수 없어 판매를 진행할 수 없습니다.',
+          });
+          return;
+        }
+
+        await sellToDeposit({ depositId });
+
+        showToast({
+          variant: 'success',
+          title: '판매 완료',
+          message: '성공적으로 판매되었습니다.',
+        });
+
+        // 상품 정보와 예치금 목록 새로고침
+        const response = await getProductDetail(String(product.productId));
+        const normalizedProduct = normalizeProductDetail(response.data);
+        setProduct(normalizedProduct);
+        fetchDeposits(currentPage);
+      } catch (err: any) {
+        console.error('판매하기 실패:', err);
+
+        const { title, message } = handleApiError(
+          err,
+          '판매 실패',
+          '판매 처리에 실패했습니다. 다시 시도해주세요.',
+        );
+
+        showToast({
+          variant: 'error',
+          title,
+          message,
+        });
+      }
+    },
+    [product, fetchDeposits, currentPage],
+  );
 
   // 권한
   const isOwner = useMemo(() => {
@@ -215,6 +373,64 @@ export default function ItemDetail() {
 
   const cancelDelete = useCallback(() => setShowDeleteModal(false), []);
 
+  // 예치금 제출
+  const handleSubmitDeposit = useCallback(
+    async (price: string) => {
+      if (!product?.productId) return;
+
+      // 자신의 게시물인지 확인
+      if (isOwner) {
+        showToast({
+          variant: 'warning',
+          title: '제출 불가',
+          message: '본인이 등록한 상품에는 희망가를 제시할 수 없습니다.',
+        });
+        return;
+      }
+
+      // 이미 희망가를 제시했는지 확인
+      if (hasUserDeposit) {
+        showToast({
+          variant: 'warning',
+          title: '제출 불가',
+          message: '이미 희망가를 제시한 상품입니다.',
+        });
+        return;
+      }
+
+      try {
+        await createDeposit({
+          productId: String(product.productId),
+          price: price,
+        });
+
+        showToast({
+          variant: 'success',
+          title: '희망가 제시 완료',
+          message: '구매 희망가가 성공적으로 제출되었습니다.',
+        });
+
+        // 예치금 목록 새로고침
+        fetchDeposits(currentPage);
+      } catch (err: any) {
+        console.error('예치금 제출 실패:', err);
+
+        const { title, message } = handleApiError(
+          err,
+          '제출 실패',
+          '희망가 제시에 실패했습니다. 다시 시도해주세요.',
+        );
+
+        showToast({
+          variant: 'error',
+          title,
+          message,
+        });
+      }
+    },
+    [product, currentPage, fetchDeposits, isOwner, hasUserDeposit],
+  );
+
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-16 pt-[var(--navbar-h,64px)] text-center">
@@ -284,6 +500,8 @@ export default function ItemDetail() {
             isOwner={isOwner}
             onEdit={handleEdit}
             onDelete={handleDelete}
+            onSubmitDeposit={handleSubmitDeposit}
+            currentUserId={String(userInfo?.userId)}
           />
         </div>
 

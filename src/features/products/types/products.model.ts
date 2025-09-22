@@ -154,3 +154,106 @@ export interface ProductDetailResponse {
   };
   timestamp: string;
 }
+
+// 예치금 타입
+export interface DepositItem {
+  depositId: number;
+  userId?: number;
+  nickname: string;
+  price: number;
+  createdAt: string;
+}
+
+// 예치금 목록 조회 응답 타입
+export interface DepositsResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: {
+    deposits: DepositItem[];
+    totalAmount: number;
+    pagination: ProductsPagination;
+  };
+  timestamp: string;
+}
+
+// 예치금 제출 요청 타입
+export interface CreateDepositRequest {
+  productId: string;
+  price: string;
+}
+
+// 예치금 제출 응답 타입
+export interface CreateDepositResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: {
+    depositId: number;
+    userId: number;
+    productId: number;
+    price: number;
+    createdAt: string;
+  };
+  timestamp: string;
+}
+
+// 판매하기 요청 타입
+export interface SellToDepositRequest {
+  depositId: string;
+}
+
+// 판매하기 응답 타입
+export interface SellToDepositResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: {
+    transactionId: number;
+    productId: number;
+    depositId: number;
+    sellerId: number;
+    buyerId: number;
+    finalPrice: number;
+    completedAt: string;
+  };
+  timestamp: string;
+}
+
+// 유사 상품 조회 응답 타입
+export interface SimilarProductsResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: {
+    baseProduct: {
+      id: number;
+      name: string;
+      category: string;
+      type: string;
+    };
+    similarProducts: Array<{
+      id: number;
+      name: string;
+      price: number;
+      category: string;
+      type: string;
+      imageUrl: string;
+      seller: {
+        id: number;
+        nickname: string;
+        grade: number;
+        className: string;
+      };
+      similarityScore: number;
+      createdAt: string;
+    }>;
+    totalCount: number;
+    searchCriteria: {
+      categoryMatch: boolean;
+      typeMatch: boolean;
+      nameKeywords: string[];
+    };
+  };
+  timestamp: string;
+}

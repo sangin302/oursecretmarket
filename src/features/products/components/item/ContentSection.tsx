@@ -18,7 +18,7 @@ export default function ContentSection(props: {
   onDraftChange: (value: string) => void;
   onSendMessage: () => void;
 
-  deposits: Deposit[];
+  deposits?: Deposit[] | null;
   depositStats: { min: number; max: number; avg: number; count: number };
   similarProducts: ProductDetailResponse['data'][];
   onSellTo: (depositId: string) => void;
@@ -35,6 +35,8 @@ export default function ContentSection(props: {
   isOwner?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
+  onSubmitDeposit?: (price: string) => void;
+  currentUserId?: string;
 }) {
   const {
     product,
@@ -55,6 +57,8 @@ export default function ContentSection(props: {
     isOwner,
     onEdit,
     onDelete,
+    onSubmitDeposit,
+    currentUserId,
   } = props;
 
   type CommentListResponse = {
@@ -85,7 +89,7 @@ export default function ContentSection(props: {
         {tab === 'product' ? (
           <ProductTab
             product={product}
-            deposits={deposits}
+            deposits={deposits ?? []}
             depositStats={depositStats}
             similarProducts={similarProducts}
             onSellTo={onSellTo}
@@ -100,6 +104,8 @@ export default function ContentSection(props: {
             isOwner={isOwner}
             onEdit={onEdit}
             onDelete={onDelete}
+            onSubmitDeposit={onSubmitDeposit}
+            currentUserId={currentUserId}
           />
         ) : (
           <QnaTab

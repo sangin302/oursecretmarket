@@ -8,6 +8,9 @@ import type { Deposit } from '../../hooks/useDepositsPagination';
 import { formatDate, formatPrice, formatCategory } from '../../utils/formatters';
 import type { ProductCategory } from '../../types/enum/product.category.enum';
 import { Button } from '../../../../components/atoms/Button';
+import { useState, useMemo, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import InputText from '../../../../components/atoms/InputText';
 
 export default function ProductTab({
   product,
@@ -26,6 +29,8 @@ export default function ProductTab({
   isOwner,
   onEdit,
   onDelete,
+  onSubmitDeposit,
+  currentUserId,
 }: {
   product: ProductDetailResponse['data'];
   deposits: Deposit[];
@@ -43,10 +48,41 @@ export default function ProductTab({
   isOwner?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
+  onSubmitDeposit?: (price: string) => void;
+  currentUserId?: string;
 }) {
+  const navigate = useNavigate();
+  const [depositPrice, setDepositPrice] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const isValidPrice = useMemo(() => {
+    const n = Number(depositPrice);
+    return Number.isFinite(n) && n > 0;
+  }, [depositPrice]);
+
   const handlePageChange = (page: number) => {
     if (!loading) goTo(page);
   };
+
+  const handleSubmitDeposit = useCallback(async () => {
+    if (!onSubmitDeposit || !isValidPrice) return;
+    setSubmitting(true);
+    try {
+      await onSubmitDeposit(depositPrice.trim());
+      setDepositPrice('');
+    } finally {
+      setSubmitting(false);
+    }
+  }, [onSubmitDeposit, isValidPrice, depositPrice]);
+
+  const handleProductClick = useCallback(
+    (productId: number) => {
+      navigate(`/products/item/${productId}`);
+    },
+    [navigate],
+  );
+
+  console.log('ProductTab similarProducts:', similarProducts);
 
   return (
     <div className="flex flex-1 flex-col gap-6">
@@ -94,7 +130,53 @@ export default function ProductTab({
           </div>
         </div>
 
-        <DepositList items={deposits} loading={loading} onSellTo={onSellTo} />
+        {/*희망가 입력 + 버튼 UI 개선 */}
+        {!isOwner && onSubmitDeposit && (
+          <div className="mb-4">
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
+              {/* 입력 + 단위 배지 */}
+              <div className="flex items-stretch gap-2">
+                <InputText
+                  id="price"
+                  type="number"
+                  size="lg"
+                  placeholder="예: 500"
+                  value={depositPrice}
+                  inputMode="numeric"
+                  // 숫자만 유지 (소수/음수 제거)
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/[^\d]/g, '');
+                    setDepositPrice(v);
+                  }}
+                  disabled={submitting}
+                  className="w-full"
+                />
+                <div className="text-base font-extrabold text-emerald-700">
+                  <span className="font-bold">ssal</span>
+                </div>
+              </div>
+
+              {/* 버튼 */}
+              <Button
+                onClick={handleSubmitDeposit}
+                size="lg"
+                variant="primary"
+                disabled={!isValidPrice || submitting}
+                className="sm:min-w-[120px]"
+              >
+                {submitting ? '제출 중...' : '희망가 제시'}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <DepositList
+          items={deposits}
+          loading={loading}
+          onSellTo={onSellTo}
+          currentUserId={currentUserId}
+          isOwner={isOwner}
+        />
 
         <Pagination
           currentPage={currentPage}
@@ -130,7 +212,7 @@ export default function ProductTab({
         </div>
 
         {similarProducts.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {similarProducts.map((p) => (
               <ProductCard
                 key={p.productId}
@@ -138,6 +220,8 @@ export default function ProductTab({
                 text={p.text}
                 price={p.price}
                 images={p.images}
+                onClick={() => handleProductClick(p.productId)}
+                compact={true}
               />
             ))}
           </div>
