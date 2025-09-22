@@ -40,6 +40,15 @@ export function handleApiError(
     } else if (errorData?.code === 'PRODUCT_ALREADY_SOLD') {
       title = '이미 판매됨';
       message = '이 상품은 이미 판매되었습니다.';
+    } else if (errorData?.code === 'COMMENT_TOO_LONG') {
+      title = '댓글 길이 초과';
+      message = '댓글은 500자 이하로 입력해주세요.';
+    } else if (errorData?.code === 'INVALID_PARENT_COMMENT') {
+      title = '잘못된 댓글 참조';
+      message = '존재하지 않는 댓글에 답글을 달 수 없습니다.';
+    } else if (errorData?.code === 'COMMENT_DEPTH_EXCEEDED') {
+      title = '답글 깊이 초과';
+      message = '답글은 최대 3단계까지만 가능합니다.';
     } else {
       message = errorData?.message || '현재 요청을 처리할 수 없습니다.';
     }

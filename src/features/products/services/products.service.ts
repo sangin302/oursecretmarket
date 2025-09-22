@@ -1,4 +1,4 @@
-// src/features/products/services/products.service.ts
+﻿// src/features/products/services/products.service.ts
 import { GET, POST, DELETE, PUT } from '../../../shared/api/api';
 import { uploadToS3, safeSegment, toPngFile } from '../../../shared/utils/s3';
 import type { ProductCategory } from '../types/enum/product.category.enum';
@@ -19,6 +19,9 @@ import type {
   CancelDepositRequest,
   CancelDepositResponse,
   AdvertisementProductsResponse,
+  CreateCommentRequest,
+  CommentsListParams,
+  CommentsListResponse,
 } from '../types/products.model';
 
 /** (File | string)[] → string[] (S3 URL) */
@@ -60,8 +63,7 @@ export async function createProduct(
     } catch (uploadError) {
       console.error('이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${
-          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
@@ -70,7 +72,6 @@ export async function createProduct(
   // API 호출
   try {
     const res = await POST('/api/products', createProductRequest);
-    console.log('createProduct - API 응답:', res);
     if (!res) throw new Error('상품 등록 실패: 빈 응답');
     return res as CreateProductResponse;
   } catch (apiError: any) {
@@ -178,8 +179,7 @@ export async function updateProduct(
     } catch (uploadError) {
       console.error('이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${
-          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
@@ -278,6 +278,67 @@ export async function getAdvertisementProducts(
     return res;
   } catch (apiError: any) {
     console.error('광고 상품 API 호출 실패:', apiError?.response?.data ?? apiError);
+    throw apiError;
+  }
+}
+
+// 댓글 작성
+export async function createComment(
+  productId: string,
+  request: CreateCommentRequest,
+): Promise<any> {
+  try {
+    const res = await POST(`/api/comments/${productId}`, request);
+    if (!res) throw new Error('댓글 작성 실패: 빈 응답');
+    return res;
+  } catch (apiError: any) {
+    console.error('댓글 작성 API 호출 실패:', apiError?.response?.data ?? apiError);
+    throw apiError;
+  }
+}
+
+// 댓글 목록 조회
+export async function getCommentsList(
+  productId: string,
+  params: CommentsListParams = {},
+): Promise<CommentsListResponse> {
+  try {
+    const qp: Record<string, any> = {};
+    if (params.page != null) qp.page = params.page;
+    if (params.size != null) qp.size = params.size;
+
+    const res = await GET<CommentsListResponse>(`/api/comments/${productId}`, { params: qp });
+    if (!res) throw new Error('댓글 목록 조회 실패: 빈 응답');
+    return res;
+  } catch (apiError: any) {
+    console.error('댓글 목록 조회 API 호출 실패:', apiError?.response?.data ?? apiError);
+    throw apiError;
+  }
+}
+
+// 댓글 수정
+export async function updateComment(
+  commentId: number,
+  content: string,
+): Promise<any> {
+  try {
+    const res = await PUT(`/api/comments/${commentId}`, { content });
+    if (!res) throw new Error('댓글 수정 실패: 빈 응답');
+    return res;
+  } catch (apiError: any) {
+    console.error('댓글 수정 API 호출 실패:', apiError?.response?.data ?? apiError);
+    throw apiError;
+  }
+}
+
+// 댓글 삭제
+export async function deleteComment(commentId: number): Promise<any> {
+  try {
+    const res = await DELETE(`/api/comments/${commentId}`);
+    if (!res) throw new Error('댓글 삭제 실패: 빈 응답');
+    return res;
+  } catch (apiError: any) {
+    console.error('댓글 삭제 API 호출 실패:', apiError?.response?.data ?? apiError);
     throw apiError;
   }
 }

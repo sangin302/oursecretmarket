@@ -4,7 +4,7 @@ import type { RawComment } from '../../types/comment.model';
 import { useCommentReplies } from '../../hooks/useCommentReplies';
 import { buildCommentTree } from '../../../../shared/utils/commentUtils';
 import CommentInput from '../../../../components/blocks/CommentInput';
-import CommentItem from './CommentInput';
+import CommentItem from './CommentItem';
 
 interface QnaTabProps {
   comments: RawComment[];
@@ -13,6 +13,13 @@ interface QnaTabProps {
   onDeleteComment?: (id: number) => void;
   minHeight?: number;
   loading?: boolean;
+  pagination?: {
+    currentOffset: number;
+    currentSize: number;
+    totalElements: number;
+    hasNext: boolean;
+  };
+  onPageChange?: (page: number) => void;
 }
 
 const QnaTab: React.FC<QnaTabProps> = ({
@@ -22,9 +29,11 @@ const QnaTab: React.FC<QnaTabProps> = ({
   onDeleteComment,
   minHeight = 560,
   loading = false,
+  pagination,
+  onPageChange,
 }) => {
   const { isReplyOpen, toggleReply } = useCommentReplies();
-  const tree = useMemo(() => buildCommentTree(comments), [comments]);
+  const tree = useMemo(() => buildCommentTree(comments || []), [comments]);
 
   const handleSubmitNew = (content: string) => {
     onSubmitComment(content, null);
@@ -38,7 +47,7 @@ const QnaTab: React.FC<QnaTabProps> = ({
     <div className="flex h-full flex-col rounded-2xl border bg-white shadow" style={{ minHeight }}>
       {/* Comments List */}
       <div className="flex-1 overflow-y-auto p-4">
-        {loading && !comments.length && (
+        {loading && !(comments?.length) && (
           <div className="space-y-3">
             {[0, 1, 2].map((i) => (
               <div key={i} className="h-16 animate-pulse rounded-xl bg-emerald-50/60" />
@@ -46,7 +55,7 @@ const QnaTab: React.FC<QnaTabProps> = ({
           </div>
         )}
 
-        {!loading && !comments.length && (
+        {!loading && !(comments?.length) && (
           <div className="rounded-xl border border-dashed p-6 text-center text-sm text-neutral-500">
             아직 댓글이 없어요. 첫 댓글을 남겨보세요!
           </div>
@@ -54,7 +63,7 @@ const QnaTab: React.FC<QnaTabProps> = ({
 
         {tree.map((node) => (
           <CommentItem
-            key={node.id}
+            key={node.commentId}
             node={node}
             isReplyOpen={isReplyOpen}
             toggleReply={toggleReply}
@@ -64,6 +73,33 @@ const QnaTab: React.FC<QnaTabProps> = ({
           />
         ))}
       </div>
+
+      {/* Pagination */}
+      {pagination && pagination.totalElements > pagination.currentSize && (
+        <div className="border-t border-border px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="text-sm text-neutral-500">
+              총 {pagination.totalElements}개 댓글
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => onPageChange?.(Math.floor(pagination.currentOffset / pagination.currentSize) - 1)}
+                disabled={pagination.currentOffset === 0 || loading}
+                className="rounded-lg border px-3 py-1 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                이전
+              </button>
+              <button
+                onClick={() => onPageChange?.(Math.floor(pagination.currentOffset / pagination.currentSize) + 1)}
+                disabled={!pagination.hasNext || loading}
+                className="rounded-lg border px-3 py-1 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                다음
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* New Comment Input */}
       <div className="border-t border-border p-3">

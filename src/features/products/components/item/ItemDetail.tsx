@@ -575,6 +575,7 @@ export default function ItemDetail() {
             onSubmitDeposit={handleSubmitDeposit}
             onCancelDeposit={handleCancelDeposit}
             currentUserId={String(userInfo?.userId)}
+            onShowToast={showToast}
           />
         </div>
 

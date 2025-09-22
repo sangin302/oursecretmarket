@@ -299,3 +299,67 @@ export interface AdvertisementProductsResponse {
   data: AdvertisementProduct[];
   timestamp: string;
 }
+
+// 댓글 작성 요청 타입
+export interface CreateCommentRequest {
+  content: string;
+  parentId?: number | null;
+}
+
+// 댓글 작성 응답 타입
+export interface CreateCommentResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: {
+    id: number;
+    content: string;
+    parentId: number | null;
+    depth: number;
+    groupOrder: number;
+    author: {
+      id: number;
+      nickname: string;
+      grade?: number;
+      className?: string;
+    };
+    createdAt: string;
+    updatedAt: string;
+  };
+  timestamp: string;
+}
+
+// 댓글 목록 조회 요청 파라미터
+export interface CommentsListParams {
+  page?: number;
+  size?: number;
+}
+
+// 댓글 목록 조회 응답 타입
+export interface CommentsListResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: {
+    id: number;
+    groupNo: number;
+    depth: number;
+    groupOrder: number;
+    content: string;
+    author: {
+      id: number;
+      nickname: string;
+    };
+    createdAt: string;
+    updatedAt: string;
+  }[];
+  pagination: {
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
+  };
+  timestamp: string;
+}

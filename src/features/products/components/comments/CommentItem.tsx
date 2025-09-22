@@ -29,10 +29,10 @@ const CommentItem: React.FC<CommentItemProps> = ({
 }) => {
   const [editing, setEditing] = useState(false);
   const isReply = depth > 0;
-  const replyOpen = isReplyOpen(node.id);
+  const replyOpen = isReplyOpen(node.commentId);
 
   const handleEdit = (content: string) => {
-    onEditComment?.(node.id, content);
+    onEditComment?.(node.commentId, content);
     setEditing(false);
   };
 
@@ -41,8 +41,8 @@ const CommentItem: React.FC<CommentItemProps> = ({
   };
 
   const handleSubmitReply = (content: string) => {
-    onSubmitReply(node.id, content);
-    toggleReply(node.id);
+    onSubmitReply(node.commentId, content);
+    toggleReply(node.commentId);
   };
 
   return (
@@ -68,25 +68,29 @@ const CommentItem: React.FC<CommentItemProps> = ({
 
           {/* Actions */}
           <div className="flex shrink-0 items-center gap-1.5">
-            <IconButton
-              onClick={() => setEditing(!editing)}
-              variant="edit"
-              aria-label="수정하기"
-              title="수정하기"
-            >
-              <EditIcon />
-            </IconButton>
+            {node.canEdit && (
+              <IconButton
+                onClick={() => setEditing(!editing)}
+                variant="edit"
+                aria-label="수정하기"
+                title="수정하기"
+              >
+                <EditIcon />
+              </IconButton>
+            )}
 
-            <IconButton
-              onClick={() => onDeleteComment?.(node.id)}
-              variant="delete"
-              aria-label="삭제하기"
-              title="삭제하기"
-            >
-              <DeleteIcon />
-            </IconButton>
+            {node.canDelete && (
+              <IconButton
+                onClick={() => onDeleteComment?.(node.commentId)}
+                variant="delete"
+                aria-label="삭제하기"
+                title="삭제하기"
+              >
+                <DeleteIcon />
+              </IconButton>
+            )}
 
-            <ActionButton onClick={() => toggleReply(node.id)}>
+            <ActionButton onClick={() => toggleReply(node.commentId)}>
               {replyOpen ? '취소' : '답글'}
             </ActionButton>
           </div>
@@ -116,7 +120,7 @@ const CommentItem: React.FC<CommentItemProps> = ({
       {/* Children */}
       {node.children.map((child) => (
         <CommentItem
-          key={child.id}
+          key={child.commentId}
           node={child}
           depth={depth + 1}
           isReplyOpen={isReplyOpen}
