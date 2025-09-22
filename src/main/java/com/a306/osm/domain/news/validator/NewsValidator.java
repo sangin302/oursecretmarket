@@ -94,7 +94,7 @@ public class NewsValidator {
                 throw new BusinessException(ErrorCode.SIZE_TOO_SMALL);
             }
             
-            if (size > 100) {
+            if (size > 10) {
                 log.warn("{} 페이지 크기가 너무 큼: size={}", LOG_PREFIX, size);
                 throw new BusinessException(ErrorCode.SIZE_TOO_LARGE);
             }
