@@ -112,7 +112,7 @@ public enum ErrorCode {
             HttpStatus.BAD_REQUEST.value()),
     PAGE_TOO_SMALL("PAGE_TOO_SMALL", "페이지 번호는 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     SIZE_TOO_SMALL("SIZE_TOO_SMALL", "페이지 크기는 최소 1개 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
-    SIZE_TOO_LARGE("SIZE_TOO_LARGE", "페이지 크기는 최대 100개까지 가능합니다.", HttpStatus.BAD_REQUEST.value()),
+    SIZE_TOO_LARGE("SIZE_TOO_LARGE", "페이지 크기는 최대 10개까지 가능합니다.", HttpStatus.BAD_REQUEST.value()),
     SORT_BY_INVALID("SORT_BY_INVALID", "유효하지 않은 정렬 기준입니다.", HttpStatus.BAD_REQUEST.value()),
     ORDER_INVALID("ORDER_INVALID", "유효하지 않은 정렬 순서입니다.", HttpStatus.BAD_REQUEST.value()),
     PRICE_MIN_INVALID("PRICE_MIN_INVALID", "최소 가격은 0원 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
