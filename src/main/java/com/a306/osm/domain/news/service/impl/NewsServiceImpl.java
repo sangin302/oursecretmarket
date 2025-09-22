@@ -25,6 +25,7 @@ import org.springframework.util.StringUtils;
 @Slf4j // 로깅 기능 자동 추가가
 public class NewsServiceImpl implements NewsService {
 
+    private static final String LOG_PREFIX = "[NewsService]";
     private static final int DEFAULT_PAGE = 1;
     private static final int DEFAULT_SIZE = 6;
 
@@ -34,43 +35,40 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     public NewsListResponse getNewsList(final NewsListRequest request, final User user) {
-        // AOP는 메서드 진입/종료만 로깅, 명시적으로 파라미터 로깅
-        log.debug("뉴스 목록 조회 요청: category={}, page={}, size={}, userId={}", 
+        log.debug("{} 뉴스 목록 조회 요청: category={}, page={}, size={}, userId={}", LOG_PREFIX,
                 request.category(), request.page(), request.size(), user.getId());
 
         newsValidator.validateNewsListRequest(request);
 
-        // 기본값 적용 후 실제 사용값 로깅
         String category = request.category();
         int page = Optional.ofNullable(request.page()).orElse(DEFAULT_PAGE);
         int size = Optional.ofNullable(request.size()).orElse(DEFAULT_SIZE);
-        
-        log.debug("정규화된 파라미터: category={}, page={}, size={}", category, page, size);
+
+        log.debug("{} 정규화된 파라미터: category={}, page={}, size={}", LOG_PREFIX, category, page, size);
 
         Pageable pageable = PageRequest.of(
-            page - 1,
-            size
+                page - 1,
+                size
         );
 
         Page<News> newsPage;
-        
+
         if (StringUtils.hasText(category)) {
             NewsCategory newsCategory = NewsCategory.valueOf(category);
-            log.debug("카테고리별 뉴스 조회: category={}", newsCategory);
+            log.debug("{} 카테고리별 뉴스 조회: category={}", LOG_PREFIX, newsCategory);
             newsPage = newsRepository.findByCategoryOrderByIdDesc(newsCategory, pageable);
         } else {
-            log.debug("전체 뉴스 조회 (어제 이전)");
+            log.debug("{} 전체 뉴스 조회 (어제 이전)", LOG_PREFIX);
             newsPage = newsRepository.findAllNewsOrderByIdDesc(pageable);
         }
 
-        // 조회 결과 로깅
-        log.debug("뉴스 조회 결과: totalElements={}, totalPages={}, currentPage={}, numberOfElements={}", 
-                newsPage.getTotalElements(), newsPage.getTotalPages(), 
-                newsPage.getNumber() + 1, newsPage.getNumberOfElements());
+        log.debug("{} 뉴스 조회 결과: totalElements={}, totalPages={}, currentPage={}, numberOfElements={}",
+                LOG_PREFIX, newsPage.getTotalElements(), newsPage.getTotalPages(), newsPage.getNumber() + 1,
+                newsPage.getNumberOfElements());
 
         NewsListResponse response = newsMapper.toNewsListResponse(newsPage);
 
-        log.debug("뉴스 목록 조회 완료: 응답 데이터 크기={}", response.content().size());
+        log.debug(LOG_PREFIX + "뉴스 목록 조회 완료: 응답 데이터 크기={}", response.content().size());
 
         return response;
     }
