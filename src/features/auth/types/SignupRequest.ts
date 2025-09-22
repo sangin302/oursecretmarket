@@ -31,7 +31,7 @@ export interface School {
   schoolId: number | null;
   name: string;
   city?: string;
-  level?: string
+  level?: string;
 }
 
 // 학교 검색 응답 전체 타입
