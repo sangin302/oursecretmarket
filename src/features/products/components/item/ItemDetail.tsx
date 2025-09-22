@@ -11,6 +11,7 @@ import {
   createDeposit,
   getSimilarProducts,
   sellToDeposit,
+  cancelDeposit,
 } from '../../services/products.service';
 import { handleApiError } from '../../utils/errorHandler';
 import { useLoginInfoStore } from '../../../auth/stores/useLoginInfoStore';
@@ -248,6 +249,16 @@ export default function ItemDetail() {
     async (depositId: string) => {
       if (!product?.productId) return;
 
+      // 이미 판매된 상품인지 확인
+      if (product.boolSold) {
+        showToast({
+          variant: 'warning',
+          title: '판매 불가',
+          message: '이미 판매된 상품입니다.',
+        });
+        return;
+      }
+
       try {
         if (!depositId) {
           showToast({
@@ -315,6 +326,14 @@ export default function ItemDetail() {
       });
       return;
     }
+    if (product.boolSold) {
+      showToast({
+        variant: 'warning',
+        title: '수정 불가',
+        message: '이미 판매된 상품은 수정할 수 없습니다.',
+      });
+      return;
+    }
     navigate(`/products/item/edit/${product.productId}`);
   }, [navigate, product, isOwner, hasChecked]);
 
@@ -334,6 +353,14 @@ export default function ItemDetail() {
         variant: 'warning',
         title: '삭제 권한 없음',
         message: '판매자만 상품을 삭제할 수 있어요.',
+      });
+      return;
+    }
+    if (product.boolSold) {
+      showToast({
+        variant: 'warning',
+        title: '삭제 불가',
+        message: '이미 판매된 상품은 삭제할 수 없습니다.',
       });
       return;
     }
@@ -377,6 +404,16 @@ export default function ItemDetail() {
   const handleSubmitDeposit = useCallback(
     async (price: string) => {
       if (!product?.productId) return;
+
+      // 품절 상품인지 확인
+      if (product.boolSold) {
+        showToast({
+          variant: 'warning',
+          title: '제출 불가',
+          message: '이미 판매된 상품입니다. 희망가를 제시할 수 없습니다.',
+        });
+        return;
+      }
 
       // 자신의 게시물인지 확인
       if (isOwner) {
@@ -429,6 +466,41 @@ export default function ItemDetail() {
       }
     },
     [product, currentPage, fetchDeposits, isOwner, hasUserDeposit],
+  );
+
+  // 예치금 취소
+  const handleCancelDeposit = useCallback(
+    async (depositId: string) => {
+      if (!product?.productId) return;
+
+      try {
+        await cancelDeposit({ depositId });
+
+        showToast({
+          variant: 'success',
+          title: '희망가 취소 완료',
+          message: '제시한 희망가가 성공적으로 취소되었습니다.',
+        });
+
+        // 예치금 목록 새로고침
+        fetchDeposits(currentPage);
+      } catch (err: any) {
+        console.error('예치금 취소 실패:', err);
+
+        const { title, message } = handleApiError(
+          err,
+          '취소 실패',
+          '희망가 취소에 실패했습니다. 다시 시도해주세요.',
+        );
+
+        showToast({
+          variant: 'error',
+          title,
+          message,
+        });
+      }
+    },
+    [product, currentPage, fetchDeposits],
   );
 
   if (loading) {
@@ -501,6 +573,7 @@ export default function ItemDetail() {
             onEdit={handleEdit}
             onDelete={handleDelete}
             onSubmitDeposit={handleSubmitDeposit}
+            onCancelDeposit={handleCancelDeposit}
             currentUserId={String(userInfo?.userId)}
           />
         </div>

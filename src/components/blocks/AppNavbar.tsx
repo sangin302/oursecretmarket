@@ -2,6 +2,7 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useLoginInfoStore } from '../../features/auth/stores/useLoginInfoStore';
 import { useLayoutEffect, useRef, useEffect, useState } from 'react';
+import { useNotificationStore } from '../../features/notifications/stores/useNotificationStore';
 import clsx from 'clsx';
 import { Button } from '../atoms/Button';
 import logoImage from '../../assets/logo.png';
@@ -13,9 +14,16 @@ function formatNumber(n: number) {
 
 export const AppNavbar: React.FC = () => {
   const { userInfo, logout, checkLogin } = useLoginInfoStore();
+  const unreadTradeCount = useNotificationStore((state) => state.unreadTradeCount);
+  const connectNotifications = useNotificationStore((state) => state.connect);
+  const disconnectNotifications = useNotificationStore((state) => state.disconnect);
+  const loadInitialNotifications = useNotificationStore((state) => state.loadInitial);
+  const resetNotifications = useNotificationStore((state) => state.reset);
   const ref = useRef<HTMLElement>(null);
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
+  const userId = userInfo?.userId;
+  const tradeBadgeText = unreadTradeCount > 99 ? '99+' : String(unreadTradeCount);
 
   useEffect(() => {
     checkLogin();
@@ -41,6 +49,26 @@ export const AppNavbar: React.FC = () => {
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
+
+  useEffect(() => {
+    if (!userId) {
+      resetNotifications();
+      return;
+    }
+
+    void loadInitialNotifications();
+    connectNotifications();
+
+    return () => {
+      disconnectNotifications();
+    };
+  }, [
+    userId,
+    loadInitialNotifications,
+    connectNotifications,
+    disconnectNotifications,
+    resetNotifications,
+  ]);
 
   const isProductsRoute = location.pathname.startsWith('/products');
 
@@ -153,8 +181,13 @@ export const AppNavbar: React.FC = () => {
           <div className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-main-400/40 px-2 shadow-sm md:h-14 md:gap-4 md:px-3">
             {/* 아바타 + 환영 */}
             <div className="flex h-full items-center gap-2 md:gap-3">
-              <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow md:h-10 md:w-10">
+              <div className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow md:h-10 md:w-10">
                 <img className="h-8 w-auto" src={userInfo?.imageUrl ?? mascotImage} />
+                {unreadTradeCount > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 min-h-[18px] min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[11px] font-bold leading-[18px] text-white shadow-md">
+                    {tradeBadgeText}
+                  </span>
+                )}
               </div>
               <div className="hidden leading-tight lg:block">
                 <p className="text-xs font-extrabold text-brand-main-500 md:text-sm">

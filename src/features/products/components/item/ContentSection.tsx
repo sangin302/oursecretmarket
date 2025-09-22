@@ -36,6 +36,7 @@ export default function ContentSection(props: {
   onEdit?: () => void;
   onDelete?: () => void;
   onSubmitDeposit?: (price: string) => void;
+  onCancelDeposit?: (depositId: string) => void;
   currentUserId?: string;
 }) {
   const {
@@ -58,6 +59,7 @@ export default function ContentSection(props: {
     onEdit,
     onDelete,
     onSubmitDeposit,
+    onCancelDeposit,
     currentUserId,
   } = props;
 
@@ -105,6 +107,7 @@ export default function ContentSection(props: {
             onEdit={onEdit}
             onDelete={onDelete}
             onSubmitDeposit={onSubmitDeposit}
+            onCancelDeposit={onCancelDeposit}
             currentUserId={currentUserId}
           />
         ) : (

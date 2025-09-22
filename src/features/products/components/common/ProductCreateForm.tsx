@@ -133,13 +133,16 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
         category: showCategory ? category : ProductCategory.OTHERS,
         price: priceNum,
         adTierId: adEnabled ? adTierId : undefined,
-      } as any;
+      };
 
       const result = await createProduct(payload);
       const res = result as CreateProductResponse;
 
-      const id = String((res as any)?.data?.id ?? (res as any)?.productId ?? '');
-      const t = String((res as any)?.data?.type ?? fixedType).toLowerCase();
+      console.log('ProductCreateForm - createProduct result:', result);
+
+      // CreateProductResponse 구조에 따라 productId 추출
+      const id = String(res?.productId ?? '');
+      const t = String(res?.type ?? fixedType).toLowerCase();
 
       navigate(
         id

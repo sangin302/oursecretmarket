@@ -3,7 +3,11 @@ export interface ErrorHandlerResult {
   message: string;
 }
 
-export function handleApiError(err: any, defaultTitle: string, defaultMessage: string): ErrorHandlerResult {
+export function handleApiError(
+  err: any,
+  defaultTitle: string,
+  defaultMessage: string,
+): ErrorHandlerResult {
   const status = err?.response?.status;
   const errorData = err?.response?.data;
 
@@ -33,6 +37,9 @@ export function handleApiError(err: any, defaultTitle: string, defaultMessage: s
         const errorMessages = errorData.errors.map((error: any) => error.reason).join(', ');
         message = errorMessages;
       }
+    } else if (errorData?.code === 'PRODUCT_ALREADY_SOLD') {
+      title = '이미 판매됨';
+      message = '이 상품은 이미 판매되었습니다.';
     } else {
       message = errorData?.message || '현재 요청을 처리할 수 없습니다.';
     }

@@ -79,6 +79,7 @@ export interface CreateProductRequest {
   category: ProductCategory | string;
   type: ProductType | string;
   images?: string[] | File[];
+  adTierId?: number;
 }
 export interface CreateProductResponse {
   productId: number;
@@ -220,6 +221,26 @@ export interface SellToDepositResponse {
   timestamp: string;
 }
 
+// 예치금 취소 요청 타입
+export interface CancelDepositRequest {
+  depositId: string;
+}
+
+// 예치금 취소 응답 타입
+export interface CancelDepositResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: {
+    depositId: number;
+    userId: number;
+    productId: number;
+    price: number;
+    canceledAt: string;
+  };
+  timestamp: string;
+}
+
 // 유사 상품 조회 응답 타입
 export interface SimilarProductsResponse {
   code: string;
@@ -255,5 +276,26 @@ export interface SimilarProductsResponse {
       nameKeywords: string[];
     };
   };
+  timestamp: string;
+}
+
+// 광고 상품 조회 응답 타입
+export interface AdvertisementProduct {
+  productId: number;
+  name: string;
+  price: number;
+  thumbnailImage: string | null;
+  type: ProductType | string;
+  category: ProductCategory | string;
+  boolSold: boolean;
+  adTierId: number;
+  createdAt: string;
+}
+
+export interface AdvertisementProductsResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: AdvertisementProduct[];
   timestamp: string;
 }

@@ -9,7 +9,9 @@ type DepositListProps = {
   loading?: boolean;
   currentUserId?: string;
   isOwner?: boolean;
+  isSoldOut?: boolean;
   onSellTo?: (depositId: string) => void;
+  onCancelDeposit?: (depositId: string) => void;
 };
 
 export default function DepositList({
@@ -17,7 +19,9 @@ export default function DepositList({
   loading,
   currentUserId,
   isOwner,
+  isSoldOut = false,
   onSellTo,
+  onCancelDeposit,
 }: DepositListProps) {
   const ROWS = 3;
   const display: ((Deposit & { userId?: number }) | null)[] = [...items.slice(0, ROWS)];
@@ -47,7 +51,7 @@ export default function DepositList({
             </div>
 
             <div className="flex w-20 justify-end">
-              {isOwner && d.userId !== Number(currentUserId) ? (
+              {!isSoldOut && isOwner && d.userId !== Number(currentUserId) ? (
                 <Button
                   onClick={() => {
                     if (onSellTo) {
@@ -59,6 +63,20 @@ export default function DepositList({
                 >
                   판매하기
                 </Button>
+              ) : !isSoldOut && !isOwner && d.userId === Number(currentUserId) ? (
+                <Button
+                  onClick={() => {
+                    if (onCancelDeposit) {
+                      void onCancelDeposit(String(d.id));
+                    }
+                  }}
+                  size="xs"
+                  variant="error"
+                >
+                  취소
+                </Button>
+              ) : isSoldOut && d.userId === Number(currentUserId) ? (
+                <div className="text-xs text-gray-500">판매 완료</div>
               ) : (
                 <div className="w-16" />
               )}

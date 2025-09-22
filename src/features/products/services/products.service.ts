@@ -16,6 +16,9 @@ import type {
   CreateDepositRequest,
   SimilarProductsResponse,
   SellToDepositRequest,
+  CancelDepositRequest,
+  CancelDepositResponse,
+  AdvertisementProductsResponse,
 } from '../types/products.model';
 
 /** (File | string)[] → string[] (S3 URL) */
@@ -46,18 +49,19 @@ async function normalizeAndUploadImages(
 export async function createProduct(
   createProductRequest: CreateProductRequest,
 ): Promise<CreateProductResponse> {
-  // 이미지 처리: 모델이 string[]일 수 있으므로 로컬에서 안전 캐스팅 후 업로드
-  if (Array.isArray((createProductRequest as any).imageUrl)) {
+  // 이미지 처리: images 필드 처리
+  if (Array.isArray(createProductRequest.images)) {
     try {
-      const items = (createProductRequest as any).imageUrl as Array<File | string>;
-      (createProductRequest as any).imageUrl = await normalizeAndUploadImages(items, {
-        type: (createProductRequest as any).type,
-        name: (createProductRequest as any).name,
+      const items = createProductRequest.images as Array<File | string>;
+      createProductRequest.images = await normalizeAndUploadImages(items, {
+        type: createProductRequest.type,
+        name: createProductRequest.name,
       });
     } catch (uploadError) {
       console.error('이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${
+          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
@@ -66,6 +70,7 @@ export async function createProduct(
   // API 호출
   try {
     const res = await POST('/api/products', createProductRequest);
+    console.log('createProduct - API 응답:', res);
     if (!res) throw new Error('상품 등록 실패: 빈 응답');
     return res as CreateProductResponse;
   } catch (apiError: any) {
@@ -151,7 +156,6 @@ export const ProductsNormalizer = {
   fromDetail: normalizeProductDetail,
 };
 
-
 // 상세 정규화 (외부 노출)
 export function normalizeProductDetail(
   data: ProductDetailResponse['data'],
@@ -174,7 +178,8 @@ export async function updateProduct(
     } catch (uploadError) {
       console.error('이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${
+          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
@@ -200,7 +205,7 @@ export async function deleteProduct(productId: string): Promise<any> {
 // 예치금 목록 조회
 export async function getProductDeposits(
   productId: string,
-  params: { page?: number; size?: number } = {}
+  params: { page?: number; size?: number } = {},
 ): Promise<DepositsResponse> {
   try {
     const qp: Record<string, any> = {};
@@ -216,9 +221,7 @@ export async function getProductDeposits(
 }
 
 // 예치금 제출
-export async function createDeposit(
-  request: CreateDepositRequest
-): Promise<any> {
+export async function createDeposit(request: CreateDepositRequest): Promise<any> {
   try {
     const res = await POST('/api/deposits', request);
     if (!res) throw new Error('예치금 제출 실패: 빈 응답');
@@ -242,15 +245,39 @@ export async function sellToDeposit(request: SellToDepositRequest): Promise<any>
 }
 
 // 유사 상품 조회
-export async function getSimilarProducts(
-  productId: string,
-): Promise<SimilarProductsResponse> {
+export async function getSimilarProducts(productId: string): Promise<SimilarProductsResponse> {
   try {
     const res = await GET<SimilarProductsResponse>(`/api/products/${productId}/similar`);
     if (!res) throw new Error('유사 상품 조회 실패: 빈 응답');
     return res;
   } catch (apiError: any) {
     console.error('API 호출 실패:', apiError?.response?.data ?? apiError);
+    throw apiError;
+  }
+}
+
+// 예치금 취소
+export async function cancelDeposit(request: CancelDepositRequest): Promise<CancelDepositResponse> {
+  try {
+    const res = await DELETE(`/api/deposits/${request.depositId}`);
+    if (!res) throw new Error('예치금 취소 실패: 빈 응답');
+    return res as CancelDepositResponse;
+  } catch (apiError: any) {
+    console.error('API 호출 실패:', apiError?.response?.data ?? apiError);
+    throw apiError;
+  }
+}
+
+// 광고 상품 조회
+export async function getAdvertisementProducts(
+  type: ProductType,
+): Promise<AdvertisementProductsResponse> {
+  try {
+    const res = await GET<AdvertisementProductsResponse>(`/api/advertisements/products/${type}`);
+    if (!res) throw new Error('광고 상품 조회 실패: 빈 응답');
+    return res;
+  } catch (apiError: any) {
+    console.error('광고 상품 API 호출 실패:', apiError?.response?.data ?? apiError);
     throw apiError;
   }
 }

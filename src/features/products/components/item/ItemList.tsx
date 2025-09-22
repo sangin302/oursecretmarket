@@ -6,10 +6,20 @@ import Pagination from '../../../../components/blocks/Pagination';
 import { Button } from '../../../../components/atoms/Button';
 import { ProductType } from '../../types/enum/product.type.enum';
 import { ProductCategory } from '../../types/enum/product.category.enum';
-import type { ProductOrder, ProductSortBy, RawProduct } from '../../types/products.model';
-import { listProductsByType, ProductsNormalizer } from '../../services/products.service';
+import type {
+  ProductOrder,
+  ProductSortBy,
+  RawProduct,
+  AdvertisementProduct,
+} from '../../types/products.model';
+import {
+  listProductsByType,
+  ProductsNormalizer,
+  getAdvertisementProducts,
+} from '../../services/products.service';
 import type { ToastState } from '../../../../components/blocks/ToastMessage';
 import { ToastDock } from '../../../../components/blocks/ToastDock';
+import AdProductGrid from './AdProductGrid';
 
 const PAGE_SIZE = 20;
 
@@ -53,7 +63,8 @@ export function ItemList() {
 
   // 데이터 상태
   const [items, setItems] = useState<RawProduct[]>([]);
-  const [adCards] = useState<{ id: number; name: string; price: number; imageUrl?: string }[]>([]);
+  const [adProducts, setAdProducts] = useState<AdvertisementProduct[]>([]);
+  const [adLoading, setAdLoading] = useState(false);
 
   // 페이지네이션
   const [currentPage, setCurrentPage] = useState(1);
@@ -72,6 +83,20 @@ export function ItemList() {
     [category],
   );
   const count = items.length;
+
+  // 광고 상품 로드 함수
+  const loadAdProducts = async () => {
+    try {
+      setAdLoading(true);
+      const res = await getAdvertisementProducts(ProductType.ITEM);
+      setAdProducts(res.data || []);
+    } catch (e: any) {
+      console.error('광고 상품 로드 실패:', e);
+      setAdProducts([]);
+    } finally {
+      setAdLoading(false);
+    }
+  };
 
   // loadPage 함수
   const loadPage = async (page: number) => {
@@ -107,6 +132,13 @@ export function ItemList() {
     setCurrentPage(1);
     void loadPage(1);
   }, [category, boolSold, sortByParam, orderParam]);
+
+  // 광고 상품은 첫 페이지에서만 로드
+  useEffect(() => {
+    if (currentPage === 1) {
+      void loadAdProducts();
+    }
+  }, [currentPage]);
 
   // URL 파라미터에서 성공 메시지 확인
   useEffect(() => {
@@ -209,26 +241,9 @@ export function ItemList() {
           <div className="py-12 text-center text-sm text-gray-500">로딩 중…</div>
         )}
 
-        {/* 광고 섹션 */}
-        {adCards.length > 0 && (
-          <section className="mb-6">
-            <div className="mb-2 flex items-center gap-2">
-              <span className="text-xs font-extrabold text-black/50">스폰서</span>
-              <h2 className="text-base font-extrabold text-black">추천 광고</h2>
-            </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {adCards.map((ad) => (
-                <ProductCard
-                  key={`${ad.id}`}
-                  name={ad.name}
-                  price={ad.price}
-                  images={ad.imageUrl ? [ad.imageUrl] : undefined}
-                  onClick={() => navigate(`/products/item/${ad.id}`)}
-                  isAds
-                />
-              ))}
-            </div>
-          </section>
+        {/* 광고 섹션 - 첫 페이지에서만 표시 */}
+        {currentPage === 1 && (adProducts.length > 0 || adLoading) && (
+          <AdProductGrid products={adProducts} loading={adLoading} />
         )}
 
         {/* 상품 리스트 */}

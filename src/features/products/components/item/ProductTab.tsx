@@ -30,6 +30,7 @@ export default function ProductTab({
   onEdit,
   onDelete,
   onSubmitDeposit,
+  onCancelDeposit,
   currentUserId,
 }: {
   product: ProductDetailResponse['data'];
@@ -49,6 +50,7 @@ export default function ProductTab({
   onEdit?: () => void;
   onDelete?: () => void;
   onSubmitDeposit?: (price: string) => void;
+  onCancelDeposit?: (depositId: string) => void;
   currentUserId?: string;
 }) {
   const navigate = useNavigate();
@@ -130,8 +132,20 @@ export default function ProductTab({
           </div>
         </div>
 
+        {/* 품절 상품 알림 */}
+        {product.boolSold && (
+          <div className="mb-4">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center">
+              <div className="text-sm font-medium text-red-800">
+                🔴 이 상품은 이미 판매되었습니다
+              </div>
+              <div className="mt-1 text-xs text-red-600">더 이상 희망가를 제시할 수 없습니다</div>
+            </div>
+          </div>
+        )}
+
         {/*희망가 입력 + 버튼 UI 개선 */}
-        {!isOwner && onSubmitDeposit && (
+        {!isOwner && onSubmitDeposit && !product.boolSold && (
           <div className="mb-4">
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
               {/* 입력 + 단위 배지 */}
@@ -174,8 +188,10 @@ export default function ProductTab({
           items={deposits}
           loading={loading}
           onSellTo={onSellTo}
+          onCancelDeposit={onCancelDeposit}
           currentUserId={currentUserId}
           isOwner={isOwner}
+          isSoldOut={product.boolSold}
         />
 
         <Pagination

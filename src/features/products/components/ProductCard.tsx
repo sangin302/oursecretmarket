@@ -86,16 +86,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className={clsx('space-y-1', compact ? 'p-2' : 'p-3', isAds && 'bg-orange-100')}>
         <h3
           className={clsx(
-            compact ? 'text-xs line-clamp-2' : 'truncate',
+            compact ? 'line-clamp-2 text-xs' : 'truncate',
             'font-semibold',
-            isAds ? 'text-neutral-900' : 'text-gray-900'
+            isAds ? 'text-neutral-900' : 'text-gray-900',
           )}
           title={name}
         >
           {name}
         </h3>
         {text && compact && (
-          <p className="text-xs text-gray-500 line-clamp-1" title={text}>
+          <p className="line-clamp-1 text-xs text-gray-500" title={text}>
             {text}
           </p>
         )}
