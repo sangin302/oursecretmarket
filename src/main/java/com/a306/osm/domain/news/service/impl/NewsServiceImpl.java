@@ -9,6 +9,7 @@ import com.a306.osm.domain.news.repository.NewsRepository;
 import com.a306.osm.domain.news.service.NewsService;
 import com.a306.osm.domain.news.validator.NewsValidator;
 import com.a306.osm.domain.user.entity.User;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -41,8 +42,8 @@ public class NewsServiceImpl implements NewsService {
 
         // 기본값 적용 후 실제 사용값 로깅
         String category = request.category();
-        int page = (request.page() != null) ? request.page() : DEFAULT_PAGE;
-        int size = (request.size() != null) ? request.size() : DEFAULT_SIZE;
+        int page = Optional.ofNullable(request.page()).orElse(DEFAULT_PAGE);
+        int size = Optional.ofNullable(request.size()).orElse(DEFAULT_SIZE);
         
         log.debug("정규화된 파라미터: category={}, page={}, size={}", category, page, size);
 
