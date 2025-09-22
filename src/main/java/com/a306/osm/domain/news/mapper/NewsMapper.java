@@ -35,12 +35,14 @@ public interface NewsMapper {
     @Mapping(target = "sort", expression = "java(mapSortInfo(newsPage))")
     NewsListResponse toNewsListResponse(Page<News> newsPage);
 
+    // 뉴스 아이템 리스트 변환 헬퍼
     default List<NewsListResponse.NewsItem> mapNewsItems(List<News> newsList) {
         return newsList.stream()
             .map(this::toNewsItem)
             .collect(Collectors.toList());
     }
 
+    // 페이지 정보 변환 헬퍼
     default NewsListResponse.PageInfo mapPageInfo(Page<News> newsPage) {
         return new NewsListResponse.PageInfo(
             newsPage.getNumber(),
@@ -52,6 +54,7 @@ public interface NewsMapper {
         );
     }
 
+    // 정렬 정보 변환 헬퍼
     default NewsListResponse.SortInfo mapSortInfo(Page<News> newsPage) {
         return new NewsListResponse.SortInfo(
             newsPage.getSort().isEmpty(),
