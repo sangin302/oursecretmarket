@@ -1,6 +1,8 @@
 package com.a306.osm.domain.news.mapper;
 
+import com.a306.osm.domain.news.dto.response.FavoritesNewsResponse;
 import com.a306.osm.domain.news.dto.response.NewsListResponse;
+import com.a306.osm.domain.news.dto.response.RecentNewsResponse;
 import com.a306.osm.domain.news.entity.News;
 import java.util.List;
 import org.mapstruct.Mapper;
@@ -35,6 +37,11 @@ public interface NewsMapper {
     @Mapping(target = "sort", expression = "java(mapSortInfo(newsPage))")
     NewsListResponse toNewsListResponse(Page<News> newsPage);
 
+    RecentNewsResponse.NewsItem toRecentNewsItem(News news);
+
+    @Mapping(target = "data", expression = "java(mapRecentNewsItems(newsList))")
+    RecentNewsResponse toRecentNewsResponse(List<News> newsList);
+
     // 뉴스 아이템 리스트 변환 헬퍼
     default List<NewsListResponse.NewsItem> mapNewsItems(List<News> newsList) {
         return newsList.stream()
@@ -61,5 +68,33 @@ public interface NewsMapper {
                 newsPage.getSort().isSorted(),
                 newsPage.getSort().isUnsorted()
         );
+    }
+
+    // 최근 뉴스 아이템 리스트 변환 헬퍼
+    default List<RecentNewsResponse.NewsItem> mapRecentNewsItems(List<News> newsList) {
+        return newsList.stream()
+                .map(this::toRecentNewsItem)
+                .toList();
+    }
+
+    /**
+     * News 엔티티를 FavoritesNewsItem으로 변환합니다.
+     *
+     * @param news 뉴스 엔티티
+     * @return FavoritesNewsItem
+     */
+    FavoritesNewsResponse.FavoritesNewsItem toFavoritesNewsItem(News news);
+
+    /**
+     * News 엔티티 리스트를 FavoritesNewsResponse로 변환합니다.
+     *
+     * @param newsList 뉴스 엔티티 리스트
+     * @return FavoritesNewsResponse
+     */
+    default FavoritesNewsResponse toFavoritesNewsResponse(List<News> newsList) {
+        List<FavoritesNewsResponse.FavoritesNewsItem> items = newsList.stream()
+                .map(this::toFavoritesNewsItem)
+                .toList();
+        return new FavoritesNewsResponse(items);
     }
 }
