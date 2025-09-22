@@ -10,10 +10,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import org.mapstruct.Mapper;
-import org.springframework.util.CollectionUtils;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
+import org.springframework.util.CollectionUtils;
 
+// @formatter:off
 /**
  * Notification 도메인의 Entity와 DTO 간 변환을 담당하는 MapStruct 매퍼
  *
@@ -22,9 +23,10 @@ import org.mapstruct.ReportingPolicy;
  * - 복잡한 로직 (권한 계산, null 처리): default method 사용
  * - 헬퍼 메서드: private default method 사용
  */
+// @formatter:on
 @Mapper(
-    componentModel = "spring",
-    unmappedTargetPolicy = ReportingPolicy.IGNORE
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE
 )
 public interface NotificationMapper {
 
@@ -43,7 +45,7 @@ public interface NotificationMapper {
     @Mapping(target = "pagination", expression = "java(mapPaginationInfo(notifications, page, size, totalCount))")
     @Mapping(target = "unreadCount", source = "unreadCount")
     NotificationListResponse toNotificationListResponse(List<Notification> notifications,
-                                                       int page, int size, long totalCount, int unreadCount);
+                                                        int page, int size, long totalCount, int unreadCount);
 
     @Mapping(target = "notificationId", source = "id")
     @Mapping(target = "success", constant = "true")
@@ -55,8 +57,8 @@ public interface NotificationMapper {
             return new NotificationResponse.PublisherInfo(null, "알 수 없음");
         }
         return new NotificationResponse.PublisherInfo(
-            publisher.getId(),
-            publisher.getNickname()
+                publisher.getId(),
+                publisher.getNickname()
         );
     }
 
@@ -65,29 +67,30 @@ public interface NotificationMapper {
             return null;
         }
         return new NotificationResponse.ProductInfo(
-            product.getId(),
-            product.getName(),
-            getThumbnailImage(product.getImageUrls())
+                product.getId(),
+                product.getName(),
+                getThumbnailImage(product.getImageUrls())
         );
     }
 
     default List<NotificationResponse> mapNotificationResponses(final List<Notification> notifications) {
         return notifications.stream()
-            .map(this::toNotificationResponse)
-            .collect(Collectors.toList());
+                .map(this::toNotificationResponse)
+                .collect(Collectors.toList());
     }
 
     default NotificationListResponse.PaginationInfo mapPaginationInfo(final List<Notification> notifications,
-                                                                      final int page, final int size, final long totalCount) {
+                                                                      final int page, final int size,
+                                                                      final long totalCount) {
         int totalPages = (int) Math.ceil((double) totalCount / size);
         return new NotificationListResponse.PaginationInfo(
-            page,
-            size,
-            notifications.size(),
-            totalCount,
-            totalPages,
-            page < totalPages,
-            page > 1
+                page,
+                size,
+                notifications.size(),
+                totalCount,
+                totalPages,
+                page < totalPages,
+                page > 1
         );
     }
 
@@ -95,6 +98,6 @@ public interface NotificationMapper {
         if (CollectionUtils.isEmpty(imageUrls)) {
             return null;
         }
-        return imageUrls.get(0);
+        return imageUrls.getFirst();
     }
 }
