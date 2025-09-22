@@ -3,8 +3,13 @@ import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Product } from '../../types/products.model';
 // import { useItemDetail } from '../../hooks/useItemDetail'; // hooks 대신 직접 구현
-import { getProductDetail, normalizeProductDetail } from '../../services/products.service';
+import {
+  getProductDetail,
+  normalizeProductDetail,
+  deleteProduct,
+} from '../../services/products.service';
 // import productsMock from '../../services/item.json'; // 더미 데이터는 제거
+import { useLoginInfoStore } from '../../../auth/stores/useLoginInfoStore';
 
 import ContentSection from './ContentSection';
 
@@ -24,6 +29,7 @@ import ImageSection from '../common/ImageSection';
 export default function ItemDetail() {
   const navigate = useNavigate();
   const { productId } = useParams<{ productId: string }>();
+  const { userInfo } = useLoginInfoStore();
 
   // 상품 상태
   const [product, setProduct] = useState<Product | null>(null);
@@ -121,6 +127,36 @@ export default function ItemDetail() {
     alert('판매하기 요청이 전달되었습니다.');
   }, []);
 
+  // 사용자 권한 확인 (현재 사용자가 상품 소유자인지)
+  const isOwner = useMemo(() => {
+    if (!userInfo || !product) return false;
+    return userInfo.id === product.userId;
+  }, [userInfo, product]);
+
+  // 수정 버튼 클릭 핸들러
+  const handleEdit = useCallback(() => {
+    if (!product) return;
+    // TODO: 수정 페이지로 이동 또는 수정 모달 열기
+    navigate(`/products/item/edit/${product.id}`);
+  }, [navigate, product]);
+
+  // 삭제 버튼 클릭 핸들러
+  const handleDelete = useCallback(async () => {
+    if (!product) return;
+
+    const confirmed = window.confirm('정말로 이 상품을 삭제하시겠습니까?');
+    if (!confirmed) return;
+
+    try {
+      await deleteProduct(product.id);
+      alert('상품이 삭제되었습니다.');
+      navigate('/products/item');
+    } catch (error) {
+      console.error('상품 삭제 실패:', error);
+      alert('상품 삭제에 실패했습니다.');
+    }
+  }, [product, navigate]);
+
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-16 pt-[var(--navbar-h,64px)] text-center">
@@ -175,6 +211,9 @@ export default function ItemDetail() {
           goPrev={goPrev}
           goNext={goNext}
           goTo={goTo}
+          isOwner={isOwner}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
         />
       </div>
     </div>

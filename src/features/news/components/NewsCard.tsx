@@ -1,9 +1,10 @@
-import { Badge, Clock, Eye, Heart, TrendingUp } from 'lucide-react';
-
+﻿import { Clock, Eye, Heart, TrendingUp } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import type { NewsArticle } from '../types/News';
 import { Card, CardContent } from '../../../components/blocks/Card';
 import ImageWithFallback from './ImageWithFallback';
+import { getCategoryChipClasses, getCategoryLabel } from '../utils/categoryChips';
 
 interface NewsCardProps {
   article: NewsArticle;
@@ -11,6 +12,15 @@ interface NewsCardProps {
   onClick?: () => void;
   isActive?: boolean;
 }
+
+const statusChip = (label: string, className: string, icon?: ReactNode) => (
+  <span
+    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white ${className}`}
+  >
+    {icon}
+    {label}
+  </span>
+);
 
 export function NewsCard({
   article,
@@ -25,14 +35,13 @@ export function NewsCard({
 
     if (diffInMinutes < 60) {
       return `${diffInMinutes}분 전`;
-    } else if (diffInMinutes < 1440) {
-      return `${Math.floor(diffInMinutes / 60)}시간 전`;
-    } else {
-      return `${Math.floor(diffInMinutes / 1440)}일 전`;
     }
+    if (diffInMinutes < 1440) {
+      return `${Math.floor(diffInMinutes / 60)}시간 전`;
+    }
+    return `${Math.floor(diffInMinutes / 1440)}일 전`;
   };
 
-  // API 필드 매핑 헬퍼 함수들
   const getImageUrl = () => article.imageURL || article.imageUrl || '';
   const getPublishedDate = () => article.newsDate || article.publishedAt || article.createdAt;
   const getSource = () => article.source || '뉴스';
@@ -40,31 +49,18 @@ export function NewsCard({
   const getViewCount = () => article.viewCount || 0;
   const getLikeCount = () => article.likeCount || 0;
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'ECONOMIES':
-        return 'bg-blue-100 text-blue-800';
-      case 'SECURITIES':
-        return 'bg-green-100 text-green-800';
-      case 'REAL_ESTATES':
-        return 'bg-orange-100 text-orange-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getCategoryName = (category: string) => {
-    switch (category) {
-      case 'ECONOMIES':
-        return '경제';
-      case 'SECURITIES':
-        return '증권';
-      case 'REAL_ESTATES':
-        return '부동산';
-      default:
-        return '뉴스';
-    }
-  };
+  const statusBadges = (
+    <div className="flex gap-2">
+      {article.isBreaking && statusChip('속보', 'bg-red-600')}
+      {article.isLive &&
+        statusChip(
+          '생중계',
+          'bg-red-500',
+          <span className="h-2 w-2 animate-ping rounded-full bg-white" />,
+        )}
+      {article.isCrucial && statusChip('주요', 'bg-amber-500', <TrendingUp className="h-3 w-3" />)}
+    </div>
+  );
 
   if (variant === 'featured') {
     return (
@@ -78,29 +74,13 @@ export function NewsCard({
             alt={article.title}
             className="h-64 w-full object-cover"
           />
-          <div className="absolute left-4 top-4 flex gap-2">
-            {article.isBreaking && (
-              <Badge className="animate-pulse bg-red-600 text-white">속보</Badge>
-            )}
-            {article.isLive && (
-              <Badge className="flex items-center gap-1 bg-red-600 text-white">
-                <div className="h-2 w-2 animate-ping rounded-full bg-white"></div>
-                실시간
-              </Badge>
-            )}
-            {article.isCrucial && (
-              <Badge className="flex items-center gap-1 bg-amber-500 text-white">
-                <TrendingUp className="h-3 w-3" />
-                크루셜
-              </Badge>
-            )}
-          </div>
+          <div className="absolute left-4 top-4">{statusBadges}</div>
         </div>
         <CardContent className="p-6">
           <div className="mb-3 flex items-center gap-2">
-            <Badge className={getCategoryColor(article.category)}>
-              {getCategoryName(article.category)}
-            </Badge>
+            <span className={getCategoryChipClasses(article.category, { interactive: false })}>
+              {getCategoryLabel(article.category)}
+            </span>
             <span className="text-sm text-gray-500">{getSource()}</span>
           </div>
           <h2 className="mb-3 line-clamp-2 font-semibold transition-colors hover:text-blue-600">
@@ -134,7 +114,7 @@ export function NewsCard({
       <motion.div whileHover={{ y: -1 }} transition={{ duration: 0.2 }}>
         <Card
           className={`cursor-pointer overflow-hidden transition-all duration-300 ${
-            isActive ? 'shadow-lg ring-2 ring-blue-500 ring-opacity-30' : 'hover:shadow-md'
+            isActive ? 'shadow-lg ring-2 ring-blue-500/30' : 'hover:shadow-md'
           }`}
           onClick={onClick}
         >
@@ -144,29 +124,13 @@ export function NewsCard({
               alt={article.title}
               className="h-32 w-full object-cover"
             />
-            <div className="absolute left-2 top-2 flex gap-1">
-              {article.isBreaking && (
-                <Badge className="animate-pulse bg-red-600 text-xs text-white">속보</Badge>
-              )}
-              {article.isLive && (
-                <Badge className="flex items-center gap-1 bg-red-600 text-xs text-white">
-                  <div className="h-1 w-1 animate-ping rounded-full bg-white"></div>
-                  실시간
-                </Badge>
-              )}
-              {article.isCrucial && (
-                <Badge className="flex items-center gap-1 bg-amber-500 text-xs text-white">
-                  <TrendingUp className="h-2 w-2" />
-                  크루셜
-                </Badge>
-              )}
-            </div>
+            <div className="absolute left-2 top-2">{statusBadges}</div>
           </div>
           <CardContent className="p-3">
             <div className="mb-2 flex items-center gap-1">
-              <Badge className={`text-xs ${getCategoryColor(article.category)}`}>
-                {getCategoryName(article.category)}
-              </Badge>
+              <span className={getCategoryChipClasses(article.category, { interactive: false })}>
+                {getCategoryLabel(article.category)}
+              </span>
             </div>
             <h3 className="mb-2 line-clamp-2 text-sm font-medium transition-colors hover:text-blue-600">
               {article.title}
@@ -188,7 +152,7 @@ export function NewsCard({
     <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
       <Card
         className={`cursor-pointer overflow-hidden transition-all duration-300 ${
-          isActive ? 'shadow-xl ring-2 ring-blue-500 ring-opacity-50' : 'hover:shadow-lg'
+          isActive ? 'shadow-xl ring-2 ring-blue-500/50' : 'hover:shadow-lg'
         }`}
         onClick={onClick}
       >
@@ -198,29 +162,13 @@ export function NewsCard({
             alt={article.title}
             className="h-48 w-full object-cover"
           />
-          <div className="absolute left-3 top-3 flex gap-2">
-            {article.isBreaking && (
-              <Badge className="animate-pulse bg-red-600 text-white">속보</Badge>
-            )}
-            {article.isLive && (
-              <Badge className="flex items-center gap-1 bg-red-600 text-white">
-                <div className="h-2 w-2 animate-ping rounded-full bg-white"></div>
-                실시간
-              </Badge>
-            )}
-            {article.isCrucial && (
-              <Badge className="flex items-center gap-1 bg-amber-500 text-white">
-                <TrendingUp className="h-3 w-3" />
-                크루셜
-              </Badge>
-            )}
-          </div>
+          <div className="absolute left-3 top-3">{statusBadges}</div>
         </div>
         <CardContent className="p-4">
           <div className="mb-2 flex items-center gap-2">
-            <Badge className={getCategoryColor(article.category)}>
-              {getCategoryName(article.category)}
-            </Badge>
+            <span className={getCategoryChipClasses(article.category, { interactive: false })}>
+              {getCategoryLabel(article.category)}
+            </span>
             <span className="text-sm text-gray-500">{getSource()}</span>
           </div>
           <h3 className="mb-2 line-clamp-2 font-semibold transition-colors hover:text-blue-600">
@@ -236,6 +184,10 @@ export function NewsCard({
               <div className="flex items-center gap-1">
                 <Eye className="h-3 w-3" />
                 {getViewCount() > 1000 ? `${Math.floor(getViewCount() / 1000)}k` : getViewCount()}
+              </div>
+              <div className="flex items-center gap-1">
+                <Heart className="h-3 w-3" />
+                {getLikeCount().toLocaleString()}
               </div>
             </div>
             <span className="text-xs text-gray-400">{getAuthor()}</span>

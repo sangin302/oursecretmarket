@@ -36,7 +36,7 @@ export function NewsPage() {
 
   // 테스트용 더미 데이터 로드
   const loadCarouselNews = React.useCallback(() => {
-    // 캐러셀용 더미 데이터 (3개)
+    // 캐러셀용 더미 데이터 (6개로 증가)
     const dummyCarouselNews: NewsArticle[] = [
       {
         id: 'carousel-1',
@@ -83,6 +83,53 @@ export function NewsPage() {
         source: '한국경제',
         viewCount: 6432,
         likeCount: 145,
+        isLive: true,
+      },
+      {
+        id: 'carousel-4',
+        title: '🏦 한국은행 기준금리 인하 검토, 경기 부양 효과 기대',
+        summary:
+          '한국은행이 기준금리 인하를 검토하고 있다고 발표했습니다. 침체된 경기 부양을 위한 통화정책 완화가 예상됩니다.',
+        category: 'ECONOMIES',
+        newsDate: '2024-12-29T12:10:00Z',
+        newsUrl: 'https://example.com/carousel-4',
+        imageURL: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=800&h=400&fit=crop',
+        createdAt: '2024-12-29T12:10:00Z',
+        source: '조선일보',
+        viewCount: 4521,
+        likeCount: 98,
+        isBreaking: true,
+      },
+      {
+        id: 'carousel-5',
+        title: '🚗 현대차 전기차 신모델 출시, 1회 충전 700km 주행',
+        summary:
+          '현대자동차가 1회 충전으로 700km 주행이 가능한 새로운 전기차 모델을 출시한다고 발표했습니다. 배터리 기술의 혁신이 돋보입니다.',
+        category: 'SECURITIES',
+        newsDate: '2024-12-29T11:25:00Z',
+        newsUrl: 'https://example.com/carousel-5',
+        imageURL:
+          'https://images.unsplash.com/photo-1593941707882-a5bac6861d75?w=800&h=400&fit=crop',
+        createdAt: '2024-12-29T11:25:00Z',
+        source: '머니투데이',
+        viewCount: 7834,
+        likeCount: 156,
+        isCrucial: true,
+      },
+      {
+        id: 'carousel-6',
+        title: '🏘️ 서울 재건축 아파트 분양가 급등, 9억원 돌파',
+        summary:
+          '서울 강남권 재건축 아파트의 분양가가 9억원을 돌파했습니다. 건설비 상승과 높은 토지비가 주요 원인으로 분석됩니다.',
+        category: 'REAL_ESTATES',
+        newsDate: '2024-12-29T10:40:00Z',
+        newsUrl: 'https://example.com/carousel-6',
+        imageURL:
+          'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&h=400&fit=crop',
+        createdAt: '2024-12-29T10:40:00Z',
+        source: '부동산뉴스',
+        viewCount: 6123,
+        likeCount: 87,
         isLive: true,
       },
     ];
@@ -394,35 +441,14 @@ export function NewsPage() {
       <div className="bg-gray-50 pt-[var(--navbar-h,64px)]">
         {/* 본문 */}
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* 좌측: 드래그 가능한 목록 (데스크톱) - 캐러셀 뉴스 사용 */}
-            <div className="sticky hidden lg:col-span-3 lg:block">
-              <div className="sticky top-[var(--navbar-h,64px)]">
-                <DraggableNewsList
-                  articles={carouselNews}
-                  title="주요 뉴스 (드래그 가능)"
-                  favoriteIds={favoriteIds}
-                />
-              </div>
-            </div>
-
-            {/* 중앙: 필터 + 그리드 */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-9">
+            {/* 중앙: 필터 + 그리드 - 넓어진 공간 사용 */}
             <div className="lg:col-span-6">
               <NewsFilters filter={filter} onFilterChange={setFilter} />
-
-              {/* 모바일: 드래그 가능한 목록 - 캐러셀 뉴스 사용 */}
-              <div className="mb-6 block lg:hidden">
-                <DraggableNewsList
-                  articles={carouselNews}
-                  title="주요 뉴스 (드래그 가능)"
-                  favoriteIds={favoriteIds}
-                />
-              </div>
-
               <NewsGrid articles={filteredArticles} onArticleClick={handleArticleClick} />
             </div>
 
-            {/* 우측: 드롭존 + 사이드바 */}
+            {/* 우측: 드롭존 + 사이드바 - 넓어진 공간 사용 */}
             <div className="lg:col-span-3">
               <div className="space-y-6 lg:sticky lg:top-20">
                 <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4">
@@ -450,23 +476,23 @@ export function NewsPage() {
                     isMaxReached={favoriteArticles.length >= 5}
                   />
 
-                  {/* 저장된 즐겨찾기 목록 */}
+                  {/* 저장된 즐겨찾기 목록 - 고정 높이와 스크롤 */}
                   {favoriteArticles.length > 0 && (
-                    <div className="space-y-3">
-                      <h3 className="font-semibold text-gray-900">저장된 즐겨찾기</h3>
-                      <div className="space-y-2">
+                    <div className="space-y-2">
+                      <h3 className="text-sm font-semibold text-gray-900">저장된 즐겨찾기</h3>
+                      <div className="max-h-64 space-y-2 overflow-y-auto">
                         {favoriteArticles.map((article, index) => (
                           <div
                             key={article.id}
-                            className="group relative rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition-all hover:shadow-md"
+                            className="group relative rounded-lg border border-gray-200 bg-white p-2 shadow-sm transition-all hover:shadow-md"
                           >
-                            <div className="flex items-start gap-3">
-                              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-xs font-medium text-blue-600">
+                            <div className="flex items-start gap-2">
+                              <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 text-xs font-medium text-blue-600">
                                 {index + 1}
                               </div>
 
-                              {/* 썸네일 이미지 */}
-                              <div className="h-12 w-16 flex-shrink-0 overflow-hidden rounded">
+                              {/* 썸네일 이미지 - 축소 */}
+                              <div className="h-10 w-14 flex-shrink-0 overflow-hidden rounded">
                                 <ImageWithFallback
                                   src={article.imageURL || article.imageUrl || ''}
                                   alt={article.title}
@@ -481,7 +507,7 @@ export function NewsPage() {
                               </div>
 
                               <div className="min-w-0 flex-1">
-                                <h4 className="line-clamp-2 text-sm font-medium text-gray-900">
+                                <h4 className="line-clamp-2 text-xs font-medium text-gray-900">
                                   {article.title}
                                 </h4>
                                 <p className="mt-1 text-xs text-gray-500">
@@ -490,7 +516,7 @@ export function NewsPage() {
                               </div>
                               <button
                                 onClick={() => handleRemoveFavorite(article.id)}
-                                className="flex h-6 w-6 items-center justify-center rounded-full bg-red-100 text-xs text-red-600 opacity-0 transition-opacity hover:bg-red-200 group-hover:opacity-100"
+                                className="flex h-5 w-5 items-center justify-center rounded-full bg-red-100 text-xs text-red-600 opacity-0 transition-opacity hover:bg-red-200 group-hover:opacity-100"
                                 title="제거"
                               >
                                 ×
@@ -504,6 +530,14 @@ export function NewsPage() {
                 </div>
               </div>
             </div>
+          </div>
+          {/* 주요 뉴스 섹션 - 상단으로 이동 */}
+          <div className="mb-8">
+            <DraggableNewsList
+              articles={carouselNews}
+              title="주요 뉴스 (드래그 가능)"
+              favoriteIds={favoriteIds}
+            />
           </div>
         </div>
       </div>

@@ -1,22 +1,14 @@
 // src/features/news/components/NewsFilters.tsx
 import { Filter } from 'lucide-react';
 import type { NewsFilter, NewsCategory } from '../types/News';
+import { CATEGORY_LABELS, getCategoryChipClasses } from '../utils/categoryChips';
 
 interface Props {
   filter: NewsFilter; // { category: NewsCategory | null; sortBy: ...; timeRange: ... }
   onFilterChange: (filter: NewsFilter) => void;
 }
 export function NewsFilters({ filter, onFilterChange }: Props) {
-  const categories: { value: NewsCategory; label: string; color: string }[] = [
-    { value: 'all' as NewsCategory, label: '전체', color: 'bg-gray-100 text-gray-800' },
-    { value: 'SECURITIES' as NewsCategory, label: '증권', color: 'bg-green-100 text-green-800' },
-    {
-      value: 'REAL_ESTATES' as NewsCategory,
-      label: '부동산',
-      color: 'bg-orange-100 text-orange-800',
-    },
-    { value: 'ECONOMIES' as NewsCategory, label: '경제', color: 'bg-blue-100 text-blue-800' },
-  ];
+  const categories: NewsCategory[] = ['all', 'SECURITIES', 'REAL_ESTATES', 'ECONOMIES'];
 
   return (
     <div className="mb-6 rounded-lg border bg-white p-4 shadow-sm">
@@ -28,22 +20,17 @@ export function NewsFilters({ filter, onFilterChange }: Props) {
       <div className="mb-4">
         <h4 className="mb-2 text-xs font-medium text-gray-700">카테고리</h4>
         <div className="flex flex-wrap gap-2">
-          {categories.map((cat) => {
-            const active = filter.category === cat.value;
+          {categories.map((value) => {
+            const active = filter.category === value;
             return (
               <button
-                key={cat.value}
+                key={value}
                 type="button"
                 aria-pressed={active}
-                onClick={() => onFilterChange({ ...filter, category: cat.value })}
-                className={[
-                  'cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-all',
-                  active
-                    ? 'bg-blue-600 text-white ring-2 ring-blue-600/20'
-                    : cat.color + ' hover:brightness-95',
-                ].join(' ')}
+                onClick={() => onFilterChange({ ...filter, category: value })}
+                className={getCategoryChipClasses(value, { active, interactive: true })}
               >
-                {cat.label}
+                {CATEGORY_LABELS[value] ?? value}
               </button>
             );
           })}

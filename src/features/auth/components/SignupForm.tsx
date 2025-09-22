@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import type { SignupRequest, School, SchoolSearchResponse } from '../types/SignupRequest';
 import { checkNicknameDuplicate, searchSchools } from '../services/authService';
@@ -48,8 +48,8 @@ const SignUpForm: React.FC = () => {
     className: '',
     agreePrivacy: false,
     agreeTerms: false,
-    imageUrl:
-      'https://img.freepik.com/free-vector/graident-ai-robot-vectorart_78370-4114.jpg?semt=ais_incoming&w=740&q=80',
+    provider: 'LOCAL',
+    imageUrl: '', // 이미지가 없는걸로 저장될 경우 mascot 이미지로 대체
   });
 
   const [schoolResults, setSchoolResults] = useState<School[]>([]);
@@ -91,6 +91,7 @@ const SignUpForm: React.FC = () => {
         setFormData((prev) => ({
           ...prev,
           email: userInfo.email || '',
+          provider: 'KAKAO',
           // 이미지는 일단 기본값 유지, 회원가입 시 S3에 업로드
         }));
 
@@ -385,6 +386,7 @@ const SignUpForm: React.FC = () => {
     try {
       // 이미지 S3 업로드 처리
       const finalFormData = { ...formData };
+      finalFormData.provider = signupToken ? 'KAKAO' : 'LOCAL';
 
       // 사용자가 직접 업로드한 이미지가 있으면 우선 처리
       if (userImageFile) {
@@ -408,21 +410,12 @@ const SignUpForm: React.FC = () => {
       // JWT signupToken이 있으면 OAuth 회원가입, 없으면 일반 회원가입
       const endpoint = signupToken ? '/api/auth/signup' : '/api/users';
       const requestBody = signupToken ? { ...finalFormData, signupToken } : finalFormData;
-
-      console.log('회원가입 요청:', {
-        endpoint,
-        hasSignupToken: !!signupToken,
-        email: finalFormData.email,
-        hasImage: !!finalFormData.imageUrl,
-      });
-
       const response = await axios.post(`${BACK_URL}${endpoint}`, requestBody);
 
       // OAuth 회원가입 시 토큰 처리
       if (signupToken && response.data?.accessToken) {
         // 토큰 저장 로직
         localStorage.setItem('accessToken', response.data.accessToken);
-        console.log('OAuth 회원가입 성공, 메인 페이지로 이동');
         // 새로고침하여 로그인 상태 반영
         window.location.href = '/';
         return;

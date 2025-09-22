@@ -2,7 +2,8 @@ import { useDrag } from 'react-dnd';
 import type { NewsArticle } from '../types/News';
 import { NewsCard } from './NewsCard';
 import { motion } from 'framer-motion';
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
+import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 
 export function DraggableNewsCard({
   article,
@@ -24,6 +25,16 @@ export function DraggableNewsCard({
     collect: (monitor) => ({ isDragging: monitor.isDragging() }),
   }));
   drag(panelRef);
+
+  type DragBlockEvent =
+    | ReactPointerEvent<HTMLDivElement>
+    | ReactMouseEvent<HTMLDivElement>
+    | ReactTouchEvent<HTMLDivElement>;
+
+  const handlePointerBlock = useCallback((event: DragBlockEvent) => {
+    event.stopPropagation();
+  }, []);
+
   return (
     <motion.div
       ref={panelRef}
@@ -32,10 +43,19 @@ export function DraggableNewsCard({
         scale: isDragging ? 0.95 : 1,
       }}
       transition={{ duration: 0.2 }}
-      className={`cursor-grab touch-manipulation active:cursor-grabbing ${
+      className={`cursor-grab select-none touch-manipulation active:cursor-grabbing ${
         isDragging ? 'z-50' : 'z-auto'
       } ${className}`}
       whileHover={{ y: -2 }}
+      onPointerDownCapture={handlePointerBlock}
+      onPointerMoveCapture={handlePointerBlock}
+      onPointerUpCapture={handlePointerBlock}
+      onMouseDownCapture={handlePointerBlock}
+      onMouseMoveCapture={handlePointerBlock}
+      onMouseUpCapture={handlePointerBlock}
+      onTouchStartCapture={handlePointerBlock}
+      onTouchMoveCapture={handlePointerBlock}
+      onTouchEndCapture={handlePointerBlock}
     >
       <div className="relative">
         {/* 드래그 인디케이터 */}

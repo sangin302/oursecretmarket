@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { Button } from '../atoms/Button';
 import logoImage from '../../assets/logo.png';
+import mascotImage from '../../assets/mascot.png';
 
 function formatNumber(n: number) {
   return n.toLocaleString('ko-KR');
@@ -153,7 +154,7 @@ export const AppNavbar: React.FC = () => {
             {/* 아바타 + 환영 */}
             <div className="flex h-full items-center gap-2 md:gap-3">
               <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow md:h-10 md:w-10">
-                <span className="text-base md:text-lg">🥚</span>
+                <img className="h-8 w-auto" src={userInfo?.imageUrl ?? mascotImage} />
               </div>
               <div className="hidden leading-tight lg:block">
                 <p className="text-xs font-extrabold text-brand-main-500 md:text-sm">

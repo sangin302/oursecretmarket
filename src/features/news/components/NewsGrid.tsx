@@ -75,17 +75,6 @@ export function NewsGrid({ articles, onArticleClick }: Props) {
         </div>
       ) : (
         <>
-          {/* Feature (드래그 가능) */}
-          {featuredArticle && (
-            <div className="mb-8">
-              <DraggableNewsCard
-                article={featuredArticle}
-                variant="featured"
-                onClick={onArticleClick}
-              />
-            </div>
-          )}
-
           {/* Carousel (드래그 가능) */}
           {carouselArticles.length > 0 && (
             <div className="relative px-20">
@@ -100,25 +89,26 @@ export function NewsGrid({ articles, onArticleClick }: Props) {
 
               <Carousel
                 setApi={setApi}
-                className="w-full"
+                className="w-full overflow-visible"
                 opts={{ align: 'center', loop: true, skipSnaps: false, slidesToScroll: 1 }}
               >
-                <CarouselContent className="-ml-6">
+                <CarouselContent className="-ml-6 items-stretch">
                   {carouselArticles.map((article, index) => (
-                    <CarouselItem key={article.id} className="basis-1/3 pl-6">
+                    <CarouselItem key={article.id} className="min-w-[280px] basis-1/3 py-4 pl-6">
                       <motion.div
                         animate={{
                           scale: current === index ? 1.1 : 0.9,
                           opacity: current === index ? 1 : 0.7,
                         }}
                         transition={{ duration: 0.35, ease: 'easeInOut' }}
-                        className={`transform-gpu ${current === index ? 'z-20' : 'z-10'}`}
+                        className={`h-full transform-gpu ${current === index ? 'z-20' : 'z-10'}`}
                       >
                         <DraggableNewsCard
                           article={article}
                           variant={current === index ? 'default' : 'compact'}
                           isActive={current === index}
                           onClick={onArticleClick}
+                          className="h-full"
                         />
                       </motion.div>
                     </CarouselItem>

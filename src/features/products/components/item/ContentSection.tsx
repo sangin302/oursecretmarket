@@ -31,6 +31,10 @@ export default function ContentSection(props: {
   goPrev: () => void;
   goNext: () => void;
   goTo: (pageIndex1Based: number) => void;
+
+  isOwner?: boolean;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }) {
   const {
     product,
@@ -48,6 +52,9 @@ export default function ContentSection(props: {
     goPrev,
     goNext,
     goTo,
+    isOwner,
+    onEdit,
+    onDelete,
   } = props;
 
   type CommentListResponse = {
@@ -90,6 +97,9 @@ export default function ContentSection(props: {
             goPrev={goPrev}
             goNext={goNext}
             goTo={goTo}
+            isOwner={isOwner}
+            onEdit={onEdit}
+            onDelete={onDelete}
           />
         ) : (
           <QnaTab

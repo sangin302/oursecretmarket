@@ -10,6 +10,7 @@ export interface SignupRequest {
   schoolName: string;
   grade: number; // 학년
   className: string; // 반(클래스 이름/번호)
+  provider?: string; // LOCAL OR KAKAO
   agreePrivacy: boolean; // 개인정보 보호 동의
   agreeTerms: boolean; // 이용약관 동의
   imageUrl: string; // 프로필 이미지 URL

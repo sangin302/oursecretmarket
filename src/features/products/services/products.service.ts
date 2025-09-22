@@ -1,5 +1,5 @@
 // src/features/products/services/products.service.ts
-import { GET, POST } from '../../../shared/api/api';
+import { GET, POST, DELETE } from '../../../shared/api/api';
 import { uploadToS3, safeSegment, toPngFile } from '../../../shared/utils/s3';
 import type { ProductCategory } from '../types/enum/product.category.enum';
 import type { ProductType } from '../types/enum/product.type.enum';
@@ -111,6 +111,12 @@ export function normalizeProductDetail(data: ProductDetailResponse['data']): Pro
     userId: String(data.userId),
     boolSold: data.boolSold,
   };
+}
+
+// 상품 삭제 함수
+export async function deleteProduct(productId: string): Promise<void> {
+  const res = await DELETE(`/api/products/${productId}`);
+  if (!res) throw new Error('상품 삭제 실패: 빈 응답');
 }
 
 export const ProductsNormalizer = { normalize };

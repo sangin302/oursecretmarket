@@ -22,6 +22,9 @@ export default function ProductTab({
   goPrev,
   goNext,
   goTo,
+  isOwner,
+  onEdit,
+  onDelete,
 }: {
   product: Product;
   deposits: Deposit[];
@@ -36,6 +39,9 @@ export default function ProductTab({
   goPrev: () => void;
   goNext: () => void;
   goTo: (pageIndex1Based: number) => void;
+  isOwner?: boolean;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }) {
   const handlePageChange = (page: number) => {
     if (!loading) goTo(page);
@@ -44,8 +50,28 @@ export default function ProductTab({
   return (
     <div className="flex flex-1 flex-col gap-6">
       <div className="rounded-2xl border bg-white p-4 shadow">
-        <h1 className="mb-1 text-2xl font-extrabold text-neutral-900">{product.name}</h1>
-        <p className="text-neutral-500">{product.text || '상세 설명이 없습니다.'}</p>
+        <div className="mb-3 flex items-start justify-between">
+          <div className="flex-1">
+            <h1 className="mb-1 text-2xl font-extrabold text-neutral-900">{product.name}</h1>
+            <p className="text-neutral-500">{product.text || '상세 설명이 없습니다.'}</p>
+          </div>
+          {isOwner && (
+            <div className="ml-4 flex gap-2">
+              <button
+                onClick={onEdit}
+                className="rounded-lg bg-blue-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+              >
+                수정
+              </button>
+              <button
+                onClick={onDelete}
+                className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-600"
+              >
+                삭제
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">

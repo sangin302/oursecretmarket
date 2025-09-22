@@ -1,21 +1,24 @@
 // src/features/auth/types/user.model.ts
 export type UserSummaryApi = {
+  id?: number;
   name?: string;
   email?: string;
   nickname: string;
   grade?: number;
   ssal: number;
-  class_name?: string;
-  image_url?: string;
+  className?: string;
+  imageUrl?: string;
   accumulatedSsal?: number;
-  quiz_streak?: number;
-  school_name?: string;
-  school_city?: string;
-  school_students_num?: number;
-  school_total_tax?: number;
+  quizStreak?: number;
+  schoolName?: string;
+  schoolCity?: string;
+  schoolStudentsNum?: number;
+  schoolTotalTax?: number;
 };
 
 export interface UserSummary {
+  id: number;
   nickname: string;
+  imageUrl?: string;
   ssal: number;
 }

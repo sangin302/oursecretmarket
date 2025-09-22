@@ -1,8 +1,10 @@
-import { useDrag } from 'react-dnd';
-import { Clock, Eye, TrendingUp, GripVertical, Badge } from 'lucide-react';
+﻿import { useDrag } from 'react-dnd';
+import { Clock, Eye, TrendingUp, GripVertical } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { NewsArticle } from '../types/News';
 import { Card, CardContent } from '../../../components/blocks/Card';
+import ImageWithFallback from './ImageWithFallback';
+import { getCategoryChipClasses, getCategoryLabel } from '../utils/categoryChips';
 import { useRef } from 'react';
 
 interface Props {
@@ -28,36 +30,12 @@ export function DraggableNewsItem({ article, index, isFavorite = false }: Props)
     return `${Math.floor(diff / 1440)}일 전`;
   };
 
+  const getImageUrl = () => article.imageURL || article.imageUrl || '';
+
   // API 필드 매핑 헬퍼 함수들
   const getPublishedDate = () => article.newsDate || article.publishedAt || article.createdAt;
   const getSource = () => article.source || '뉴스';
   const getViewCount = () => article.viewCount || 0;
-
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'ECONOMIES':
-        return 'bg-blue-100 text-blue-800';
-      case 'SECURITIES':
-        return 'bg-green-100 text-green-800';
-      case 'REAL_ESTATES':
-        return 'bg-orange-100 text-orange-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getCategoryName = (category: string) => {
-    switch (category) {
-      case 'ECONOMIES':
-        return '경제';
-      case 'SECURITIES':
-        return '증권';
-      case 'REAL_ESTATES':
-        return '부동산';
-      default:
-        return '뉴스';
-    }
-  };
 
   return (
     <motion.div
@@ -73,61 +51,61 @@ export function DraggableNewsItem({ article, index, isFavorite = false }: Props)
       >
         <CardContent className="p-3">
           <div className="flex gap-3">
-            {/* 드래그 핸들 */}
             <div className="grid h-6 w-6 flex-shrink-0 place-items-center rounded-md bg-gray-100 text-gray-500">
               <GripVertical className="h-4 w-4" />
             </div>
 
-            {/* 썸네일 */}
-            {/* <div className="flex-shrink-0">
-              <ImageWithFallback
-                src={article.imageUrl}
-                alt={article.title}
-                className="h-12 w-16 rounded object-cover"
-              />
-            </div> */}
-
-            {/* 콘텐츠 */}
-            <div className="min-w-0 flex-1">
-              <div className="mb-1 flex items-center gap-2">
-                <Badge className={`text-xs ${getCategoryColor(article.category)}`}>
-                  {getCategoryName(article.category)}
-                </Badge>
-                {article.isBreaking && (
-                  <Badge className="animate-pulse bg-red-600 text-xs text-white">속보</Badge>
-                )}
-                {article.isCrucial && (
-                  <Badge className="flex items-center gap-1 bg-amber-500 text-xs text-white">
-                    <TrendingUp className="h-2 w-2" />
-                    크루셜
-                  </Badge>
-                )}
+            <div className="flex flex-1 items-start gap-3">
+              <div className="relative h-16 w-24 flex-shrink-0 overflow-hidden rounded-md bg-gray-100">
+                <ImageWithFallback
+                  src={getImageUrl()}
+                  alt={article.title}
+                  className="h-full w-full object-cover"
+                  wrapperClassName="block h-full w-full"
+                  placeholderBgClassName="bg-gray-100"
+                  fallback={<span className="text-xs font-medium text-gray-400">이미지 없음</span>}
+                  showSkeleton={false}
+                />
               </div>
 
-              <div className="mb-1 flex items-start gap-2">
-                <h3 className="line-clamp-2 flex-1 text-sm font-medium text-gray-900">
-                  {article.title}
-                </h3>
-                {isFavorite && (
-                  <span className="text-blue-600" title="즐겨찾기에 추가됨">
-                    ⭐
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-gray-500">
-                <span className="truncate">{getSource()}</span>
+              <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="flex items-center gap-1">
-                    <Eye className="h-3 w-3" />
-                    {getViewCount() > 1000
-                      ? `${Math.floor(getViewCount() / 1000)}k`
-                      : getViewCount()}
+                  <span className={getCategoryChipClasses(article.category, { interactive: false })}>
+                    {getCategoryLabel(article.category)}
                   </span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    {formatTimeAgo(getPublishedDate())}
-                  </span>
+                  {article.isBreaking && (
+                    <span className="inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
+                      속보
+                    </span>
+                  )}
+                  {article.isCrucial && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white">
+                      <TrendingUp className="h-3 w-3" /> 주요
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <h3 className="line-clamp-2 flex-1 text-sm font-medium text-gray-900">{article.title}</h3>
+                  {isFavorite && (
+                    <span className="text-blue-600" title="즐겨찾기 제거">
+                      ☆
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-gray-500">
+                  <span className="truncate">{getSource()}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="flex items-center gap-1">
+                      <Eye className="h-3 w-3" />
+                      {getViewCount() > 1000 ? `${Math.floor(getViewCount() / 1000)}k` : getViewCount()}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {formatTimeAgo(getPublishedDate())}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
