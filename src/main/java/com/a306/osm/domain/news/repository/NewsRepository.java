@@ -12,14 +12,14 @@ public interface NewsRepository extends JpaRepository<News, Integer> {
 
     // 기본 조회 메서드 (어제 이전 뉴스만)
     @Query("SELECT n FROM News n " +
-            "WHERE DATE(n.newsDate) < CURRENT_DATE " +
+            "WHERE n.newsDate < CURRENT_DATE " +
             "ORDER BY n.id DESC")
     Page<News> findAllNewsOrderByIdDesc(Pageable pageable);
 
     // 카테고리별 조회 메서드 (어제 이전 뉴스만)
     @Query("SELECT n FROM News n " +
             "WHERE n.category = :category " +
-            "AND DATE(n.newsDate) < CURRENT_DATE " +
+            "AND n.newsDate < CURRENT_DATE " +
             "ORDER BY n.id DESC")
     Page<News> findByCategoryOrderByIdDesc(@Param("category") NewsCategory category, Pageable pageable);
 
