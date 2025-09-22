@@ -6,34 +6,34 @@ import java.time.LocalDateTime;
 
 public record SseNotificationResponse(
 
-    @Schema(description = "이벤트 ID", example = "notification_123")
-    String eventId,
+        @Schema(description = "이벤트 ID", example = "notification_123")
+        String eventId,
 
-    @Schema(description = "이벤트 타입", example = "notification")
-    String eventType,
+        @Schema(description = "이벤트 타입", example = "notification")
+        String eventType,
 
-    @Schema(description = "알림 데이터")
-    NotificationData data,
+        @Schema(description = "알림 데이터")
+        NotificationData data,
 
-    @Schema(description = "타임스탬프")
-    LocalDateTime timestamp
+        @Schema(description = "타임스탬프")
+        LocalDateTime timestamp
 ) {
 
     public record NotificationData(
-        @Schema(description = "알림 ID", example = "1")
-        Integer notificationId,
+            @Schema(description = "알림 ID", example = "1")
+            Integer notificationId,
 
-        @Schema(description = "알림 제목", example = "새로운 댓글")
-        String title,
+            @Schema(description = "알림 제목", example = "새로운 댓글")
+            String title,
 
-        @Schema(description = "알림 타입", example = "COMMENT")
-        String type,
+            @Schema(description = "알림 타입", example = "COMMENT")
+            String type,
 
-        @Schema(description = "URL", example = "/products/123")
-        String url,
+            @Schema(description = "URL", example = "/products/123")
+            String url,
 
-        @Schema(description = "발행자 닉네임", example = "사용자123")
-        String publisherNickname
+            @Schema(description = "발행자 닉네임", example = "사용자123")
+            String publisherNickname
     ) {
     }
 

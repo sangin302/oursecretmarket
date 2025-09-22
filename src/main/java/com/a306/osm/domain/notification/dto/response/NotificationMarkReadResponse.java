@@ -5,13 +5,13 @@ import java.time.LocalDateTime;
 
 public record NotificationMarkReadResponse(
 
-    @Schema(description = "알림 ID", example = "1")
-    Integer notificationId,
+        @Schema(description = "알림 ID", example = "1")
+        Integer notificationId,
 
-    @Schema(description = "읽음 처리 성공 여부", example = "true")
-    boolean success,
+        @Schema(description = "읽음 처리 성공 여부", example = "true")
+        boolean success,
 
-    @Schema(description = "읽은 일시")
-    LocalDateTime readAt
+        @Schema(description = "읽은 일시")
+        LocalDateTime readAt
 ) {
 }
