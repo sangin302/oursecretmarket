@@ -57,7 +57,7 @@ class SseNotificationServiceImplTest {
 
         testSchool = School.builder()
                 .name("테스트 대학교")
-                .address("서울시 강남구")
+                .city("서울시 강남구")
                 .boolMiddle(false)
                 .build();
 

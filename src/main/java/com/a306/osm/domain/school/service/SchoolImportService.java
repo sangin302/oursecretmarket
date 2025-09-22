@@ -49,7 +49,11 @@ public class SchoolImportService {
                 }
 
                 boolean boolMiddle = "중학교".equals(schoolType);
-                School school = new School(schoolName, city, boolMiddle);
+                School school = School.builder()
+                        .name(schoolName)
+                        .city(city)
+                        .boolMiddle(boolMiddle)
+                        .build();
                 schoolRepository.save(school);
                 importedCount++;
             }

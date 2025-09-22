@@ -56,7 +56,7 @@ class UserServiceImplTest {
     void 회원가입을_성공한다() {
         // given
         UserSignupRequest request = createSignupRequest("test@test.com", "nickname", 1);
-        School school = new School("Test School", "Test City", true);
+        School school = School.builder().name("Test School").city("Test City").boolMiddle(true).build();
         User savedUser = User.builder()
                 .uuid(UUID.randomUUID())
                 .email(request.email())

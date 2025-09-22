@@ -136,7 +136,7 @@ public class NotificationTestDataProvider {
         School school = School.builder()
                 .id(1)
                 .name("테스트 대학교")
-                .address("서울시 강남구")
+                .city("서울시 강남구")
                 .boolMiddle(false)
                 .build();
 
@@ -180,7 +180,7 @@ public class NotificationTestDataProvider {
         return School.builder()
                 .id(id)
                 .name(name)
-                .address("서울시 강남구")
+                .city("서울시 강남구")
                 .boolMiddle(false)
                 .build();
     }
