@@ -14,6 +14,8 @@ export type ProductCardProps = {
   onClick?: () => void; // 전체 카드 클릭(상세로)
   isAds?: boolean;
   onPrefetch?: () => void;
+  boolSold?: boolean;
+  type?: 'ITEM' | 'MANITO';
 };
 
 const formatPrice = (n: number) => n.toLocaleString('ko-KR');
@@ -28,20 +30,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onClick,
   isAds = false,
   onPrefetch,
+  boolSold = false,
+  type = 'ITEM',
 }) => {
   const cover = imageUrl?.[0];
+  const soldLabel = type === 'ITEM' ? '품절' : '매칭';
+  const isSoldOut = boolSold && !isAds;
 
   return (
     <article
-      tabIndex={0}
-      onClick={onClick}
-      onMouseEnter={() => onPrefetch?.()}
-      onFocus={() => onPrefetch?.()}
+      tabIndex={isSoldOut ? -1 : 0}
+      onClick={isSoldOut ? undefined : onClick}
+      onMouseEnter={() => !isSoldOut && onPrefetch?.()}
+      onFocus={() => !isSoldOut && onPrefetch?.()}
       className={clsx(
         'group relative overflow-hidden rounded-lg border bg-white',
-        'transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-xl',
-        'border-gray-200 hover:border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300',
-        onClick && 'cursor-pointer',
+        'transition-all duration-200 ease-out',
+        !isSoldOut && 'hover:-translate-y-0.5 hover:shadow-xl',
+        'border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-300',
+        !isSoldOut && 'hover:border-emerald-200',
+        !isSoldOut && onClick && 'cursor-pointer',
+        isSoldOut && 'cursor-not-allowed opacity-60 grayscale',
         className,
       )}
     >
@@ -50,6 +59,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {isAds && (
           <span className="absolute left-2 top-2 select-none rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow ring-1 ring-amber-400/60">
             광고
+          </span>
+        )}
+
+        {isSoldOut && (
+          <span className="absolute right-2 top-2 select-none rounded-full bg-gray-500 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow ring-1 ring-gray-400/60">
+            {soldLabel}
           </span>
         )}
 

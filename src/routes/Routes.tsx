@@ -14,6 +14,7 @@ const QuizMainPage = lazy(() => import('../../src/pages/quizpage/QuizMainPage'))
 const QuizSolvePage = lazy(() => import('../../src/pages/quizpage/QuizSolvePage'));
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 const SignupPage = lazy(() => import('../pages/auth/SignupPage'));
+import { OAuthCallbackPage } from '../pages/auth/OAuthCallbackPage';
 const NewsPage = lazy(() => import('../pages/news/NewsPage'));
 
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
@@ -67,6 +68,7 @@ export function AppRoutes() {
     },
     { path: '/login', element: <LoginPage /> },
     { path: '/signup', element: <SignupPage /> },
+    { path: '/oauth/redirect', element: <OAuthCallbackPage /> },
 
     // 상품 (Navbar "상품" 버튼)
     {

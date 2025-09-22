@@ -1,8 +1,13 @@
-import { useDrag } from 'react-dnd';
+import { useDrag, useDrop } from 'react-dnd';
 import type { NewsArticle } from '../types/News';
 import { NewsCard } from './NewsCard';
 import { motion } from 'framer-motion';
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
+import type {
+  PointerEvent as ReactPointerEvent,
+  MouseEvent as ReactMouseEvent,
+  TouchEvent as ReactTouchEvent,
+} from 'react';
 
 export function DraggableNewsCard({
   article,
@@ -10,20 +15,54 @@ export function DraggableNewsCard({
   isActive = false,
   onClick,
   className = '',
+  index = 0,
+  onMove,
 }: {
   article: NewsArticle;
   variant?: 'default' | 'compact' | 'featured';
   isActive?: boolean;
   onClick: (article: NewsArticle) => void;
   className?: string;
+  index?: number;
+  onMove?: (dragIndex: number, hoverIndex: number) => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+
   const [{ isDragging }, drag] = useDrag(() => ({
     type: 'news-article',
-    item: { article, index: 0 },
+    item: { article, index },
     collect: (monitor) => ({ isDragging: monitor.isDragging() }),
   }));
-  drag(panelRef);
+
+  const [{ isOver }, drop] = useDrop({
+    accept: 'news-article',
+    collect: (monitor) => ({
+      isOver: monitor.isOver(),
+    }),
+    hover: (item: { article: NewsArticle; index: number }) => {
+      if (!panelRef.current || !onMove) return;
+
+      const dragIndex = item.index;
+      const hoverIndex = index;
+
+      if (dragIndex === hoverIndex) return;
+
+      onMove(dragIndex, hoverIndex);
+      item.index = hoverIndex;
+    },
+  });
+
+  drag(drop(panelRef));
+
+  type DragBlockEvent =
+    | ReactPointerEvent<HTMLDivElement>
+    | ReactMouseEvent<HTMLDivElement>
+    | ReactTouchEvent<HTMLDivElement>;
+
+  const handlePointerBlock = useCallback((event: DragBlockEvent) => {
+    event.stopPropagation();
+  }, []);
+
   return (
     <motion.div
       ref={panelRef}
@@ -32,10 +71,19 @@ export function DraggableNewsCard({
         scale: isDragging ? 0.95 : 1,
       }}
       transition={{ duration: 0.2 }}
-      className={`cursor-grab touch-manipulation active:cursor-grabbing ${
+      className={`cursor-grab touch-manipulation select-none active:cursor-grabbing ${
         isDragging ? 'z-50' : 'z-auto'
-      } ${className}`}
+      } ${isOver ? 'border-2 border-dashed border-blue-300' : ''} ${className}`}
       whileHover={{ y: -2 }}
+      onPointerDownCapture={handlePointerBlock}
+      onPointerMoveCapture={handlePointerBlock}
+      onPointerUpCapture={handlePointerBlock}
+      onMouseDownCapture={handlePointerBlock}
+      onMouseMoveCapture={handlePointerBlock}
+      onMouseUpCapture={handlePointerBlock}
+      onTouchStartCapture={handlePointerBlock}
+      onTouchMoveCapture={handlePointerBlock}
+      onTouchEndCapture={handlePointerBlock}
     >
       <div className="relative">
         {/* 드래그 인디케이터 */}
@@ -57,18 +105,6 @@ export function DraggableNewsCard({
           isActive={isActive}
           onClick={() => onClick(article)}
         />
-
-        {/* 드래그 힌트 */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{
-            opacity: isDragging ? 0 : 1,
-            scale: isDragging ? 0.8 : 1,
-          }}
-          className="absolute right-2 top-2 z-10 rounded-full bg-blue-600 px-2 py-1 text-xs text-white opacity-0 shadow-lg transition-all duration-200 group-hover:opacity-100"
-        >
-          🔄 드래그
-        </motion.div>
       </div>
     </motion.div>
   );

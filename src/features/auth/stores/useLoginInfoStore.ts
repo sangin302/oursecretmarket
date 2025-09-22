@@ -1,6 +1,7 @@
 // src/features/auth/stores/useLoginInfoStore.ts
 import { create } from 'zustand';
 import { GET } from '../../../shared/api/api';
+import type { UserSummary, UserSummaryApi } from '../types/user.model';
 
 type ApiResponse<T> = {
   code: string;
@@ -9,18 +10,6 @@ type ApiResponse<T> = {
   data: T;
   timestamp: string;
 };
-
-// ── 백엔드 응답 원본 타입(필드명 그대로: accumulated_ssal)
-type UserSummaryApi = {
-  nickname: string;
-  accumulated_ssal: number;
-};
-
-// ── 앱 내부에서 사용할 정규화 타입
-export interface UserSummary {
-  nickname: string;
-  accumulatedSsal: number;
-}
 
 interface AuthState {
   isLoggedIn: boolean;
@@ -38,8 +27,10 @@ interface AuthState {
 /** API 응답을 UserSummary로 정규화 */
 function normalizeUserMe(apiData: UserSummaryApi): UserSummary {
   return {
+    id: Number(apiData.id ?? 0),
     nickname: String(apiData.nickname ?? ''),
-    accumulatedSsal: Number(apiData.accumulated_ssal ?? 0),
+    imageUrl: String(apiData.imageUrl ?? ''),
+    ssal: Number(apiData.ssal ?? 0),
   };
 }
 

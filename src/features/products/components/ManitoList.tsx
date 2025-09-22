@@ -1,27 +1,106 @@
 // src/features/products/components/ManitoList.tsx
-import { useManitoList } from '../hooks/useManitoList';
-import ProductCard from './ProductCard';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ProductCard } from './ProductCard';
 import Pagination from '../../../components/blocks/Pagination';
-import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/atoms/Button';
+import { ProductType } from '../types/enum/product.type.enum';
+import { ProductCategory } from '../types/enum/product.category.enum';
+import type { ProductOrder, ProductSortBy, Product } from '../types/products.model';
+import { listProductsByType, ProductsNormalizer } from '../services/products.service';
+
+const PAGE_SIZE = 20;
 
 export function ManitoList() {
   const navigate = useNavigate();
-  const {
-    items,
-    adCards,
-    count,
-    currentPage,
-    totalPages,
-    startIndex,
-    endIndex,
-    query,
-    handlePageChange,
-    handlePrevious,
-    handleNext,
-  } = useManitoList();
+  const [searchParams] = useSearchParams();
 
   const isLoggedIn = true;
+
+  // 쿼리 파라미터
+  const query = searchParams.get('q') ?? '';
+  const category = (searchParams.get('category') ?? '') as ProductCategory | '';
+  const boolSoldParam = searchParams.get('boolSold');
+  const sortByParam = (searchParams.get('sortBy') ?? 'CREATED_AT') as ProductSortBy;
+  const orderParam = (searchParams.get('order') ?? 'DESC') as ProductOrder;
+
+  const boolSold =
+    boolSoldParam === null
+      ? undefined
+      : boolSoldParam === 'true'
+        ? true
+        : boolSoldParam === 'false'
+          ? false
+          : undefined;
+
+  // 데이터 상태
+  const [items, setItems] = useState<Product[]>([]);
+  const [adCards] = useState<{ id: number; name: string; price: number; imageUrl?: string }[]>([]);
+
+  // 페이지네이션
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalElements, setTotalElements] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const startIndex = useMemo(() => (currentPage - 1) * PAGE_SIZE + 1, [currentPage]);
+  const endIndex = useMemo(
+    () => Math.min(startIndex + items.length - 1, totalElements),
+    [startIndex, items.length, totalElements],
+  );
+  const count = items.length;
+
+  // loadPage 함수
+  const loadPage = async (page: number) => {
+    try {
+      setLoading(true);
+      setErr(null);
+
+      const res = await listProductsByType(ProductType.MANITO, {
+        page: page,
+        size: PAGE_SIZE,
+        category: category || undefined,
+        boolSold,
+        sortBy: sortByParam,
+        order: orderParam,
+      });
+
+      const normalized = res.data.products.map(ProductsNormalizer.normalize);
+      setItems(normalized);
+
+      setCurrentPage(page);
+      setTotalPages(res.data.pagination.totalPages);
+      setTotalElements(res.data.pagination.totalElements);
+      setLoading(false);
+    } catch (e: any) {
+      console.error(e);
+      setErr(e?.message ?? '목록을 불러오지 못했습니다.');
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    setCurrentPage(1);
+    void loadPage(1);
+  }, [category, boolSold, sortByParam, orderParam]);
+
+  const handlePageChange = useCallback(
+    (page: number) => {
+      if (page < 1 || page > totalPages || page === currentPage) return;
+      void loadPage(page);
+    },
+    [currentPage, totalPages],
+  );
+
+  const handlePrevious = useCallback(() => {
+    if (currentPage <= 1) return;
+    void loadPage(currentPage - 1);
+  }, [currentPage]);
+
+  const handleNext = useCallback(() => {
+    void loadPage(currentPage + 1);
+  }, [currentPage]);
 
   return (
     <div>
@@ -49,13 +128,23 @@ export function ManitoList() {
             </div>
           )}
 
-          {totalPages > 1 && (
+          {currentPage > 1 && (
             <div className="text-xs text-gray-400">
               {currentPage} / {totalPages} 페이지
             </div>
           )}
         </div>
       </div>
+
+      {/* 에러/로딩 */}
+      {err && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {err}
+        </div>
+      )}
+      {loading && items.length === 0 && (
+        <div className="py-12 text-center text-sm text-gray-500">로딩 중…</div>
+      )}
 
       {/* 광고 섹션 */}
       {adCards.length > 0 && (
@@ -80,7 +169,7 @@ export function ManitoList() {
       )}
 
       {/* 마니또 리스트 */}
-      {items.length > 0 ? (
+      {!loading && items.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {items.map((product) => (
             <ProductCard
@@ -90,10 +179,12 @@ export function ManitoList() {
               price={product.price}
               imageUrl={product.imageUrl}
               onClick={() => navigate(`/products/manito/${product.id}`)}
+              boolSold={product.boolSold}
+              type="MANITO"
             />
           ))}
         </div>
-      ) : (
+      ) : !loading && items.length === 0 ? (
         <div className="py-16 text-center">
           <div className="mb-4 text-6xl">🤔</div>
           <div className="mb-2 text-lg font-medium text-gray-600">
@@ -103,7 +194,7 @@ export function ManitoList() {
             {query ? '다른 검색어로 시도해보세요' : '곧 새로운 마니또가 나타날 거예요'}
           </div>
         </div>
-      )}
+      ) : null}
 
       {/* 페이지네이션 */}
       {totalPages > 1 && (
@@ -120,10 +211,9 @@ export function ManitoList() {
         </div>
       )}
 
-      {/* 페이지 정보 */}
-      {totalPages > 1 && (
+      {totalElements > 0 && (
         <div className="mt-4 text-center text-xs text-gray-400">
-          {startIndex + 1}-{Math.min(endIndex, count)}개 표시 중 (총 {count}개)
+          {startIndex}-{endIndex}개 표시 중 (총 {totalElements}개)
         </div>
       )}
     </div>

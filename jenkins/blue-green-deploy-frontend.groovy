@@ -10,17 +10,24 @@ pipeline {
     }
 
     stages {
-        stage('Prepare Environment') {
+        stage('Verify Deployment Prerequisites') {
             steps {
-                dir('infra/dev') {
-                    withCredentials([file(credentialsId: 'frontend-env-file', variable: 'ENV_FILE')]) {
-                        sh '''
-                            cp "${ENV_FILE}" .env
-                            chmod 600 .env
-                            echo "✅ Environment file prepared"
-                        '''
-                    }
-                }
+                echo "🔍 Verifying deployment prerequisites"
+                sh '''
+                    # Docker 이미지 존재 확인
+                    if ! docker images | grep -q "${SERVICE_NAME}.*latest"; then
+                        echo "❌ Docker image not found: ${IMAGE_NAME}"
+                        exit 1
+                    fi
+                    echo "✅ Docker image verified: ${IMAGE_NAME}"
+                    
+                    # 배포 스크립트 존재 확인
+                    if [ ! -f "infra/dev/scripts/deploy.sh" ]; then
+                        echo "❌ Deploy script not found: infra/dev/scripts/deploy.sh"
+                        exit 1
+                    fi
+                    echo "✅ Deploy script verified"
+                '''
             }
         }
 
@@ -92,7 +99,7 @@ pipeline {
             echo "❌ Frontend deployment failed!"
         }
         always {
-            sh 'rm -f infra/dev/.env || true'
+            echo "🧹 Cleaning up deployment workspace"
         }
     }
 }

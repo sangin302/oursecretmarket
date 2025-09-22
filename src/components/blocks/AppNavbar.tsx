@@ -1,10 +1,11 @@
 // src/components/blocks/AppNavbar.tsx
 import { NavLink, useLocation } from 'react-router-dom';
 import { useLoginInfoStore } from '../../features/auth/stores/useLoginInfoStore';
-import { useLayoutEffect, useRef, useEffect } from 'react';
+import { useLayoutEffect, useRef, useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { Button } from '../atoms/Button';
 import logoImage from '../../assets/logo.png';
+import mascotImage from '../../assets/mascot.png';
 
 function formatNumber(n: number) {
   return n.toLocaleString('ko-KR');
@@ -14,9 +15,21 @@ export const AppNavbar: React.FC = () => {
   const { userInfo, logout, checkLogin } = useLoginInfoStore();
   const ref = useRef<HTMLElement>(null);
   const location = useLocation();
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
     checkLogin();
+  }, []);
+
+  // 스크롤 이벤트 리스너
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      setIsScrolled(scrollTop > 20); // 20px 이상 스크롤하면 배경 표시
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useLayoutEffect(() => {
@@ -36,7 +49,10 @@ export const AppNavbar: React.FC = () => {
       ref={ref}
       role="navigation"
       aria-label="Global"
-      className="fixed top-0 z-50 w-full bg-transparent pb-2 pt-4"
+      className={clsx(
+        'fixed top-0 z-50 w-full pb-2 pt-4 transition-all duration-300',
+        isScrolled ? 'bg-white/95 shadow-lg backdrop-blur-md' : 'bg-transparent',
+      )}
     >
       {/* 좌 | 중 | 우 */}
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-2 px-4 py-2 md:gap-3 md:px-6 md:py-3">
@@ -138,7 +154,7 @@ export const AppNavbar: React.FC = () => {
             {/* 아바타 + 환영 */}
             <div className="flex h-full items-center gap-2 md:gap-3">
               <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow md:h-10 md:w-10">
-                <span className="text-base md:text-lg">🥚</span>
+                <img className="h-8 w-auto" src={userInfo?.imageUrl ?? mascotImage} />
               </div>
               <div className="hidden leading-tight lg:block">
                 <p className="text-xs font-extrabold text-brand-main-500 md:text-sm">
@@ -153,7 +169,7 @@ export const AppNavbar: React.FC = () => {
             {/* 잔액 */}
             <div className="hidden h-10 items-center justify-center rounded-full bg-white/90 px-4 shadow-inner lg:inline-flex">
               <span className="text-lg font-extrabold text-brand-main-700 md:text-xl">
-                {formatNumber(userInfo?.accumulatedSsal ?? 0)} <span className="font-bold">쌀</span>
+                {formatNumber(userInfo?.ssal ?? 0)} <span className="font-bold">쌀</span>
               </span>
             </div>
 

@@ -17,37 +17,38 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
   userId: string;
+  boolSold?: boolean;
 }
 
 export interface ProductsListParams {
-  cursor?: string;
-  limit?: number;
+  page?: number;
+  size?: number;
   category?: ProductCategory | string;
+  type?: ProductType | string;
   boolSold?: boolean;
   sortBy?: ProductSortBy;
   order?: ProductOrder;
 }
 
 export interface RawProduct {
-  id: number;
+  productId: number;
   name: string;
-  text: string;
-  imageUrl: string[] | null;
-  type?: 'ITEM' | 'MANITO';
-  category: ProductCategory | 'STATIONERY' | 'CLOTHING' | 'HOBBIES' | 'BEAUTY' | 'BOOKS' | 'OTHERS';
+  thumbnailImage: string;
+  type: ProductType;
+  category: ProductCategory;
   price: number;
   boolSold: boolean;
+  adTierId: number | null;
   createdAt: string;
-  updatedAt: string;
-  deletedAt: string | null;
-  userId: number;
-  boolActive: boolean;
 }
 
-export interface ProductsCursor {
-  current: string;
-  next: string | null;
+export interface ProductsPagination {
+  currentPage: number;
+  pageSize: number;
+  totalElements: number;
+  totalPages: number;
   hasNext: boolean;
+  hasPrevious: boolean;
 }
 
 export interface ProductsListResponse {
@@ -56,12 +57,12 @@ export interface ProductsListResponse {
   status: number;
   data: {
     products: RawProduct[];
-    cursor: ProductsCursor;
+    pagination: ProductsPagination;
   };
   timestamp: string;
 }
 
-// 생성/수정은 기존 그대로 둬도 됩니다.
+// 생성/수정은 기존 그대로
 export interface CreateProductRequest {
   name: string;
   text: string;
@@ -83,4 +84,28 @@ export interface CreateProductResponse {
 }
 export interface UpdateProductRequest extends Partial<CreateProductRequest> {
   id: string;
+}
+
+// 상품 상세 조회 응답 타입
+export interface ProductDetailResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: {
+    id: number;
+    name: string;
+    text: string;
+    imageUrl: string[];
+    type: ProductType;
+    category: ProductCategory;
+    price: number;
+    boolSold: boolean;
+    adTierId: number | null;
+    createdAt: string;
+    updatedAt: string;
+    deletedAt: string | null;
+    userId: number;
+    boolActive: boolean;
+  };
+  timestamp: string;
 }

@@ -29,10 +29,6 @@ export function DraggableNewsList({
           />
         ))}
       </div>
-
-      <div className="border-t border-gray-200 py-2 text-center text-xs text-gray-500">
-        드래그해서 카드에 올려보세요
-      </div>
     </div>
   );
 }

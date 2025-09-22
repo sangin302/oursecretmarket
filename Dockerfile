@@ -1,21 +1,4 @@
-# Build stage
-FROM node:22-alpine AS builder
-
-WORKDIR /app
-
-# 의존성 캐싱을 위해 package files 먼저 복사
-COPY package*.json ./
-RUN npm ci --only=production
-
-# 개발 의존성 설치
-COPY package*.json ./
-RUN npm ci
-
-# 소스 코드 복사 및 빌드
-COPY . .
-RUN npm run build
-
-# Production stage
+# Production stage - Jenkins에서 미리 빌드된 dist 사용
 FROM nginx:alpine
 
 # 타임존 설정
@@ -24,12 +7,14 @@ RUN apk add --no-cache tzdata && \
     echo "Asia/Seoul" > /etc/timezone && \
     apk del tzdata
 
-# nginx 설정 복사
-COPY nginx.conf /etc/nginx/nginx.conf
-COPY --from=builder /app/dist /usr/share/nginx/html
+# React SPA용 nginx 설정 복사
+COPY nginx-spa.conf /etc/nginx/conf.d/default.conf
+
+# Jenkins에서 빌드된 파일 직접 복사 (환경변수 포함)
+COPY dist /usr/share/nginx/html
 
 # 헬스체크 파일 생성
-RUN echo "OK" > /usr/share/nginx/html/health
+RUN echo "healthy" > /usr/share/nginx/html/health
 
 EXPOSE 80
 

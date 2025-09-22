@@ -1,7 +1,7 @@
 // src/features/products/components/item-detail/ContentSection.tsx
 import SegmentedTabs from '../../../../components/blocks/SegmentedTabs';
 import type { Product } from '../../types/products.model';
-import type { Message } from '../../hooks/useItemDetail';
+
 import type { Deposit } from '../../hooks/useDepositsPagination';
 import ProductTab from './ProductTab';
 
@@ -13,7 +13,7 @@ export default function ContentSection(props: {
   product: Product;
   tab: 'product' | 'qna';
   onTabChange: (tab: 'product' | 'qna') => void;
-  messages: Message[];
+  messages: string[];
   draft: string;
   onDraftChange: (value: string) => void;
   onSendMessage: () => void;
@@ -31,6 +31,10 @@ export default function ContentSection(props: {
   goPrev: () => void;
   goNext: () => void;
   goTo: (pageIndex1Based: number) => void;
+
+  isOwner?: boolean;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }) {
   const {
     product,
@@ -48,6 +52,9 @@ export default function ContentSection(props: {
     goPrev,
     goNext,
     goTo,
+    isOwner,
+    onEdit,
+    onDelete,
   } = props;
 
   type CommentListResponse = {
@@ -90,14 +97,16 @@ export default function ContentSection(props: {
             goPrev={goPrev}
             goNext={goNext}
             goTo={goTo}
+            isOwner={isOwner}
+            onEdit={onEdit}
+            onDelete={onDelete}
           />
         ) : (
           <QnaTab
             comments={comments}
-            onSubmitComment={(content, parentId) => {
+            onSubmitComment={() => {
               // TODO: POST /api/products/{id}/comments
               // body: { content, parentId }
-              console.log('submit', { content, parentId });
             }}
             // 상품 탭과 높이 맞추려면 전달(앞서 안내한 productHeight)
             // minHeight={productHeight}
