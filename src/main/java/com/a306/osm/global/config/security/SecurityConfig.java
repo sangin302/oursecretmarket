@@ -61,41 +61,26 @@ public class SecurityConfig {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
-    // CORS 설정 Bean 등록
-    // sse 통신을 위해 SSE 지원 헤더
-    // /api/notifications/stream 엔드포인트에서 CORS 문제 해결을 위한 설정 추가
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/notifications/stream", createCorsConfiguration(true)); // SSE 전용 설정
+        source.registerCorsConfiguration("/**", createCorsConfiguration(false)); // 일반 API 경로 설정
+        return source;
+    }
+
+    private CorsConfiguration createCorsConfiguration(boolean isSse) {
         CorsConfiguration configuration = new CorsConfiguration();
-        // 허용할 도메인(서브도메인 포함) 및 로컬 개발 도메인 패턴
         configuration.setAllowedOriginPatterns(ALLOWED_ORIGIN_PATTERNS);
-        // 허용할 메서드
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        // 허용/노출 헤더 (SSE 지원 헤더 포함)
+        configuration.setAllowedMethods(isSse ? Arrays.asList("GET", "OPTIONS")
+                : Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setExposedHeaders(List.of(
-                "Authorization", "Location", "Content-Disposition",
-                "Cache-Control", "Connection", "Content-Type", "Date",
-                "Expires", "Pragma", "Server", "Set-Cookie"));
-        // 자격 증명 허용 및 캐시 시간
+        configuration.setExposedHeaders(isSse ? List.of("Authorization", "Content-Type", "Cache-Control", "Connection")
+                : List.of("Authorization", "Location", "Content-Disposition", "Cache-Control", "Connection",
+                        "Content-Type", "Date", "Expires", "Pragma", "Server", "Set-Cookie"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(Duration.ofHours(1));
-
-        // Notification 도메인의 SSE(Server-Sent Events) 실시간 알림 기능 지원을 위한 CORS 설정 추가
-        // /api/notifications/stream 엔드포인트에서 CORS 문제 해결을 위해 추가
-        CorsConfiguration sseConfiguration = new CorsConfiguration();
-        sseConfiguration.setAllowedOriginPatterns(ALLOWED_ORIGIN_PATTERNS);
-        sseConfiguration.setAllowedMethods(Arrays.asList("GET", "OPTIONS"));
-        sseConfiguration.setAllowedHeaders(List.of("*"));
-        sseConfiguration.setExposedHeaders(List.of(
-                "Authorization", "Content-Type", "Cache-Control", "Connection"));
-        sseConfiguration.setAllowCredentials(true);
-        sseConfiguration.setMaxAge(Duration.ofHours(1));
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration); // 일반 API 경로 설정
-        source.registerCorsConfiguration("/api/notifications/stream", sseConfiguration); // SSE 전용 설정
-        return source;
+        return configuration;
     }
 
     // SecurityFilterChain Bean 등록
