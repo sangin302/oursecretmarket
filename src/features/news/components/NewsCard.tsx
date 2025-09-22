@@ -83,7 +83,7 @@ export function NewsCard({
             </span>
             <span className="text-sm text-gray-500">{getSource()}</span>
           </div>
-          <h2 className="mb-3 line-clamp-2 font-semibold transition-colors hover:text-blue-600">
+          <h2 className="hover:text-brand-main-600 mb-3 line-clamp-2 font-semibold transition-colors">
             {article.title}
           </h2>
           <p className="mb-4 line-clamp-3 text-gray-600">{article.summary}</p>
@@ -114,7 +114,7 @@ export function NewsCard({
       <motion.div whileHover={{ y: -1 }} transition={{ duration: 0.2 }}>
         <Card
           className={`cursor-pointer overflow-hidden transition-all duration-300 ${
-            isActive ? 'shadow-lg ring-2 ring-blue-500/30' : 'hover:shadow-md'
+            isActive ? 'shadow-lg ring-2 ring-brand-main-500/30' : 'hover:shadow-md'
           }`}
           onClick={onClick}
         >
@@ -132,7 +132,7 @@ export function NewsCard({
                 {getCategoryLabel(article.category)}
               </span>
             </div>
-            <h3 className="mb-2 line-clamp-2 text-sm font-medium transition-colors hover:text-blue-600">
+            <h3 className="hover:text-brand-main-600 mb-2 line-clamp-2 text-sm font-medium transition-colors">
               {article.title}
             </h3>
             <div className="flex items-center justify-between text-xs text-gray-500">
@@ -152,7 +152,7 @@ export function NewsCard({
     <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
       <Card
         className={`cursor-pointer overflow-hidden transition-all duration-300 ${
-          isActive ? 'shadow-xl ring-2 ring-blue-500/50' : 'hover:shadow-lg'
+          isActive ? 'shadow-xl ring-2 ring-brand-main-500/50' : 'hover:shadow-lg'
         }`}
         onClick={onClick}
       >
@@ -171,7 +171,7 @@ export function NewsCard({
             </span>
             <span className="text-sm text-gray-500">{getSource()}</span>
           </div>
-          <h3 className="mb-2 line-clamp-2 font-semibold transition-colors hover:text-blue-600">
+          <h3 className="hover:text-brand-main-600 mb-2 line-clamp-2 font-semibold transition-colors">
             {article.title}
           </h3>
           <p className="mb-3 line-clamp-2 text-sm text-gray-600">{article.summary}</p>

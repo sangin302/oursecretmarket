@@ -99,7 +99,7 @@ export function DroppableNewsCard({
           isMaxReached
             ? 'border-2 border-dashed border-red-200 bg-red-50'
             : isActive
-              ? 'border-2 border-dashed border-blue-500 bg-blue-50'
+              ? 'bg-brand-main-50 border-2 border-dashed border-brand-main-500'
               : 'border-2 border-dashed border-gray-200 hover:border-gray-300'
         }`}
       >
@@ -112,7 +112,7 @@ export function DroppableNewsCard({
                 isMaxReached
                   ? 'bg-red-100 text-red-600'
                   : isActive
-                    ? 'bg-blue-100 text-blue-600'
+                    ? 'bg-brand-main-100 text-brand-main-600'
                     : 'bg-gray-100 text-gray-400'
               }`}
             >
@@ -127,7 +127,7 @@ export function DroppableNewsCard({
 
             <h4
               className={`mb-2 font-medium ${
-                isMaxReached ? 'text-red-900' : isActive ? 'text-blue-900' : 'text-gray-700'
+                isMaxReached ? 'text-red-900' : isActive ? 'text-brand-main-900' : 'text-gray-700'
               }`}
             >
               {isMaxReached ? '최대 개수 도달' : isActive ? '여기에 놓아주세요!' : description}
@@ -135,7 +135,7 @@ export function DroppableNewsCard({
 
             <p
               className={`text-sm ${
-                isMaxReached ? 'text-red-600' : isActive ? 'text-blue-600' : 'text-gray-500'
+                isMaxReached ? 'text-red-600' : isActive ? 'text-brand-main-600' : 'text-gray-500'
               }`}
             >
               {isMaxReached
@@ -151,7 +151,7 @@ export function DroppableNewsCard({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  className="mt-4 flex items-center justify-center gap-2 text-blue-600"
+                  className="text-brand-main-600 mt-4 flex items-center justify-center gap-2"
                 >
                   <FileText className="h-4 w-4" />
                   <span className="text-sm font-medium">드롭하여 추가하기</span>
@@ -167,7 +167,7 @@ export function DroppableNewsCard({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="pointer-events-none absolute inset-0 rounded-lg bg-blue-500/10"
+          className="bg-brand-main-50/10 pointer-events-none absolute inset-0 rounded-lg"
         />
       )}
     </motion.div>

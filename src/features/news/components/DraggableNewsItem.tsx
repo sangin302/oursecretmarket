@@ -1,5 +1,5 @@
 ﻿import { useDrag } from 'react-dnd';
-import { Clock, Eye, TrendingUp, GripVertical } from 'lucide-react';
+import { Clock, Eye, TrendingUp } from 'lucide-react'; // <- GripVertical 제거
 import { motion } from 'framer-motion';
 import type { NewsArticle } from '../types/News';
 import { Card, CardContent } from '../../../components/blocks/Card';
@@ -31,8 +31,6 @@ export function DraggableNewsItem({ article, index, isFavorite = false }: Props)
   };
 
   const getImageUrl = () => article.imageURL || article.imageUrl || '';
-
-  // API 필드 매핑 헬퍼 함수들
   const getPublishedDate = () => article.newsDate || article.publishedAt || article.createdAt;
   const getSource = () => article.source || '뉴스';
   const getViewCount = () => article.viewCount || 0;
@@ -46,21 +44,17 @@ export function DraggableNewsItem({ article, index, isFavorite = false }: Props)
     >
       <Card
         className={`overflow-hidden border transition-all duration-200 hover:shadow-md ${
-          isFavorite ? 'border-blue-300 bg-blue-50' : 'border-gray-200'
+          isFavorite ? 'border-brand-main-300 bg-brand-main-50' : 'border-gray-200'
         }`}
       >
         <CardContent className="p-3">
-          <div className="flex gap-3">
-            <div className="grid h-6 w-6 flex-shrink-0 place-items-center rounded-md bg-gray-100 text-gray-500">
-              <GripVertical className="h-4 w-4" />
-            </div>
-
-            <div className="flex flex-1 items-start gap-3">
-              <div className="relative h-16 w-24 flex-shrink-0 overflow-hidden rounded-md bg-gray-100">
+          <div className="flex items-center gap-3">
+            <div className="flex flex-1 items-center gap-3">
+              <div className="relative grid h-20 w-24 flex-shrink-0 place-items-center self-center overflow-hidden rounded-md bg-gray-100">
                 <ImageWithFallback
                   src={getImageUrl()}
                   alt={article.title}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover object-center"
                   wrapperClassName="block h-full w-full"
                   placeholderBgClassName="bg-gray-100"
                   fallback={<span className="text-xs font-medium text-gray-400">이미지 없음</span>}
@@ -70,7 +64,9 @@ export function DraggableNewsItem({ article, index, isFavorite = false }: Props)
 
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className={getCategoryChipClasses(article.category, { interactive: false })}>
+                  <span
+                    className={getCategoryChipClasses(article.category, { interactive: false })}
+                  >
                     {getCategoryLabel(article.category)}
                   </span>
                   {article.isBreaking && (
@@ -86,9 +82,11 @@ export function DraggableNewsItem({ article, index, isFavorite = false }: Props)
                 </div>
 
                 <div className="flex items-start gap-2">
-                  <h3 className="line-clamp-2 flex-1 text-sm font-medium text-gray-900">{article.title}</h3>
+                  <h3 className="line-clamp-2 flex-1 text-sm font-medium text-gray-900">
+                    {article.title}
+                  </h3>
                   {isFavorite && (
-                    <span className="text-blue-600" title="즐겨찾기 제거">
+                    <span className="text-brand-main-600" title="즐겨찾기 제거">
                       ☆
                     </span>
                   )}
@@ -99,7 +97,9 @@ export function DraggableNewsItem({ article, index, isFavorite = false }: Props)
                   <div className="flex items-center gap-2">
                     <span className="flex items-center gap-1">
                       <Eye className="h-3 w-3" />
-                      {getViewCount() > 1000 ? `${Math.floor(getViewCount() / 1000)}k` : getViewCount()}
+                      {getViewCount() > 1000
+                        ? `${Math.floor(getViewCount() / 1000)}k`
+                        : getViewCount()}
                     </span>
                     <span className="flex items-center gap-1">
                       <Clock className="h-3 w-3" />

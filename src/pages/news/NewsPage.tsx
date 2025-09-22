@@ -9,7 +9,7 @@ import type { NewsArticle, NewsFilter } from '../../features/news/types/News';
 import { NewsFilters } from '../../features/news/components/NewsFilters';
 import { NewsGrid } from '../../features/news/components/NewsGrid';
 import ImageWithFallback from '../../features/news/components/ImageWithFallback';
-
+import { X } from 'lucide-react';
 import { useNewsStore } from '../../features/news/stores/useNewsStore';
 // import { getRandomNews, getCategoryNews } from '../../features/news/services/news.service'; // 테스트 중에는 주석 처리
 // import type {
@@ -451,12 +451,12 @@ export function NewsPage() {
             {/* 우측: 드롭존 + 사이드바 - 넓어진 공간 사용 */}
             <div className="lg:col-span-3">
               <div className="space-y-6 lg:sticky lg:top-20">
-                <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4">
-                  <div className="flex items-center gap-2 text-blue-700">
+                <div className="bg-brand-main-50 mt-4 rounded-lg border border-brand-main-400 p-4">
+                  <div className="flex items-center gap-2 text-brand-main-700">
                     <span className="text-lg">💡</span>
                     <div>
-                      <p className="text-sm font-medium">드래그 앤 드롭 기능</p>
-                      <p className="text-xs text-blue-600">
+                      <p className="text-brand-main-600 text-sm font-medium">드래그 앤 드롭 기능</p>
+                      <p className="text-xs">
                         캐러셀과 목록의 기사를 드래그해서 위 카드에 저장하세요!
                       </p>
                     </div>
@@ -487,7 +487,7 @@ export function NewsPage() {
                             className="group relative rounded-lg border border-gray-200 bg-white p-2 shadow-sm transition-all hover:shadow-md"
                           >
                             <div className="flex items-start gap-2">
-                              <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 text-xs font-medium text-blue-600">
+                              <div className="text-brand-main-600 flex h-5 w-5 items-center justify-center rounded-full bg-brand-main-400 text-xs font-medium">
                                 {index + 1}
                               </div>
 
@@ -516,10 +516,12 @@ export function NewsPage() {
                               </div>
                               <button
                                 onClick={() => handleRemoveFavorite(article.id)}
-                                className="flex h-5 w-5 items-center justify-center rounded-full bg-red-100 text-xs text-red-600 opacity-0 transition-opacity hover:bg-red-200 group-hover:opacity-100"
+                                aria-label="즐겨찾기 제거"
                                 title="제거"
+                                className="pointer-events-none inline-flex h-6 w-6 items-center justify-center rounded-full border border-red-200 bg-white/90 text-red-600 opacity-0 shadow-sm backdrop-blur transition-all duration-200 ease-out hover:bg-red-50 hover:text-red-700 hover:shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 group-hover:pointer-events-auto group-hover:opacity-100"
                               >
-                                ×
+                                <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                                <span className="sr-only">즐겨찾기 제거</span>
                               </button>
                             </div>
                           </div>

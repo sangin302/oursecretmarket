@@ -18,7 +18,6 @@ export function NewsFilters({ filter, onFilterChange }: Props) {
       </div>
 
       <div className="mb-4">
-        <h4 className="mb-2 text-xs font-medium text-gray-700">카테고리</h4>
         <div className="flex flex-wrap gap-2">
           {categories.map((value) => {
             const active = filter.category === value;

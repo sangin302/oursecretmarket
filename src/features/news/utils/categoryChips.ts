@@ -30,9 +30,9 @@ export function getCategoryChipClasses(
   if (active) {
     return [
       base,
-      'bg-blue-600 text-white border-blue-600 shadow-sm',
+      'bg-brand-main-500 text-white border-brand-main-500 shadow-sm',
       interactive
-        ? 'cursor-pointer hover:shadow-md focus-visible:outline-none focus-visible:ring focus-visible:ring-blue-300 focus-visible:ring-offset-1'
+        ? 'cursor-pointer hover:shadow-md focus-visible:outline-none focus-visible:ring focus-visible:ring-brand-main-300 focus-visible:ring-offset-1'
         : 'cursor-default',
     ].join(' ');
   }
