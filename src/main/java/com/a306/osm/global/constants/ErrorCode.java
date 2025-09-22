@@ -164,6 +164,9 @@ public enum ErrorCode {
     COMMENT_PRODUCT_MISMATCH("COMMENT_PRODUCT_MISMATCH", "부모 댓글이 다른 상품에 속해 있습니다.", HttpStatus.BAD_REQUEST.value()),
     COMMENT_NOT_MODIFIABLE("COMMENT_NOT_MODIFIABLE", "해당 상품에는 댓글을 작성할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
 
+    // 광고 관련
+    ADVERTISEMENT_TYPE_INVALID("ADVERTISEMENT_TYPE_INVALID", "유효하지 않은 상품 타입입니다. ITEM 또는 MANITO만 허용됩니다.", HttpStatus.BAD_REQUEST.value()),
+
     // CommentValidator에서 사용하는 페이징 관련 ErrorCode 상수들 - 누락되어 컴파일 에러 발생하여 추가
     INVALID_OFFSET("INVALID_OFFSET", "오프셋 값이 유효하지 않습니다.", HttpStatus.BAD_REQUEST.value()),
     INVALID_LIMIT_MIN("INVALID_LIMIT_MIN", "리미트 값은 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),

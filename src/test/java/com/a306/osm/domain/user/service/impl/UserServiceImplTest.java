@@ -28,8 +28,12 @@ import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -157,8 +161,9 @@ class UserServiceImplTest {
         given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(user));
 
         // Mapper가 반환할 객체를 직접 생성
+        Integer userId = 1;
         UserSummaryResponse expectedResponse = new UserSummaryResponse(
-                "김싸피", "ssafy@ssafy.com", "우갸갹", 3, "1반", "url", 5000, 10000, 5,
+                userId, "김싸피", "ssafy@ssafy.com", "우갸갹", 3, "1반", "url", 5000, 10000, 5,
                 "싸피중학교", "서울", 300, 1000000
         );
         given(userMapper.toUserSummaryResponse(user)).willReturn(expectedResponse);
@@ -169,6 +174,166 @@ class UserServiceImplTest {
         // then
         assertThat(actualResponse).isEqualTo(expectedResponse);
         verify(userRepository, times(1)).findUserWithSchoolById(1);
+        verify(userMapper, times(1)).toUserSummaryResponse(user);
+    }
+
+    @Test
+    @DisplayName("getUserSummary - userId가 올바르게 반환된다")
+    void getUserSummary_userId가_올바르게_반환된다() {
+        // given
+        Integer expectedUserId = 123;
+        UUID userUuid = UUID.randomUUID();
+        User user = mock(User.class);
+        given(user.getId()).willReturn(expectedUserId);
+        given(user.getUuid()).willReturn(userUuid);
+
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+        given(userRepository.findUserWithSchoolById(expectedUserId))
+            .willReturn(Optional.of(user));
+
+        UserSummaryResponse expectedResponse = new UserSummaryResponse(
+            expectedUserId, // userId는 user.getId()와 동일해야 함
+            "김싸피", "ssafy@ssafy.com", "우갸갹", 3, "1반",
+            "profile.jpg", 5000, 10000, 5,
+            "싸피중학교", "서울", 300, 1000000
+        );
+        given(userMapper.toUserSummaryResponse(user))
+            .willReturn(expectedResponse);
+
+        // when
+        UserSummaryResponse actualResponse = userService.getUserSummary(userDetails);
+
+        // then
+        assertThat(actualResponse.userId()).isNotNull();
+        assertThat(actualResponse.userId()).isEqualTo(expectedUserId);
+        assertThat(actualResponse.userId()).isInstanceOf(Integer.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 100, 999, Integer.MAX_VALUE})
+    @DisplayName("getUserSummary - 다양한 userId 값 처리")
+    void getUserSummary_다양한_userId값_처리(Integer userId) {
+        // given
+        UUID userUuid = UUID.randomUUID();
+        User user = mock(User.class);
+        given(user.getId()).willReturn(userId);
+        given(user.getUuid()).willReturn(userUuid);
+
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+        given(userRepository.findUserWithSchoolById(userId))
+            .willReturn(Optional.of(user));
+
+        UserSummaryResponse expectedResponse = new UserSummaryResponse(
+            userId, "김싸피", "ssafy@ssafy.com", "우갸갹",
+            3, "1반", null, 5000, 10000, 5,
+            "싸피중학교", "서울", 300, 1000000
+        );
+        given(userMapper.toUserSummaryResponse(user))
+            .willReturn(expectedResponse);
+
+        // when
+        UserSummaryResponse actualResponse = userService.getUserSummary(userDetails);
+
+        // then
+        assertThat(actualResponse.userId()).isEqualTo(userId);
+    }
+
+    @Test
+    @DisplayName("getUserSummary - userId는 Integer 타입이다")
+    void getUserSummary_userId는_Integer타입이다() {
+        // given
+        Integer expectedUserId = 42;
+        UUID userUuid = UUID.randomUUID();
+
+        User user = mock(User.class);
+        given(user.getId()).willReturn(expectedUserId);
+        given(user.getUuid()).willReturn(userUuid);
+
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+        given(userRepository.findUserWithSchoolById(expectedUserId))
+            .willReturn(Optional.of(user));
+
+        UserSummaryResponse expectedResponse = new UserSummaryResponse(
+            expectedUserId, // Integer 타입 userId
+            "김싸피", "ssafy@ssafy.com", "우갸갹",
+            3, "1반", null, 5000, 10000, 5,
+            "싸피중학교", "서울", 300, 1000000
+        );
+        given(userMapper.toUserSummaryResponse(user))
+            .willReturn(expectedResponse);
+
+        // when
+        UserSummaryResponse actualResponse = userService.getUserSummary(userDetails);
+
+        // then
+        // userId는 Integer 타입이어야 하고, UUID와 달라야 함
+        assertThat(actualResponse.userId()).isInstanceOf(Integer.class);
+        assertThat(actualResponse.userId()).isEqualTo(expectedUserId);
+        assertThat(actualResponse.userId().toString()).isNotEqualTo(userUuid.toString());
+    }
+
+    @Test
+    @DisplayName("getUserSummary - 사용자를 찾을 수 없으면 예외 발생")
+    void getUserSummary_사용자를_찾을수없으면_예외발생() {
+        // given
+        Integer userId = 999;
+        UUID userUuid = UUID.randomUUID();
+        User user = mock(User.class);
+        given(user.getId()).willReturn(userId);
+        given(user.getUuid()).willReturn(userUuid);
+
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+        given(userRepository.findUserWithSchoolById(userId))
+            .willReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> userService.getUserSummary(userDetails))
+            .isInstanceOf(BusinessException.class)
+            .hasFieldOrPropertyWithValue("errorCode", ErrorCode.USER_NOT_FOUND);
+
+        // mapper는 호출되지 않아야 함
+        verify(userMapper, times(0)).toUserSummaryResponse(any());
+    }
+
+    @Test
+    @DisplayName("getUserSummary - 모든 필드가 정확하게 매핑된다")
+    void getUserSummary_모든필드가_정확하게_매핑된다() {
+        // given
+        Integer expectedUserId = 5;
+        UUID userUuid = UUID.randomUUID();
+        User user = mock(User.class);
+        given(user.getId()).willReturn(expectedUserId);
+        given(user.getUuid()).willReturn(userUuid);
+
+        CustomUserDetails userDetails = new CustomUserDetails(user);
+        given(userRepository.findUserWithSchoolById(expectedUserId))
+            .willReturn(Optional.of(user));
+
+        String expectedName = "김싸피";
+        String expectedEmail = "ssafy@ssafy.com";
+        String expectedNickname = "우갸갹";
+
+        UserSummaryResponse expectedResponse = new UserSummaryResponse(
+            expectedUserId, expectedName, expectedEmail, expectedNickname,
+            3, "1반", "profile.jpg", 5000, 10000, 5,
+            "싸피중학교", "서울", 300, 1000000
+        );
+        given(userMapper.toUserSummaryResponse(user))
+            .willReturn(expectedResponse);
+
+        // when
+        UserSummaryResponse actualResponse = userService.getUserSummary(userDetails);
+
+        // then
+        assertAll("UserSummaryResponse 모든 필드 검증",
+            () -> assertThat(actualResponse.userId()).isEqualTo(expectedUserId),
+            () -> assertThat(actualResponse.name()).isEqualTo(expectedName),
+            () -> assertThat(actualResponse.email()).isEqualTo(expectedEmail),
+            () -> assertThat(actualResponse.nickname()).isEqualTo(expectedNickname)
+        );
+
+        // 메서드 호출 검증
+        verify(userRepository, times(1)).findUserWithSchoolById(expectedUserId);
         verify(userMapper, times(1)).toUserSummaryResponse(user);
     }
 

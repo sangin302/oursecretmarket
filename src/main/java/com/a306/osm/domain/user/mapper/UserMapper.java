@@ -33,6 +33,7 @@ public interface UserMapper {
     @Mapping(source = "uuid", target = "userUuid")
     UserSignupResponse toUserSignupResponse(User user);
 
+    @Mapping(source = "id", target = "userId")
     @Mapping(source = "school.name", target = "schoolName")
     @Mapping(source = "school.city", target = "schoolCity")
     @Mapping(source = "school.studentsNum", target = "schoolStudentsNum")

@@ -55,6 +55,9 @@ public enum SuccessCode {
     COMMENT_UPDATE_SUCCESS("COMMENT_UPDATE_SUCCESS", "댓글이 성공적으로 수정되었습니다.", HttpStatus.OK.value()),
     COMMENT_DELETE_SUCCESS("COMMENT_DELETE_SUCCESS", "댓글이 성공적으로 삭제되었습니다.", HttpStatus.OK.value()),
 
+    // 광고
+    ADVERTISEMENT_PRODUCT_LIST_SUCCESS("ADVERTISEMENT_PRODUCT_LIST_SUCCESS", "광고 상품 조회가 완료되었습니다.", HttpStatus.OK.value()),
+
     // 알림
     NOTIFICATION_LIST_SUCCESS("NOTIFICATION_LIST_SUCCESS", "알림 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
     NOTIFICATION_MARK_READ_SUCCESS("NOTIFICATION_MARK_READ_SUCCESS", "알림이 성공적으로 읽음 처리되었습니다.", HttpStatus.OK.value()),

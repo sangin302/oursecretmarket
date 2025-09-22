@@ -1,7 +1,7 @@
 package com.a306.osm.domain.product.validator;
 
-import com.a306.osm.domain.product.entity.AdTier;
-import com.a306.osm.domain.product.entity.ProductCategory;
+import com.a306.osm.global.constants.AdTier;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ErrorCode;

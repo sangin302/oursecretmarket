@@ -13,6 +13,7 @@ import com.a306.osm.domain.comment.validator.CommentValidator;
 import com.a306.osm.domain.notification.service.NotificationService;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.constants.ProductCategory;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
@@ -308,7 +309,7 @@ class CommentServiceImplTest {
                 .text("테스트 상품 설명")
                 .imageUrls(java.util.Collections.emptyList())
                 .type(com.a306.osm.global.constants.TradeType.ITEM)
-                .category(com.a306.osm.domain.product.entity.ProductCategory.BOOKS)
+                .category(ProductCategory.BOOKS)
                 .price(10000)
                 .user(testUser)
                 .build();
@@ -525,7 +526,7 @@ class CommentServiceImplTest {
                 .text("테스트 상품 설명")
                 .imageUrls(java.util.Collections.emptyList())
                 .type(com.a306.osm.global.constants.TradeType.ITEM)
-                .category(com.a306.osm.domain.product.entity.ProductCategory.BOOKS)
+                .category(ProductCategory.BOOKS)
                 .price(10000)
                 .user(owner)
                 .build();
