@@ -53,8 +53,10 @@ public enum SuccessCode {
     COMMENT_LIST_SUCCESS("COMMENT_LIST_SUCCESS", "댓글 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
     COMMENT_CREATE_SUCCESS("COMMENT_CREATE_SUCCESS", "댓글이 성공적으로 작성되었습니다.", HttpStatus.CREATED.value()),
     COMMENT_UPDATE_SUCCESS("COMMENT_UPDATE_SUCCESS", "댓글이 성공적으로 수정되었습니다.", HttpStatus.OK.value()),
-    COMMENT_DELETE_SUCCESS("COMMENT_DELETE_SUCCESS", "댓글이 성공적으로 삭제되었습니다.", HttpStatus.OK.value());
+    COMMENT_DELETE_SUCCESS("COMMENT_DELETE_SUCCESS", "댓글이 성공적으로 삭제되었습니다.", HttpStatus.OK.value()),
 
+    // 뉴스
+    NEWS_SEARCH_SUCCESS("NEWS_SEARCH_SUCCESS", "카테고리에 대한 뉴스 제공이 완료되었습니다.", HttpStatus.OK.value());
     private final String code;
     private final String message;
     private final int status;
