@@ -21,7 +21,7 @@ public interface NotificationService {
      * 알림을 읽음 처리합니다.
      *
      * @param notificationId 알림 ID
-     * @param user          현재 사용자
+     * @param user           현재 사용자
      * @return 읽음 처리 응답 DTO
      */
     NotificationMarkReadResponse markNotificationAsRead(Integer notificationId, User user);

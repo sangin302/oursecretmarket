@@ -95,7 +95,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void createCommentNotification(final User publisher, final User subscriber,
-                                         final Product product, final String title) {
+                                          final Product product, final String title) {
         log.info("{} 댓글 알림 생성 시작: publisherId={}, subscriberId={}, productId={}",
                 LOG_PREFIX, publisher.getId(), subscriber.getId(), product.getId());
 
@@ -122,7 +122,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void createTradeNotification(final User publisher, final User subscriber,
-                                       final Product product, final String title) {
+                                        final Product product, final String title) {
         log.info("{} 거래 알림 생성 시작: publisherId={}, subscriberId={}, productId={}",
                 LOG_PREFIX, publisher.getId(), subscriber.getId(), product.getId());
 
@@ -162,7 +162,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void createMentionNotification(final User publisher, final User subscriber,
-                                         final Product product, final String title) {
+                                          final Product product, final String title) {
         log.info("{} 멘션 알림 생성 시작: publisherId={}, subscriberId={}, productId={}",
                 LOG_PREFIX, publisher.getId(), subscriber.getId(), product.getId());
 
@@ -187,7 +187,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     private boolean isDuplicateNotification(final User publisher, final User subscriber,
-                                           final NotificationType type, final Product product) {
+                                            final NotificationType type, final Product product) {
         LocalDateTime recentTime = LocalDateTime.now().minusMinutes(5); // 5분 내 중복 방지
 
         return notificationRepository.existsSimilarRecentNotification(
