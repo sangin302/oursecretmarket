@@ -20,6 +20,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -164,8 +165,12 @@ public class User extends BaseEntity {
 
     // =======================================
 
-    public void updateQuizStreak(final int streak) {
-        this.quizStreak = streak;
+    public void updateQuizStreak(final boolean hasYesterdayRecord) {
+        if (hasYesterdayRecord) {
+            this.quizStreak += 1;
+        } else {
+            this.quizStreak = 1; // 오늘 첫 퀴즈이므로 1로 설정
+        }
     }
 
     public void updateOAuthInfo(final Provider provider, final String providerId) {
