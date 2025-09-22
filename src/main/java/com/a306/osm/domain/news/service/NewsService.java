@@ -1,0 +1,17 @@
+package com.a306.osm.domain.news.service;
+
+import com.a306.osm.domain.news.dto.request.NewsListRequest;
+import com.a306.osm.domain.news.dto.response.NewsListResponse;
+import com.a306.osm.domain.user.entity.User;
+
+public interface NewsService {
+
+    /**
+     * 뉴스 목록을 조회합니다.
+     *
+     * @param request 뉴스 목록 조회 요청 정보
+     * @param user 현재 로그인한 사용자 정보
+     * @return 뉴스 목록 응답 DTO
+     */
+    NewsListResponse getNewsList(NewsListRequest request, User user);
+}
