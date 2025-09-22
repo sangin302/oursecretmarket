@@ -257,8 +257,11 @@ class CommentValidatorTest {
     }
 
     private com.a306.osm.domain.school.entity.School createTestSchool(int schoolId) {
-        com.a306.osm.domain.school.entity.School school = new com.a306.osm.domain.school.entity.School(
-                "테스트학교", "테스트시", false);
+        com.a306.osm.domain.school.entity.School school = com.a306.osm.domain.school.entity.School.builder()
+                .name("테스트학교")
+                .city("테스트시")
+                .boolMiddle(false)
+                .build();
         setEntityId(school, schoolId);
         return school;
     }

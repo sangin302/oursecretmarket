@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -43,7 +44,9 @@ public class School {
     @OneToMany(mappedBy = "school")
     private List<User> users = new ArrayList<>();
 
-    public School(final String name, final String city, final boolean boolMiddle) {
+    @Builder
+    public School(final Integer id, final String name, final String city, final boolean boolMiddle) {
+        this.id = id;
         this.name = name;
         this.city = city;
         this.boolMiddle = boolMiddle;

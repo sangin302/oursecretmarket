@@ -253,7 +253,7 @@ class DepositServiceImplTest {
                 .boolBlocked(false)
                 .quizStreak(0)
                 .boolActive(true)
-                .school(new School("test school", "Test City", true))
+                .school(School.builder().name("test school").city("Test City").boolMiddle(true).build())
                 .build();
         setField(user, "id", userId);
         return user;

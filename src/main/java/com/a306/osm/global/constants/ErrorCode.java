@@ -151,9 +151,6 @@ public enum ErrorCode {
             HttpStatus.BAD_REQUEST.value()),
 
     // 댓글 관련
-    INVALID_OFFSET("INVALID_OFFSET", "offset은 0 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
-    INVALID_LIMIT_MIN("INVALID_LIMIT_MIN", "limit은 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
-    INVALID_LIMIT_MAX("INVALID_LIMIT_MAX", "limit은 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
     COMMENT_NOT_FOUND("COMMENT_NOT_FOUND", "댓글을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
     PRODUCT_NOT_FOUND_FOR_COMMENT("PRODUCT_NOT_FOUND_FOR_COMMENT", "댓글 작성 가능한 상품을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
     COMMENT_CONTENT_REQUIRED("COMMENT_CONTENT_REQUIRED", "댓글 내용은 필수입니다.", HttpStatus.BAD_REQUEST.value()),
@@ -170,6 +167,23 @@ public enum ErrorCode {
 
     // 광고 관련
     ADVERTISEMENT_TYPE_INVALID("ADVERTISEMENT_TYPE_INVALID", "유효하지 않은 상품 타입입니다. ITEM 또는 MANITO만 허용됩니다.", HttpStatus.BAD_REQUEST.value()),
+
+    // CommentValidator에서 사용하는 페이징 관련 ErrorCode 상수들 - 누락되어 컴파일 에러 발생하여 추가
+    INVALID_OFFSET("INVALID_OFFSET", "오프셋 값이 유효하지 않습니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_LIMIT_MIN("INVALID_LIMIT_MIN", "리미트 값은 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_LIMIT_MAX("INVALID_LIMIT_MAX", "리미트 값은 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+
+    // 알림 관련
+    NOTIFICATION_NOT_FOUND("NOTIFICATION_NOT_FOUND", "알림을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
+    NOTIFICATION_ACCESS_DENIED("NOTIFICATION_ACCESS_DENIED", "해당 알림에 대한 권한이 없습니다.", HttpStatus.FORBIDDEN.value()),
+    NOTIFICATION_ALREADY_READ("NOTIFICATION_ALREADY_READ", "이미 읽은 알림입니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_TITLE_REQUIRED("NOTIFICATION_TITLE_REQUIRED", "알림 제목은 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_TITLE_TOO_LONG("NOTIFICATION_TITLE_TOO_LONG", "알림 제목은 50자 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_URL_TOO_LONG("NOTIFICATION_URL_TOO_LONG", "알림 URL은 255자 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_TYPE_REQUIRED("NOTIFICATION_TYPE_REQUIRED", "알림 타입은 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_PUBLISHER_REQUIRED("NOTIFICATION_PUBLISHER_REQUIRED", "알림 발행자는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_SUBSCRIBER_REQUIRED("NOTIFICATION_SUBSCRIBER_REQUIRED", "알림 수신자는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_SELF_NOT_ALLOWED("NOTIFICATION_SELF_NOT_ALLOWED", "자신에게는 알림을 생성할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
 
     // 외부 서비스 통신 관련
     EXTERNAL_SERVICE_ERROR("EXTERNAL_SERVICE_ERROR", "외부 서비스 연동 중 오류가 발생했습니다.",
