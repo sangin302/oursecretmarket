@@ -1,6 +1,6 @@
 // src/features/products/components/item-detail/ContentSection.tsx
 import SegmentedTabs from '../../../../components/blocks/SegmentedTabs';
-import type { Product } from '../../types/products.model';
+import type { ProductDetailResponse } from '../../types/products.model';
 
 import type { Deposit } from '../../hooks/useDepositsPagination';
 import ProductTab from './ProductTab';
@@ -10,7 +10,7 @@ import QnaTab from '../comments/QnaTab';
 import type { RawComment } from '../../types/comment.model';
 
 export default function ContentSection(props: {
-  product: Product;
+  product: ProductDetailResponse['data'];
   tab: 'product' | 'qna';
   onTabChange: (tab: 'product' | 'qna') => void;
   messages: string[];
@@ -20,7 +20,7 @@ export default function ContentSection(props: {
 
   deposits: Deposit[];
   depositStats: { min: number; max: number; avg: number; count: number };
-  similarProducts: Product[];
+  similarProducts: ProductDetailResponse['data'][];
   onSellTo: (depositId: string) => void;
 
   currentPage: number;

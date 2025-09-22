@@ -15,6 +15,7 @@ const QuizSolvePage = lazy(() => import('../../src/pages/quizpage/QuizSolvePage'
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 const SignupPage = lazy(() => import('../pages/auth/SignupPage'));
 import { OAuthCallbackPage } from '../pages/auth/OAuthCallbackPage';
+import ItemEditPage from '../pages/products/ItemEditPage';
 const NewsPage = lazy(() => import('../pages/news/NewsPage'));
 
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
@@ -113,6 +114,14 @@ export function AppRoutes() {
       element: (
         <Protected>
           <ManitoCreatePage />
+        </Protected>
+      ),
+    },
+    {
+      path: '/products/item/edit/:productId',
+      element: (
+        <Protected>
+          <ItemEditPage />
         </Protected>
       ),
     },

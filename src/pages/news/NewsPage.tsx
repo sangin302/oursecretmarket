@@ -11,11 +11,6 @@ import { NewsGrid } from '../../features/news/components/NewsGrid';
 import ImageWithFallback from '../../features/news/components/ImageWithFallback';
 import { X } from 'lucide-react';
 import { useNewsStore } from '../../features/news/stores/useNewsStore';
-// import { getRandomNews, getCategoryNews } from '../../features/news/services/news.service'; // 테스트 중에는 주석 처리
-// import type {
-//   RandomNewsResponse,
-//   CategoryNewsResponse,
-// } from '../../features/news/services/news.service'; // 테스트 중에는 주석 처리
 
 export function NewsPage() {
   const [filter, setFilter] = React.useState<NewsFilter>({

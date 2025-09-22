@@ -9,11 +9,11 @@ import {
   HiX,
 } from 'react-icons/hi';
 
-type Variant = 'success' | 'warning' | 'error' | 'hint';
+export type ToastVariant = 'success' | 'warning' | 'error' | 'hint';
 
-type Props = {
+export type ToastState = {
   open?: boolean; // 표시 여부
-  variant: Variant; // success | warning | error | hint
+  variant: ToastVariant; // success | warning | error | hint
   message: string; // 본문
   title?: string; // 제목
   autoCloseMs?: number; // 자동 닫힘(ms), 기본 3000
@@ -23,7 +23,7 @@ type Props = {
 };
 
 const THEME: Record<
-  Variant,
+  ToastVariant,
   {
     icon: IconType;
     wrap: string; // 컨테이너 배경/보더/그림자
@@ -71,7 +71,7 @@ export function ToastMessage({
   onClose,
   className,
   closable = true,
-}: Props) {
+}: ToastState) {
   useEffect(() => {
     if (!open || !autoCloseMs) return;
     const t = setTimeout(() => onClose?.(), autoCloseMs);

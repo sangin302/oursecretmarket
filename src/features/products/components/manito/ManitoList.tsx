@@ -1,13 +1,13 @@
 // src/features/products/components/ManitoList.tsx
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ProductCard } from './ProductCard';
-import Pagination from '../../../components/blocks/Pagination';
-import { Button } from '../../../components/atoms/Button';
-import { ProductType } from '../types/enum/product.type.enum';
-import { ProductCategory } from '../types/enum/product.category.enum';
-import type { ProductOrder, ProductSortBy, Product } from '../types/products.model';
-import { listProductsByType, ProductsNormalizer } from '../services/products.service';
+import { ProductCard } from '../ProductCard';
+import Pagination from '../../../../components/blocks/Pagination';
+import { Button } from '../../../../components/atoms/Button';
+import { ProductType } from '../../types/enum/product.type.enum';
+import { ProductCategory } from '../../types/enum/product.category.enum';
+import type { ProductOrder, ProductSortBy, Product } from '../../types/products.model';
+import { listProductsByType, ProductsNormalizer } from '../../services/products.service';
 
 const PAGE_SIZE = 20;
 
@@ -66,7 +66,7 @@ export function ManitoList() {
         order: orderParam,
       });
 
-      const normalized = res.data.products.map(ProductsNormalizer.normalize);
+      const normalized = res.data.products.map(ProductsNormalizer.fromList);
       setItems(normalized);
 
       setCurrentPage(page);
@@ -173,12 +173,12 @@ export function ManitoList() {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {items.map((product) => (
             <ProductCard
-              key={product.id}
+              key={product.productId}
               name={product.name}
               text={product.text}
               price={product.price}
               imageUrl={product.imageUrl}
-              onClick={() => navigate(`/products/manito/${product.id}`)}
+              onClick={() => navigate(`/products/manito/${product.productId}`)}
               boolSold={product.boolSold}
               type="MANITO"
             />

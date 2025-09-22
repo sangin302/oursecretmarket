@@ -8,7 +8,7 @@ export type ProductCardProps = {
   name: string;
   text?: string;
   price: number;
-  imageUrl?: string[] | null;
+  images?: string[] | string;
   className?: string;
   currency?: string;
   onClick?: () => void; // 전체 카드 클릭(상세로)
@@ -24,7 +24,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   name,
   text,
   price,
-  imageUrl,
+  images,
   className,
   currency = 'ssal',
   onClick,
@@ -33,7 +33,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   boolSold = false,
   type = 'ITEM',
 }) => {
-  const cover = imageUrl?.[0];
+  const cover = images?.[0];
   const soldLabel = type === 'ITEM' ? '품절' : '매칭';
   const isSoldOut = boolSold && !isAds;
 

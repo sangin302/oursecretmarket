@@ -27,7 +27,7 @@ interface AuthState {
 /** API 응답을 UserSummary로 정규화 */
 function normalizeUserMe(apiData: UserSummaryApi): UserSummary {
   return {
-    id: Number(apiData.id ?? 0),
+    userId: Number(apiData.userId ?? 0),
     nickname: String(apiData.nickname ?? ''),
     imageUrl: String(apiData.imageUrl ?? ''),
     ssal: Number(apiData.ssal ?? 0),

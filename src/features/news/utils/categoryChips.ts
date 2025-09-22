@@ -24,8 +24,10 @@ export function getCategoryChipClasses(
   options: CategoryChipOptions = {},
 ): string {
   const { active = false, interactive = false } = options;
-  const base = 'inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition-all';
-  const colorClasses = CATEGORY_BASE_CLASSES[category as NewsCategory] ?? 'bg-gray-100 text-gray-700 border-gray-200';
+  const base =
+    'inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition-all';
+  const colorClasses =
+    CATEGORY_BASE_CLASSES[category as NewsCategory] ?? 'bg-gray-100 text-gray-700 border-gray-200';
 
   if (active) {
     return [

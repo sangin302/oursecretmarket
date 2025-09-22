@@ -1,5 +1,5 @@
 // src/features/products/components/item-detail/ProductTab.tsx
-import type { Product } from '../../types/products.model';
+import type { ProductDetailResponse } from '../../types/products.model';
 import DepositList from './DepositList';
 import InfoStat from './InfoStat';
 import { ProductCard } from '../ProductCard';
@@ -7,6 +7,7 @@ import Pagination from '../../../../components/blocks/Pagination';
 import type { Deposit } from '../../hooks/useDepositsPagination';
 import { formatDate, formatPrice, formatCategory } from '../../utils/formatters';
 import type { ProductCategory } from '../../types/enum/product.category.enum';
+import { Button } from '../../../../components/atoms/Button';
 
 export default function ProductTab({
   product,
@@ -26,10 +27,10 @@ export default function ProductTab({
   onEdit,
   onDelete,
 }: {
-  product: Product;
+  product: ProductDetailResponse['data'];
   deposits: Deposit[];
   depositStats: { min: number; max: number; avg: number; count: number };
-  similarProducts: Product[];
+  similarProducts: ProductDetailResponse['data'][];
   onSellTo: (depositId: string) => void;
   currentPage: number;
   totalPages: number;
@@ -57,18 +58,12 @@ export default function ProductTab({
           </div>
           {isOwner && (
             <div className="ml-4 flex gap-2">
-              <button
-                onClick={onEdit}
-                className="rounded-lg bg-blue-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
-              >
+              <Button onClick={onEdit} variant="primary">
                 수정
-              </button>
-              <button
-                onClick={onDelete}
-                className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-600"
-              >
+              </Button>
+              <Button onClick={onDelete} variant="error">
                 삭제
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -77,8 +72,11 @@ export default function ProductTab({
       <div className="grid grid-cols-2 gap-3">
         <InfoStat label="카테고리" value={formatCategory(product.category as ProductCategory)} />
         <InfoStat label="가격" value={`${formatPrice(product.price)} ssal`} strong />
-        <InfoStat label="등록일" value={formatDate(product.createdAt)} />
-        <InfoStat label="수정일" value={formatDate(product.updatedAt)} />
+        <InfoStat label="등록일" value={formatDate(product?.createdAt || '')} />
+        <InfoStat
+          label="수정일"
+          value={formatDate(product?.updatedAt || product?.createdAt || '')}
+        />
       </div>
 
       <div className="rounded-2xl border bg-white p-4 shadow">
@@ -114,7 +112,7 @@ export default function ProductTab({
 
       <div className="rounded-2xl border bg-white p-4 shadow">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-emerald-700">같은 카테고리 추천</h2>
+          <h2 className="text-lg font-extrabold text-emerald-700">유사 상품 조회</h2>
           {similarProducts.length > 0 && (
             <div className="text-xs text-neutral-500">
               이 카테고리 평균가&nbsp;
@@ -135,11 +133,11 @@ export default function ProductTab({
           <div className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {similarProducts.map((p) => (
               <ProductCard
-                key={`sim-${p.id}`}
+                key={p.productId}
                 name={p.name}
                 text={p.text}
                 price={p.price}
-                imageUrl={p.imageUrl}
+                images={p.images}
               />
             ))}
           </div>

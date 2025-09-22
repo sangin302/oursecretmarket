@@ -3,7 +3,6 @@ export class KakaoOAuthService {
   private static readonly BACK_URL =
     import.meta.env.VITE_BACK_URL || 'https://api.fintech-osm.store';
 
-
   // 백엔드 OAuth2 엔드포인트로 리다이렉트 (로그인/회원가입 공통)
   static login(): void {
     const authUrl = `${this.BACK_URL}/oauth2/authorization/kakao`;

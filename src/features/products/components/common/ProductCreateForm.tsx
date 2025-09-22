@@ -418,7 +418,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
   );
 }
 // ── 선택된 티어 상세 안내(가격·가중치)
-function AdTierHint({ adTierId }: { adTierId?: number }) {
+export function AdTierHint({ adTierId }: { adTierId?: number }) {
   const tier = AD_TIER_PRESETS.find((t) => t.id === (adTierId ?? 1));
   if (!tier) return null;
   return (
