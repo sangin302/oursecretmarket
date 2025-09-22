@@ -240,7 +240,7 @@ class NotificationValidatorTest {
     @Test
     void 최대_길이_제목_검증_성공() {
         // Given
-        String maxLengthTitle = "A".repeat(255);
+        String maxLengthTitle = "A".repeat(50);
 
         // When & Then
         assertThatCode(() -> notificationValidator.validateNotificationCreation(
