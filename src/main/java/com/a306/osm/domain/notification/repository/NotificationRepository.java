@@ -27,7 +27,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
             "WHERE n.subscriber.id = :subscriberId " +
             "AND (:unreadOnly = false OR n.boolRead = false)")
     long countBySubscriberIdAndReadStatus(@Param("subscriberId") Integer subscriberId,
-                                         @Param("unreadOnly") boolean unreadOnly);
+                                          @Param("unreadOnly") boolean unreadOnly);
 
     long countBySubscriber_IdAndBoolReadFalse(Integer subscriberId);
 
@@ -53,7 +53,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
             "AND n.type = :type " +
             "ORDER BY n.createdAt DESC")
     List<Notification> findBySubscriberIdAndType(@Param("subscriberId") Integer subscriberId,
-                                                @Param("type") NotificationType type);
+                                                 @Param("type") NotificationType type);
 
     @Query("SELECT n FROM Notification n " +
             "WHERE n.product.id = :productId " +
@@ -65,30 +65,30 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
             "WHERE n.subscriber.id = :subscriberId " +
             "AND n.boolRead = false")
     int markAllAsReadBySubscriberId(@Param("subscriberId") Integer subscriberId,
-                                   @Param("readAt") LocalDateTime readAt);
+                                    @Param("readAt") LocalDateTime readAt);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Notification n SET n.boolRead = true, n.readAt = :readAt " +
             "WHERE n.id IN :notificationIds " +
             "AND n.subscriber.id = :subscriberId")
     int markAsReadByIds(@Param("notificationIds") List<Integer> notificationIds,
-                       @Param("subscriberId") Integer subscriberId,
-                       @Param("readAt") LocalDateTime readAt);
+                        @Param("subscriberId") Integer subscriberId,
+                        @Param("readAt") LocalDateTime readAt);
 
     @Query("SELECT n FROM Notification n " +
             "WHERE n.subscriber.id = :subscriberId " +
             "AND n.createdAt BETWEEN :startDate AND :endDate " +
             "ORDER BY n.createdAt DESC")
     List<Notification> findBySubscriberIdAndDateRange(@Param("subscriberId") Integer subscriberId,
-                                                     @Param("startDate") LocalDateTime startDate,
-                                                     @Param("endDate") LocalDateTime endDate);
+                                                      @Param("startDate") LocalDateTime startDate,
+                                                      @Param("endDate") LocalDateTime endDate);
 
     @Query("SELECT n FROM Notification n " +
             "WHERE n.subscriber.id = :subscriberId " +
             "AND LOWER(n.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "ORDER BY n.createdAt DESC")
     List<Notification> findBySubscriberIdAndTitleContaining(@Param("subscriberId") Integer subscriberId,
-                                                           @Param("keyword") String keyword);
+                                                            @Param("keyword") String keyword);
 
     @Query("SELECT n.type, COUNT(n) FROM Notification n " +
             "WHERE n.subscriber.id = :subscriberId " +
@@ -100,7 +100,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
             "GROUP BY DATE(n.createdAt) " +
             "ORDER BY DATE(n.createdAt)")
     List<Object[]> countNotificationsByDate(@Param("startDate") LocalDateTime startDate,
-                                           @Param("endDate") LocalDateTime endDate);
+                                            @Param("endDate") LocalDateTime endDate);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM Notification n " +
@@ -113,7 +113,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
             "WHERE n.subscriber.id = :subscriberId " +
             "AND n.createdAt < :beforeDate")
     int deleteOldNotificationsByUser(@Param("subscriberId") Integer subscriberId,
-                                    @Param("beforeDate") LocalDateTime beforeDate);
+                                     @Param("beforeDate") LocalDateTime beforeDate);
 
     boolean existsByIdAndSubscriber_Id(Integer notificationId, Integer subscriberId);
 
@@ -124,22 +124,22 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
             "AND (:productId IS NULL OR n.product.id = :productId) " +
             "AND n.createdAt > :afterDate")
     boolean existsSimilarRecentNotification(@Param("publisherId") Integer publisherId,
-                                           @Param("subscriberId") Integer subscriberId,
-                                           @Param("type") NotificationType type,
-                                           @Param("productId") Integer productId,
-                                           @Param("afterDate") LocalDateTime afterDate);
+                                            @Param("subscriberId") Integer subscriberId,
+                                            @Param("type") NotificationType type,
+                                            @Param("productId") Integer productId,
+                                            @Param("afterDate") LocalDateTime afterDate);
 
     @Query("SELECT COUNT(n) FROM Notification n " +
             "WHERE n.publisher.id = :publisherId " +
             "AND n.createdAt >= :fromDate")
     long countByPublisherIdAndCreatedAtAfter(@Param("publisherId") Integer publisherId,
-                                            @Param("fromDate") LocalDateTime fromDate);
+                                             @Param("fromDate") LocalDateTime fromDate);
 
     @Query("SELECT COUNT(n) FROM Notification n " +
             "WHERE n.subscriber.id = :subscriberId " +
             "AND n.type = :type " +
             "AND n.createdAt >= :fromDate")
     long countBySubscriberIdAndTypeAndCreatedAtAfter(@Param("subscriberId") Integer subscriberId,
-                                                    @Param("type") NotificationType type,
-                                                    @Param("fromDate") LocalDateTime fromDate);
+                                                     @Param("type") NotificationType type,
+                                                     @Param("fromDate") LocalDateTime fromDate);
 }
