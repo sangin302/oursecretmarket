@@ -44,22 +44,25 @@ public class DepositServiceImpl implements DepositService {
         final Product product = getProductById(request.productId());
         depositValidator.validateProductForDeposit(product);
 
-        // 2. 사용자 조회 및 쌀 잔액 검증
+        // 2. 본인 상품 검증
+        depositValidator.validateNotSelfProduct(product, userId);
+
+        // 3. 사용자 조회 및 쌀 잔액 검증
         final User user = getUserById(userId);
         log.info("{} 예치금 등록 시도 - 사용자: {}, 상품: {}, 금액: {}",
                 LOG_PREFIX, user.getId(), product.getId(), request.price());
         depositValidator.validateUserForDeposit(user, request.price());
 
-        // 3. 중복 예치금 검증
+        // 4. 중복 예치금 검증
         depositValidator.validateDuplicateDeposit(userId, request.productId());
 
-        // 4. 가격 유효성 검증
+        // 5. 가격 유효성 검증
         depositValidator.validateDepositPrice(request.price());
 
-        // 5. 사용자 쌀 차감
+        // 6. 사용자 쌀 차감
         deductUserSsal(user, request.price());
 
-        // 6. 예치금 생성
+        // 7. 예치금 생성
         final Deposit deposit = Deposit.builder()
                 .product(product)
                 .user(user)

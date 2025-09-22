@@ -126,6 +126,7 @@ public enum ErrorCode {
     DEPOSIT_PRICE_REQUIRED("DEPOSIT_PRICE_REQUIRED", "예치금은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     DEPOSIT_PRICE_TOO_LOW("DEPOSIT_PRICE_TOO_LOW", "예치금은 100원 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     DEPOSIT_PRICE_INVALID_UNIT("DEPOSIT_PRICE_INVALID_UNIT", "예치금은 10원 단위여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    DEPOSIT_SELF_PRODUCT_NOT_ALLOWED("DEPOSIT_SELF_PRODUCT_NOT_ALLOWED", "본인이 등록한 상품에는 예치금을 등록할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
     PRODUCT_ALREADY_SOLD("PRODUCT_ALREADY_SOLD", "이미 판매된 상품입니다.", HttpStatus.BAD_REQUEST.value()),
     PRODUCT_NOT_ACTIVE("PRODUCT_NOT_ACTIVE", "비활성 상품입니다.", HttpStatus.GONE.value()),
     INSUFFICIENT_SSAL("INSUFFICIENT_SSAL", "쌀이 부족합니다.", HttpStatus.BAD_REQUEST.value()),

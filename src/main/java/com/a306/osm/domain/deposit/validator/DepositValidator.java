@@ -91,6 +91,18 @@ public class DepositValidator {
     }
 
     /**
+     * 본인이 등록한 상품인지 검증합니다.
+     */
+    public void validateNotSelfProduct(final Product product, final Integer userId) {
+        log.info("{} 본인 상품 예치금 등록 검증 시작 - 상품 ID: {}, 사용자 ID: {}", LOG_PREFIX, product.getId(), userId);
+        if (product.getUser().getId().equals(userId)) {
+            log.warn("{} 본인이 등록한 상품에 예치금 등록 시도 - 상품 ID: {}, 사용자 ID: {}", LOG_PREFIX, product.getId(), userId);
+            throw new BusinessException(ErrorCode.DEPOSIT_SELF_PRODUCT_NOT_ALLOWED);
+        }
+        log.info("{} 본인 상품 예치금 등록 검증 완료 - 상품 ID: {}, 사용자 ID: {}", LOG_PREFIX, product.getId(), userId);
+    }
+
+    /**
      * 상품 판매자 권한을 검증합니다.
      */
     public void validateSellerAuthority(final Product product, final User user) {
