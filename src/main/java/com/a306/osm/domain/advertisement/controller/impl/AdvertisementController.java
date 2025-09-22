@@ -5,6 +5,7 @@ import com.a306.osm.domain.advertisement.dto.response.AdvertisementListResponse;
 import com.a306.osm.domain.advertisement.service.AdvertisementService;
 import com.a306.osm.domain.auth.model.CustomUserDetails;
 import com.a306.osm.global.constants.SuccessCode;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.dto.response.ApiResponseFactory;
 import com.a306.osm.global.dto.response.BaseResponse;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +36,9 @@ public class AdvertisementController implements AdvertisementApi {
         log.info("{}광고 목록 조회 요청 - 타입: {}, 사용자 ID: {}",
                 LOG_PREFIX, type, userDetails.getUser().getId());
 
-        AdvertisementListResponse response = advertisementService.getAdvertisementList(type, userDetails.getUser());
+        TradeType tradeType = TradeType.valueOf(type.toUpperCase());
+        AdvertisementListResponse response = advertisementService.getAdvertisementList(tradeType,
+                userDetails.getUser());
 
         log.info("{}광고 목록 조회 응답 - 광고 개수: {}",
                 LOG_PREFIX, response.advertisements().size());

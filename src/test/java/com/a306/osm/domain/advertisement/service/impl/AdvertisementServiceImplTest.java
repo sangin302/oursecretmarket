@@ -15,9 +15,9 @@ import com.a306.osm.domain.advertisement.entity.Advertisement;
 import com.a306.osm.domain.advertisement.mapper.AdvertisementMapper;
 import com.a306.osm.domain.advertisement.repository.AdvertisementRepository;
 import com.a306.osm.domain.advertisement.validator.AdvertisementValidator;
-import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
@@ -50,20 +50,20 @@ class AdvertisementServiceImplTest {
     @Test
     void 광고_목록_조회_성공() {
         // given
-        String type = "ITEM";
+        TradeType tradeType = TradeType.ITEM;
         User user = createMockUser();
         List<Advertisement> mockAds = List.of(createMockAdvertisement());
         List<AdvertisementSummary> mockSummaries = List.of(mock(AdvertisementSummary.class));
 
-        doNothing().when(advertisementValidator).validateProductType(type);
+        doNothing().when(advertisementValidator).validateProductType(tradeType);
         given(advertisementRepository.findActiveAdvertisementsByProductType(
-                eq(TradeType.ITEM), any(LocalDateTime.class), eq(1)))
+                eq(tradeType), any(LocalDateTime.class), eq(1)))
                 .willReturn(mockAds);
         given(advertisementMapper.toAdvertisementSummary(mockAds))
                 .willReturn(mockSummaries);
 
         // when
-        AdvertisementListResponse response = advertisementService.getAdvertisementList(type, user);
+        AdvertisementListResponse response = advertisementService.getAdvertisementList(tradeType, user);
 
         // then
         assertThat(response.advertisements()).hasSize(1);
@@ -72,26 +72,28 @@ class AdvertisementServiceImplTest {
     @Test
     void 유효하지_않은_타입으로_예외_발생() {
         // given
+        TradeType invalidType = TradeType.QUIZ; // Not a valid advertisement type
         doThrow(new BusinessException(ErrorCode.ADVERTISEMENT_TYPE_INVALID))
-                .when(advertisementValidator).validateProductType("INVALID");
+                .when(advertisementValidator).validateProductType(invalidType);
 
         // when & then
-        assertThatThrownBy(() -> advertisementService.getAdvertisementList("INVALID", mock(User.class)))
+        assertThatThrownBy(() -> advertisementService.getAdvertisementList(invalidType, mock(User.class)))
                 .isInstanceOf(BusinessException.class);
     }
 
     @Test
     void 빈_광고_목록_처리() {
         // given
-        doNothing().when(advertisementValidator).validateProductType("ITEM");
+        TradeType tradeType = TradeType.ITEM;
+        doNothing().when(advertisementValidator).validateProductType(tradeType);
         given(advertisementRepository.findActiveAdvertisementsByProductType(
-                eq(TradeType.ITEM), any(LocalDateTime.class), eq(1)))
+                eq(tradeType), any(LocalDateTime.class), eq(1)))
                 .willReturn(Collections.emptyList());
         given(advertisementMapper.toAdvertisementSummary(Collections.emptyList()))
                 .willReturn(Collections.emptyList());
 
         // when
-        AdvertisementListResponse response = advertisementService.getAdvertisementList("ITEM", createMockUser());
+        AdvertisementListResponse response = advertisementService.getAdvertisementList(tradeType, createMockUser());
 
         // then
         assertThat(response.advertisements()).isEmpty();

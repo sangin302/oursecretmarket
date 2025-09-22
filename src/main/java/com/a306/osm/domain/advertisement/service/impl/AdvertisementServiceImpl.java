@@ -1,7 +1,6 @@
 package com.a306.osm.domain.advertisement.service.impl;
 
 import com.a306.osm.domain.advertisement.dto.response.AdvertisementListResponse;
-import com.a306.osm.domain.advertisement.dto.response.AdvertisementSummary;
 import com.a306.osm.domain.advertisement.entity.Advertisement;
 import com.a306.osm.domain.advertisement.mapper.AdvertisementMapper;
 import com.a306.osm.domain.advertisement.repository.AdvertisementRepository;
@@ -34,13 +33,11 @@ public class AdvertisementServiceImpl implements AdvertisementService {
     private final Random random = new Random();
 
     @Override
-    public AdvertisementListResponse getAdvertisementList(final String type, final User user) {
-        log.info("{}광고 목록 조회 시작 - 타입: {}, 사용자 ID: {}", LOG_PREFIX, type, user.getId());
+    public AdvertisementListResponse getAdvertisementList(final TradeType tradeType, final User user) {
+        log.info("{}광고 목록 조회 시작 - 타입: {}, 사용자 ID: {}", LOG_PREFIX, tradeType.name(), user.getId());
 
-        advertisementValidator.validateProductType(type);
+        advertisementValidator.validateProductType(tradeType);
 
-        // type 문자열을 JPA 쿼리용 TradeType enum으로 변환
-        TradeType tradeType = TradeType.valueOf(type);
         LocalDateTime now = LocalDateTime.now();
         Integer userSchoolId = user.getSchool().getId();
 
@@ -58,6 +55,7 @@ public class AdvertisementServiceImpl implements AdvertisementService {
         return new AdvertisementListResponse(advertisementMapper.toAdvertisementSummary(selectedAdvertisements));
     }
 
+    // @formatter:off
     /**
      * 가중치 기반 랜덤 선택 알고리즘
      *
@@ -72,6 +70,7 @@ public class AdvertisementServiceImpl implements AdvertisementService {
      * 시간복잡도: O(n * m) (n: 광고 개수, m: 선택할 개수)
      * 공간복잡도: O(n)
      */
+    // @formatter:on
     private List<Advertisement> selectAdvertisementsWithWeightedRandom(final List<Advertisement> advertisements) {
         if (advertisements.isEmpty()) {
             log.info("{}선택할 광고가 없습니다", LOG_PREFIX);
@@ -83,7 +82,7 @@ public class AdvertisementServiceImpl implements AdvertisementService {
         int selectionCount = Math.min(MAX_ADVERTISEMENT_COUNT, availableAds.size());
 
         log.debug("{}가중치 랜덤 선택 시작 - 대상 광고: {}개, 선택할 개수: {}개",
-                 LOG_PREFIX, availableAds.size(), selectionCount);
+                LOG_PREFIX, availableAds.size(), selectionCount);
 
         for (int i = 0; i < selectionCount; i++) {
             int totalWeight = availableAds.stream()
@@ -102,7 +101,7 @@ public class AdvertisementServiceImpl implements AdvertisementService {
                     availableAds.remove(j);
 
                     log.debug("{}광고 선택 - ID: {}, 티어: {}, 가중치: {}",
-                             LOG_PREFIX, ad.getId(), ad.getAdTier().name(), ad.getAdTier().getWeight());
+                            LOG_PREFIX, ad.getId(), ad.getAdTier().name(), ad.getAdTier().getWeight());
                     break;
                 }
             }
