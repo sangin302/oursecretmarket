@@ -259,6 +259,8 @@ public interface ProductApi {
                                         "seller": {
                                           "userId": 123,
                                           "nickname": "판매자닉네임",
+                                          "grade": 3,
+                                          "className": "1반",
                                           "profileImage": "https://cdn.example.com/profile/seller.jpg"
                                         },
                                         "createdAt": "2025-01-01T00:00:00Z",

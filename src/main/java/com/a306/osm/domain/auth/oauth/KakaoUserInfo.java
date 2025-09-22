@@ -27,7 +27,8 @@ public class KakaoUserInfo extends OAuth2UserInfo {
 
     @Override
     public String getName() {
-        return getFromMap(getProfile(), "name");
+        Object name = getKakaoAccount().get("name");
+        return name.toString();
     }
 
     @Override

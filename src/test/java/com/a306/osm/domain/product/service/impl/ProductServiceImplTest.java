@@ -336,7 +336,10 @@ class ProductServiceImplTest {
     }
 
     private ProductDetailResponse createProductDetailResponse() {
-        return new ProductDetailResponse(1, "name", "text", List.of(), "ITEM", "OTHERS", 1, false, 1, null,
+        ProductDetailResponse.SellerInfo sellerInfo = new ProductDetailResponse.SellerInfo(
+                1, "닉네임", 3, "1반", "profileImage.jpg"
+        );
+        return new ProductDetailResponse(1, "name", "text", List.of(), "ITEM", "OTHERS", 1, false, 1, sellerInfo,
                 LocalDateTime.now(), LocalDateTime.now());
     }
 

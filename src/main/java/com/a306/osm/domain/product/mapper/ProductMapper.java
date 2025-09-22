@@ -56,6 +56,8 @@ public interface ProductMapper {
         return new ProductDetailResponse.SellerInfo(
                 seller.getId(),
                 seller.getNickname(),
+                seller.getGrade(),
+                seller.getClassName(),
                 seller.getImageUrl()
         );
     }
