@@ -1,7 +1,7 @@
 package com.a306.osm.domain.advertisement.entity;
 
 import com.a306.osm.domain.advertisement.converter.AdTierConverter;
-import com.a306.osm.domain.product.entity.AdTier;
+import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.domain.product.entity.Product;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;

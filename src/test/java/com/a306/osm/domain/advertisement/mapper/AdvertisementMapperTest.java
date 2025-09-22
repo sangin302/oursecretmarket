@@ -6,9 +6,9 @@ import static org.mockito.Mockito.mock;
 
 import com.a306.osm.domain.advertisement.dto.response.AdvertisementSummary;
 import com.a306.osm.domain.advertisement.entity.Advertisement;
-import com.a306.osm.domain.product.entity.AdTier;
+import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.domain.product.entity.Product;
-import com.a306.osm.domain.product.entity.ProductCategory;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
 import java.time.LocalDateTime;
 import java.util.Arrays;

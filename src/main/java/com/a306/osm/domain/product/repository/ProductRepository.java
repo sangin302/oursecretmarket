@@ -1,7 +1,7 @@
 package com.a306.osm.domain.product.repository;
 
 import com.a306.osm.domain.product.entity.Product;
-import com.a306.osm.domain.product.entity.ProductCategory;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
 import java.util.Optional;
 import org.springframework.data.domain.Page;

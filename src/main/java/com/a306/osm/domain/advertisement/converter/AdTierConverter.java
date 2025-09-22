@@ -1,6 +1,6 @@
 package com.a306.osm.domain.advertisement.converter;
 
-import com.a306.osm.domain.product.entity.AdTier;
+import com.a306.osm.global.constants.AdTier;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

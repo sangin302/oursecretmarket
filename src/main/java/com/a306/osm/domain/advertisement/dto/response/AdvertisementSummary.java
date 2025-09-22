@@ -1,6 +1,6 @@
 package com.a306.osm.domain.advertisement.dto.response;
 
-import com.a306.osm.domain.product.entity.ProductCategory;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.annotation.ExcludeFromLogging;
 import com.a306.osm.global.constants.TradeType;
 import io.swagger.v3.oas.annotations.media.Schema;
