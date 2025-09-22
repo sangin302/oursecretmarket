@@ -1,11 +1,13 @@
 package com.a306.osm.domain.deposit.service.impl;
 
+import static com.a306.osm.global.constants.ErrorCode.DEPOSIT_SELF_PRODUCT_NOT_ALLOWED;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.verify;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.util.ReflectionTestUtils.setField;
 
 import com.a306.osm.domain.deposit.dto.request.DepositCompleteRequest;
@@ -84,6 +86,7 @@ class DepositServiceImplTest {
         // then
         assertThat(response).isNotNull();
         verify(depositValidator).validateProductForDeposit(product);
+        verify(depositValidator).validateNotSelfProduct(product, userId);
         verify(depositValidator).validateUserForDeposit(user, 5000);
         verify(depositValidator).validateDuplicateDeposit(userId, 1);
         verify(depositRepository).save(any(Deposit.class));
@@ -102,6 +105,32 @@ class DepositServiceImplTest {
         assertThatThrownBy(() -> depositService.createDeposit(request, userId))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining(PRODUCT_NOT_FOUND.getMessage());
+    }
+
+    @Test
+    @DisplayName("예치금 등록 실패 - 본인 상품에 예치금 등록 시도")
+    void createDeposit_SelfProductNotAllowed() {
+        // given
+        final int userId = 123;
+        final DepositCreateRequest request = new DepositCreateRequest(1, 5000);
+
+        final User user = createTestUser(userId, 10000);
+        final Product product = createTestProduct(user); // 동일한 userId로 상품 생성
+
+        given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(product));
+
+        // Mock validator가 본인 상품 검증에서 예외를 발생시키도록 설정
+        doThrow(new BusinessException(DEPOSIT_SELF_PRODUCT_NOT_ALLOWED))
+                .when(depositValidator).validateNotSelfProduct(product, userId);
+
+        // when & then
+        assertThatThrownBy(() -> depositService.createDeposit(request, userId))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", DEPOSIT_SELF_PRODUCT_NOT_ALLOWED);
+
+        // validateNotSelfProduct에서 예외가 발생하므로 이후 로직은 실행되지 않음
+        verify(depositValidator).validateProductForDeposit(product);
+        verify(depositValidator).validateNotSelfProduct(product, userId);
     }
 
     @Test
@@ -253,7 +282,7 @@ class DepositServiceImplTest {
                 .boolBlocked(false)
                 .quizStreak(0)
                 .boolActive(true)
-                .school(new School("test school", "Test City", true))
+                .school(School.builder().name("test school").city("Test City").boolMiddle(true).build())
                 .build();
         setField(user, "id", userId);
         return user;

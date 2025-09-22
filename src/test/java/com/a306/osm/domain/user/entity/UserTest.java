@@ -18,7 +18,7 @@ class UserTest {
 
     @BeforeEach
     void setUp() {
-        school = new School("테스트 대학교", "서울", false);
+        school = School.builder().name("테스트 대학교").city("서울").boolMiddle(false).build();
 
         user = User.builder()
                 .name("테스트 사용자")

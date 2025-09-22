@@ -10,6 +10,7 @@ import com.a306.osm.domain.comment.entity.Comment;
 import com.a306.osm.domain.comment.mapper.CommentMapper;
 import com.a306.osm.domain.comment.repository.CommentRepository;
 import com.a306.osm.domain.comment.validator.CommentValidator;
+import com.a306.osm.domain.notification.service.NotificationService;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ProductCategory;
@@ -29,11 +30,17 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -50,10 +57,14 @@ class CommentServiceImplTest {
     @Mock
     private CommentMapper commentMapper;
 
+    @Mock
+    private NotificationService notificationService;
+
     @InjectMocks
     private CommentServiceImpl commentService;
 
     private User testUser;
+    private User productOwner;
     private Product testProduct;
     private Comment testComment;
     private CommentListRequest listRequest;
@@ -61,6 +72,7 @@ class CommentServiceImplTest {
     @BeforeEach
     void setUp() {
         testUser = createTestUser(1, "testuser");
+        productOwner = createTestUser(2, "productowner");
         testProduct = createTestProduct(1, "테스트 상품");
         testComment = createTestComment(1, "테스트 댓글");
         listRequest = new CommentListRequest(0, 10);
@@ -173,7 +185,7 @@ class CommentServiceImplTest {
         // then
         assertAll(
                 () -> assertThat(response).isEqualTo(expectedResponse),
-                () -> verify(commentValidator).validateParentComment(1, testProduct),
+                () -> verify(commentValidator, times(2)).validateParentComment(1, testProduct),
                 () -> verify(commentRepository).incrementGroupOrderAfter(anyInt(), anyInt()),
                 () -> verify(commentRepository).save(savedReplyComment)
         );
@@ -327,5 +339,205 @@ class CommentServiceImplTest {
         } catch (Exception e) {
             throw new RuntimeException("Failed to set entity id", e);
         }
+    }
+
+    // ==================== 알림 관련 테스트 ====================
+
+    @Test
+    void 댓글_생성_시_상품_소유자에게_알림_발송_성공() {
+        // Given
+        CommentCreateRequest request = new CommentCreateRequest("새 댓글", null);
+        Product productOwnedByOther = createTestProductWithOwner(1, "다른 사용자 상품", productOwner);
+        Comment mockSavedComment = mock(Comment.class);
+        CommentCreateResponse expectedResponse = new CommentCreateResponse(2, LocalDateTime.now());
+
+        when(commentValidator.validateProductForComment(1)).thenReturn(productOwnedByOther);
+        when(commentMapper.fromCreateRequest(request, testUser, productOwnedByOther)).thenReturn(mockSavedComment);
+        when(commentRepository.save(mockSavedComment)).thenReturn(mockSavedComment);
+        when(mockSavedComment.getId()).thenReturn(2);
+        when(mockSavedComment.getUser()).thenReturn(testUser);
+        when(commentMapper.toCommentCreateResponse(mockSavedComment)).thenReturn(expectedResponse);
+        doNothing().when(notificationService).createCommentNotification(
+                eq(testUser), eq(productOwner), eq(productOwnedByOther), anyString());
+
+        // When
+        CommentCreateResponse response = commentService.createComment(1, request, testUser);
+
+        // Then
+        assertAll(
+                () -> assertThat(response).isEqualTo(expectedResponse),
+                () -> verify(notificationService).createCommentNotification(
+                        eq(testUser), eq(productOwner), eq(productOwnedByOther),
+                        eq("testuser님이 '다른 사용자 상품'에 댓글을 남겼습니다"))
+        );
+    }
+
+    @Test
+    void 답글_생성_시_원댓글_작성자에게_알림_발송_성공() {
+        // Given
+        CommentCreateRequest request = new CommentCreateRequest("답글 댓글", 1);
+        Comment parentComment = createTestCommentWithAuthor(1, "부모 댓글", productOwner);
+        Comment savedReplyComment = mock(Comment.class);
+        CommentCreateResponse expectedResponse = new CommentCreateResponse(2, LocalDateTime.now());
+
+        when(commentValidator.validateProductForComment(1)).thenReturn(testProduct);
+        when(commentValidator.validateParentComment(1, testProduct)).thenReturn(parentComment);
+        when(commentRepository.incrementGroupOrderAfter(anyInt(), anyInt())).thenReturn(1);
+        when(commentMapper.fromCreateRequestAsReply(request, testUser, testProduct, parentComment))
+                .thenReturn(savedReplyComment);
+        when(commentRepository.save(savedReplyComment)).thenReturn(savedReplyComment);
+        when(savedReplyComment.getUser()).thenReturn(testUser);
+        when(savedReplyComment.getProduct()).thenReturn(testProduct);
+        when(commentMapper.toCommentCreateResponse(savedReplyComment)).thenReturn(expectedResponse);
+        doNothing().when(notificationService).createCommentNotification(
+                eq(testUser), eq(productOwner), eq(testProduct), anyString());
+
+        // When
+        CommentCreateResponse response = commentService.createComment(1, request, testUser);
+
+        // Then
+        assertAll(
+                () -> assertThat(response).isEqualTo(expectedResponse),
+                () -> verify(notificationService).createCommentNotification(
+                        eq(testUser), eq(productOwner), eq(testProduct),
+                        eq("testuser님이 회원님의 댓글에 답글을 남겼습니다"))
+        );
+    }
+
+    @Test
+    void 자신의_상품에_댓글_작성_시_알림_미발송() {
+        // Given
+        CommentCreateRequest request = new CommentCreateRequest("내 상품에 댓글", null);
+        Comment mockSavedComment = mock(Comment.class);
+        CommentCreateResponse expectedResponse = new CommentCreateResponse(2, LocalDateTime.now());
+
+        when(commentValidator.validateProductForComment(1)).thenReturn(testProduct);
+        when(commentMapper.fromCreateRequest(request, testUser, testProduct)).thenReturn(mockSavedComment);
+        when(commentRepository.save(mockSavedComment)).thenReturn(mockSavedComment);
+        when(mockSavedComment.getId()).thenReturn(2);
+        when(mockSavedComment.getUser()).thenReturn(testUser);
+        when(commentMapper.toCommentCreateResponse(mockSavedComment)).thenReturn(expectedResponse);
+
+        // When
+        CommentCreateResponse response = commentService.createComment(1, request, testUser);
+
+        // Then
+        assertAll(
+                () -> assertThat(response).isEqualTo(expectedResponse),
+                () -> verify(notificationService, never()).createCommentNotification(
+                        any(), any(), any(), anyString())
+        );
+    }
+
+    @Test
+    void 자신의_댓글에_답글_작성_시_알림_미발송() {
+        // Given
+        CommentCreateRequest request = new CommentCreateRequest("내 댓글에 답글", 1);
+        Comment parentComment = createTestCommentWithAuthor(1, "내 댓글", testUser);
+        Comment savedReplyComment = mock(Comment.class);
+        CommentCreateResponse expectedResponse = new CommentCreateResponse(2, LocalDateTime.now());
+
+        when(commentValidator.validateProductForComment(1)).thenReturn(testProduct);
+        when(commentValidator.validateParentComment(1, testProduct)).thenReturn(parentComment);
+        when(commentRepository.incrementGroupOrderAfter(anyInt(), anyInt())).thenReturn(1);
+        when(commentMapper.fromCreateRequestAsReply(request, testUser, testProduct, parentComment))
+                .thenReturn(savedReplyComment);
+        when(commentRepository.save(savedReplyComment)).thenReturn(savedReplyComment);
+        when(savedReplyComment.getUser()).thenReturn(testUser);
+        when(commentMapper.toCommentCreateResponse(savedReplyComment)).thenReturn(expectedResponse);
+
+        // When
+        CommentCreateResponse response = commentService.createComment(1, request, testUser);
+
+        // Then
+        assertAll(
+                () -> assertThat(response).isEqualTo(expectedResponse),
+                () -> verify(notificationService, never()).createCommentNotification(
+                        any(), any(), any(), anyString())
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("com.a306.osm.domain.notification.helper.NotificationTestDataProvider#사용자_조합_시나리오")
+    void 사용자_조합별_알림_발송_여부_검증(String scenario, User commentAuthor, User productOwner,
+                                    User parentCommentAuthor, boolean shouldNotifyProductOwner,
+                                    boolean shouldNotifyParentAuthor) {
+        // Given
+        CommentCreateRequest request = new CommentCreateRequest("테스트 댓글", null);
+        Product product = createTestProductWithOwner(1, "테스트 상품", productOwner);
+        Comment mockSavedComment = mock(Comment.class);
+        CommentCreateResponse expectedResponse = new CommentCreateResponse(2, LocalDateTime.now());
+
+        // null 사용자 시나리오에서는 예외가 발생해야 함
+        if (commentAuthor == null) {
+            when(commentValidator.validateProductForComment(1)).thenReturn(product);
+
+            // When & Then
+            assertThatThrownBy(() -> commentService.createComment(1, request, commentAuthor))
+                    .isInstanceOf(Exception.class); // NPE 또는 다른 예외 발생
+            return;
+        }
+
+        when(commentValidator.validateProductForComment(1)).thenReturn(product);
+        when(commentMapper.fromCreateRequest(request, commentAuthor, product)).thenReturn(mockSavedComment);
+        when(commentRepository.save(mockSavedComment)).thenReturn(mockSavedComment);
+        when(mockSavedComment.getId()).thenReturn(2);
+        when(mockSavedComment.getUser()).thenReturn(commentAuthor);
+        when(commentMapper.toCommentCreateResponse(mockSavedComment)).thenReturn(expectedResponse);
+
+        // When
+        CommentCreateResponse response = commentService.createComment(1, request, commentAuthor);
+
+        // Then
+        if (shouldNotifyProductOwner && commentAuthor != null) {
+            verify(notificationService).createCommentNotification(
+                    eq(commentAuthor), eq(productOwner), eq(product), anyString());
+        } else {
+            verify(notificationService, never()).createCommentNotification(
+                    any(), any(), any(), anyString());
+        }
+    }
+
+    @Test
+    void 알림_발송_실패_시_댓글_작성_정상_진행() {
+        // Given
+        CommentCreateRequest request = new CommentCreateRequest("새 댓글", null);
+        Product productOwnedByOther = createTestProductWithOwner(1, "다른 사용자 상품", productOwner);
+        Comment mockSavedComment = mock(Comment.class);
+        CommentCreateResponse expectedResponse = new CommentCreateResponse(2, LocalDateTime.now());
+
+        when(commentValidator.validateProductForComment(1)).thenReturn(productOwnedByOther);
+        when(commentMapper.fromCreateRequest(request, testUser, productOwnedByOther)).thenReturn(mockSavedComment);
+        when(commentRepository.save(mockSavedComment)).thenReturn(mockSavedComment);
+        when(mockSavedComment.getId()).thenReturn(2);
+        when(mockSavedComment.getUser()).thenReturn(testUser);
+        when(commentMapper.toCommentCreateResponse(mockSavedComment)).thenReturn(expectedResponse);
+        doThrow(new RuntimeException("알림 발송 실패")).when(notificationService)
+                .createCommentNotification(any(), any(), any(), anyString());
+
+        // When & Then - 예외가 발생하지 않고 정상적으로 댓글 작성이 완료되어야 함
+        CommentCreateResponse response = commentService.createComment(1, request, testUser);
+        assertThat(response).isEqualTo(expectedResponse);
+    }
+
+    private Product createTestProductWithOwner(int id, String title, User owner) {
+        Product product = Product.builder()
+                .name(title)
+                .text("테스트 상품 설명")
+                .imageUrls(java.util.Collections.emptyList())
+                .type(com.a306.osm.global.constants.TradeType.ITEM)
+                .category(ProductCategory.BOOKS)
+                .price(10000)
+                .user(owner)
+                .build();
+        setEntityId(product, id);
+        return product;
+    }
+
+    private Comment createTestCommentWithAuthor(int id, String content, User author) {
+        Comment comment = Comment.createRootComment(content, author.getNickname(), author, testProduct);
+        setEntityId(comment, id);
+        comment.setGroupNo(id);
+        return comment;
     }
 }

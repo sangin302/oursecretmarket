@@ -11,6 +11,7 @@ import com.a306.osm.domain.comment.mapper.CommentMapper;
 import com.a306.osm.domain.comment.repository.CommentRepository;
 import com.a306.osm.domain.comment.service.CommentService;
 import com.a306.osm.domain.comment.validator.CommentValidator;
+import com.a306.osm.domain.notification.service.NotificationService;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.user.entity.User;
 import java.util.List;
@@ -27,10 +28,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class CommentServiceImpl implements CommentService {
 
     private static final String LOG_PREFIX = "[CommentService] ";
+    private static final String COMMENT_NOTIFICATION_TEMPLATE = "%s님이 '%s'에 댓글을 남겼습니다";
+    private static final String REPLY_NOTIFICATION_TEMPLATE = "%s님이 회원님의 댓글에 답글을 남겼습니다";
 
     private final CommentRepository commentRepository;
     private final CommentValidator commentValidator;
     private final CommentMapper commentMapper;
+    private final NotificationService notificationService;
 
     @Override
     public CommentListResponse getCommentsByProduct(final Integer productId, final CommentListRequest request,
@@ -57,7 +61,7 @@ public class CommentServiceImpl implements CommentService {
     public CommentCreateResponse createComment(final Integer productId, final CommentCreateRequest request,
                                                final User user) {
         log.info("{} 댓글 작성 시작: productId={}, userId={}, parentId={}",
-                LOG_PREFIX, productId, user.getId(), request.parentId());
+                LOG_PREFIX, productId, user != null ? user.getId() : null, request.parentId());
 
         Product product = commentValidator.validateProductForComment(productId);
         commentValidator.validateCommentCreation(request, user, product);
@@ -71,6 +75,15 @@ public class CommentServiceImpl implements CommentService {
         }
 
         log.info("{} 댓글 작성 완료: commentId={}", LOG_PREFIX, newComment.getId());
+
+        // 알림 발송
+        if (Objects.isNull(request.parentId())) {
+            댓글_알림_발송(newComment, product);
+        } else {
+            Comment parentComment = commentValidator.validateParentComment(request.parentId(), product);
+            답글_알림_발송(newComment, parentComment);
+        }
+
         return commentMapper.toCommentCreateResponse(newComment);
     }
 
@@ -142,5 +155,64 @@ public class CommentServiceImpl implements CommentService {
                 savedComment.getGroupOrder(), savedComment.getDepth());
 
         return savedComment;
+    }
+
+    private void 댓글_알림_발송(final Comment savedComment, final Product product) {
+        User commentAuthor = savedComment.getUser();
+        User productOwner = product.getUser();
+
+        // commentAuthor가 null이거나 자신에게는 알림 발송하지 않음
+        if (commentAuthor != null && !Objects.equals(commentAuthor.getId(), productOwner.getId())) {
+            String title = String.format(COMMENT_NOTIFICATION_TEMPLATE,
+                    commentAuthor.getNickname(), product.getName());
+
+            try {
+                notificationService.createCommentNotification(commentAuthor, productOwner, product, title);
+                log.debug("{} 댓글 알림 발송 완료: commentId={}, productOwner={}",
+                        LOG_PREFIX, savedComment.getId(), productOwner.getId());
+            } catch (Exception e) {
+                log.error("{} 댓글 알림 발송 실패: commentId={}, error={}",
+                        LOG_PREFIX, savedComment.getId(), e.getMessage());
+            }
+        } else {
+            if (commentAuthor == null) {
+                log.debug("{} 댓글 작성자가 null이므로 알림 미발송: commentId={}",
+                        LOG_PREFIX, savedComment.getId());
+            } else {
+                log.debug("{} 자신의 상품에 댓글 작성으로 알림 미발송: commentId={}",
+                        LOG_PREFIX, savedComment.getId());
+            }
+        }
+    }
+
+    private void 답글_알림_발송(final Comment savedComment, final Comment parentComment) {
+        User replyAuthor = savedComment.getUser();
+        User originalAuthor = parentComment.getUser();
+
+        // replyAuthor가 null이거나 자신에게는 알림 발송하지 않음
+        if (replyAuthor != null && originalAuthor != null && !Objects.equals(replyAuthor.getId(), originalAuthor.getId())) {
+            String title = String.format(REPLY_NOTIFICATION_TEMPLATE, replyAuthor.getNickname());
+
+            try {
+                notificationService.createCommentNotification(replyAuthor, originalAuthor,
+                        savedComment.getProduct(), title);
+                log.debug("{} 답글 알림 발송 완료: commentId={}, originalAuthor={}",
+                        LOG_PREFIX, savedComment.getId(), originalAuthor.getId());
+            } catch (Exception e) {
+                log.error("{} 답글 알림 발송 실패: commentId={}, error={}",
+                        LOG_PREFIX, savedComment.getId(), e.getMessage());
+            }
+        } else {
+            if (replyAuthor == null) {
+                log.debug("{} 답글 작성자가 null이므로 알림 미발송: commentId={}",
+                        LOG_PREFIX, savedComment.getId());
+            } else if (originalAuthor == null) {
+                log.debug("{} 원댓글 작성자가 null이므로 알림 미발송: commentId={}",
+                        LOG_PREFIX, savedComment.getId());
+            } else {
+                log.debug("{} 자신의 댓글에 답글 작성으로 알림 미발송: commentId={}",
+                        LOG_PREFIX, savedComment.getId());
+            }
+        }
     }
 }

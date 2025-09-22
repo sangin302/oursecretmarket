@@ -106,6 +106,7 @@ public enum ErrorCode {
     PRODUCT_ACCESS_DENIED("PRODUCT_ACCESS_DENIED", "해당 상품에 대한 권한이 없습니다.", HttpStatus.FORBIDDEN.value()),
     PRODUCT_CANNOT_MODIFY("PRODUCT_CANNOT_MODIFY", "판매된 상품은 수정할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
     PRODUCT_CANNOT_DELETE("PRODUCT_CANNOT_DELETE", "예치금이 있는 상품은 삭제할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
+    PRODUCT_INVALID_LIMIT("PRODUCT_INVALID_LIMIT", "유효하지 않은 limit 값입니다. (1-20)", HttpStatus.BAD_REQUEST.value()),
     SEARCH_KEYWORD_REQUIRED("SEARCH_KEYWORD_REQUIRED", "검색 키워드는 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     SEARCH_KEYWORD_INVALID_LENGTH("SEARCH_KEYWORD_INVALID_LENGTH", "검색 키워드는 1-50자 사이여야 합니다.",
             HttpStatus.BAD_REQUEST.value()),
@@ -125,6 +126,7 @@ public enum ErrorCode {
     DEPOSIT_PRICE_REQUIRED("DEPOSIT_PRICE_REQUIRED", "예치금은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     DEPOSIT_PRICE_TOO_LOW("DEPOSIT_PRICE_TOO_LOW", "예치금은 100원 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     DEPOSIT_PRICE_INVALID_UNIT("DEPOSIT_PRICE_INVALID_UNIT", "예치금은 10원 단위여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    DEPOSIT_SELF_PRODUCT_NOT_ALLOWED("DEPOSIT_SELF_PRODUCT_NOT_ALLOWED", "본인이 등록한 상품에는 예치금을 등록할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
     PRODUCT_ALREADY_SOLD("PRODUCT_ALREADY_SOLD", "이미 판매된 상품입니다.", HttpStatus.BAD_REQUEST.value()),
     PRODUCT_NOT_ACTIVE("PRODUCT_NOT_ACTIVE", "비활성 상품입니다.", HttpStatus.GONE.value()),
     INSUFFICIENT_SSAL("INSUFFICIENT_SSAL", "쌀이 부족합니다.", HttpStatus.BAD_REQUEST.value()),
@@ -150,9 +152,6 @@ public enum ErrorCode {
             HttpStatus.BAD_REQUEST.value()),
 
     // 댓글 관련
-    INVALID_OFFSET("INVALID_OFFSET", "offset은 0 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
-    INVALID_LIMIT_MIN("INVALID_LIMIT_MIN", "limit은 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
-    INVALID_LIMIT_MAX("INVALID_LIMIT_MAX", "limit은 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
     COMMENT_NOT_FOUND("COMMENT_NOT_FOUND", "댓글을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
     PRODUCT_NOT_FOUND_FOR_COMMENT("PRODUCT_NOT_FOUND_FOR_COMMENT", "댓글 작성 가능한 상품을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
     COMMENT_CONTENT_REQUIRED("COMMENT_CONTENT_REQUIRED", "댓글 내용은 필수입니다.", HttpStatus.BAD_REQUEST.value()),
@@ -171,6 +170,23 @@ public enum ErrorCode {
     CATEGORY_INVALID("CATEGORY_INVALID", "유효하지 않은 카테고리입니다.", HttpStatus.BAD_REQUEST.value()),
     // 광고 관련
     ADVERTISEMENT_TYPE_INVALID("ADVERTISEMENT_TYPE_INVALID", "유효하지 않은 상품 타입입니다. ITEM 또는 MANITO만 허용됩니다.", HttpStatus.BAD_REQUEST.value()),
+
+    // CommentValidator에서 사용하는 페이징 관련 ErrorCode 상수들 - 누락되어 컴파일 에러 발생하여 추가
+    INVALID_OFFSET("INVALID_OFFSET", "오프셋 값이 유효하지 않습니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_LIMIT_MIN("INVALID_LIMIT_MIN", "리미트 값은 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_LIMIT_MAX("INVALID_LIMIT_MAX", "리미트 값은 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+
+    // 알림 관련
+    NOTIFICATION_NOT_FOUND("NOTIFICATION_NOT_FOUND", "알림을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
+    NOTIFICATION_ACCESS_DENIED("NOTIFICATION_ACCESS_DENIED", "해당 알림에 대한 권한이 없습니다.", HttpStatus.FORBIDDEN.value()),
+    NOTIFICATION_ALREADY_READ("NOTIFICATION_ALREADY_READ", "이미 읽은 알림입니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_TITLE_REQUIRED("NOTIFICATION_TITLE_REQUIRED", "알림 제목은 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_TITLE_TOO_LONG("NOTIFICATION_TITLE_TOO_LONG", "알림 제목은 50자 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_URL_TOO_LONG("NOTIFICATION_URL_TOO_LONG", "알림 URL은 255자 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_TYPE_REQUIRED("NOTIFICATION_TYPE_REQUIRED", "알림 타입은 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_PUBLISHER_REQUIRED("NOTIFICATION_PUBLISHER_REQUIRED", "알림 발행자는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_SUBSCRIBER_REQUIRED("NOTIFICATION_SUBSCRIBER_REQUIRED", "알림 수신자는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_SELF_NOT_ALLOWED("NOTIFICATION_SELF_NOT_ALLOWED", "자신에게는 알림을 생성할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
 
     // 외부 서비스 통신 관련
     EXTERNAL_SERVICE_ERROR("EXTERNAL_SERVICE_ERROR", "외부 서비스 연동 중 오류가 발생했습니다.",
