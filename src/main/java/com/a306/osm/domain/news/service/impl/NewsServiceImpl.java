@@ -80,7 +80,7 @@ public class NewsServiceImpl implements NewsService {
             throw new BusinessException(ErrorCode.NEWS_NOT_FOUND);
         }
 
-        log.debug("{} 최근 뉴스 조회 완료: category={}, userId={}, newsCount={}", 
+        log.debug("{} 최근 뉴스 조회 완료: category={}, userId={}, newsCount={}",
                 LOG_PREFIX, category, user.getId(), recentNewsList.size());
 
         return newsMapper.toRecentNewsResponse(recentNewsList);
@@ -90,7 +90,7 @@ public class NewsServiceImpl implements NewsService {
         NewsCategory newsCategory = NewsCategory.valueOf(category);
         Pageable pageable = PageRequest.of(0, 6);
         List<News> newsList = newsRepository.findTodayNewsByCategory(newsCategory, pageable);
-        
+
         log.debug("{} 특정 카테고리 최근 뉴스 조회 완료: newsCount={}", LOG_PREFIX, newsList.size());
         return newsList;
     }
@@ -102,7 +102,7 @@ public class NewsServiceImpl implements NewsService {
             List<News> categoryNews = newsRepository.findTodayNewsByCategory(newsCategory, pageable);
             recentNewsList.addAll(categoryNews);
         }
-        
+
         log.debug("{} 전체 카테고리 최근 뉴스 조회 완료: newsCount={}", LOG_PREFIX, recentNewsList.size());
         return recentNewsList;
     }
@@ -115,7 +115,7 @@ public class NewsServiceImpl implements NewsService {
                 ? Collections.emptyList()
                 : newsRepository.findByIdIn(ids);
 
-        log.debug("{} 즐겨찾기 뉴스 조회 완료: userId={}, newsCount={}", 
+        log.debug("{} 즐겨찾기 뉴스 조회 완료: userId={}, newsCount={}",
                 LOG_PREFIX, user.getId(), favoriteNewsList.size());
 
         return newsMapper.toFavoritesNewsResponse(favoriteNewsList);
