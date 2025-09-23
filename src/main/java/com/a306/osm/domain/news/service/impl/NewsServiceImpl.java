@@ -16,6 +16,7 @@ import com.a306.osm.global.exception.BusinessException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -111,7 +112,7 @@ public class NewsServiceImpl implements NewsService {
     public FavoritesNewsResponse getFavoriteNews(final List<Integer> ids, final User user) {
         log.debug("{} 즐겨찾기 뉴스 조회 요청: ids={}, userId={}", LOG_PREFIX, ids, user.getId());
 
-        List<News> favoriteNewsList = (ids == null || ids.isEmpty())
+        List<News> favoriteNewsList = (Objects.isNull(ids) || ids.isEmpty())
                 ? Collections.emptyList()
                 : newsRepository.findByIdIn(ids);
 
