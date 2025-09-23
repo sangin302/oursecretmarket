@@ -39,8 +39,9 @@ public interface NewsMapper {
 
     RecentNewsResponse.NewsItem toRecentNewsItem(News news);
 
-    @Mapping(target = "data", expression = "java(mapRecentNewsItems(newsList))")
-    RecentNewsResponse toRecentNewsResponse(List<News> newsList);
+    default RecentNewsResponse toRecentNewsResponse(List<News> newsList) {
+        return new RecentNewsResponse(mapRecentNewsItems(newsList));
+    }
 
     // 뉴스 아이템 리스트 변환 헬퍼
     default List<NewsListResponse.NewsItem> mapNewsItems(List<News> newsList) {
