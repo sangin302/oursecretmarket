@@ -112,7 +112,7 @@ public enum ErrorCode {
             HttpStatus.BAD_REQUEST.value()),
     PAGE_TOO_SMALL("PAGE_TOO_SMALL", "페이지 번호는 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     SIZE_TOO_SMALL("SIZE_TOO_SMALL", "페이지 크기는 최소 1개 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
-    SIZE_TOO_LARGE("SIZE_TOO_LARGE", "페이지 크기는 최대 100개까지 가능합니다.", HttpStatus.BAD_REQUEST.value()),
+    SIZE_TOO_LARGE("SIZE_TOO_LARGE", "페이지 크기는 최대 10개까지 가능합니다.", HttpStatus.BAD_REQUEST.value()),
     SORT_BY_INVALID("SORT_BY_INVALID", "유효하지 않은 정렬 기준입니다.", HttpStatus.BAD_REQUEST.value()),
     ORDER_INVALID("ORDER_INVALID", "유효하지 않은 정렬 순서입니다.", HttpStatus.BAD_REQUEST.value()),
     PRICE_MIN_INVALID("PRICE_MIN_INVALID", "최소 가격은 0원 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
@@ -126,7 +126,8 @@ public enum ErrorCode {
     DEPOSIT_PRICE_REQUIRED("DEPOSIT_PRICE_REQUIRED", "예치금은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     DEPOSIT_PRICE_TOO_LOW("DEPOSIT_PRICE_TOO_LOW", "예치금은 100원 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     DEPOSIT_PRICE_INVALID_UNIT("DEPOSIT_PRICE_INVALID_UNIT", "예치금은 10원 단위여야 합니다.", HttpStatus.BAD_REQUEST.value()),
-    DEPOSIT_SELF_PRODUCT_NOT_ALLOWED("DEPOSIT_SELF_PRODUCT_NOT_ALLOWED", "본인이 등록한 상품에는 예치금을 등록할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
+    DEPOSIT_SELF_PRODUCT_NOT_ALLOWED("DEPOSIT_SELF_PRODUCT_NOT_ALLOWED", "본인이 등록한 상품에는 예치금을 등록할 수 없습니다.",
+            HttpStatus.BAD_REQUEST.value()),
     PRODUCT_ALREADY_SOLD("PRODUCT_ALREADY_SOLD", "이미 판매된 상품입니다.", HttpStatus.BAD_REQUEST.value()),
     PRODUCT_NOT_ACTIVE("PRODUCT_NOT_ACTIVE", "비활성 상품입니다.", HttpStatus.GONE.value()),
     INSUFFICIENT_SSAL("INSUFFICIENT_SSAL", "쌀이 부족합니다.", HttpStatus.BAD_REQUEST.value()),
@@ -153,14 +154,17 @@ public enum ErrorCode {
 
     // 댓글 관련
     COMMENT_NOT_FOUND("COMMENT_NOT_FOUND", "댓글을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
-    PRODUCT_NOT_FOUND_FOR_COMMENT("PRODUCT_NOT_FOUND_FOR_COMMENT", "댓글 작성 가능한 상품을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),
+    PRODUCT_NOT_FOUND_FOR_COMMENT("PRODUCT_NOT_FOUND_FOR_COMMENT", "댓글 작성 가능한 상품을 찾을 수 없습니다.",
+            HttpStatus.NOT_FOUND.value()),
     COMMENT_CONTENT_REQUIRED("COMMENT_CONTENT_REQUIRED", "댓글 내용은 필수입니다.", HttpStatus.BAD_REQUEST.value()),
     COMMENT_CONTENT_TOO_LONG("COMMENT_CONTENT_TOO_LONG", "댓글 내용은 255자 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
     COMMENT_CONTENT_TOO_SHORT("COMMENT_CONTENT_TOO_SHORT", "댓글 내용은 1자 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     COMMENT_PROFANITY_DETECTED("COMMENT_PROFANITY_DETECTED", "댓글에 부적절한 내용이 포함되어 있습니다.", HttpStatus.BAD_REQUEST.value()),
     COMMENT_HTML_TAGS_DETECTED("COMMENT_HTML_TAGS_DETECTED", "댓글에 HTML 태그가 포함되어 있습니다.", HttpStatus.BAD_REQUEST.value()),
-    COMMENT_DEPTH_LIMIT_EXCEEDED("COMMENT_DEPTH_LIMIT_EXCEEDED", "댓글 답글 깊이 제한을 초과했습니다.", HttpStatus.BAD_REQUEST.value()),
-    COMMENT_GROUP_ORDER_LIMIT_EXCEEDED("COMMENT_GROUP_ORDER_LIMIT_EXCEEDED", "댓글 그룹 순서 제한을 초과했습니다.", HttpStatus.BAD_REQUEST.value()),
+    COMMENT_DEPTH_LIMIT_EXCEEDED("COMMENT_DEPTH_LIMIT_EXCEEDED", "댓글 답글 깊이 제한을 초과했습니다.",
+            HttpStatus.BAD_REQUEST.value()),
+    COMMENT_GROUP_ORDER_LIMIT_EXCEEDED("COMMENT_GROUP_ORDER_LIMIT_EXCEEDED", "댓글 그룹 순서 제한을 초과했습니다.",
+            HttpStatus.BAD_REQUEST.value()),
     COMMENT_SPAM_DETECTED("COMMENT_SPAM_DETECTED", "연속 댓글 작성 제한을 초과했습니다.", HttpStatus.TOO_MANY_REQUESTS.value()),
     COMMENT_SCHOOL_MISMATCH("COMMENT_SCHOOL_MISMATCH", "다른 학교 상품에는 댓글을 작성할 수 없습니다.", HttpStatus.FORBIDDEN.value()),
     COMMENT_PRODUCT_MISMATCH("COMMENT_PRODUCT_MISMATCH", "부모 댓글이 다른 상품에 속해 있습니다.", HttpStatus.BAD_REQUEST.value()),
@@ -168,8 +172,10 @@ public enum ErrorCode {
 
     // 카테고리 관련 (공통)
     CATEGORY_INVALID("CATEGORY_INVALID", "유효하지 않은 카테고리입니다.", HttpStatus.BAD_REQUEST.value()),
+    NEWS_NOT_FOUND("NEWS_NOT_FOUND", "뉴스가 존재하지 않습니다.", HttpStatus.NOT_FOUND.value()),
     // 광고 관련
-    ADVERTISEMENT_TYPE_INVALID("ADVERTISEMENT_TYPE_INVALID", "유효하지 않은 상품 타입입니다. ITEM 또는 MANITO만 허용됩니다.", HttpStatus.BAD_REQUEST.value()),
+    ADVERTISEMENT_TYPE_INVALID("ADVERTISEMENT_TYPE_INVALID", "유효하지 않은 상품 타입입니다. ITEM 또는 MANITO만 허용됩니다.",
+            HttpStatus.BAD_REQUEST.value()),
 
     // CommentValidator에서 사용하는 페이징 관련 ErrorCode 상수들 - 누락되어 컴파일 에러 발생하여 추가
     INVALID_OFFSET("INVALID_OFFSET", "오프셋 값이 유효하지 않습니다.", HttpStatus.BAD_REQUEST.value()),
@@ -184,9 +190,12 @@ public enum ErrorCode {
     NOTIFICATION_TITLE_TOO_LONG("NOTIFICATION_TITLE_TOO_LONG", "알림 제목은 50자 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
     NOTIFICATION_URL_TOO_LONG("NOTIFICATION_URL_TOO_LONG", "알림 URL은 255자 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
     NOTIFICATION_TYPE_REQUIRED("NOTIFICATION_TYPE_REQUIRED", "알림 타입은 필수입니다.", HttpStatus.BAD_REQUEST.value()),
-    NOTIFICATION_PUBLISHER_REQUIRED("NOTIFICATION_PUBLISHER_REQUIRED", "알림 발행자는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
-    NOTIFICATION_SUBSCRIBER_REQUIRED("NOTIFICATION_SUBSCRIBER_REQUIRED", "알림 수신자는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
-    NOTIFICATION_SELF_NOT_ALLOWED("NOTIFICATION_SELF_NOT_ALLOWED", "자신에게는 알림을 생성할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_PUBLISHER_REQUIRED("NOTIFICATION_PUBLISHER_REQUIRED", "알림 발행자는 필수입니다.",
+            HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_SUBSCRIBER_REQUIRED("NOTIFICATION_SUBSCRIBER_REQUIRED", "알림 수신자는 필수입니다.",
+            HttpStatus.BAD_REQUEST.value()),
+    NOTIFICATION_SELF_NOT_ALLOWED("NOTIFICATION_SELF_NOT_ALLOWED", "자신에게는 알림을 생성할 수 없습니다.",
+            HttpStatus.BAD_REQUEST.value()),
 
     // 외부 서비스 통신 관련
     EXTERNAL_SERVICE_ERROR("EXTERNAL_SERVICE_ERROR", "외부 서비스 연동 중 오류가 발생했습니다.",
