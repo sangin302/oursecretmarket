@@ -28,7 +28,7 @@ public class FastApiClient {
 
         return webClient
                 .post()
-                .uri("/api/v1/filter/check")
+                .uri("/api/v1/filter/profanity")
                 .bodyValue(request)
                 .retrieve()
                 .bodyToMono(ContentFilterResponse.class)

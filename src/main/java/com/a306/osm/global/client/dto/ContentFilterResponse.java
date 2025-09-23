@@ -3,11 +3,13 @@ package com.a306.osm.global.client.dto;
 /**
  * FastAPI 콘텐츠 필터링 응답 Record
  *
- * @param content           원본 콘텐츠
- * @param processedContent  전처리된 콘텐츠 (공백 제거)
+ * @param isProfane       욕설/비속어 포함 여부
+ * @param profaneReason   욕설/비속어 이유 (nullable)
+ * @param profaneCategory 욕설/비속어 카테고리 (nullable)
  */
 public record ContentFilterResponse(
-        String content,
-        String processedContent
+        boolean isProfane,
+        String profaneReason,
+        String profaneCategory
 ) {
 }
