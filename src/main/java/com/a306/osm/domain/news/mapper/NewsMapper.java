@@ -38,7 +38,6 @@ public interface NewsMapper {
     NewsListResponse toNewsListResponse(Page<News> newsPage);
 
     RecentNewsResponse.NewsItem toRecentNewsItem(News news);
-
     default RecentNewsResponse toRecentNewsResponse(List<News> newsList) {
         return new RecentNewsResponse(mapRecentNewsItems(newsList));
     }
