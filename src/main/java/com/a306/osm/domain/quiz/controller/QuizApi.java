@@ -1,8 +1,10 @@
 package com.a306.osm.domain.quiz.controller;
 
 import com.a306.osm.domain.auth.model.CustomUserDetails;
+import com.a306.osm.domain.quiz.dto.request.QuizHistoriesRequest;
 import com.a306.osm.domain.quiz.dto.request.QuizResultsRequest;
 import com.a306.osm.domain.quiz.dto.response.DailyQuizResponse;
+import com.a306.osm.domain.quiz.dto.response.QuizHistoriesResponse;
 import com.a306.osm.domain.quiz.dto.response.QuizResultsResponse;
 import com.a306.osm.global.config.swagger.annotation.ApiInternalServerError;
 import com.a306.osm.global.config.swagger.annotation.ApiUnauthorizedError;
@@ -126,5 +128,20 @@ public interface QuizApi {
     ResponseEntity<? extends BaseResponse> submitQuiz(
             @Valid @RequestBody QuizResultsRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails
+    );
+
+    @Operation(
+            summary = "퀴즈 히스토리 조회",
+            description = "사용자의 일별 퀴즈 풀이 이력을 페이지네이션으로 조회합니다. fromDate와 toDate를 통해 기간 필터링이 가능합니다.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "퀴즈 히스토리 조회 성공", content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = QuizHistoriesResponse.class))),
+                    @ApiResponse(responseCode = "400", description = "입력값 유효성 검증 실패", content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponse.class)))
+            }
+    )
+    ResponseEntity<? extends BaseResponse> getQuizHistories(
+            @AuthenticationPrincipal final CustomUserDetails userDetails,
+            @Valid QuizHistoriesRequest request
     );
 }
