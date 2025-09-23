@@ -1,5 +1,7 @@
 package com.a306.osm.domain.product.service.impl;
 
+import com.a306.osm.domain.advertisement.entity.Advertisement;
+import com.a306.osm.domain.advertisement.repository.AdvertisementRepository;
 import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.deposit.repository.DepositRepository;
@@ -12,20 +14,24 @@ import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
-import com.a306.osm.domain.product.dto.response.SimilarProductsResponse.SimilarProductInfo;
 import com.a306.osm.domain.product.dto.response.SimilarProductsResponse.SellerInfo;
-import com.a306.osm.global.constants.AdTier;
+import com.a306.osm.domain.product.dto.response.SimilarProductsResponse.SimilarProductInfo;
 import com.a306.osm.domain.product.entity.Product;
-import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.service.ProductService;
 import com.a306.osm.domain.product.validator.ProductValidator;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -33,10 +39,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -51,24 +53,22 @@ public class ProductServiceImpl implements ProductService {
     private final UserRepository userRepository;
     private final ProductValidator productValidator;
     private final ProductMapper productMapper;
+    private final AdvertisementRepository advertisementRepository;
 
     @Override
     @Transactional
     public ProductCreateResponse createProduct(final ProductCreateRequest request, final User user) {
-        log.info(LOG_PREFIX + "상품 생성 시도: userId={}, name={}", user.getId(), request.name());
+        User managedUser = userRepository.findUserWithSchoolById(user.getId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        log.info(LOG_PREFIX + "상품 생성 시도: userId={}, name={}", managedUser.getId(), request.name());
 
         // 유효성 검증
         productValidator.validatePrice(request.price());
         productValidator.validateProfanity(request.name(), request.text());
         productValidator.validateImageUrls(request.images());
-        productValidator.validateAdTier(request.adTierId(), user.getSsal());
+        productValidator.validateAdTier(request.adTierId(), managedUser.getSsal());
         log.debug(LOG_PREFIX + "상품 생성 유효성 검증 통과: name={}", request.name());
-
-        // 광고 티어 설정 시 쌀 차감
-        if (request.adTierId() != null) {
-            log.info(LOG_PREFIX + "광고 티어 설정 감지: adTierId={}", request.adTierId());
-            deductSsalForAdTier(user, request.adTierId());
-        }
 
         // 상품 생성
         final Product product = Product.builder()
@@ -78,12 +78,18 @@ public class ProductServiceImpl implements ProductService {
                 .type(TradeType.valueOf(request.type()))
                 .category(ProductCategory.valueOf(request.category()))
                 .price(request.price())
-                .user(user)
+                .user(managedUser)
                 .adTierId(request.adTierId())
                 .build();
 
         final Product savedProduct = productRepository.save(product);
         log.info(LOG_PREFIX + "상품 생성 성공: productId={}", savedProduct.getId());
+
+        // 광고 티어 설정 시 쌀 차감 및 광고 생성
+        if (!Objects.isNull(request.adTierId())) {
+            log.info(LOG_PREFIX + "광고 티어 설정 감지: adTierId={}", request.adTierId());
+            processAdvertisement(managedUser, request.adTierId(), savedProduct);
+        }
 
         return productMapper.toProductCreateResponse(savedProduct);
     }
@@ -154,11 +160,14 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public ProductDetailResponse updateProduct(final Integer productId, final ProductUpdateRequest request,
                                                final User user) {
-        log.info(LOG_PREFIX + "상품 수정 시도: productId={}, userId={}", productId, user.getId());
+        User managedUser = userRepository.findUserWithSchoolById(user.getId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        log.info(LOG_PREFIX + "상품 수정 시도: productId={}, userId={}", productId, managedUser.getId());
         final Product product = getProductById(productId);
 
         // 권한 검증
-        if (!product.isOwner(user)) {
+        if (!product.isOwner(managedUser)) {
             log.warn(LOG_PREFIX + "수정 권한 없음: productId={}, userId={}", productId, user.getId());
             throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
         }
@@ -180,7 +189,7 @@ public class ProductServiceImpl implements ProductService {
         if (request.adTierId() != null && !request.adTierId().equals(product.getAdTierId())) {
             log.info(LOG_PREFIX + "광고 티어 변경 감지: productId={}, from={}, to={}", productId, product.getAdTierId(),
                     request.adTierId());
-            deductSsalForAdTier(user, request.adTierId());
+            processAdvertisement(user, request.adTierId(), product);
         }
 
         // 상품 수정
@@ -296,7 +305,8 @@ public class ProductServiceImpl implements ProductService {
                 candidateProduct.getPrice(),
                 candidateProduct.getCategory().getDescription(),
                 candidateProduct.getType().getDescription(),
-                CollectionUtils.isEmpty(candidateProduct.getImageUrls()) ? null : candidateProduct.getImageUrls().get(0),
+                CollectionUtils.isEmpty(candidateProduct.getImageUrls()) ? null
+                        : candidateProduct.getImageUrls().get(0),
                 new SellerInfo(
                         candidateProduct.getUser().getId(),
                         candidateProduct.getUser().getNickname(),
@@ -328,7 +338,7 @@ public class ProductServiceImpl implements ProductService {
                 .mapToLong(keyword -> candidateKeywords.stream()
                         .mapToLong(candidateKeyword ->
                                 candidateKeyword.toLowerCase().contains(keyword.toLowerCase()) ||
-                                keyword.toLowerCase().contains(candidateKeyword.toLowerCase()) ? 1 : 0)
+                                        keyword.toLowerCase().contains(candidateKeyword.toLowerCase()) ? 1 : 0)
                         .sum())
                 .sum();
 
@@ -351,14 +361,23 @@ public class ProductServiceImpl implements ProductService {
                 });
     }
 
-    private void deductSsalForAdTier(final User user, final int adTierId) {
-        final int requiredSsal = AdTier.fromId(adTierId)
-                .map(AdTier::getRequiredSsal)
-                .orElse(0);
+    private void processAdvertisement(final User user, final int adTierId, final Product product) {
+        final AdTier adTier = AdTier.fromId(adTierId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_AD_TIER_INVALID));
+        final int requiredSsal = adTier.getRequiredSsal();
 
-        // 실제 쌀 차감 로직은 User 서비스에서 처리하거나 별도 구현 필요
         if (requiredSsal > 0) {
             log.info(LOG_PREFIX + "사용자 {}의 쌀 {}개 차감 (광고 티어 {})", user.getId(), requiredSsal, adTierId);
+
+            user.deductSsal(requiredSsal);
+
+            Advertisement advertisement = Advertisement.builder()
+                    .product(product)
+                    .adTier(adTier)
+                    .build();
+
+            advertisementRepository.save(advertisement);
+            log.info(LOG_PREFIX + "광고 생성 성공: productId={}, adTierId={}", product.getId(), adTierId);
         } else {
             log.debug(LOG_PREFIX + "유효하지 않은 광고 티어 또는 미지정: adTierId={}", adTierId);
         }
