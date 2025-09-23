@@ -5,6 +5,7 @@ import ProductsLayout from '../pages/products/ProductsLayout';
 import ItemListPage from '../pages/products/ItemListPage';
 import ManitoListPage from '../pages/products/ManitoListPage';
 import ItemDetailPage from '../pages/products/ItemDetailPage';
+import ManitoDetailPage from '../pages/products/ManitoDetailPage';
 import { useLoginInfoStore } from '../features/auth/stores/useLoginInfoStore';
 import ItemCreatePage from '../pages/products/ItemCreatePage';
 import ManitoCreatePage from '../pages/products/ManitoCreatePage';
@@ -16,6 +17,7 @@ const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 const SignupPage = lazy(() => import('../pages/auth/SignupPage'));
 import { OAuthCallbackPage } from '../pages/auth/OAuthCallbackPage';
 const ItemEditPage = lazy(() => import('../pages/products/ItemEditPage'));
+const ManitoEditPage = lazy(() => import('../pages/products/ManitoEditPage'));
 const NewsPage = lazy(() => import('../pages/news/NewsPage'));
 
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
@@ -97,7 +99,7 @@ export function AppRoutes() {
       path: '/products/manito/:productId',
       element: (
         <Protected>
-          <ItemDetailPage />
+          <ManitoDetailPage />
         </Protected>
       ),
     },
@@ -122,6 +124,14 @@ export function AppRoutes() {
       element: (
         <Protected>
           <ItemEditPage />
+        </Protected>
+      ),
+    },
+    {
+      path: '/products/manito/edit/:productId',
+      element: (
+        <Protected>
+          <ManitoEditPage />
         </Protected>
       ),
     },

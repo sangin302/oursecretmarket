@@ -1,4 +1,4 @@
-﻿// src/features/products/components/item-detail/ContentSection.tsx
+﻿// src/features/products/components/item/ContentSection.tsx
 import { useState, useEffect, useCallback } from 'react';
 import SegmentedTabs from '../../../../components/blocks/SegmentedTabs';
 import type { ProductDetailResponse } from '../../types/products.model';
@@ -6,7 +6,7 @@ import type { ProductDetailResponse } from '../../types/products.model';
 import type { Deposit } from '../../types/products.model';
 import ProductTab from './ProductTab';
 
-import QnaTab from '../comments/QnaTab';
+import QnaTab from '../qna/QnaTab';
 import type { RawComment } from '../../types/comment.model';
 import {
   createComment,
@@ -16,6 +16,30 @@ import {
 } from '../../services/products.service';
 import type { CreateCommentRequest, CommentsListParams } from '../../types/products.model';
 import { handleApiError } from '../../utils/errorHandler';
+
+type ApiComment = {
+  commentId: number;
+  content: string;
+  nickname: string;
+  depth: number; // 1: 댓글, 2: 대댓글
+  groupOrder: number;
+  author: {
+    userId: number;
+    nickname: string;
+    profileImage: string;
+  };
+  createdAt: string;
+  updatedAt: string;
+  canEdit: boolean;
+  canDelete: boolean;
+};
+
+const DEFAULT_PAGING = {
+  page: 1,
+  size: 20,
+  totalElements: 0,
+  hasNext: false,
+};
 
 export default function ContentSection(props: {
   product: ProductDetailResponse['data'];
@@ -81,39 +105,68 @@ export default function ContentSection(props: {
   const [comments, setComments] = useState<RawComment[]>([]);
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [commentsDisabled, setCommentsDisabled] = useState(false);
+  const [commentsLoaded, setCommentsLoaded] = useState(false);
   const [commentsPagination, setCommentsPagination] = useState({
-    currentOffset: 0,
-    currentSize: 20,
+    page: DEFAULT_PAGING.page, // 1-based
+    size: DEFAULT_PAGING.size,
     totalElements: 0,
     hasNext: false,
   });
 
-  // Fetch comments
+  /** API → UI 모델로 어댑트 (RawComment에 맞게 매핑) */
+  const adapt = (c: ApiComment): RawComment =>
+    ({
+      id: c.commentId,
+      content: c.content,
+      depth: c.depth, // 들여쓰기/대댓글 판단에 사용
+      groupOrder: c.groupOrder,
+      author: {
+        id: c.author.userId,
+        nickname: c.author.nickname,
+        profileImage: c.author.profileImage,
+      },
+      nickname: c.nickname, // 필요 시 사용
+      createdAt: c.createdAt,
+      updatedAt: c.updatedAt,
+      canEdit: c.canEdit,
+      canDelete: c.canDelete,
+      // parentId가 없다면 depth로만 UI 들여쓰기 처리
+      parentId: undefined,
+    }) as unknown as RawComment;
+
+  // Fetch comments (1-based page)
   const fetchComments = useCallback(
-    async (page: number = 0) => {
+    async (page1Based: number = 1) => {
       if (!product?.productId || commentsDisabled) return;
 
       setCommentsLoading(true);
       try {
         const params: CommentsListParams = {
-          page,
-          size: 20,
+          page: page1Based, // API는 1부터
+          size: DEFAULT_PAGING.size,
         };
 
         const response = await getCommentsList(String(product.productId), params);
-        setComments(response.data.comments || []);
+
+        const list: ApiComment[] = response?.data?.comments ?? [];
+        setComments(list.map(adapt));
+        setCommentsLoaded(true);
+
+        const p = response?.data?.pagination;
         setCommentsPagination(
-          response.data.pagination || {
-            currentOffset: 0,
-            currentSize: 20,
-            totalElements: 0,
-            hasNext: false,
-          },
+          p
+            ? {
+                page: p.currentPage,
+                size: p.currentSize,
+                totalElements: p.totalElements,
+                hasNext: p.hasNext,
+              }
+            : { ...DEFAULT_PAGING },
         );
       } catch (error: any) {
         const errorResponse = error?.response?.data;
 
-        // 댓글을 작성할 수 없는 상품인 경우 (판매 완료 등)
+        // 댓글 작성 불가 (판매완료 등)
         if (errorResponse?.code === 'COMMENT_NOT_MODIFIABLE') {
           setCommentsDisabled(true);
           setComments([]);
@@ -127,30 +180,28 @@ export default function ContentSection(props: {
           '댓글 조회 실패',
           '댓글을 불러오는 중 오류가 발생했습니다.',
         );
-        onShowToast?.({
-          variant: 'error',
-          title,
-          message,
-        });
+        onShowToast?.({ variant: 'error', title, message });
       } finally {
         setCommentsLoading(false);
       }
     },
-    [product?.productId, onShowToast, commentsDisabled],
+    [product?.productId, commentsDisabled, onShowToast],
   );
 
-  // Reset comments disabled state when product changes
+  // Reset on product change
   useEffect(() => {
     setCommentsDisabled(false);
     setComments([]);
+    setCommentsLoaded(false);
+    setCommentsPagination({ ...DEFAULT_PAGING });
   }, [product?.productId]);
 
-  // Load comments when product changes or tab switches to QnA
+  // Load when tab opens
   useEffect(() => {
-    if (tab === 'qna' && product?.productId) {
-      fetchComments(0);
+    if (tab === 'qna' && product?.productId && !commentsLoaded && !commentsDisabled) {
+      fetchComments(1); // 1페이지
     }
-  }, [tab, product?.productId, fetchComments]);
+  }, [tab, product?.productId, commentsLoaded, commentsDisabled, fetchComments]);
 
   const handleSubmitComment = async (content: string, parentId?: number | null) => {
     if (!content.trim()) {
@@ -161,7 +212,6 @@ export default function ContentSection(props: {
       });
       return;
     }
-
     if (content.length > 500) {
       onShowToast?.({
         variant: 'warning',
@@ -174,7 +224,7 @@ export default function ContentSection(props: {
     try {
       const request: CreateCommentRequest = {
         content: content.trim(),
-        parentId: parentId || null,
+        parentId: parentId ?? null, // 대댓글이면 parentId 전달
       };
 
       await createComment(String(product.productId), request);
@@ -185,27 +235,24 @@ export default function ContentSection(props: {
         message: '댓글이 성공적으로 작성되었습니다.',
       });
 
-      // 댓글 목록 새로고침 (첫 페이지로)
-      await fetchComments(0);
+      // 첫 페이지로 갱신
+      await fetchComments(1);
     } catch (error: any) {
       const { title, message } = handleApiError(
         error,
         '댓글 작성 실패',
         '댓글 작성 중 오류가 발생했습니다. 다시 시도해주세요.',
       );
-      onShowToast?.({
-        variant: 'error',
-        title,
-        message,
-      });
+      onShowToast?.({ variant: 'error', title, message });
     }
   };
 
   const handlePageChange = useCallback(
-    (page: number) => {
-      fetchComments(page);
+    async (page1Based: number) => {
+      if (!product?.productId || commentsDisabled || commentsLoading) return;
+      await fetchComments(page1Based);
     },
-    [fetchComments],
+    [product?.productId, commentsDisabled, commentsLoading, fetchComments],
   );
 
   const handleEditComment = async (commentId: number, content: string) => {
@@ -217,7 +264,6 @@ export default function ContentSection(props: {
       });
       return;
     }
-
     if (content.length > 500) {
       onShowToast?.({
         variant: 'warning',
@@ -229,56 +275,40 @@ export default function ContentSection(props: {
 
     try {
       await updateComment(commentId, content.trim());
-
       onShowToast?.({
         variant: 'success',
         title: '댓글 수정 완료',
         message: '댓글이 성공적으로 수정되었습니다.',
       });
-
-      // 댓글 목록 새로고침 (현재 페이지 유지)
-      await fetchComments(
-        Math.floor(commentsPagination.currentOffset / commentsPagination.currentSize),
-      );
+      // 현재 페이지 유지
+      await fetchComments(commentsPagination.page);
     } catch (error: any) {
       const { title, message } = handleApiError(
         error,
         '댓글 수정 실패',
         '댓글 수정 중 오류가 발생했습니다. 다시 시도해주세요.',
       );
-      onShowToast?.({
-        variant: 'error',
-        title,
-        message,
-      });
+      onShowToast?.({ variant: 'error', title, message });
     }
   };
 
   const handleDeleteComment = async (commentId: number) => {
     try {
       await deleteComment(commentId);
-
       onShowToast?.({
         variant: 'success',
         title: '댓글 삭제 완료',
         message: '댓글이 성공적으로 삭제되었습니다.',
       });
-
-      // 댓글 목록 새로고침 (현재 페이지 유지)
-      await fetchComments(
-        Math.floor(commentsPagination.currentOffset / commentsPagination.currentSize),
-      );
+      // 현재 페이지 유지
+      await fetchComments(commentsPagination.page);
     } catch (error: any) {
       const { title, message } = handleApiError(
         error,
         '댓글 삭제 실패',
         '댓글 삭제 중 오류가 발생했습니다. 다시 시도해주세요.',
       );
-      onShowToast?.({
-        variant: 'error',
-        title,
-        message,
-      });
+      onShowToast?.({ variant: 'error', title, message });
     }
   };
 
@@ -326,6 +356,7 @@ export default function ContentSection(props: {
             onEditComment={handleEditComment}
             onDeleteComment={handleDeleteComment}
             loading={commentsLoading}
+            // ✅ 1-based 페이지네이션 전달
             pagination={commentsPagination}
             onPageChange={handlePageChange}
             disabled={commentsDisabled}

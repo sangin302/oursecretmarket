@@ -282,7 +282,9 @@ export async function cancelDeposit(request: CancelDepositRequest): Promise<Canc
 }
 
 // 광고 상품 조회
-export async function getAdvertisementProducts(type: ProductType): Promise<AdvertisementProductsResponse> {
+export async function getAdvertisementProducts(
+  type: ProductType,
+): Promise<AdvertisementProductsResponse> {
   try {
     console.log(`getAdvertisementProducts type: ${type}`);
     const res = await GET<AdvertisementProductsResponse>(`/api/advertisements/products/${type}`);
@@ -314,20 +316,40 @@ export async function createComment(
 
 // 댓글 목록 조회
 export async function getCommentsList(
-  productId: string,
+  productId: string | number,
   params: CommentsListParams = {},
 ): Promise<CommentsListResponse> {
   try {
-    const qp: Record<string, any> = {};
-    if (params.page != null) qp.page = params.page;
-    if (params.size != null) qp.size = params.size;
+    // productId 유효성 검증
+    const numericProductId = Number(productId);
+    if (isNaN(numericProductId) || numericProductId <= 0) {
+      throw new Error(`유효하지 않은 상품 ID: ${productId}`);
+    }
 
-    const res = await GET<CommentsListResponse>(`/api/comments/${productId}`, { params: qp });
-    console.log(`res : ${JSON.stringify(res)}`);
+    const qp: Record<string, any> = {
+      page: params.page ?? 1,
+      size: params.size ?? 20,
+    };
+
+    // 페이지네이션 파라미터 검증
+    if (qp.page < 1) {
+      throw new Error('페이지 번호는 1 이상이어야 합니다');
+    }
+    if (qp.size < 1 || qp.size > 100) {
+      throw new Error('페이지 크기는 1-100 사이여야 합니다');
+    }
+    const res = await GET<any>(`/api/comments/${numericProductId}`, { params: qp });
+    console.log(`댓글 목록 조회 응답: ${JSON.stringify(res)}`);
     if (!res) throw new Error('댓글 목록 조회 실패: 빈 응답');
     return res;
   } catch (apiError: any) {
-    console.error('댓글 목록 조회 API 호출 실패:', apiError?.response?.data ?? apiError);
+    console.error('댓글 목록 조회 API 호출 실패:', {
+      productId,
+      params,
+      errorData: apiError?.response?.data,
+      errorMessage: apiError?.message,
+      status: apiError?.response?.status,
+    });
     throw apiError;
   }
 }
