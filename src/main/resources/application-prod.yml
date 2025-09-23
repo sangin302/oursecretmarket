@@ -58,20 +58,10 @@ management:
         # 노출할 엔드포인트 목록
         include: health,info,metrics,prometheus
   # Micrometer Metrics 설정
-  metrics:
-    export:
-      prometheus:
-        enabled: true # Prometheus 형식으로 메트릭 노출 활성화
-    tags:
-      application: ${spring.application.name}
-      environment: ${spring.profiles.active}
-    distribution:
-      percentiles-histogram:
-        "[http.server.requests]": true  # 히스토그램 활성화
-      slo:
-        "[http.server.requests]": 50ms, 100ms, 200ms, 500ms  # SLO 설정
-
-    # 기본으로 활성화되는 일부 바인더 비활성화 (성능 최적화)
+  prometheus:
+    metrics:
+      export:
+        enabled: true
 #    binders:
 #      processor:
 #        enabled: false
