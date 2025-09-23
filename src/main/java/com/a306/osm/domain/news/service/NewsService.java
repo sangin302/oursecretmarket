@@ -25,7 +25,7 @@ public interface NewsService {
      * @param user     현재 로그인한 사용자 정보
      * @return 최근 뉴스 응답 DTO
      */
-    RecentNewsResponse getRecentNews(String category, User user);
+    RecentNewsResponse getRecentNews(String category, Integer size, User user);
 
     /**
      * 즐겨찾기 뉴스 목록을 조회합니다.

@@ -35,6 +35,7 @@ public class NewsServiceImpl implements NewsService {
     private static final String LOG_PREFIX = "[NewsService]";
     private static final int DEFAULT_PAGE = 1;
     private static final int DEFAULT_SIZE = 6;
+    private static final int DEFAULT_CATEGORY_SIZE = 2;
 
     private final NewsRepository newsRepository;
     private final NewsValidator newsValidator;
@@ -65,13 +66,13 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public RecentNewsResponse getRecentNews(final String category, final User user) {
-        log.debug("{} 최근 뉴스 조회 요청: category={}, userId={}", LOG_PREFIX, category, user.getId());
+    public RecentNewsResponse getRecentNews(final String category, final Integer size, final User user) {
+        log.debug("{} 최근 뉴스 조회 요청: category={}, size={}, userId={}", LOG_PREFIX, category, size, user.getId());
 
         newsValidator.validateCategory(category);
 
         List<News> recentNewsList = StringUtils.hasText(category)
-                ? getSpecificCategoryNews(category)
+                ? getSpecificCategoryNews(category, size)
                 : getAllCategoriesNews();
 
         // 뉴스가 하나도 없는 경우 예외 발생
@@ -86,19 +87,18 @@ public class NewsServiceImpl implements NewsService {
         return newsMapper.toRecentNewsResponse(recentNewsList);
     }
 
-    private List<News> getSpecificCategoryNews(final String category) {
+    private List<News> getSpecificCategoryNews(final String category, final Integer size) {
         NewsCategory newsCategory = NewsCategory.valueOf(category);
-        Pageable pageable = PageRequest.of(0, 6);
-        List<News> newsList = newsRepository.findTodayNewsByCategory(newsCategory, pageable).getContent();
+        int requestSize = Optional.ofNullable(size).orElse(DEFAULT_SIZE);
+        Pageable pageable = PageRequest.of(DEFAULT_PAGE - 1, requestSize);
 
-        log.debug("{} 특정 카테고리 최근 뉴스 조회 완료: newsCount={}", LOG_PREFIX, newsList.size());
-        return newsList;
+        return newsRepository.findTodayNewsByCategory(newsCategory, pageable).getContent();
     }
 
     private List<News> getAllCategoriesNews() {
         List<News> recentNewsList = new ArrayList<>();
         for (NewsCategory newsCategory : NewsCategory.values()) {
-            Pageable pageable = PageRequest.of(0, 2);
+            Pageable pageable = PageRequest.of(DEFAULT_PAGE - 1, DEFAULT_CATEGORY_SIZE);
             List<News> categoryNews = newsRepository.findTodayNewsByCategory(newsCategory, pageable).getContent();
             recentNewsList.addAll(categoryNews);
         }
