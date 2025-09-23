@@ -3,8 +3,8 @@ package com.a306.osm.domain.product.service.impl;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_ACCESS_DENIED;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_CANNOT_DELETE;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_CANNOT_MODIFY;
-import static com.a306.osm.global.constants.ErrorCode.PRODUCT_NOT_FOUND;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_INVALID_LIMIT;
+import static com.a306.osm.global.constants.ErrorCode.PRODUCT_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -18,6 +18,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
+import com.a306.osm.domain.advertisement.repository.AdvertisementRepository;
 import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.deposit.repository.DepositRepository;
@@ -30,13 +31,13 @@ import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
 import com.a306.osm.domain.product.entity.Product;
-import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.validator.ProductValidator;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDateTime;
@@ -72,6 +73,8 @@ class ProductServiceImplTest {
     @Mock
     private UserRepository userRepository;
     @Mock
+    private AdvertisementRepository advertisementRepository;
+    @Mock
     private ProductValidator productValidator;
     @Mock
     private ProductMapper productMapper;
@@ -92,6 +95,8 @@ class ProductServiceImplTest {
         doNothing().when(productValidator).validateProfanity(any(), any());
         doNothing().when(productValidator).validateImageUrls(any());
         doNothing().when(productValidator).validateAdTier(any(), anyInt());
+        given(user.getId()).willReturn(1);
+        given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(user));
         given(productRepository.save(any(Product.class))).willReturn(product);
         given(productMapper.toProductCreateResponse(any(Product.class))).willReturn(response);
 
@@ -244,6 +249,8 @@ class ProductServiceImplTest {
 
             given(seller.getId()).willReturn(1);
             given(user.getId()).willReturn(2);
+            given(userRepository.findUserWithSchoolById(2)).willReturn(Optional.of(user));
+            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
 
             // when & then
@@ -259,6 +266,8 @@ class ProductServiceImplTest {
             product.markAsSold(); // 판매 완료 상태로 변경
             ProductUpdateRequest request = createProductUpdateRequest();
 
+            given(seller.getId()).willReturn(1);
+            given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(seller));
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
 
             // when & then
@@ -311,7 +320,8 @@ class ProductServiceImplTest {
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
             doNothing().when(productValidator).validateSellerAndUserSchool(any(User.class), any(User.class));
             Page<Deposit> emptyPage = Page.empty();
-            given(depositRepository.findActiveDepositsByProductId(eq(productId), any(PageRequest.class))).willReturn(emptyPage);
+            given(depositRepository.findActiveDepositsByProductId(eq(productId), any(PageRequest.class))).willReturn(
+                    emptyPage);
             given(depositRepository.getTotalPriceByProductId(productId)).willReturn(0);
             given(productMapper.toDepositListResponse(eq(emptyPage), eq(0), eq(userRepository))).willReturn(
                     createDepositListResponse());
@@ -373,8 +383,8 @@ class ProductServiceImplTest {
             Integer limit = 5;
             Product baseProduct = createDetailedProduct(1, "아이폰 13", ProductCategory.OTHERS, TradeType.ITEM);
             List<Product> candidateProducts = List.of(
-                createDetailedProduct(2, "아이폰 14", ProductCategory.OTHERS, TradeType.ITEM),
-                createDetailedProduct(3, "갤럭시 S23", ProductCategory.OTHERS, TradeType.ITEM)
+                    createDetailedProduct(2, "아이폰 14", ProductCategory.OTHERS, TradeType.ITEM),
+                    createDetailedProduct(3, "갤럭시 S23", ProductCategory.OTHERS, TradeType.ITEM)
             );
             SimilarProductsResponse expectedResponse = createSimilarProductsResponse();
 
@@ -384,9 +394,9 @@ class ProductServiceImplTest {
             given(baseProduct.getUser()).willReturn(seller);
             doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
             given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class)))
-                .willReturn(candidateProducts);
+                    .willReturn(candidateProducts);
             given(productMapper.toSimilarProductsResponse(any(Product.class), any(List.class), any(School.class)))
-                .willReturn(expectedResponse);
+                    .willReturn(expectedResponse);
 
             // when
             SimilarProductsResponse result = productService.getSimilarProducts(productId, limit, user);
@@ -395,7 +405,8 @@ class ProductServiceImplTest {
             assertThat(result).isNotNull();
             verify(productRepository, times(1)).findActiveProductById(productId);
             verify(productValidator, times(1)).validateSellerAndBuyerSchool(seller, school);
-            verify(productRepository, times(1)).findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class));
+            verify(productRepository, times(1)).findSimilarProductsBySchool(eq(productId), eq(1),
+                    any(PageRequest.class));
         }
 
         @ParameterizedTest
@@ -411,9 +422,9 @@ class ProductServiceImplTest {
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
             doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
             given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class)))
-                .willReturn(candidateProducts);
+                    .willReturn(candidateProducts);
             given(productMapper.toSimilarProductsResponse(any(Product.class), any(List.class), any(School.class)))
-                .willReturn(createSimilarProductsResponse());
+                    .willReturn(createSimilarProductsResponse());
 
             // when
             SimilarProductsResponse result = productService.getSimilarProducts(productId, limit, user);
@@ -421,7 +432,7 @@ class ProductServiceImplTest {
             // then
             assertThat(result).isNotNull();
             verify(productRepository, times(1)).findSimilarProductsBySchool(
-                eq(productId), eq(1), eq(PageRequest.of(0, limit * 3))
+                    eq(productId), eq(1), eq(PageRequest.of(0, limit * 3))
             );
         }
 
@@ -434,8 +445,8 @@ class ProductServiceImplTest {
 
             // when & then
             assertThatThrownBy(() -> productService.getSimilarProducts(productId, limit, user))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_INVALID_LIMIT);
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("errorCode", PRODUCT_INVALID_LIMIT);
         }
 
         @Test
@@ -448,8 +459,8 @@ class ProductServiceImplTest {
 
             // when & then
             assertThatThrownBy(() -> productService.getSimilarProducts(productId, limit, user))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_NOT_FOUND);
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("errorCode", PRODUCT_NOT_FOUND);
         }
 
         @Test
@@ -463,43 +474,44 @@ class ProductServiceImplTest {
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
             given(baseProduct.getUser()).willReturn(seller);
             doThrow(new BusinessException(PRODUCT_ACCESS_DENIED))
-                .when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
+                    .when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
 
             // when & then
             assertThatThrownBy(() -> productService.getSimilarProducts(productId, limit, user))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_ACCESS_DENIED);
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("errorCode", PRODUCT_ACCESS_DENIED);
         }
 
         @ParameterizedTest
         @MethodSource("provideSimilarityTestCases")
         void 유사도계산이_올바르게_동작한다(String baseName, String candidateName,
-                                   ProductCategory baseCategory, ProductCategory candidateCategory,
-                                   TradeType baseType, TradeType candidateType,
-                                   double expectedMinScore) {
+                              ProductCategory baseCategory, ProductCategory candidateCategory,
+                              TradeType baseType, TradeType candidateType,
+                              double expectedMinScore) {
             // given - mock 대신 실제 Product 객체 생성
             Product baseProduct = Product.builder()
-                .name(baseName)
-                .text("테스트 설명")
-                .imageUrls(List.of("image.jpg"))
-                .type(baseType)
-                .category(baseCategory)
-                .price(10000)
-                .user(createTestUser(1, "baseUser"))
-                .build();
+                    .name(baseName)
+                    .text("테스트 설명")
+                    .imageUrls(List.of("image.jpg"))
+                    .type(baseType)
+                    .category(baseCategory)
+                    .price(10000)
+                    .user(createTestUser(1, "baseUser"))
+                    .build();
 
             Product candidateProduct = Product.builder()
-                .name(candidateName)
-                .text("테스트 설명")
-                .imageUrls(List.of("image.jpg"))
-                .type(candidateType)
-                .category(candidateCategory)
-                .price(10000)
-                .user(createTestUser(2, "candidateUser"))
-                .build();
+                    .name(candidateName)
+                    .text("테스트 설명")
+                    .imageUrls(List.of("image.jpg"))
+                    .type(candidateType)
+                    .category(candidateCategory)
+                    .price(10000)
+                    .user(createTestUser(2, "candidateUser"))
+                    .build();
 
             // when
-            SimilarProductsResponse.SimilarProductInfo result = productService.calculateSimilarity(baseProduct, candidateProduct);
+            SimilarProductsResponse.SimilarProductInfo result = productService.calculateSimilarity(baseProduct,
+                    candidateProduct);
 
             // then
             assertThat(result).isNotNull();
@@ -509,27 +521,27 @@ class ProductServiceImplTest {
         // Helper methods for ParameterizedTest
         static Stream<Arguments> provideInvalidLimits() {
             return Stream.of(
-                Arguments.of(0),
-                Arguments.of(-1),
-                Arguments.of(21),
-                Arguments.of(100)
+                    Arguments.of(0),
+                    Arguments.of(-1),
+                    Arguments.of(21),
+                    Arguments.of(100)
             );
         }
 
         static Stream<Arguments> provideSimilarityTestCases() {
             return Stream.of(
-                // 완전 일치 (카테고리, 타입, 이름 모두 일치)
-                Arguments.of("아이폰 13", "아이폰 13", ProductCategory.OTHERS, ProductCategory.OTHERS,
-                           TradeType.ITEM, TradeType.ITEM, 1.0),
-                // 카테고리와 타입만 일치
-                Arguments.of("아이폰 13", "갤럭시 S23", ProductCategory.OTHERS, ProductCategory.OTHERS,
-                           TradeType.ITEM, TradeType.ITEM, 0.7),
-                // 카테고리만 일치
-                Arguments.of("아이폰 13", "아이폰 14", ProductCategory.OTHERS, ProductCategory.OTHERS,
-                           TradeType.ITEM, TradeType.MANITO, 0.4),
-                // 아무것도 일치하지 않음
-                Arguments.of("아이폰 13", "연필", ProductCategory.OTHERS, ProductCategory.STATIONERY,
-                           TradeType.ITEM, TradeType.MANITO, 0.0)
+                    // 완전 일치 (카테고리, 타입, 이름 모두 일치)
+                    Arguments.of("아이폰 13", "아이폰 13", ProductCategory.OTHERS, ProductCategory.OTHERS,
+                            TradeType.ITEM, TradeType.ITEM, 1.0),
+                    // 카테고리와 타입만 일치
+                    Arguments.of("아이폰 13", "갤럭시 S23", ProductCategory.OTHERS, ProductCategory.OTHERS,
+                            TradeType.ITEM, TradeType.ITEM, 0.7),
+                    // 카테고리만 일치
+                    Arguments.of("아이폰 13", "아이폰 14", ProductCategory.OTHERS, ProductCategory.OTHERS,
+                            TradeType.ITEM, TradeType.MANITO, 0.4),
+                    // 아무것도 일치하지 않음
+                    Arguments.of("아이폰 13", "연필", ProductCategory.OTHERS, ProductCategory.STATIONERY,
+                            TradeType.ITEM, TradeType.MANITO, 0.0)
             );
         }
 
@@ -543,7 +555,8 @@ class ProductServiceImplTest {
             return product;
         }
 
-        private Product createMinimalProductWithSeller(Integer id, String name, ProductCategory category, TradeType type) {
+        private Product createMinimalProductWithSeller(Integer id, String name, ProductCategory category,
+                                                       TradeType type) {
             Product product = mock(Product.class);
 
             // seller를 직접 설정하여 중복 stubbing 방지
@@ -575,11 +588,11 @@ class ProductServiceImplTest {
 
         private SimilarProductsResponse createSimilarProductsResponse() {
             SimilarProductsResponse.BaseProductInfo baseProduct = new SimilarProductsResponse.BaseProductInfo(
-                1, "테스트 상품", "OTHERS", "ITEM"
+                    1, "테스트 상품", "OTHERS", "ITEM"
             );
             List<SimilarProductsResponse.SimilarProductInfo> similarProducts = List.of();
             SimilarProductsResponse.SearchCriteria criteria = new SimilarProductsResponse.SearchCriteria(
-                true, true, List.of("테스트", "상품")
+                    true, true, List.of("테스트", "상품")
             );
             return new SimilarProductsResponse(baseProduct, similarProducts, 0, criteria);
         }

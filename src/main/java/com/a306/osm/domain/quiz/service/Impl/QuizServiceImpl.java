@@ -19,6 +19,7 @@ import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -67,13 +68,14 @@ public class QuizServiceImpl implements QuizService {
     public QuizResultsResponse submitQuizResults(QuizResultsRequest request, User user) {
         log.info(LOG_PREFIX + "퀴즈 결과 제출 시도 - 사용자 ID: {}", user.getId());
 
-        // TODO: user ssal, accumulatedSsal, quizStreak 업데이트
-
         // 각 결과에 대한 유효성 검증
         quizValidator.validateQuizResults(request);
 
         // 퀴즈 답변 매핑 및 저장
         saveQuizAnswers(request, user);
+
+        // 사용자 상태 업데이트 (ssal, accumulatedSsal, quizStreak)
+        updateUserStats(request, user);
 
         // 응답 데이터 계산 및 반환
         return calculateQuizResultsResponse(request);
@@ -114,9 +116,7 @@ public class QuizServiceImpl implements QuizService {
     }
 
     private QuizResultsResponse calculateQuizResultsResponse(QuizResultsRequest request) {
-        int totalEarnedSsal = request.results().stream()
-                .mapToInt(QuizResult::earnedSsal)
-                .sum();
+        int totalEarnedSsal = calculateTotalEarnedSsal(request);
 
         long correctCount = request.results().stream()
                 .filter(QuizResult::boolCorrect)
@@ -127,5 +127,37 @@ public class QuizServiceImpl implements QuizService {
         log.info(LOG_PREFIX + "퀴즈 결과 제출 성공: 총 {}쌀, {}문제 정답, 총 {}문제",
                 totalEarnedSsal, correctCount, totalCount);
         return new QuizResultsResponse(totalEarnedSsal, (int) correctCount, totalCount);
+    }
+
+    private void updateUserStats(QuizResultsRequest request, User user) {
+        int totalEarnedSsal = calculateTotalEarnedSsal(request);
+
+        // 쌀 추가 및 누적 쌀 업데이트
+        user.addSsal(totalEarnedSsal);
+        user.updateAccumulatedSsal(totalEarnedSsal);
+
+        // 퀴즈 연속 학습일 업데이트
+        updateQuizStreak(user);
+
+        userRepository.save(user);
+
+        log.debug(LOG_PREFIX + "사용자 상태 업데이트 완료 - 사용자 ID: {}, 획득 쌀: {}",
+                user.getId(), totalEarnedSsal);
+    }
+
+    private int calculateTotalEarnedSsal(QuizResultsRequest request) {
+        return request.results().stream()
+                .mapToInt(QuizResult::earnedSsal)
+                .sum();
+    }
+
+    private void updateQuizStreak(User user) {
+        LocalDate yesterday = LocalDate.now().minusDays(1);
+        boolean hasYesterdayRecord = quizAnswerRepository.existsByUserAndSolvedAt(user, yesterday);
+
+        user.updateQuizStreak(hasYesterdayRecord);
+
+        log.debug(LOG_PREFIX + "퀴즈 연속 학습일 업데이트 완료 - 사용자 ID: {}, 어제 기록 존재: {}, 현재 연속일: {}",
+                user.getId(), hasYesterdayRecord, user.getQuizStreak());
     }
 }

@@ -1,8 +1,8 @@
 package com.a306.osm.domain.advertisement.entity;
 
 import com.a306.osm.domain.advertisement.converter.AdTierConverter;
-import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.domain.product.entity.Product;
+import com.a306.osm.global.constants.AdTier;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -15,6 +15,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -59,7 +60,10 @@ public class Advertisement {
 
     @PrePersist
     protected void onCreate() {
-        this.price = this.product.getPrice() + this.adTier.getRequiredSsal();
+        this.price = this.product.getPrice();
+        if (Objects.isNull(this.createdAt)) {
+            this.createdAt = LocalDateTime.now();
+        }
         this.expiredAt = this.createdAt.plusWeeks(1);   // 기본 만료 일시: 생성 일시 + 1주일
     }
 }

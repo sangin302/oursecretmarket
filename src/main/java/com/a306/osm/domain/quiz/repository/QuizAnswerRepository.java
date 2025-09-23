@@ -12,6 +12,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface QuizAnswerRepository extends JpaRepository<QuizAnswer, Integer> {
 
+    boolean existsByUserAndSolvedAt(User user, LocalDate solvedAt);
+
     @Query(value =
             "SELECT new com.a306.osm.domain.quiz.dto.query.DailyQuizStat(qa.solvedAt, SUM(CASE WHEN qa.boolCorrect = true THEN 1 ELSE 0 END)) "
                     +
