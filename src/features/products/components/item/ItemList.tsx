@@ -89,7 +89,7 @@ export function ItemList() {
     try {
       setAdLoading(true);
       const res = await getAdvertisementProducts(ProductType.ITEM);
-      setAdProducts(res.data || []);
+      setAdProducts(res.data.advertisements || []);
     } catch (e: any) {
       console.error('광고 상품 로드 실패:', e);
       setAdProducts([]);
@@ -133,12 +133,10 @@ export function ItemList() {
     void loadPage(1);
   }, [category, boolSold, sortByParam, orderParam]);
 
-  // 광고 상품은 첫 페이지에서만 로드
+  // 광고 상품 로드 (모든 페이지에서)
   useEffect(() => {
-    if (currentPage === 1) {
-      void loadAdProducts();
-    }
-  }, [currentPage]);
+    void loadAdProducts();
+  }, []);
 
   // URL 파라미터에서 성공 메시지 확인
   useEffect(() => {
@@ -241,9 +239,9 @@ export function ItemList() {
           <div className="py-12 text-center text-sm text-gray-500">로딩 중…</div>
         )}
 
-        {/* 광고 섹션 - 첫 페이지에서만 표시 */}
+        {/* 광고 섹션 - 모든 페이지에서 표시 */}
         {(() => {
-          const shouldShowAds = currentPage === 1 && (adProducts.length > 0 || adLoading);
+          const shouldShowAds = adProducts.length > 0 || adLoading;
           console.log('ITEM 광고 표시 조건:', {
             currentPage,
             adProductsLength: adProducts.length,

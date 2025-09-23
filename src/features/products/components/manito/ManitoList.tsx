@@ -69,8 +69,8 @@ export function ManitoList() {
       console.log('MANITO 광고 상품 로드 시작');
       const res = await getAdvertisementProducts(ProductType.MANITO);
       console.log('MANITO 광고 상품 응답:', res);
-      setAdProducts(res.data || []);
-      console.log('MANITO 광고 상품 개수:', res.data?.length || 0);
+      setAdProducts(res.data.advertisements || []);
+      console.log('MANITO 광고 상품 개수:', res.data.advertisements?.length || 0);
     } catch (e: any) {
       console.error('광고 상품 로드 실패:', e);
       setAdProducts([]);
@@ -113,12 +113,10 @@ export function ManitoList() {
     void loadPage(1);
   }, [category, boolSold, sortByParam, orderParam]);
 
-  // 광고 상품은 첫 페이지에서만 로드
+  // 광고 상품 로드 (모든 페이지에서)
   useEffect(() => {
-    if (currentPage === 1) {
-      void loadAdProducts();
-    }
-  }, [currentPage]);
+    void loadAdProducts();
+  }, []);
 
   const handlePageChange = useCallback(
     (page: number) => {
@@ -181,9 +179,9 @@ export function ManitoList() {
         <div className="py-12 text-center text-sm text-gray-500">로딩 중…</div>
       )}
 
-      {/* 광고 섹션 - 첫 페이지에서만 표시 */}
+      {/* 광고 섹션 - 모든 페이지에서 표시 */}
       {(() => {
-        const shouldShowAds = currentPage === 1 && (adProducts.length > 0 || adLoading);
+        const shouldShowAds = adProducts.length > 0 || adLoading;
         console.log('MANITO 광고 표시 조건:', {
           currentPage,
           adProductsLength: adProducts.length,

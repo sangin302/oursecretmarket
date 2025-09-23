@@ -24,6 +24,7 @@ import type {
   Product,
   Deposit,
   AdvertisementProduct,
+  AdvertisementProductsResponse,
   DepositsApiResponse,
   DepositsPaginationState,
   DepositsPaginationResponse,
@@ -281,10 +282,10 @@ export async function cancelDeposit(request: CancelDepositRequest): Promise<Canc
 }
 
 // 광고 상품 조회
-export async function getAdvertisementProducts(type: ProductType): Promise<any> {
+export async function getAdvertisementProducts(type: ProductType): Promise<AdvertisementProductsResponse> {
   try {
     console.log(`getAdvertisementProducts type: ${type}`);
-    const res = await GET<any>(`/api/advertisements/products/${type}`);
+    const res = await GET<AdvertisementProductsResponse>(`/api/advertisements/products/${type}`);
     console.log(`getAdvertisementProducts : ${JSON.stringify(res)}`);
     if (!res) throw new Error('광고 상품 조회 실패: 빈 응답');
     return res;

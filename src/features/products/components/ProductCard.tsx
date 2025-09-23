@@ -83,10 +83,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* 본문 */}
-      <div className={clsx('space-y-1', compact ? 'p-2' : 'p-3', isAds && 'bg-orange-100')}>
+      <div className={clsx('space-y-1 p-3', isAds && 'bg-orange-100')}>
         <h3
           className={clsx(
-            compact ? 'line-clamp-2 text-xs' : 'truncate',
+            'truncate',
             'font-semibold',
             isAds ? 'text-neutral-900' : 'text-gray-900',
           )}
@@ -104,7 +104,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {text}
           </p>
         )}
-        <p className={clsx('font-bold text-neutral-500', compact ? 'text-xs' : 'text-sm')}>
+        <p className={clsx('text-sm font-bold text-neutral-500')}>
           {formatPrice(price)}
           {currency && (
             <span className={clsx('ml-1', isAds ? 'text-amber-500' : 'text-emerald-600')}>

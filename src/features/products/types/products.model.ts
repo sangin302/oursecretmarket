@@ -304,7 +304,9 @@ export interface AdvertisementProductsResponse {
   code: string;
   message: string;
   status: number;
-  data: AdvertisementProduct[];
+  data: {
+    advertisements: AdvertisementProduct[];
+  };
   timestamp: string;
 }
 
