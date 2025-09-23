@@ -24,13 +24,15 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 
+@ApiUnauthorizedError
+@ApiInternalServerError
 @Tag(name = "Deposits API", description = "예치금 관련 API")
 public interface DepositApi {
 
     @Operation(
             summary = "예치금 등록",
             description = "상품에 대한 예치금을 등록합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "201", description = "예치금 등록 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = DepositCreateResponse.class),
@@ -71,8 +73,6 @@ public interface DepositApi {
                             schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> createDeposit(
             @Valid @RequestBody DepositCreateRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails);
@@ -80,7 +80,7 @@ public interface DepositApi {
     @Operation(
             summary = "예치금 취소",
             description = "등록한 예치금을 취소하고 쌀을 반환합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "예치금 취소 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = SuccessResponse.class))),
@@ -90,8 +90,6 @@ public interface DepositApi {
                             schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> cancelDeposit(
             @Parameter(description = "예치금 ID", example = "9876")
             @PathVariable Integer depositId,
@@ -100,7 +98,7 @@ public interface DepositApi {
     @Operation(
             summary = "거래 체결",
             description = "예치금을 바탕으로 거래를 체결합니다.",
-            security = @SecurityRequirement(name = "bearerAuth"),
+            security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "거래 체결 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = DepositCompleteResponse.class))),
@@ -112,8 +110,6 @@ public interface DepositApi {
                             schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> completeDeposit(
             @Valid @RequestBody DepositCompleteRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails);

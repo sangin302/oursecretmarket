@@ -57,8 +57,7 @@ public class QuizController implements QuizApi {
             @Valid @RequestBody QuizResultsRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails
     ) {
-        Integer userId = userDetails.getUserId();
-        QuizResultsResponse response = quizService.submitQuizResults(request, userId);
+        QuizResultsResponse response = quizService.submitQuizResults(request, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.QUIZ_SUBMIT_SUCCESS, response);
     }
 }

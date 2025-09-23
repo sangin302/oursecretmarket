@@ -51,7 +51,7 @@ public class DepositController implements DepositApi {
     public ResponseEntity<? extends BaseResponse> completeDeposit(
             @Valid @RequestBody final DepositCompleteRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
-        final DepositCompleteResponse response = depositService.completeDeposit(request, userDetails.getUserId());
+        final DepositCompleteResponse response = depositService.completeDeposit(request, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.DEPOSIT_COMPLETE_SUCCESS, response);
     }
 }

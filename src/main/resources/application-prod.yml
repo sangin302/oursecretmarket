@@ -28,13 +28,19 @@ spring:
     show-sql: false
     # DDL(Data Definition Language) 자동 생성 전략
     hibernate:
-      # Todo: validate로 변경
-      ddl-auto: create-drop # 애플리케이션 시작 시 스키마 검증
+      ddl-auto: validate # 애플리케이션 시작 시 스키마 검증
     # Hibernate 관련 추가 프로퍼티
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect # MySQL 8 방언 사용
         format_sql: true                             # SQL을 보기 좋게 포맷팅
+
+# ===================================================================
+# OAuth2 Redirect URI (prod)
+# ===================================================================
+oauth2:
+  signup-redirect-uri: ${OAUTH2_KAKAO_REDIRECT_URI_PROD}
+  error-redirect-uri: ${OAUTH2_KAKAO_ERROR_REDIRECT_URI_PROD}
 
 # ===================================================================
 # Spring Boot Actuator 설정

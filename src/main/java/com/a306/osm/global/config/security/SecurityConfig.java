@@ -3,6 +3,9 @@ package com.a306.osm.global.config.security;
 import com.a306.osm.domain.auth.config.PublicEndPoint;
 import com.a306.osm.domain.auth.jwt.JwtAuthenticationFilter;
 import com.a306.osm.domain.auth.jwt.JwtTokenProvider;
+import com.a306.osm.domain.auth.oauth.handler.OAuth2AuthenticationFailureHandler;
+import com.a306.osm.domain.auth.oauth.handler.OAuth2AuthenticationSuccessHandler;
+import com.a306.osm.domain.auth.oauth.service.CustomOAuth2UserService;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -41,6 +44,9 @@ public class SecurityConfig {
     private final JwtTokenProvider jwtTokenProvider;
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
+    private final CustomOAuth2UserService customOAuth2UserService;
+    private final OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
+    private final OAuth2AuthenticationFailureHandler oAuth2AuthenticationFailureHandler;
 
     // PasswordEncoder Bean 등록
     @Bean
@@ -55,24 +61,26 @@ public class SecurityConfig {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
-    // CORS 설정 Bean 등록
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/notifications/stream", createCorsConfiguration(true)); // SSE 전용 설정
+        source.registerCorsConfiguration("/**", createCorsConfiguration(false)); // 일반 API 경로 설정
+        return source;
+    }
+
+    private CorsConfiguration createCorsConfiguration(boolean isSse) {
         CorsConfiguration configuration = new CorsConfiguration();
-        // 허용할 도메인(서브도메인 포함) 및 로컬 개발 도메인 패턴
         configuration.setAllowedOriginPatterns(ALLOWED_ORIGIN_PATTERNS);
-        // 허용할 메서드
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        // 허용/노출 헤더
+        configuration.setAllowedMethods(isSse ? Arrays.asList("GET", "OPTIONS")
+                : Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setExposedHeaders(List.of("Authorization", "Location", "Content-Disposition"));
-        // 자격 증명 허용 및 캐시 시간
+        configuration.setExposedHeaders(isSse ? List.of("Authorization", "Content-Type", "Cache-Control", "Connection")
+                : List.of("Authorization", "Location", "Content-Disposition", "Cache-Control", "Connection",
+                        "Content-Type", "Date", "Expires", "Pragma", "Server", "Set-Cookie"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(Duration.ofHours(1));
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration); // 모든 경로에 대해 위 설정 적용
-        return source;
+        return configuration;
     }
 
     // SecurityFilterChain Bean 등록
@@ -93,6 +101,11 @@ public class SecurityConfig {
                         .requestMatchers(PublicEndPoint.getPublicEndpoints()).permitAll()
                         // 그 외 모든 요청은 인증 필요
                         .anyRequest().authenticated())
+                .oauth2Login(oauth2 -> oauth2
+                        .redirectionEndpoint(redir -> redir.baseUri("/api/auth/sign-in/*"))
+                        .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
+                        .successHandler(oAuth2AuthenticationSuccessHandler)
+                        .failureHandler(oAuth2AuthenticationFailureHandler))
                 // JWT 필터 추가
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider),
                         UsernamePasswordAuthenticationFilter.class);

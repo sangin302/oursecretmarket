@@ -40,9 +40,9 @@ public record UserSignupRequest(
         @Schema(description = "비밀번호 확인", example = "Abcdefg1!")
         String passwordConfirm,
 
-        @NotBlank(message = "SCHOOL_NAME_REQUIRED")
-        @Schema(description = "학교 이름", example = "영일고등학교")
-        String schoolName,
+        @NotNull(message = "SCHOOL_ID_REQUIRED")
+        @Schema(description = "학교 ID", example = "1")
+        Integer schoolId,
 
         @NotNull(message = "GRADE_REQUIRED")
         @Min(value = 1, message = "GRADE_OUT_OF_RANGE")

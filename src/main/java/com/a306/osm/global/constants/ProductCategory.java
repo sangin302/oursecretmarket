@@ -1,12 +1,12 @@
-package com.a306.osm.domain.product.entity;
+package com.a306.osm.global.constants;
 
 public enum ProductCategory {
-    STATIONERY("STATIONERY"),
-    CLOTHING("CLOTHING"),
-    HOBBIES("HOBBIES"),
     BEAUTY("BEAUTY"),
     BOOKS("BOOKS"),
-    OTHERS("OTHERS");
+    CLOTHING("CLOTHING"),
+    HOBBIES("HOBBIES"),
+    OTHERS("OTHERS"),
+    STATIONERY("STATIONERY");
 
     private final String description;
 

@@ -4,6 +4,7 @@ import com.a306.osm.domain.deposit.dto.request.DepositCompleteRequest;
 import com.a306.osm.domain.deposit.dto.request.DepositCreateRequest;
 import com.a306.osm.domain.deposit.dto.response.DepositCompleteResponse;
 import com.a306.osm.domain.deposit.dto.response.DepositCreateResponse;
+import com.a306.osm.domain.user.entity.User;
 
 public interface DepositService {
 
@@ -28,8 +29,8 @@ public interface DepositService {
      * 거래를 체결합니다.
      *
      * @param request 거래 체결 요청 DTO
-     * @param userId  체결하는 사용자 ID (상품 판매자)
+     * @param user  체결하는 사용자 (상품 판매자)
      * @return 체결된 거래 정보가 담긴 응답 DTO
      */
-    DepositCompleteResponse completeDeposit(DepositCompleteRequest request, Integer userId);
+    DepositCompleteResponse completeDeposit(DepositCompleteRequest request, User user);
 }

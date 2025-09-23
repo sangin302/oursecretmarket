@@ -23,6 +23,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
+@ApiInternalServerError
 @Tag(name = "User API", description = "사용자 관련 API")
 public interface UserApi {
 
@@ -74,7 +75,6 @@ public interface UserApi {
                             )))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> signup(@Valid @RequestBody UserSignupRequest request);
 
     @Operation(
@@ -127,7 +127,6 @@ public interface UserApi {
                             )))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> validateEmail(@Valid @RequestBody EmailValidationRequest request);
 
     @Operation(
@@ -180,7 +179,6 @@ public interface UserApi {
                             )))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> validateNickname(@Valid @RequestBody NicknameValidationRequest request);
 
     @Operation(
@@ -190,24 +188,40 @@ public interface UserApi {
                     @ApiResponse(responseCode = "200", description = "학교 검색 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = SchoolListResponse.class),
                             examples = @ExampleObject(name = "SchoolSearchSuccess", summary = "학교 검색 성공 예시", value = """
-                                    {
-                                      "code": "SCHOOL_SEARCH_SUCCESS",
-                                      "message": "검색된 학교 목록입니다.",
-                                      "status": 200,
-                                      "timestamp": "2025-09-07T12:20:00Z",
-                                      "data": {
-                                        "schools": [
-                                          {
-                                            "schoolId": 201,
-                                            "name": "영일고등학교"
-                                          },
-                                          {
-                                            "schoolId": 202,
-                                            "name": "영일여자고등학교"
-                                          }
-                                        ]
+                                      {
+                                        "code": "SCHOOL_SEARCH_SUCCESS",
+                                        "message": "검색된 학교 목록입니다.",
+                                        "status": 200,
+                                        "timestamp": "2025-09-07T12:20:00Z",
+                                        "data": {
+                                          "items": [
+                                            {
+                                              "schoolId": 511,
+                                              "name": "영일고등학교",
+                                              "city": "서울특별시",
+                                              "level": "HIGH"
+                                            },
+                                            {
+                                              "schoolId": 2717,
+                                              "name": "영일중학교",
+                                              "city": "경기도",
+                                              "level": "MIDDLE"
+                                            },
+                                            {
+                                              "schoolId": 4937,
+                                              "name": "영일고등학교",
+                                              "city": "경상북도",
+                                              "level": "HIGH"
+                                            },
+                                            {
+                                              "schoolId": 4938,
+                                              "name": "영일중학교",
+                                              "city": "경상북도",
+                                              "level": "MIDDLE"
+                                            }
+                                          ]
+                                        }
                                       }
-                                    }
                                     """
                             ))),
                     @ApiResponse(responseCode = "400", description = "유효성 실패", content = @Content(mediaType = "application/json",
@@ -234,7 +248,6 @@ public interface UserApi {
                             )))
             }
     )
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> searchSchools(@RequestParam("name") String schoolName);
 
     @Operation(
@@ -249,8 +262,20 @@ public interface UserApi {
                                           "message": "회원 정보 요약 조회가 완료되었습니다.",
                                           "status": 200,
                                           "data": {
+                                            "userId": 1,
+                                            "name": "김싸피",
+                                            "email": "ssafy@ssafy.com",
                                             "nickname": "우갸갹",
-                                            "accumulatedSsal": 10000
+                                            "grade": 3,
+                                            "className": "1반",
+                                            "imageUrl": "https://.../image.jpg",
+                                            "ssal": 5000,
+                                            "accumulatedSsal": 10000,
+                                            "quizStreak": 5,
+                                            "schoolName": "싸피중학교",
+                                            "schoolCity": "서울",
+                                            "schoolStudentsNum": 300,
+                                            "schoolTotalTax": 1000000
                                           },
                                           "timestamp": "2025-09-15T10:00:00Z"
                                         }
@@ -259,7 +284,6 @@ public interface UserApi {
             }
     )
     @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getUserSummary(@AuthenticationPrincipal CustomUserDetails userDetails);
 
     /***   // Todo: 추후 CDN 변경
@@ -270,7 +294,7 @@ public interface UserApi {
      *                             schema = @Schema(implementation = ProfileImageUploadUrlResponse.class)))
      *             }
      *     )
-     *     @ApiInternalServerError
+     *
      *     ResponseEntity<? extends BaseResponse> getProfileImageUploadUrl(
      *             @Valid @RequestBody ProfileImageUploadUrlRequest request);
      */

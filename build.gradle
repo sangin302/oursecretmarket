@@ -34,6 +34,7 @@ dependencies {
 
     // 인증 및 인가
     implementation 'org.springframework.boot:spring-boot-starter-security'      // 스프링 시큐리티 (인증 및 인가)
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client' // OAuth2 클라이언트
     implementation 'io.jsonwebtoken:jjwt-api:0.11.5'                           // JWT(JSON Web Token) 생성을 위한 API
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.16.0'        // JSON 데이터 바인딩
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'                             // JWT 구현체
@@ -42,8 +43,8 @@ dependencies {
     // 데이터베이스 관련 의존성
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'       // JPA를 사용한 데이터 접근
     implementation 'org.springframework.boot:spring-boot-starter-data-redis:3.5.3' // Redis 캐시 및 데이터 저장소 연동
+    implementation 'com.h2database:h2'                                              // 개발용 인메모리 데이터베이스
     runtimeOnly 'com.mysql:mysql-connector-j'                                    // MySQL 데이터베이스 드라이버
-    runtimeOnly 'com.h2database:h2'                                              // 개발용 인메모리 데이터베이스
 
     // 개발 도구 및 유틸리티
     compileOnly 'org.projectlombok:lombok'                                       // 보일러플레이트 코드 감소
@@ -63,6 +64,8 @@ dependencies {
 
     // 테스트 관련 의존성
     testImplementation 'org.springframework.boot:spring-boot-starter-test'       // 스프링 부트 테스트 프레임워크
+    // Notification 도메인 테스트에서 @WithMockUser, SecurityMockMvcRequestPostProcessors.user() 사용을 위해 추가
+    testImplementation 'org.springframework.security:spring-security-test'       // 스프링 시큐리티 테스트
     testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc'    // API 문서화
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'                 // JUnit 플랫폼 실행기
 }

@@ -19,6 +19,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestBody;
 
+@ApiUnauthorizedError
+@ApiInternalServerError
 @Tag(name = "Quiz API", description = "퀴즈 관련 API")
 public interface QuizApi {
 
@@ -43,7 +45,15 @@ public interface QuizApi {
                                             "answer": "국내총생산",
                                             "choiceList": null,
                                             "explanation": "GDP는 국내총생산의 영어 약자입니다.",
-                                            "newsId": 1
+                                            "news": {
+                                              "newsId": 1,
+                                              "title": "경제 성장률 발표",
+                                              "body": "올해 경제 성장률이 발표되었습니다. 어쩌구 저쩌구 ...",
+                                              "summary": "올해 경제 성장률이 발표되었습니다.",
+                                              "newsUrl": "https://news.example.com/article/1",
+                                              "imageURL": "https://news.image.com/as12V5Fza",
+                                              "newsDate": "2025-01-01T00:00:00Z"
+                                            }
                                           }
                                         ],
                                         "totalQuizzes": 10
@@ -54,8 +64,6 @@ public interface QuizApi {
                             )))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> getDailyQuiz(
             @AuthenticationPrincipal final CustomUserDetails userDetails
     );
@@ -115,8 +123,6 @@ public interface QuizApi {
                             )))
             }
     )
-    @ApiUnauthorizedError
-    @ApiInternalServerError
     ResponseEntity<? extends BaseResponse> submitQuiz(
             @Valid @RequestBody QuizResultsRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails

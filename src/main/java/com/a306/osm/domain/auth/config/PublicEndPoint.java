@@ -24,19 +24,18 @@ public enum PublicEndPoint {
     AUTH_SIGN_IN("/api/auth/sign-in"),
     AUTH_TOKEN("/api/auth/token"),
 
+    // kakao
+    OAUTH("/oauth2/**"),
+    KAKAO_LOGIN("/api/auth/sign-in/kakao"),
+    KAKAO_CALLBACK("/api/auth/kakao/callback"),
+
     // users
     USERS_SIGNUP("/api/users"),
     USERS_EMAIL_CHECK("/api/users/emails"),
     USERS_NICKNAME_CHECK("/api/users/nicknames"),
-    USERS_SCHOOLS("/api/users/schools/**"),
+    USERS_SCHOOLS("/api/users/schools");
     // Todo: 추후 CDN 변경
     // USERS_PROFILE_IMAGE_UPLOAD_URL("/api/users/profile-image/upload-url"),
-
-    // products (public endpoints)
-    PRODUCTS_LIST("/api/products/**"),
-    PRODUCTS_SEARCH("/api/products/search"),
-    PRODUCTS_DETAIL("/api/products/{productId}"),
-    PRODUCTS_CATEGORIES("/api/products/categories");
 
     private final String path;
 

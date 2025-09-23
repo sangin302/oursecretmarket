@@ -11,16 +11,12 @@ import com.a306.osm.domain.product.dto.response.CategoryListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
+import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
 import com.a306.osm.domain.product.service.ProductService;
 import com.a306.osm.global.constants.SuccessCode;
 import com.a306.osm.global.dto.response.ApiResponseFactory;
 import com.a306.osm.global.dto.response.BaseResponse;
-import com.a306.osm.global.dto.response.ErrorResponse;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -48,97 +44,35 @@ public class ProductController implements ProductApi {
             @Valid @RequestBody final ProductCreateRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
         final ProductCreateResponse response = productService.createProduct(request,
-                userDetails.getUserId().intValue());
+                userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_CREATE_SUCCESS, response);
     }
 
-    @Operation(summary = "상품 목록 조회", description = "상품 타입별로 상품 목록을 조회합니다.", responses = {
-            @ApiResponse(responseCode = "200", description = "상품 목록 조회 성공", content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = ProductListResponse.class),
-                    examples = @ExampleObject(name = "ProductListSuccess", summary = "상품 목록 조회 성공 예시", value = """
-                            {
-                              "code": "PRODUCT_LIST_SUCCESS",
-                              "message": "상품 목록을 성공적으로 조회했습니다.",
-                              "status": 200,
-                              "data": {
-                                "products": [
-                                  {
-                                    "productId": 1,
-                                    "name": "아이폰 13",
-                                    "thumbnailImage": "https://cdn.example.com/products/image1.jpg",
-                                    "type": "ITEM",
-                                    "category": "OTHERS",
-                                    "price": 50000,
-                                    "boolSold": false,
-                                    "adTierId": 1,
-                                    "createdAt": "2025-01-01T00:00:00Z"
-                                  },
-                                  {
-                                    "productId": 2,
-                                    "name": "갤럭시 S24",
-                                    "thumbnailImage": "https://cdn.example.com/products/image2.jpg",
-                                    "type": "ITEM",
-                                    "category": "OTHERS",
-                                    "price": 80000,
-                                    "boolSold": false,
-                                    "adTierId": null,
-                                    "createdAt": "2025-01-01T01:00:00Z"
-                                  }
-                                ],
-                                "pagination": {
-                                  "currentPage": 1,
-                                  "pageSize": 20,
-                                  "totalElements": 100,
-                                  "totalPages": 5,
-                                  "hasNext": true,
-                                  "hasPrevious": false
-                                }
-                              },
-                              "timestamp": "2025-01-01T00:00:00Z"
-                            }
-                            """))),
-            @ApiResponse(responseCode = "400", description = "유효성 검증 실패", content = @Content(mediaType = "application/json",
-                    schema = @Schema(implementation = ErrorResponse.class),
-                    examples = @ExampleObject(name = "ProductListValidationFail", summary = "상품 목록 조회 유효성 검증 실패 예시", value = """
-                            {
-                              "code": "VALIDATION_FAILED",
-                              "message": "입력값이 유효하지 않습니다.",
-                              "status": 400,
-                              "timestamp": "2025-01-01T00:00:00Z",
-                              "data": {
-                                "path": "/api/products/list/ITEM",
-                                "errors": [
-                                  {
-                                    "field": "page",
-                                    "code": "INVALID_FORMAT",
-                                    "reason": "페이지는 1 이상이어야 합니다.",
-                                    "rejectedValue": 0
-                                  }
-                                ]
-                              }
-                            }
-                            """)))
-    })
     @Override
     @GetMapping("/list/{type}")
     public ResponseEntity<? extends BaseResponse> getProductList(
             @PathVariable final String type,
-            @Valid final ProductListRequest request) {
-        final ProductListResponse response = productService.getProductList(type, request);
+            @Valid final ProductListRequest request,
+            @AuthenticationPrincipal final CustomUserDetails userDetails) {
+        final ProductListResponse response = productService.getProductList(type, request, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_LIST_SUCCESS, response);
     }
 
     @Override
     @GetMapping("/search")
-    public ResponseEntity<? extends BaseResponse> searchProducts(@Valid final ProductSearchRequest request) {
-        final ProductListResponse response = productService.searchProducts(request);
+    @SecurityRequirement(name = "BearerAuthentication")
+    public ResponseEntity<? extends BaseResponse> searchProducts(@Valid final ProductSearchRequest request,
+                                                                 @AuthenticationPrincipal final CustomUserDetails userDetails) {
+        final ProductListResponse response = productService.searchProducts(request, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_SEARCH_SUCCESS, response);
     }
 
     @Override
     @GetMapping("/{productId}")
-    public ResponseEntity<? extends BaseResponse> getProductDetail(@PathVariable final Integer productId) {
-        final ProductDetailResponse response = productService.getProductDetail(productId);
+    @SecurityRequirement(name = "BearerAuthentication")
+    public ResponseEntity<? extends BaseResponse> getProductDetail(@PathVariable final Integer productId,
+                                                                   @AuthenticationPrincipal final CustomUserDetails userDetails) {
+        final ProductDetailResponse response = productService.getProductDetail(productId, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_DETAIL_SUCCESS, response);
     }
 
@@ -149,7 +83,7 @@ public class ProductController implements ProductApi {
             @Valid @RequestBody final ProductUpdateRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
         final ProductDetailResponse response = productService.updateProduct(productId, request,
-                userDetails.getUserId().intValue());
+                userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_UPDATE_SUCCESS, response);
     }
 
@@ -158,12 +92,13 @@ public class ProductController implements ProductApi {
     public ResponseEntity<? extends BaseResponse> deleteProduct(
             @PathVariable final Integer productId,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
-        productService.deleteProduct(productId, userDetails.getUserId().intValue());
+        productService.deleteProduct(productId, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.PRODUCT_DELETE_SUCCESS);
     }
 
     @Override
     @GetMapping("/categories")
+    @SecurityRequirement(name = "")
     public ResponseEntity<? extends BaseResponse> getCategories() {
         final CategoryListResponse response = productService.getCategories();
         return ApiResponseFactory.success(SuccessCode.CATEGORY_LIST_SUCCESS, response);
@@ -177,7 +112,18 @@ public class ProductController implements ProductApi {
             @RequestParam(defaultValue = "20") final int size,
             @AuthenticationPrincipal final CustomUserDetails userDetails) {
         final DepositListResponse response = productService.getDeposits(productId, page, size,
-                userDetails.getUserId().intValue());
+                userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.DEPOSIT_LIST_SUCCESS, response);
+    }
+
+    @Override
+    @GetMapping("/{productId}/similar")
+    public ResponseEntity<? extends BaseResponse> getSimilarProducts(
+            @PathVariable final Integer productId,
+            @RequestParam(defaultValue = "5") final Integer limit,
+            @AuthenticationPrincipal final CustomUserDetails userDetails) {
+        final SimilarProductsResponse response = productService.getSimilarProducts(productId, limit,
+                userDetails.getUser());
+        return ApiResponseFactory.success(SuccessCode.SIMILAR_PRODUCTS_SUCCESS, response);
     }
 }

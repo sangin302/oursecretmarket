@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
+import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.exception.BusinessException;
@@ -38,10 +39,12 @@ class CustomUserDetailsServiceTest {
             // given
             String email = "test@test.com";
             UUID uuid = UUID.randomUUID();
+            School school = School.builder().name("test").city("Test City").boolMiddle(true).build();
             User mockUser = User.builder()
                     .email(email)
                     .uuid(uuid)
                     .password("encoded_password")
+                    .school(school)
                     .build();
 
             given(userRepository.findByEmail(email)).willReturn(Optional.of(mockUser));
