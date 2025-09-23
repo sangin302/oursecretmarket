@@ -101,40 +101,40 @@ class ContentFilterService:
             # 1차 필터링: 유사도 검색
             first_stage_result = await self._first_stage_filtering(content)
 
-            if first_stage_result['is_profane']:
+            if first_stage_result['isProfane']:
                 logger.info(f"[ContentFilterService] 1차 필터링에서 욕설 탐지: {first_stage_result['reason']}")
                 return ProfanityFilterResponse(
-                    is_profane=True,
-                    profane_reason=first_stage_result['reason'],
-                    profane_category="direct_profanity"
+                    isProfane=True,
+                    profaneReason=first_stage_result['reason'],
+                    profaneCategory="direct_profanity"
                 )
 
             # 2차 필터링: RAG + LLM 기반 맥락 분석
             if self.openai_client:
                 second_stage_result = await self._second_stage_filtering(content)
 
-                if second_stage_result['is_profane']:
+                if second_stage_result['isProfane']:
                     logger.info(f"[ContentFilterService] 2차 필터링에서 욕설 탐지: {second_stage_result['reason']}")
                     return ProfanityFilterResponse(
-                        is_profane=True,
-                        profane_reason=second_stage_result['reason'],
-                        profane_category=second_stage_result.get('category', 'contextual_profanity')
+                        isProfane=True,
+                        profaneReason=second_stage_result['reason'],
+                        profaneCategory=second_stage_result.get('category', 'contextual_profanity')
                     )
 
             logger.info("[ContentFilterService] 욕설이 탐지되지 않음")
             return ProfanityFilterResponse(
-                is_profane=False,
-                profane_reason=None,
-                profane_category=None
+                isProfane=False,
+                profaneReason=None,
+                profaneCategory=None
             )
 
         except Exception as e:
             logger.error(f"[ContentFilterService] 욕설 탐지 중 오류 발생: {e}")
             # 오류 발생 시 안전을 위해 필터링하지 않음
             return ProfanityFilterResponse(
-                is_profane=False,
-                profane_reason=None,
-                profane_category=None
+                isProfane=False,
+                profaneReason=None,
+                profaneCategory=None
             )
 
     async def _first_stage_filtering(self, content: str) -> Dict[str, Any]:
@@ -152,7 +152,7 @@ class ContentFilterService:
 
             if not similar_words:
                 logger.info(f"[ContentFilterService] 유사도 검색 결과 없음")
-                return {'is_profane': False}
+                return {'isProfane': False}
 
             # 상위 5개 결과 로그 출력
             for i, word in enumerate(similar_words[:5]):
@@ -166,7 +166,7 @@ class ContentFilterService:
                 logger.info(f"[ContentFilterService] 1차 필터링 탐지 - 유사도: {best_match['similarity']:.3f}, 단어: {best_match['word']}")
 
                 return {
-                    'is_profane': True,
+                    'isProfane': True,
                     'reason': f"직접적인 욕설/비속어 탐지 (유사도: {best_match['similarity']:.3f})",
                     'matched_word': best_match['word'],
                     'similarity': best_match['similarity']
@@ -175,11 +175,11 @@ class ContentFilterService:
             # 최고 유사도 확인
             max_similarity = similar_words[0]['similarity'] if similar_words else 0
             logger.info(f"[ContentFilterService] 1차 필터링 통과 - 최고 유사도: {max_similarity:.3f} (임계값: {self.first_stage_threshold})")
-            return {'is_profane': False}
+            return {'isProfane': False}
 
         except Exception as e:
             logger.error(f"[ContentFilterService] 1차 필터링 오류: {e}")
-            return {'is_profane': False}
+            return {'isProfane': False}
 
     async def _second_stage_filtering(self, content: str) -> Dict[str, Any]:
         """2차 필터링: RAG + LLM 기반 맥락 분석"""
@@ -189,7 +189,7 @@ class ContentFilterService:
 
             if not relevant_policies:
                 logger.warning("[ContentFilterService] 관련 정책 문서를 찾을 수 없음")
-                return {'is_profane': False}
+                return {'isProfane': False}
 
             # 정책 컨텍스트 구성
             policy_context = "\n\n".join([
@@ -244,19 +244,19 @@ class ContentFilterService:
 
         except Exception as e:
             logger.error(f"[ContentFilterService] 2차 필터링 오류: {e}")
-            return {'is_profane': False}
+            return {'isProfane': False}
 
     def _parse_llm_response(self, response: str) -> Dict[str, Any]:
         """LLM 응답 파싱"""
         try:
             lines = response.split('\n')
-            result = {'is_profane': False}
+            result = {'isProfane': False}
 
             for line in lines:
                 line = line.strip()
                 if line.startswith('판단:'):
                     judgment = line.split(':', 1)[1].strip()
-                    result['is_profane'] = '부적합' in judgment
+                    result['isProfane'] = '부적합' in judgment
                 elif line.startswith('이유:'):
                     result['reason'] = line.split(':', 1)[1].strip()
                 elif line.startswith('카테고리:'):
@@ -266,7 +266,7 @@ class ContentFilterService:
 
         except Exception as e:
             logger.error(f"[ContentFilterService] LLM 응답 파싱 오류: {e}")
-            return {'is_profane': False}
+            return {'isProfane': False}
 
     async def categorize_content(self, content: str) -> dict:
         """

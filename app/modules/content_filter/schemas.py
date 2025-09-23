@@ -17,6 +17,6 @@ class ContentFilterResponse(BaseModel):
 
 class ProfanityFilterResponse(BaseModel):
     """욕설 필터링 응답 스키마 (향후 구현용)"""
-    is_profane: bool
-    profane_reason: Optional[str] = None
-    profane_category: Optional[str] = None
+    isProfane: bool
+    profaneReason: Optional[str] = None
+    profaneCategory: Optional[str] = None

@@ -55,16 +55,16 @@ async def check_profanity(request: ContentFilterRequest):
         content_result = await filter_service.detect_profanity(request.content) if request.content.strip() else None
 
         # 둘 중 하나라도 부적절하면 부적절로 판단
-        if (title_result and title_result.is_profane) or (content_result and content_result.is_profane):
+        if (title_result and title_result.isProfane) or (content_result and content_result.isProfane):
             # 더 구체적인 결과를 우선 반환
-            result = content_result if (content_result and content_result.is_profane) else title_result
+            result = content_result if (content_result and content_result.isProfane) else title_result
         else:
             # 둘 다 적절하면 내용 결과를 반환 (또는 기본값)
             result = content_result if content_result else title_result if title_result else ProfanityFilterResponse(
-                is_profane=False, profane_reason=None, profane_category=None
+                isProfane=False, profaneReason=None, profaneCategory=None
             )
 
-        logger.info(f"[ContentFilterRouter] 욕설 필터링 완료 - 결과: {result.is_profane}")
+        logger.info(f"[ContentFilterRouter] 욕설 필터링 완료 - 결과: {result.isProfane}")
         return result
 
     except Exception as e:
