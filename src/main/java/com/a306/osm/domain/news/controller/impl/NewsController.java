@@ -11,6 +11,7 @@ import com.a306.osm.global.constants.SuccessCode;
 import com.a306.osm.global.dto.response.ApiResponseFactory;
 import com.a306.osm.global.dto.response.BaseResponse;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,7 +20,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.List;
 
 @RestController // REST API 컨트롤러 설정
 @RequestMapping("/api/news") // 기본 경로 설정
@@ -31,8 +31,8 @@ public class NewsController implements NewsApi {
     @Override
     @GetMapping
     public ResponseEntity<? extends BaseResponse> getAllNewsList(
-            @Valid final NewsListRequest request,
-            @AuthenticationPrincipal final CustomUserDetails userDetails
+            @AuthenticationPrincipal final CustomUserDetails userDetails,
+            @Valid final NewsListRequest request
     ) {
         NewsListResponse response = newsService.getNewsList(null, request, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.NEWS_SEARCH_SUCCESS, response);
@@ -41,29 +41,27 @@ public class NewsController implements NewsApi {
     @Override
     @GetMapping("/{category}")
     public ResponseEntity<? extends BaseResponse> getNewsListByCategory(
+            @AuthenticationPrincipal final CustomUserDetails userDetails,
             @PathVariable final String category,
-            @Valid final NewsListRequest request,
-            @AuthenticationPrincipal final CustomUserDetails userDetails
+            @Valid final NewsListRequest request
     ) {
         NewsListResponse response = newsService.getNewsList(category, request, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.NEWS_SEARCH_SUCCESS, response);
     }
 
-    @Override
-    @GetMapping("/recent")
     public ResponseEntity<? extends BaseResponse> getRecentNews(
-            @RequestParam(required = false) final String category,
-            @AuthenticationPrincipal final CustomUserDetails userDetails
-    ) {
-        RecentNewsResponse response = newsService.getRecentNews(category, userDetails.getUser());
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) Integer size) {
+        RecentNewsResponse response = newsService.getRecentNews(category, size, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.RECENT_NEWS_SUCCESS, response);
     }
 
     @Override
     @GetMapping("/favorites")
     public ResponseEntity<? extends BaseResponse> getFavoriteNews(
-            @RequestParam(required = false) final List<Integer> ids,
-            @AuthenticationPrincipal final CustomUserDetails userDetails
+            @AuthenticationPrincipal final CustomUserDetails userDetails,
+            @RequestParam(required = false) final List<Integer> ids
     ) {
         FavoritesNewsResponse response = newsService.getFavoriteNews(ids, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.FAVORITES_SEARCH_SUCCESS, response);

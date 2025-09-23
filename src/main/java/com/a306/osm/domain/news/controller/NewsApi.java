@@ -18,11 +18,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import java.util.List;
 
 @ApiUnauthorizedError // 401 에러 처리
 @ApiInternalServerError // 500 에러 처리
@@ -111,9 +111,9 @@ public interface NewsApi {
             }
     )
     ResponseEntity<? extends BaseResponse> getAllNewsList(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @Parameter(description = "뉴스 목록 조회 조건 (페이지, 크기)")
-            @Valid NewsListRequest request,
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @Valid NewsListRequest request
     );
 
     @Operation(
@@ -198,6 +198,7 @@ public interface NewsApi {
             }
     )
     ResponseEntity<? extends BaseResponse> getNewsListByCategory(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @Parameter(description = "뉴스 카테고리", required = true,
                     examples = {
                             @ExampleObject(name = "SECURITIES", value = "SECURITIES"),
@@ -206,8 +207,7 @@ public interface NewsApi {
                     })
             String category,
             @Parameter(description = "뉴스 목록 조회 조건 (페이지, 크기)")
-            @Valid NewsListRequest request,
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @Valid NewsListRequest request
     );
 
     @Operation(
@@ -316,14 +316,9 @@ public interface NewsApi {
             }
     )
     ResponseEntity<? extends BaseResponse> getRecentNews(
-            @Parameter(description = "뉴스 카테고리 (선택사항)", required = false,
-                    examples = {
-                            @ExampleObject(name = "SECURITIES", value = "SECURITIES"),
-                            @ExampleObject(name = "REAL_ESTATES", value = "REAL_ESTATES"),
-                            @ExampleObject(name = "ECONOMIES", value = "ECONOMIES")
-                    })
-            String category,
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Parameter(description = "뉴스 카테고리", required = false) @RequestParam(required = false) String category,
+            @Parameter(description = "조회할 뉴스 개수", required = false) @RequestParam(required = false) Integer size
     );
 
     @Operation(
@@ -367,8 +362,8 @@ public interface NewsApi {
     )
     @GetMapping("/favorites")
     ResponseEntity<? extends BaseResponse> getFavoriteNews(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @Parameter(description = "조회할 뉴스 ID 목록 (선택사항)", required = false)
-            @RequestParam(required = false) List<Integer> ids,
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @RequestParam(required = false) List<Integer> ids
     );
 }
