@@ -65,8 +65,11 @@ public enum SuccessCode {
     ALL_NOTIFICATIONS_MARK_READ_SUCCESS("ALL_NOTIFICATIONS_MARK_READ_SUCCESS", "모든 알림이 성공적으로 읽음 처리되었습니다.", HttpStatus.OK.value()),
     UNREAD_NOTIFICATION_COUNT_SUCCESS("UNREAD_NOTIFICATION_COUNT_SUCCESS", "읽지 않은 알림 개수를 성공적으로 조회했습니다.", HttpStatus.OK.value()),
     NOTIFICATION_CREATE_SUCCESS("NOTIFICATION_CREATE_SUCCESS", "알림이 성공적으로 생성되었습니다.", HttpStatus.CREATED.value()),
-    SSE_CONNECTION_SUCCESS("SSE_CONNECTION_SUCCESS", "실시간 알림 연결이 성공적으로 생성되었습니다.", HttpStatus.OK.value());
+    SSE_CONNECTION_SUCCESS("SSE_CONNECTION_SUCCESS", "실시간 알림 연결이 성공적으로 생성되었습니다.", HttpStatus.OK.value()),
 
+
+    // 뉴스
+    NEWS_SEARCH_SUCCESS("NEWS_SEARCH_SUCCESS", "카테고리에 대한 뉴스 제공이 완료되었습니다.", HttpStatus.OK.value());
     private final String code;
     private final String message;
     private final int status;
