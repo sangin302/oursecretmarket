@@ -188,7 +188,7 @@ export function ManitoList() {
           currentPage,
           adProductsLength: adProducts.length,
           adLoading,
-          shouldShowAds
+          shouldShowAds,
         });
         return shouldShowAds ? (
           <AdProductGrid products={adProducts} loading={adLoading} type="MANITO" />

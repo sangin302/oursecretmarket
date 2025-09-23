@@ -1,7 +1,6 @@
 // src/features/products/components/QnaTab.tsx
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import type { RawComment } from '../../types/comment.model';
-import { useCommentReplies } from '../../hooks/useCommentReplies';
 import { buildCommentTree } from '../../../../shared/utils/commentUtils';
 import CommentInput from '../../../../components/blocks/CommentInput';
 import CommentItem from './CommentItem';
@@ -34,7 +33,15 @@ const QnaTab: React.FC<QnaTabProps> = ({
   onPageChange,
   disabled = false,
 }) => {
-  const { isReplyOpen, toggleReply } = useCommentReplies();
+  // 댓글 답글 상태 관리
+  const [openReplyBox, setOpenReplyBox] = useState<Record<number, boolean>>({});
+
+  const isReplyOpen = useCallback((id: number) => !!openReplyBox[id], [openReplyBox]);
+
+  const toggleReply = useCallback((id: number) => {
+    setOpenReplyBox((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
   const tree = useMemo(() => buildCommentTree(comments || []), [comments]);
 
   const handleSubmitNew = (content: string) => {

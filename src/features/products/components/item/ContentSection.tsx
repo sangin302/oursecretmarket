@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import SegmentedTabs from '../../../../components/blocks/SegmentedTabs';
 import type { ProductDetailResponse } from '../../types/products.model';
 
-import type { Deposit } from '../../hooks/useDepositsPagination';
+import type { Deposit } from '../../types/products.model';
 import ProductTab from './ProductTab';
 
 import QnaTab from '../comments/QnaTab';

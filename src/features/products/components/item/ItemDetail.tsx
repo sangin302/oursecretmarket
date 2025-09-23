@@ -2,7 +2,7 @@
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { ProductDetailResponse, DepositItem } from '../../types/products.model';
-import type { Deposit } from '../../hooks/useDepositsPagination';
+import type { Deposit } from '../../types/products.model';
 import {
   getProductDetail,
   normalizeProductDetail,

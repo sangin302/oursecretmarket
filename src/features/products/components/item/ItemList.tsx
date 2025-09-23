@@ -88,11 +88,8 @@ export function ItemList() {
   const loadAdProducts = async () => {
     try {
       setAdLoading(true);
-      console.log('ITEM 광고 상품 로드 시작');
       const res = await getAdvertisementProducts(ProductType.ITEM);
-      console.log('ITEM 광고 상품 응답:', res);
       setAdProducts(res.data || []);
-      console.log('ITEM 광고 상품 개수:', res.data?.length || 0);
     } catch (e: any) {
       console.error('광고 상품 로드 실패:', e);
       setAdProducts([]);
@@ -251,7 +248,7 @@ export function ItemList() {
             currentPage,
             adProductsLength: adProducts.length,
             adLoading,
-            shouldShowAds
+            shouldShowAds,
           });
           return shouldShowAds ? (
             <AdProductGrid products={adProducts} loading={adLoading} type="ITEM" />

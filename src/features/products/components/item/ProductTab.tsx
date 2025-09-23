@@ -4,7 +4,7 @@ import DepositList from './DepositList';
 import InfoStat from './InfoStat';
 import { ProductCard } from '../ProductCard';
 import Pagination from '../../../../components/blocks/Pagination';
-import type { Deposit } from '../../hooks/useDepositsPagination';
+import type { Deposit } from '../../types/products.model';
 import { formatDate, formatPrice, formatCategory } from '../../utils/formatters';
 import type { ProductCategory } from '../../types/enum/product.category.enum';
 import { Button } from '../../../../components/atoms/Button';

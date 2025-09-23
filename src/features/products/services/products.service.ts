@@ -21,6 +21,17 @@ import type {
   CreateCommentRequest,
   CommentsListParams,
   CommentsListResponse,
+  Product,
+  Deposit,
+  AdvertisementProduct,
+  DepositsApiResponse,
+  DepositsPaginationState,
+  DepositsPaginationResponse,
+  ItemListParams,
+  ItemListState,
+  ManitoListParams,
+  ManitoListState,
+  ItemDetailState,
 } from '../types/products.model';
 
 /** (File | string)[] → string[] (S3 URL) */
@@ -342,4 +353,201 @@ export async function deleteComment(commentId: number): Promise<any> {
     console.error('댓글 삭제 API 호출 실패:', apiError?.response?.data ?? apiError);
     throw apiError;
   }
+}
+
+function normalizeDeposits(resp: DepositsApiResponse): Deposit[] {
+  return (resp?.data?.items ?? []).map((it) => ({
+    id: String(it.id),
+    nickname: it.nickName,
+    amount: it.depositAmount,
+    processed: it.boolProcessed,
+    createdAt: it.createdAt,
+  }));
+}
+
+async function fetchDepositsPage(productId: string, cursor?: string) {
+  try {
+    const qs = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
+    const res = await fetch(
+      `${import.meta.env.VITE_BACK_URL}/products/item/${productId}/deposits${qs}`,
+    );
+    if (!res.ok) throw new Error('fetch fail');
+    const json = (await res.json()) as DepositsApiResponse;
+    return { items: normalizeDeposits(json), nextCursor: json?.data?.pageInfo?.nextCursor };
+  } catch {
+    // fallback to empty response if API fails
+    if (cursor) return { items: [], nextCursor: undefined };
+    return { items: [], nextCursor: undefined };
+  }
+}
+
+export async function loadDepositsInitialPage(productId: string) {
+  const { items, nextCursor } = await fetchDepositsPage(productId);
+  const state: DepositsPaginationState = {
+    pages: items.length ? [items] : [[]],
+    uiPage: 1,
+    nextCursor,
+    loading: false,
+  };
+  return state;
+}
+
+export async function loadDepositsNextPage(
+  productId: string,
+  currentState: DepositsPaginationState,
+) {
+  if (!currentState.nextCursor || currentState.loading) return currentState;
+
+  const { items, nextCursor } = await fetchDepositsPage(productId, currentState.nextCursor);
+
+  if (!items.length) {
+    return {
+      ...currentState,
+      nextCursor: undefined,
+    };
+  }
+
+  return {
+    ...currentState,
+    pages: [...currentState.pages, items],
+    nextCursor,
+  };
+}
+
+export function calculateDepositsPaginationData(
+  state: DepositsPaginationState,
+): DepositsPaginationResponse {
+  const allLoaded = state.pages.flat();
+  const loadedUiPages = Math.ceil(allLoaded.length / 3);
+  const hasMoreServer = Boolean(state.nextCursor);
+  const totalPages = Math.max(1, loadedUiPages);
+
+  const pageItems = (() => {
+    if (!allLoaded.length) return [];
+    const start = (state.uiPage - 1) * 3;
+    return allLoaded.slice(start, start + 3);
+  })();
+
+  const hasPrev = state.uiPage > 1;
+  const hasNext = state.uiPage < loadedUiPages || hasMoreServer;
+
+  return {
+    pageItems,
+    allLoaded,
+    currentPage: state.uiPage,
+    totalPages,
+    hasPrev,
+    hasNext,
+    loading: state.loading,
+  };
+}
+
+const toInt = (v: string | null, fallback: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 1 ? n : fallback;
+};
+
+export async function loadItemListData(params: ItemListParams): Promise<ItemListState> {
+  const q = params.q?.trim() ?? '';
+  const category = params.category?.trim() ?? '';
+  const currentPage = toInt(String(params.page), 1);
+  const itemsPerPage = 16;
+
+  try {
+    // 실제 API 호출로 대체하거나 mock 데이터 사용
+    // 현재는 빈 배열로 반환
+    const items: Product[] = [];
+    const adCards: AdvertisementProduct[] = [];
+    const count = items.length;
+    const totalPages = Math.ceil(count / itemsPerPage);
+
+    return {
+      items,
+      adCards,
+      count,
+      currentPage,
+      totalPages,
+      query: q,
+      category,
+    };
+  } catch (error) {
+    console.error('상품 목록 로드 실패:', error);
+    return {
+      items: [],
+      adCards: [],
+      count: 0,
+      currentPage: 1,
+      totalPages: 1,
+      query: q,
+      category,
+    };
+  }
+}
+
+export async function loadManitoListData(params: ManitoListParams): Promise<ManitoListState> {
+  const q = params.q?.trim() ?? '';
+  const currentPage = toInt(String(params.page), 1);
+  const itemsPerPage = 16;
+
+  try {
+    // 실제 API 호출로 대체하거나 mock 데이터 사용
+    // 현재는 빈 배열로 반환
+    const items: Product[] = [];
+    const adCards: AdvertisementProduct[] = [];
+    const count = items.length;
+    const totalPages = Math.ceil(count / itemsPerPage);
+
+    return {
+      items,
+      adCards,
+      count,
+      currentPage,
+      totalPages,
+      query: q,
+    };
+  } catch (error) {
+    console.error('마니또 목록 로드 실패:', error);
+    return {
+      items: [],
+      adCards: [],
+      count: 0,
+      currentPage: 1,
+      totalPages: 1,
+      query: q,
+    };
+  }
+}
+
+export function createInitialItemDetailState(): ItemDetailState {
+  return {
+    product: undefined,
+    images: [],
+    activeIdx: 0,
+    tab: 'product',
+    messages: [],
+    draft: '',
+  };
+}
+
+export function updateItemDetailState(
+  state: ItemDetailState,
+  updates: Partial<ItemDetailState>,
+): ItemDetailState {
+  const newState = { ...state, ...updates };
+
+  // product가 변경되면 images도 업데이트
+  if (updates.product) {
+    newState.images = updates.product.images ?? [];
+    newState.activeIdx = 0;
+  }
+
+  return newState;
+}
+
+export function addMessageToItemDetail(state: ItemDetailState, message: any): ItemDetailState {
+  return {
+    ...state,
+    messages: [...state.messages, message],
+    draft: '',
+  };
 }

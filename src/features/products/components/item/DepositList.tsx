@@ -1,6 +1,6 @@
 ﻿// src/features/products/components/item-detail/DepositList.tsx
 import clsx from 'clsx';
-import type { Deposit } from '../../hooks/useDepositsPagination';
+import type { Deposit } from '../../types/products.model';
 import { formatPrice } from '../../utils/formatters';
 import { Button } from '../../../../components/atoms/Button';
 

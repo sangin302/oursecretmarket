@@ -165,6 +165,15 @@ export interface DepositItem {
   createdAt: string;
 }
 
+// UI에서 사용하는 정규화된 예치금 타입
+export interface Deposit {
+  id: string;
+  nickname: string;
+  amount: number;
+  processed: boolean;
+  createdAt: string;
+}
+
 // 예치금 목록 조회 응답 타입
 export interface DepositsResponse {
   code: string;
@@ -366,3 +375,84 @@ export interface CommentsListResponse {
   };
   timestamp: string;
 }
+
+// useDepositsPagination 로직을 위한 함수들
+export type DepositsPaginationState = {
+  pages: Deposit[][];
+  uiPage: number;
+  nextCursor?: string;
+  loading: boolean;
+};
+
+export type DepositsPaginationResponse = {
+  pageItems: Deposit[];
+  allLoaded: Deposit[];
+  currentPage: number;
+  totalPages: number;
+  hasPrev: boolean;
+  hasNext: boolean;
+  loading: boolean;
+};
+
+export type RawDepositItem = {
+  id: number;
+  nickName: string;
+  depositAmount: number;
+  boolProcessed: boolean;
+  createdAt: string;
+};
+
+export type DepositsApiResponse = {
+  code: string;
+  message: string;
+  status: number;
+  timestamp: string;
+  data: {
+    productId: number;
+    boolSold: boolean;
+    items: RawDepositItem[];
+    pageInfo: { limit: number; nextCursor?: string; order: 'asc' | 'desc' };
+  };
+};
+
+// useItemList 로직을 위한 타입
+export type ItemListState = {
+  items: Product[];
+  adCards: AdvertisementProduct[];
+  count: number;
+  currentPage: number;
+  totalPages: number;
+  query: string;
+  category: string;
+};
+
+export type ItemListParams = {
+  q?: string;
+  category?: string;
+  page?: number;
+};
+
+// useManitoList 로직을 위한 타입
+export type ManitoListState = {
+  items: Product[];
+  adCards: AdvertisementProduct[];
+  count: number;
+  currentPage: number;
+  totalPages: number;
+  query: string;
+};
+
+export type ManitoListParams = {
+  q?: string;
+  page?: number;
+};
+
+// useItemDetail 로직을 위한 타입
+export type ItemDetailState = {
+  product?: Product;
+  images: string[];
+  activeIdx: number;
+  tab: 'product' | 'qna';
+  messages: any[];
+  draft: string;
+};
