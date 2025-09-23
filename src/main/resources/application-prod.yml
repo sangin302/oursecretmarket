@@ -58,9 +58,9 @@ management:
         # 노출할 엔드포인트 목록
         include: health,info,metrics,prometheus
   # Micrometer Metrics 설정
-  prometheus:
-    metrics:
-      export:
+  metrics:
+    export:
+      prometheus:
         enabled: true
 #    binders:
 #      processor:

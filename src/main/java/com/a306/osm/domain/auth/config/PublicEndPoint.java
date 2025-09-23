@@ -18,7 +18,7 @@ public enum PublicEndPoint {
     HEALTH_CHECK("/health-check"),
 
     // actuator
-    ACTUATOR_HEALTH("/actuator/prometheus"),
+    ACTUATOR_HEALTH("/actuator/health"),
 
     // auth
     AUTH_SIGN_IN("/api/auth/sign-in"),
