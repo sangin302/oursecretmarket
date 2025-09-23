@@ -19,8 +19,8 @@ public interface NewsRepository extends JpaRepository<News, Integer> {
 
     @Query("SELECT n FROM News n " +
             "WHERE n.category = :category " +
-            "AND n.newsDate = CURRENT_DATE " +
-            "ORDER BY n.id DESC")
+            "AND DATE(n.newsDate) = CURRENT_DATE " +
+            "ORDER BY n.newsDate DESC, n.id DESC")
     Page<News> findTodayNewsByCategory(@Param("category") NewsCategory category, Pageable pageable);
 
     List<News> findByIdIn(List<Integer> ids);
