@@ -175,13 +175,34 @@ class NewsServiceImplTest {
         given(newsMapper.toRecentNewsResponse(mockNews)).willReturn(expectedRecentResponse);
 
         // when
-        RecentNewsResponse response = newsService.getRecentNews(category, testUser);
+        RecentNewsResponse response = newsService.getRecentNews(category, null, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedRecentResponse);
         verify(newsValidator).validateCategory(category);
         verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any());
         verify(newsMapper).toRecentNewsResponse(mockNews);
+    }
+
+    @Test
+    void 최근_뉴스_조회시_size_파라미터가_적용된다() {
+        // given
+        String category = "ECONOMIES";
+        Integer requestSize = 4;
+        List<News> mockNews = List.of(News.builder().title("mock news").build());
+        Page<News> mockPage = new PageImpl<>(mockNews);
+
+        given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(mockPage);
+        given(newsMapper.toRecentNewsResponse(any())).willReturn(new RecentNewsResponse(List.of()));
+
+        // when
+        newsService.getRecentNews(category, requestSize, testUser);
+
+        // then
+        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+        verify(newsRepository).findTodayNewsByCategory(any(), pageableCaptor.capture());
+        Pageable captured = pageableCaptor.getValue();
+        assertThat(captured.getPageSize()).isEqualTo(requestSize);
     }
 
     @Test
@@ -201,17 +222,20 @@ class NewsServiceImplTest {
                 News.builder().title("Economies News 2").category(NewsCategory.ECONOMIES).build()
         );
 
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.SECURITIES), any())).willReturn(new PageImpl<>(securitiesNews));
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.REAL_ESTATES), any())).willReturn(new PageImpl<>(realEstatesNews));
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any())).willReturn(new PageImpl<>(economiesNews));
+        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.SECURITIES), any())).willReturn(
+                new PageImpl<>(securitiesNews));
+        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.REAL_ESTATES), any())).willReturn(
+                new PageImpl<>(realEstatesNews));
+        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any())).willReturn(
+                new PageImpl<>(economiesNews));
 
         List<News> allNews = Stream.of(securitiesNews, realEstatesNews, economiesNews)
-            .flatMap(List::stream)
-            .collect(Collectors.toList());
+                .flatMap(List::stream)
+                .collect(Collectors.toList());
         given(newsMapper.toRecentNewsResponse(allNews)).willReturn(expectedRecentResponse);
 
         // when
-        RecentNewsResponse response = newsService.getRecentNews(category, testUser);
+        RecentNewsResponse response = newsService.getRecentNews(category, null, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedRecentResponse);
@@ -231,7 +255,7 @@ class NewsServiceImplTest {
         given(newsMapper.toRecentNewsResponse(any())).willReturn(expectedRecentResponse);
 
         // when
-        RecentNewsResponse response = newsService.getRecentNews(category, testUser);
+        RecentNewsResponse response = newsService.getRecentNews(category, null, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedRecentResponse);
@@ -249,7 +273,7 @@ class NewsServiceImplTest {
         given(newsRepository.findTodayNewsByCategory(any(), any()))
                 .willReturn(Page.empty());
 
-        assertThatThrownBy(() -> newsService.getRecentNews(category, testUser))
+        assertThatThrownBy(() -> newsService.getRecentNews(category, null, testUser))
                 .isInstanceOf(BusinessException.class)
                 .hasFieldOrPropertyWithValue("errorCode", ErrorCode.NEWS_NOT_FOUND);
 
@@ -265,7 +289,7 @@ class NewsServiceImplTest {
         given(newsMapper.toRecentNewsResponse(any())).willReturn(expectedRecentResponse);
 
         // when
-        RecentNewsResponse response = newsService.getRecentNews(category.name(), testUser);
+        RecentNewsResponse response = newsService.getRecentNews(category.name(), null, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedRecentResponse);
