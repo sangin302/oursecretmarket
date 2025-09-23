@@ -49,7 +49,7 @@ management:
   # Actuator 엔드포인트 관리 서버 설정
   server:
     port: ${MANAGEMENT_SERVER_PORT:18080} # 관리용 포트 분리
-    address: 127.0.0.1                    # 로컬 호스트에서만 접근 허용
+    # address: 127.0.0.1                    # 로컬 호스트에서만 접근 허용
   # Actuator 엔드포인트 설정
   endpoints:
     web:
