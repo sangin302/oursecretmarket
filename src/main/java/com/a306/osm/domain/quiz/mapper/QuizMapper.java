@@ -57,7 +57,8 @@ public interface QuizMapper {
 
     default List<DailyQuizSummary> mapDailyQuizSummaries(List<DailyQuizStat> stats) {
         return stats.stream()
-                .map(stat -> new DailyQuizSummary(stat.solvedAt(), stat.correctCount().intValue() * 10))
+                .map(stat ->
+                        new DailyQuizSummary(stat.solvedAt(), stat.correctCount().intValue() * 10))
                 .toList();
     }
 
@@ -73,10 +74,16 @@ public interface QuizMapper {
     }
 
     default LocalDate getDisplayFromDate(List<DailyQuizStat> stats) {
-        return stats.stream().map(DailyQuizStat::solvedAt).min(LocalDate::compareTo).orElse(null);
+        return stats.stream()
+                .map(DailyQuizStat::solvedAt)
+                .min(LocalDate::compareTo)
+                .orElse(null);
     }
 
     default LocalDate getDisplayToDate(List<DailyQuizStat> stats) {
-        return stats.stream().map(DailyQuizStat::solvedAt).max(LocalDate::compareTo).orElse(null);
+        return stats.stream()
+                .map(DailyQuizStat::solvedAt)
+                .max(LocalDate::compareTo)
+                .orElse(null);
     }
 }
