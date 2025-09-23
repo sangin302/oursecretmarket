@@ -341,9 +341,8 @@ class CommentRepositoryTest {
     }
 
     private Comment createAndSaveReplyComment(String content, Comment parentComment) {
-        // FIFO 방식: 부모 스레드의 맨 끝에 답글 추가
-        Integer maxGroupOrder = commentRepository.findMaxGroupOrderInParentThread(
-                parentComment.getGroupNo(), parentComment.getGroupOrder());
+        // FIFO 방식: 해당 그룹의 맨 끝에 답글 추가
+        Integer maxGroupOrder = commentRepository.findMaxGroupOrderInGroup(parentComment.getGroupNo());
         Integer nextGroupOrder = maxGroupOrder + 1;
 
         Comment reply = Comment.createReplyCommentWithGroupOrder(content, testUser.getNickname(), testUser, testProduct, parentComment, nextGroupOrder);
@@ -351,9 +350,8 @@ class CommentRepositoryTest {
     }
 
     private Comment createAndSaveSubReply(String content, Comment parentReply) {
-        // FIFO 방식: 부모 스레드의 맨 끝에 답글 추가
-        Integer maxGroupOrder = commentRepository.findMaxGroupOrderInParentThread(
-                parentReply.getGroupNo(), parentReply.getGroupOrder());
+        // FIFO 방식: 해당 그룹의 맨 끝에 답글 추가
+        Integer maxGroupOrder = commentRepository.findMaxGroupOrderInGroup(parentReply.getGroupNo());
         Integer nextGroupOrder = maxGroupOrder + 1;
 
         Comment subReply = Comment.createReplyCommentWithGroupOrder(content, testUser.getNickname(), testUser, testProduct, parentReply, nextGroupOrder);

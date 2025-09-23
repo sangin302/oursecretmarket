@@ -109,6 +109,9 @@ public interface CommentRepository extends JpaRepository<Comment, Integer> {
                                      @Param("targetDepth") Integer targetDepth,
                                      @Param("parentGroupOrder") Integer parentGroupOrder);
 
+    @Query("SELECT COALESCE(MAX(c.groupOrder), -1) FROM Comment c WHERE c.groupNo = :groupNo")
+    Integer findMaxGroupOrderInGroup(@Param("groupNo") Integer groupNo);
+
     @Query("SELECT COALESCE(MAX(c.groupOrder), -1) FROM Comment c " +
             "WHERE c.groupNo = :groupNo " +
             "AND c.groupOrder >= :parentGroupOrder")

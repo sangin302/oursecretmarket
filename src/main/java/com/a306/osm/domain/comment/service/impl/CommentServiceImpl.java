@@ -143,9 +143,8 @@ public class CommentServiceImpl implements CommentService {
 
         Comment parentComment = commentValidator.validateParentComment(request.parentId(), product);
 
-        // FIFO 방식: 부모 스레드의 맨 끝에 답글 추가
-        Integer maxGroupOrder = commentRepository.findMaxGroupOrderInParentThread(
-                parentComment.getGroupNo(), parentComment.getGroupOrder());
+        // FIFO 방식: 해당 그룹의 맨 끝에 답글 추가
+        Integer maxGroupOrder = commentRepository.findMaxGroupOrderInGroup(parentComment.getGroupNo());
         Integer nextGroupOrder = maxGroupOrder + 1;
 
         log.debug("{} 다음 group_order 계산 완료: maxGroupOrder={}, nextGroupOrder={}",

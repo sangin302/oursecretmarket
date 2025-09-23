@@ -173,7 +173,7 @@ class CommentServiceImplTest {
 
         when(commentValidator.validateProductForComment(1)).thenReturn(testProduct);
         when(commentValidator.validateParentComment(1, testProduct)).thenReturn(parentComment);
-        when(commentRepository.findMaxGroupOrderInParentThread(anyInt(), anyInt())).thenReturn(0);
+        when(commentRepository.findMaxGroupOrderInGroup(anyInt())).thenReturn(0);
         when(commentMapper.fromCreateRequestAsReply(eq(request), eq(testUser), eq(testProduct), eq(parentComment), eq(1)))
                 .thenReturn(savedReplyComment);
         when(commentRepository.save(savedReplyComment)).thenReturn(savedReplyComment);
@@ -186,7 +186,7 @@ class CommentServiceImplTest {
         assertAll(
                 () -> assertThat(response).isEqualTo(expectedResponse),
                 () -> verify(commentValidator, times(2)).validateParentComment(1, testProduct),
-                () -> verify(commentRepository).findMaxGroupOrderInParentThread(anyInt(), anyInt()),
+                () -> verify(commentRepository).findMaxGroupOrderInGroup(anyInt()),
                 () -> verify(commentRepository).save(savedReplyComment)
         );
     }
@@ -382,7 +382,7 @@ class CommentServiceImplTest {
 
         when(commentValidator.validateProductForComment(1)).thenReturn(testProduct);
         when(commentValidator.validateParentComment(1, testProduct)).thenReturn(parentComment);
-        when(commentRepository.findMaxGroupOrderInParentThread(anyInt(), anyInt())).thenReturn(0);
+        when(commentRepository.findMaxGroupOrderInGroup(anyInt())).thenReturn(0);
         when(commentMapper.fromCreateRequestAsReply(eq(request), eq(testUser), eq(testProduct), eq(parentComment), eq(1)))
                 .thenReturn(savedReplyComment);
         when(commentRepository.save(savedReplyComment)).thenReturn(savedReplyComment);
@@ -439,7 +439,7 @@ class CommentServiceImplTest {
 
         when(commentValidator.validateProductForComment(1)).thenReturn(testProduct);
         when(commentValidator.validateParentComment(1, testProduct)).thenReturn(parentComment);
-        when(commentRepository.findMaxGroupOrderInParentThread(anyInt(), anyInt())).thenReturn(0);
+        when(commentRepository.findMaxGroupOrderInGroup(anyInt())).thenReturn(0);
         when(commentMapper.fromCreateRequestAsReply(eq(request), eq(testUser), eq(testProduct), eq(parentComment), eq(1)))
                 .thenReturn(savedReplyComment);
         when(commentRepository.save(savedReplyComment)).thenReturn(savedReplyComment);
@@ -580,7 +580,7 @@ class CommentServiceImplTest {
 
         when(commentValidator.validateProductForComment(testProduct.getId())).thenReturn(testProduct);
         when(commentValidator.validateParentComment(1, testProduct)).thenReturn(parentComment);
-        when(commentRepository.findMaxGroupOrderInParentThread(parentComment.getGroupNo(), parentComment.getGroupOrder()))
+        when(commentRepository.findMaxGroupOrderInGroup(parentComment.getGroupNo()))
                 .thenReturn(1);
         when(commentMapper.fromCreateRequestAsReply(eq(request), eq(testUser), eq(testProduct), eq(parentComment), eq(2)))
                 .thenReturn(savedReply);
@@ -593,8 +593,8 @@ class CommentServiceImplTest {
 
         // then
         assertAll(
-                () -> verify(commentRepository).findMaxGroupOrderInParentThread(
-                        parentComment.getGroupNo(), parentComment.getGroupOrder()),
+                () -> verify(commentRepository).findMaxGroupOrderInGroup(
+                        parentComment.getGroupNo()),
                 () -> verify(commentRepository).save(savedReply),
                 () -> assertThat(response).isNotNull(),
                 () -> assertThat(response.commentId()).isEqualTo(2)

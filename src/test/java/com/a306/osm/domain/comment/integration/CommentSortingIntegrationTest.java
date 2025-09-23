@@ -253,6 +253,205 @@ class CommentSortingIntegrationTest {
     }
 
     @Test
+    void 서로_다른_원글에_답글_작성시_FIFO_순서_유지_테스트() {
+        // given - 두 개의 원글 생성
+        CommentCreateResponse root1 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("첫 번째 원글", null),
+            testUser
+        );
+
+        CommentCreateResponse root2 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("두 번째 원글", null),
+            testUser
+        );
+
+        // when - 두 번째 원글에 답글 작성
+        CommentCreateResponse reply2 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("두 번째 원글의 답글", root2.commentId()),
+            testUser
+        );
+
+        // then - 기존 문제: [첫 번째 원글, 두 번째 원글의 답글, 두 번째 원글] 순서 방지
+        // 올바른 순서: [첫 번째 원글, 두 번째 원글, 두 번째 원글의 답글]
+        CommentListResponse response = commentService.getCommentsByProduct(
+            testProduct.getId(),
+            new CommentListRequest(1, 20),
+            testUser
+        );
+
+        List<com.a306.osm.domain.comment.dto.response.CommentResponse> comments = response.comments();
+
+        assertAll(
+            () -> assertThat(comments).hasSize(3),
+            () -> assertThat(comments.get(0).content()).isEqualTo("첫 번째 원글"),
+            () -> assertThat(comments.get(0).depth()).isEqualTo(1),
+            () -> assertThat(comments.get(1).content()).isEqualTo("두 번째 원글"),
+            () -> assertThat(comments.get(1).depth()).isEqualTo(1),
+            () -> assertThat(comments.get(2).content()).isEqualTo("두 번째 원글의 답글"),
+            () -> assertThat(comments.get(2).depth()).isEqualTo(2)
+        );
+    }
+
+    @Test
+    void 답글_생성시_올바른_groupOrder_할당_검증() {
+        // given - 두 개의 원글 생성
+        CommentCreateResponse root1 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글1", null),
+            testUser
+        );
+
+        CommentCreateResponse root2 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글2", null),
+            testUser
+        );
+
+        // when - 두 번째 원글에 답글 작성
+        CommentCreateResponse reply2 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글2의 답글", root2.commentId()),
+            testUser
+        );
+
+        // then - DB에서 직접 조회하여 groupOrder 값 검증
+        List<Comment> allComments = commentRepository.findByProductIdOrderByGroupStructure(testProduct.getId());
+
+        assertAll(
+            () -> assertThat(allComments).hasSize(3),
+            // 첫 번째 원글: groupNo=root1.commentId, groupOrder=0
+            () -> assertThat(allComments.get(0).getGroupNo()).isEqualTo(root1.commentId()),
+            () -> assertThat(allComments.get(0).getGroupOrder()).isEqualTo(0),
+            // 두 번째 원글: groupNo=root2.commentId, groupOrder=0
+            () -> assertThat(allComments.get(1).getGroupNo()).isEqualTo(root2.commentId()),
+            () -> assertThat(allComments.get(1).getGroupOrder()).isEqualTo(0),
+            // 답글: groupNo=root2.commentId, groupOrder=1 (FIFO)
+            () -> assertThat(allComments.get(2).getGroupNo()).isEqualTo(root2.commentId()),
+            () -> assertThat(allComments.get(2).getGroupOrder()).isEqualTo(1),
+            () -> assertThat(allComments.get(2).getDepth()).isEqualTo(2)
+        );
+    }
+
+    @Test
+    void 여러_원글에_순차적_답글_작성시_순서_유지_테스트() {
+        // given - 세 개의 원글 생성
+        CommentCreateResponse root1 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글1", null),
+            testUser
+        );
+
+        CommentCreateResponse root2 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글2", null),
+            testUser
+        );
+
+        CommentCreateResponse root3 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글3", null),
+            testUser
+        );
+
+        // when - 원글2, 원글1, 원글3 순으로 답글 작성
+        CommentCreateResponse reply2 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글2의 답글", root2.commentId()),
+            testUser
+        );
+
+        CommentCreateResponse reply1 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글1의 답글", root1.commentId()),
+            testUser
+        );
+
+        CommentCreateResponse reply3 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글3의 답글", root3.commentId()),
+            testUser
+        );
+
+        // then - FIFO 방식으로 각 그룹의 끝에 답글이 추가되어야 함
+        CommentListResponse response = commentService.getCommentsByProduct(
+            testProduct.getId(),
+            new CommentListRequest(1, 20),
+            testUser
+        );
+
+        List<com.a306.osm.domain.comment.dto.response.CommentResponse> comments = response.comments();
+
+        assertAll(
+            () -> assertThat(comments).hasSize(6),
+            // 첫 번째 그룹: 원글1 → 원글1의 답글
+            () -> assertThat(comments.get(0).content()).isEqualTo("원글1"),
+            () -> assertThat(comments.get(1).content()).isEqualTo("원글1의 답글"),
+            // 두 번째 그룹: 원글2 → 원글2의 답글
+            () -> assertThat(comments.get(2).content()).isEqualTo("원글2"),
+            () -> assertThat(comments.get(3).content()).isEqualTo("원글2의 답글"),
+            // 세 번째 그룹: 원글3 → 원글3의 답글
+            () -> assertThat(comments.get(4).content()).isEqualTo("원글3"),
+            () -> assertThat(comments.get(5).content()).isEqualTo("원글3의 답글")
+        );
+    }
+
+    @Test
+    void 중간_원글에_여러_답글_작성시_순서_유지_테스트() {
+        // given - 세 개의 원글 생성
+        CommentCreateResponse root1 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글1", null),
+            testUser
+        );
+
+        CommentCreateResponse root2 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글2", null),
+            testUser
+        );
+
+        CommentCreateResponse root3 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글3", null),
+            testUser
+        );
+
+        // when - 중간 원글(원글2)에 여러 답글 작성
+        CommentCreateResponse reply2_1 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글2의 첫번째 답글", root2.commentId()),
+            testUser
+        );
+
+        CommentCreateResponse reply2_2 = commentService.createComment(
+            testProduct.getId(),
+            new CommentCreateRequest("원글2의 두번째 답글", root2.commentId()),
+            testUser
+        );
+
+        // then - 중간 원글의 답글들이 올바른 위치에 배치되어야 함
+        CommentListResponse response = commentService.getCommentsByProduct(
+            testProduct.getId(),
+            new CommentListRequest(1, 20),
+            testUser
+        );
+
+        List<com.a306.osm.domain.comment.dto.response.CommentResponse> comments = response.comments();
+
+        assertAll(
+            () -> assertThat(comments).hasSize(5),
+            () -> assertThat(comments.get(0).content()).isEqualTo("원글1"),
+            () -> assertThat(comments.get(1).content()).isEqualTo("원글2"),
+            () -> assertThat(comments.get(2).content()).isEqualTo("원글2의 첫번째 답글"),
+            () -> assertThat(comments.get(3).content()).isEqualTo("원글2의 두번째 답글"),
+            () -> assertThat(comments.get(4).content()).isEqualTo("원글3")
+        );
+    }
+
+    @Test
     void 댓글_페이지네이션_정렬_일관성_테스트() {
         // given - 많은 댓글 생성
         for (int i = 1; i <= 15; i++) {
@@ -340,9 +539,8 @@ class CommentSortingIntegrationTest {
     }
 
     private Comment createAndSaveReplyComment(String content, Comment parentComment) {
-        // FIFO 방식: 부모 스레드의 맨 끝에 답글 추가
-        Integer maxGroupOrder = commentRepository.findMaxGroupOrderInParentThread(
-                parentComment.getGroupNo(), parentComment.getGroupOrder());
+        // FIFO 방식: 해당 그룹의 맨 끝에 답글 추가
+        Integer maxGroupOrder = commentRepository.findMaxGroupOrderInGroup(parentComment.getGroupNo());
         Integer nextGroupOrder = maxGroupOrder + 1;
 
         Comment reply = Comment.createReplyCommentWithGroupOrder(content, testUser.getNickname(), testUser, testProduct, parentComment, nextGroupOrder);
