@@ -13,8 +13,8 @@ public record CommentListResponse(
 ) {
 
     public record PaginationInfo(
-            @Schema(description = "현재 오프셋", example = "0")
-            int currentOffset,
+            @Schema(description = "현재 페이지", example = "1")
+            int currentPage,
 
             @Schema(description = "조회된 댓글 수", example = "20")
             int currentSize,

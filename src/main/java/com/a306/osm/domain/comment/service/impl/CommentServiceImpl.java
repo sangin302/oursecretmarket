@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,21 +41,20 @@ public class CommentServiceImpl implements CommentService {
     @Override
     public CommentListResponse getCommentsByProduct(final Integer productId, final CommentListRequest request,
                                                     final User user) {
-        log.info("{} 댓글 목록 조회 시작: productId={}, offset={}, limit={}",
-                LOG_PREFIX, productId, request.offset(), request.limit());
+        log.info("{} 댓글 목록 조회 시작: productId={}, page={}, size={}",
+                LOG_PREFIX, productId, request.page(), request.size());
 
-        commentValidator.validatePaginationParams(request.offset(), request.limit());
+        commentValidator.validatePaginationParams(request.page(), request.size());
         commentValidator.validateProductForComment(productId);
 
-        List<Comment> comments = commentRepository.findByProductIdWithOffset(
-                productId, request.offset(), request.limit());
+        PageRequest pageRequest = PageRequest.of(request.page() - 1, request.size());
+        Page<Comment> commentsPage = commentRepository.findByProductId(productId, pageRequest);
 
-        long totalCount = commentRepository.countByProductId(productId);
+        log.debug("{} 댓글 목록 조회 완료: productId={}, commentCount={}, totalElements={}, totalPages={}",
+                LOG_PREFIX, productId, commentsPage.getContent().size(),
+                commentsPage.getTotalElements(), commentsPage.getTotalPages());
 
-        log.debug("{} 댓글 목록 조회 완료: productId={}, commentCount={}, totalCount={}",
-                LOG_PREFIX, productId, comments.size(), totalCount);
-
-        return commentMapper.toCommentListResponse(comments, user, request.offset(), request.limit(), totalCount);
+        return commentMapper.toCommentListResponse(commentsPage, user, request.page(), request.size());
     }
 
     @Override
@@ -61,7 +62,7 @@ public class CommentServiceImpl implements CommentService {
     public CommentCreateResponse createComment(final Integer productId, final CommentCreateRequest request,
                                                final User user) {
         log.info("{} 댓글 작성 시작: productId={}, userId={}, parentId={}",
-                LOG_PREFIX, productId, user != null ? user.getId() : null, request.parentId());
+                LOG_PREFIX, productId, !Objects.isNull(user) ? user.getId() : null, request.parentId());
 
         Product product = commentValidator.validateProductForComment(productId);
         commentValidator.validateCommentCreation(request, user, product);
@@ -142,12 +143,15 @@ public class CommentServiceImpl implements CommentService {
 
         Comment parentComment = commentValidator.validateParentComment(request.parentId(), product);
 
-        int updatedRows = commentRepository.incrementGroupOrderAfter(
+        // FIFO 방식: 부모 스레드의 맨 끝에 답글 추가
+        Integer maxGroupOrder = commentRepository.findMaxGroupOrderInParentThread(
                 parentComment.getGroupNo(), parentComment.getGroupOrder());
+        Integer nextGroupOrder = maxGroupOrder + 1;
 
-        log.debug("{} group_order 업데이트 완료: updatedRows={}", LOG_PREFIX, updatedRows);
+        log.debug("{} 다음 group_order 계산 완료: maxGroupOrder={}, nextGroupOrder={}",
+                LOG_PREFIX, maxGroupOrder, nextGroupOrder);
 
-        Comment newComment = commentMapper.fromCreateRequestAsReply(request, user, product, parentComment);
+        Comment newComment = commentMapper.fromCreateRequestAsReply(request, user, product, parentComment, nextGroupOrder);
         Comment savedComment = commentRepository.save(newComment);
 
         log.debug("{} 답글 생성 완료: commentId={}, groupNo={}, groupOrder={}, depth={}",

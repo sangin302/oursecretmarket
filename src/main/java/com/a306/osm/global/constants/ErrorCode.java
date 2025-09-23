@@ -182,6 +182,9 @@ public enum ErrorCode {
     INVALID_OFFSET("INVALID_OFFSET", "오프셋 값이 유효하지 않습니다.", HttpStatus.BAD_REQUEST.value()),
     INVALID_LIMIT_MIN("INVALID_LIMIT_MIN", "리미트 값은 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     INVALID_LIMIT_MAX("INVALID_LIMIT_MAX", "리미트 값은 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_PAGE("INVALID_PAGE", "페이지 번호는 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_SIZE_MIN("INVALID_SIZE_MIN", "페이지 크기는 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_SIZE_MAX("INVALID_SIZE_MAX", "페이지 크기는 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
 
     // 알림 관련
     NOTIFICATION_NOT_FOUND("NOTIFICATION_NOT_FOUND", "알림을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),

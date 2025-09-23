@@ -25,7 +25,7 @@ public class CommentValidator {
     private static final String PROFANITY_PATTERN = ".*[욕설|금칙어].*";
     private static final int MAX_DEPTH = 20;
     private static final int MAX_GROUP_ORDER = 20;
-    private static final int MAX_CONSECUTIVE_COMMENTS = 5;
+    private static final int MAX_CONSECUTIVE_COMMENTS = 30;
     private static final int SPAM_CHECK_MINUTES = 1;
 
     private final CommentRepository commentRepository;
@@ -164,22 +164,22 @@ public class CommentValidator {
         log.debug("{} 그룹 순서 제한 검증 완료", LOG_PREFIX);
     }
 
-    public void validatePaginationParams(final Integer offset, final Integer limit) {
-        log.debug("{} 페이지네이션 파라미터 검증: offset={}, limit={}", LOG_PREFIX, offset, limit);
+    public void validatePaginationParams(final Integer page, final Integer size) {
+        log.debug("{} 페이지네이션 파라미터 검증: page={}, size={}", LOG_PREFIX, page, size);
 
-        if (offset < 0) {
-            log.warn("{} 잘못된 오프셋 값: offset={}", LOG_PREFIX, offset);
-            throw new BusinessException(ErrorCode.INVALID_OFFSET);
+        if (page < 1) {
+            log.warn("{} 잘못된 페이지 값: page={}", LOG_PREFIX, page);
+            throw new BusinessException(ErrorCode.INVALID_PAGE);
         }
 
-        if (limit <= 0) {
-            log.warn("{} 잘못된 제한 값: limit={}", LOG_PREFIX, limit);
-            throw new BusinessException(ErrorCode.INVALID_LIMIT_MIN);
+        if (size <= 0) {
+            log.warn("{} 잘못된 크기 값: size={}", LOG_PREFIX, size);
+            throw new BusinessException(ErrorCode.INVALID_SIZE_MIN);
         }
 
-        if (limit > 100) {
-            log.warn("{} 잘못된 제한 값: limit={}", LOG_PREFIX, limit);
-            throw new BusinessException(ErrorCode.INVALID_LIMIT_MAX);
+        if (size > 100) {
+            log.warn("{} 잘못된 크기 값: size={}", LOG_PREFIX, size);
+            throw new BusinessException(ErrorCode.INVALID_SIZE_MAX);
         }
         log.debug("{} 페이지네이션 파라미터 검증 완료", LOG_PREFIX);
     }

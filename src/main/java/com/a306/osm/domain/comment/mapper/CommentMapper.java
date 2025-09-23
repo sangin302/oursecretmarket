@@ -11,6 +11,7 @@ import com.a306.osm.domain.user.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 import java.util.Objects;
@@ -50,10 +51,10 @@ public interface CommentMapper {
     @Mapping(target = "updatedAt", source = "updatedAt")
     CommentUpdateResponse toCommentUpdateResponse(Comment comment);
 
-    @Mapping(target = "comments", expression = "java(mapCommentResponses(comments, currentUser))")
-    @Mapping(target = "pagination", expression = "java(mapPaginationInfo(comments, offset, limit, totalCount))")
-    CommentListResponse toCommentListResponse(List<Comment> comments, User currentUser,
-                                              int offset, int limit, long totalCount);
+    @Mapping(target = "comments", expression = "java(mapCommentResponses(commentsPage.getContent(), currentUser))")
+    @Mapping(target = "pagination", expression = "java(mapPaginationInfo(commentsPage, page, size))")
+    CommentListResponse toCommentListResponse(Page<Comment> commentsPage, User currentUser,
+                                              int page, int size);
 
     default CommentResponse.AuthorInfo mapAuthorInfo(User user) {
         if (Objects.isNull(user)) {
@@ -72,13 +73,13 @@ public interface CommentMapper {
             .collect(Collectors.toList());
     }
 
-    default CommentListResponse.PaginationInfo mapPaginationInfo(List<Comment> comments,
-                                                                 int offset, int limit, long totalCount) {
+    default CommentListResponse.PaginationInfo mapPaginationInfo(Page<Comment> commentsPage,
+                                                                 int page, int size) {
         return new CommentListResponse.PaginationInfo(
-            offset,
-            comments.size(),
-            totalCount,
-            (offset + limit) < totalCount
+            page,
+            commentsPage.getContent().size(),
+            commentsPage.getTotalElements(),
+            commentsPage.hasNext()
         );
     }
 
@@ -99,6 +100,18 @@ public interface CommentMapper {
             user,
             product,
             parentComment
+        );
+    }
+
+    default Comment fromCreateRequestAsReply(CommentCreateRequest request, User user,
+                                             Product product, Comment parentComment, Integer groupOrder) {
+        return Comment.createReplyCommentWithGroupOrder(
+            request.content(),
+            user.getNickname(),
+            user,
+            product,
+            parentComment,
+            groupOrder
         );
     }
 }

@@ -15,6 +15,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -138,18 +141,19 @@ class CommentMapperTest {
 
     @ParameterizedTest
     @MethodSource("댓글_목록_응답_변환_테스트_데이터")
-    void 댓글_목록_응답_변환_테스트(int commentsCount, int offset, int limit, long totalElements, boolean expectedHasNext) {
+    void 댓글_목록_응답_변환_테스트(int commentsCount, int page, int size, long totalElements, boolean expectedHasNext) {
         // given
         List<Comment> comments = createTestComments(commentsCount);
+        Page<Comment> commentsPage = new PageImpl<>(comments, PageRequest.of(page - 1, size), totalElements);
 
         // when
         CommentListResponse response = commentMapper.toCommentListResponse(
-                comments, testUser, offset, limit, totalElements);
+                commentsPage, testUser, page, size);
 
         // then
         assertAll(
                 () -> assertThat(response.comments()).hasSize(commentsCount),
-                () -> assertThat(response.pagination().currentOffset()).isEqualTo(offset),
+                () -> assertThat(response.pagination().currentPage()).isEqualTo(page),
                 () -> assertThat(response.pagination().currentSize()).isEqualTo(commentsCount),
                 () -> assertThat(response.pagination().totalElements()).isEqualTo(totalElements),
                 () -> assertThat(response.pagination().hasNext()).isEqualTo(expectedHasNext)
@@ -158,11 +162,11 @@ class CommentMapperTest {
 
     static Stream<Arguments> 댓글_목록_응답_변환_테스트_데이터() {
         return Stream.of(
-                Arguments.of(10, 0, 10, 20L, true),   // 다음 페이지 있음
-                Arguments.of(10, 10, 10, 20L, false), // 마지막 페이지
-                Arguments.of(5, 0, 10, 5L, false),    // 전체가 한 페이지
-                Arguments.of(0, 0, 10, 0L, false),    // 댓글 없음
-                Arguments.of(10, 0, 10, 100L, true)   // 많은 댓글
+                Arguments.of(10, 1, 10, 20L, true),   // 다음 페이지 있음
+                Arguments.of(10, 2, 10, 20L, false),  // 마지막 페이지
+                Arguments.of(5, 1, 10, 5L, false),    // 전체가 한 페이지
+                Arguments.of(0, 1, 10, 0L, false),    // 댓글 없음
+                Arguments.of(10, 1, 10, 100L, true)   // 많은 댓글
         );
     }
 
@@ -170,15 +174,16 @@ class CommentMapperTest {
     void 빈_댓글_목록_응답_변환_성공() {
         // given
         List<Comment> emptyComments = Collections.emptyList();
+        Page<Comment> emptyPage = new PageImpl<>(emptyComments, PageRequest.of(0, 10), 0L);
 
         // when
         CommentListResponse response = commentMapper.toCommentListResponse(
-                emptyComments, testUser, 0, 10, 0L);
+                emptyPage, testUser, 1, 10);
 
         // then
         assertAll(
                 () -> assertThat(response.comments()).isEmpty(),
-                () -> assertThat(response.pagination().currentOffset()).isEqualTo(0),
+                () -> assertThat(response.pagination().currentPage()).isEqualTo(1),
                 () -> assertThat(response.pagination().currentSize()).isEqualTo(0),
                 () -> assertThat(response.pagination().totalElements()).isEqualTo(0L),
                 () -> assertThat(response.pagination().hasNext()).isFalse()
@@ -197,10 +202,11 @@ class CommentMapperTest {
         Comment comment = createTestComment(1, "댓글 내용", commentUser, product);
 
         List<Comment> comments = Arrays.asList(comment);
+        Page<Comment> commentsPage = new PageImpl<>(comments, PageRequest.of(0, 10), 1L);
 
         // when
         CommentListResponse response = commentMapper.toCommentListResponse(
-                comments, currentUser, 0, 10, 1L);
+                commentsPage, currentUser, 1, 10);
 
         // then
         CommentResponse commentInfo = response.comments().get(0);
@@ -231,10 +237,11 @@ class CommentMapperTest {
         setEntityTimestamp(testComment, "updatedAt", now);
 
         List<Comment> comments = Arrays.asList(testComment);
+        Page<Comment> commentsPage = new PageImpl<>(comments, PageRequest.of(0, 10), 1L);
 
         // when
         CommentListResponse response = commentMapper.toCommentListResponse(
-                comments, testUser, 0, 10, 1L);
+                commentsPage, testUser, 1, 10);
 
         // then
         CommentResponse commentInfo = response.comments().get(0);

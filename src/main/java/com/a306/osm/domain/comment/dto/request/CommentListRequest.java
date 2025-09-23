@@ -6,21 +6,21 @@ import jakarta.validation.constraints.Min;
 
 public record CommentListRequest(
 
-    @Min(value = 0, message = "OFFSET_INVALID")
-    @Schema(description = "오프셋", example = "0")
-    Integer offset,
+    @Min(value = 1, message = "PAGE_INVALID")
+    @Schema(description = "페이지 번호", example = "1")
+    Integer page,
 
-    @Min(value = 1, message = "LIMIT_INVALID")
-    @Max(value = 100, message = "LIMIT_TOO_LARGE")
-    @Schema(description = "조회할 댓글 수", example = "20")
-    Integer limit
+    @Min(value = 1, message = "SIZE_INVALID")
+    @Max(value = 100, message = "SIZE_TOO_LARGE")
+    @Schema(description = "페이지당 댓글 수", example = "20")
+    Integer size
 ) {
     public CommentListRequest {
-        if (offset == null) {
-            offset = 0;
+        if (page == null) {
+            page = 1;
         }
-        if (limit == null) {
-            limit = 20;
+        if (size == null) {
+            size = 20;
         }
     }
 }
