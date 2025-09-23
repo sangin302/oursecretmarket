@@ -1,8 +1,8 @@
 package com.a306.osm.domain.product.validator;
 
-import com.a306.osm.global.client.dto.ContentFilterRequest;
-import com.a306.osm.global.client.dto.ContentFilterResponse;
 import com.a306.osm.global.client.service.FastApiClient;
+import com.a306.osm.global.client.service.ProfanityDetectionService;
+import com.a306.osm.global.client.dto.ProfanityDetectionResult;
 import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.school.entity.School;
@@ -24,7 +24,7 @@ public class ProductValidator {
 
     private static final String LOG_PREFIX = "[ProductValidator] ";
 
-    private final FastApiClient fastApiClient;
+    private final ProfanityDetectionService profanityDetectionService;
 
     // S3 Direct URL 패턴 (다양한 리전 지원) - 사용 안함
 //    private static final String S3_URL_PATTERN = 
@@ -63,26 +63,15 @@ public class ProductValidator {
     public void validateProfanity(final String name, final String text) {
         log.debug("{} 욕설/금칙어 검증 시작: name='{}'", LOG_PREFIX, name);
 
-        try {
-            ContentFilterRequest request = new ContentFilterRequest(name, text);
-            ContentFilterResponse response = fastApiClient.filterContent(request).block();
-            log.debug("{} 욕설/비속어 필터링 결과: isProfane={}, profaneReason={}, profaneCategory={}", LOG_PREFIX,
-                    response.isProfane(), response.profaneReason(), response.profaneCategory());
+        ProfanityDetectionResult result = profanityDetectionService.detectProfanity(name, text);
 
-            if (response != null && response.isProfane()) {
-                log.warn("{} 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,
-                        response.profaneReason(), response.profaneCategory());
-                throw new BusinessException(ErrorCode.PRODUCT_PROFANITY_DETECTED);
-            }
-
-            log.debug("{} 욕설/금칙어 검증 통과", LOG_PREFIX);
-        } catch (Exception e) {
-            if (e instanceof BusinessException) {
-                throw e;
-            }
-            log.error("{} FastAPI 콘텐츠 필터링 API 호출 실패: {}", LOG_PREFIX, e.getMessage());
-            throw new BusinessException(ErrorCode.EXTERNAL_SERVICE_ERROR);
+        if (result.isProfane()) {
+            log.warn("{} 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,
+                    result.profaneReason(), result.profaneCategory());
+            throw new BusinessException(ErrorCode.PRODUCT_PROFANITY_DETECTED);
         }
+
+        log.debug("{} 욕설/금칙어 검증 통과", LOG_PREFIX);
     }
 
     /**
