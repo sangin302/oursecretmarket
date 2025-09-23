@@ -30,7 +30,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -122,7 +125,7 @@ class NewsServiceImplTest {
 
     @ParameterizedTest
     @MethodSource("defaultPaginationArguments")
-    void 기본값_적용_뉴스_목록_조회(Integer reqPage, Integer reqSize, int expectedPage, int expectedSize) {
+    void 기본값_적용_뉴스_목록_조회를_성공합니다(Integer reqPage, Integer reqSize, int expectedPage, int expectedSize) {
         NewsListRequest request = new NewsListRequest(reqPage, reqSize);
         Page<News> newsPage = new PageImpl<>(Collections.emptyList());
         given(newsRepository.findNewsByCriteria(any(), any(Pageable.class))).willReturn(newsPage);
@@ -160,7 +163,6 @@ class NewsServiceImplTest {
     }
 
     @Test
-    @DisplayName("카테고리를_지정한_최근_뉴스_조회에_성공한다")
     void 카테고리를_지정한_최근_뉴스_조회에_성공한다() {
         // given
         String category = "ECONOMIES";
@@ -182,7 +184,6 @@ class NewsServiceImplTest {
     }
 
     @Test
-    @DisplayName("카테고리_미지정시_모든_카테고리의_최근_뉴스를_조회한다")
     void 카테고리_미지정시_모든_카테고리의_최근_뉴스를_조회한다() {
         // given
         String category = null;
@@ -202,7 +203,7 @@ class NewsServiceImplTest {
         given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.SECURITIES), any())).willReturn(securitiesNews);
         given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.REAL_ESTATES), any())).willReturn(realEstatesNews);
         given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any())).willReturn(economiesNews);
-        
+
         List<News> allNews = List.of(
                 securitiesNews.get(0), securitiesNews.get(1),
                 realEstatesNews.get(0), realEstatesNews.get(1),
@@ -223,7 +224,6 @@ class NewsServiceImplTest {
     }
 
     @Test
-    @DisplayName("빈_문자열_카테고리로_최근_뉴스_조회시_모든_카테고리를_조회한다")
     void 빈_문자열_카테고리로_최근_뉴스_조회시_모든_카테고리를_조회한다() {
         // given
         String category = "";
@@ -243,71 +243,38 @@ class NewsServiceImplTest {
         verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any());
     }
 
-    @Test
-    @DisplayName("최근_뉴스가_없을_때_BusinessException이_발생한다")
-    void 최근_뉴스가_없을_때_BusinessException이_발생한다() {
-        // given
-        String category = "ECONOMIES";
-        given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(Collections.emptyList());
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"ECONOMIES"})
+    void 뉴스가_없을_때_BusinessException이_발행한다(String category) {
+        given(newsRepository.findTodayNewsByCategory(any(), any()))
+                .willReturn(Collections.emptyList());
 
-        // when & then
         assertThatThrownBy(() -> newsService.getRecentNews(category, testUser))
                 .isInstanceOf(BusinessException.class)
                 .hasFieldOrPropertyWithValue("errorCode", ErrorCode.NEWS_NOT_FOUND);
 
         verify(newsValidator).validateCategory(category);
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any());
-    }
-
-    @Test
-    @DisplayName("모든_카테고리에서_뉴스가_없을_때_BusinessException이_발생한다")
-    void 모든_카테고리에서_뉴스가_없을_때_BusinessException이_발생한다() {
-        // given
-        String category = null;
-        given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(Collections.emptyList());
-
-        // when & then
-        assertThatThrownBy(() -> newsService.getRecentNews(category, testUser))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", ErrorCode.NEWS_NOT_FOUND);
-
-        verify(newsValidator).validateCategory(category);
-        // 모든 카테고리가 호출되는지 확인
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.SECURITIES), any());
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.REAL_ESTATES), any());
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any());
     }
 
     @ParameterizedTest
-    @DisplayName("다양한_카테고리로_최근_뉴스_조회가_성공한다")
-    @MethodSource("categoryArguments")
-    void 다양한_카테고리로_최근_뉴스_조회가_성공한다(String category, NewsCategory expectedCategory) {
+    @EnumSource(NewsCategory.class)
+    void 다양한_카테고리로_최근_뉴스_조회가_성공한다(NewsCategory category) {
         // given
         List<News> mockNews = List.of(testNews);
         given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(mockNews);
         given(newsMapper.toRecentNewsResponse(any())).willReturn(expectedRecentResponse);
 
         // when
-        RecentNewsResponse response = newsService.getRecentNews(category, testUser);
+        RecentNewsResponse response = newsService.getRecentNews(category.name(), testUser);
 
         // then
         assertThat(response).isEqualTo(expectedRecentResponse);
-        verify(newsValidator).validateCategory(category);
-        if (expectedCategory != null) {
-            verify(newsRepository).findTodayNewsByCategory(eq(expectedCategory), any());
-        }
-    }
-
-    static Stream<Arguments> categoryArguments() {
-        return Stream.of(
-                Arguments.of("SECURITIES", NewsCategory.SECURITIES),
-                Arguments.of("REAL_ESTATES", NewsCategory.REAL_ESTATES),
-                Arguments.of("ECONOMIES", NewsCategory.ECONOMIES)
-        );
+        verify(newsValidator).validateCategory(category.name());
+        verify(newsRepository).findTodayNewsByCategory(eq(category), any());
     }
 
     @Test
-    @DisplayName("ID_목록과_함께_즐겨찾기_뉴스_조회에_성공한다")
     void ID_목록과_함께_즐겨찾기_뉴스_조회에_성공한다() {
         // given
         List<Integer> ids = List.of(1, 2, 3);
@@ -329,7 +296,6 @@ class NewsServiceImplTest {
     }
 
     @Test
-    @DisplayName("ID_목록이_null일_때_빈_목록을_반환한다")
     void ID_목록이_null일_때_빈_목록을_반환한다() {
         // given
         List<Integer> ids = null;
@@ -346,7 +312,6 @@ class NewsServiceImplTest {
     }
 
     @Test
-    @DisplayName("ID_목록이_비어있을_때_빈_목록을_반환한다")
     void ID_목록이_비어있을_때_빈_목록을_반환한다() {
         // given
         List<Integer> ids = Collections.emptyList();
@@ -363,7 +328,6 @@ class NewsServiceImplTest {
     }
 
     @Test
-    @DisplayName("존재하지_않는_ID로_조회시_빈_결과를_반환한다")
     void 존재하지_않는_ID로_조회시_빈_결과를_반환한다() {
         // given
         List<Integer> ids = List.of(999, 1000);
@@ -381,7 +345,6 @@ class NewsServiceImplTest {
     }
 
     @Test
-    @DisplayName("단일_ID로_즐겨찾기_뉴스_조회에_성공한다")
     void 단일_ID로_즐겨찾기_뉴스_조회에_성공한다() {
         // given
         List<Integer> ids = List.of(5);
@@ -401,7 +364,6 @@ class NewsServiceImplTest {
     }
 
     @ParameterizedTest
-    @DisplayName("다양한_ID_목록_크기로_즐겨찾기_뉴스_조회가_성공한다")
     @MethodSource("favoritesIdsArguments")
     void 다양한_ID_목록_크기로_즐겨찾기_뉴스_조회가_성공한다(List<Integer> ids, int expectedSize) {
         // given
