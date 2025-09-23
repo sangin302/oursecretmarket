@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 # 각 모듈의 라우터 import (실제 구현 시 주석 해제)
 from app.modules.news_crawler.router import router as news_router
+from app.modules.news_crawler.monitoring_router import router as monitoring_router
 # from app.modules.quiz_generator.router import router as quiz_router  
 from app.modules.content_filter.router import router as filter_router
 
@@ -42,6 +43,7 @@ app.add_middleware(
 
 # 각 모듈의 라우터 등록 (실제 구현 시 주석 해제)
 app.include_router(news_router, prefix="/api/v1/news", tags=["뉴스 크롤링"])
+app.include_router(monitoring_router, prefix="/api/v1/news/monitoring", tags=["모니터링"])
 # app.include_router(quiz_router, prefix="/api/v1/quiz", tags=["퀴즈 생성"])
 app.include_router(filter_router, prefix="/api/v1/filter", tags=["콘텐츠 필터링"])
 

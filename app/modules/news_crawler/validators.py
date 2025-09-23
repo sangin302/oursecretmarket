@@ -10,7 +10,7 @@ from .interfaces import NewsValidatorProtocol
 class NewsValidator(NewsValidatorProtocol):
     """뉴스 관련 검증 클래스"""
     
-    VALID_CATEGORIES = [NewsCategory.SECURITIES, NewsCategory.REAL_ESTATE, NewsCategory.ECONOMY]
+    VALID_CATEGORIES = [NewsCategory.SECURITIES, NewsCategory.REAL_ESTATES, NewsCategory.ECONOMIES]
     
     @staticmethod
     def validate_category(category: Optional[NewsCategory]) -> Optional[NewsCategory]:
@@ -41,9 +41,9 @@ class NewsValidator(NewsValidatorProtocol):
             raise ValidationException("텍스트는 최소 10자 이상이어야 합니다.")
         
         # 최대 길이 제한 (너무 긴 텍스트는 처리 시간이 오래 걸림)
-        if len(request.text) > 500:
+        if len(request.text) >3000:
             from ...shared.exceptions import ValidationException
-            raise ValidationException("텍스트는 최대 500자까지 처리 가능합니다.")
+            raise ValidationException("텍스트는 최대 3000자까지 처리 가능합니다.")
         
         # 요약 방식 검증
         valid_methods = ["textrank", "simple"]
