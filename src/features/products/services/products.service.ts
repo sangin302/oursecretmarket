@@ -271,9 +271,11 @@ export async function cancelDeposit(request: CancelDepositRequest): Promise<Canc
 // 광고 상품 조회
 export async function getAdvertisementProducts(
   type: ProductType,
-): Promise<AdvertisementProductsResponse> {
+): Promise<any> {
   try {
-    const res = await GET<AdvertisementProductsResponse>(`/api/advertisements/products/${type}`);
+    console.log(`getAdvertisementProducts type: ${type}`)
+    const res = await GET<any>(`/api/advertisements/products/${type}`);
+    console.log(`getAdvertisementProducts : ${JSON.stringify(res)}`)
     if (!res) throw new Error('광고 상품 조회 실패: 빈 응답');
     return res;
   } catch (apiError: any) {
@@ -288,7 +290,9 @@ export async function createComment(
   request: CreateCommentRequest,
 ): Promise<any> {
   try {
+    console.log(`createComment request: ${JSON.stringify(request)}`);
     const res = await POST(`/api/comments/${productId}`, request);
+    console.log(`createComment : ${JSON.stringify(res)}`);
     if (!res) throw new Error('댓글 작성 실패: 빈 응답');
     return res;
   } catch (apiError: any) {
@@ -308,6 +312,7 @@ export async function getCommentsList(
     if (params.size != null) qp.size = params.size;
 
     const res = await GET<CommentsListResponse>(`/api/comments/${productId}`, { params: qp });
+    console.log(`res : ${JSON.stringify(res)}`);
     if (!res) throw new Error('댓글 목록 조회 실패: 빈 응답');
     return res;
   } catch (apiError: any) {
@@ -317,10 +322,7 @@ export async function getCommentsList(
 }
 
 // 댓글 수정
-export async function updateComment(
-  commentId: number,
-  content: string,
-): Promise<any> {
+export async function updateComment(commentId: number, content: string): Promise<any> {
   try {
     const res = await PUT(`/api/comments/${commentId}`, { content });
     if (!res) throw new Error('댓글 수정 실패: 빈 응답');

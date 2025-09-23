@@ -20,6 +20,7 @@ interface QnaTabProps {
     hasNext: boolean;
   };
   onPageChange?: (page: number) => void;
+  disabled?: boolean;
 }
 
 const QnaTab: React.FC<QnaTabProps> = ({
@@ -31,6 +32,7 @@ const QnaTab: React.FC<QnaTabProps> = ({
   loading = false,
   pagination,
   onPageChange,
+  disabled = false,
 }) => {
   const { isReplyOpen, toggleReply } = useCommentReplies();
   const tree = useMemo(() => buildCommentTree(comments || []), [comments]);
@@ -47,7 +49,7 @@ const QnaTab: React.FC<QnaTabProps> = ({
     <div className="flex h-full flex-col rounded-2xl border bg-white shadow" style={{ minHeight }}>
       {/* Comments List */}
       <div className="flex-1 overflow-y-auto p-4">
-        {loading && !(comments?.length) && (
+        {loading && !comments?.length && (
           <div className="space-y-3">
             {[0, 1, 2].map((i) => (
               <div key={i} className="h-16 animate-pulse rounded-xl bg-emerald-50/60" />
@@ -55,7 +57,13 @@ const QnaTab: React.FC<QnaTabProps> = ({
           </div>
         )}
 
-        {!loading && !(comments?.length) && (
+        {!loading && !comments?.length && disabled && (
+          <div className="rounded-xl border border-dashed p-6 text-center text-sm text-neutral-500">
+            판매가 완료된 상품입니다. 더 이상 댓글을 작성할 수 없습니다.
+          </div>
+        )}
+
+        {!loading && !comments?.length && !disabled && (
           <div className="rounded-xl border border-dashed p-6 text-center text-sm text-neutral-500">
             아직 댓글이 없어요. 첫 댓글을 남겨보세요!
           </div>
@@ -78,19 +86,21 @@ const QnaTab: React.FC<QnaTabProps> = ({
       {pagination && pagination.totalElements > pagination.currentSize && (
         <div className="border-t border-border px-4 py-3">
           <div className="flex items-center justify-between">
-            <div className="text-sm text-neutral-500">
-              총 {pagination.totalElements}개 댓글
-            </div>
+            <div className="text-sm text-neutral-500">총 {pagination.totalElements}개 댓글</div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => onPageChange?.(Math.floor(pagination.currentOffset / pagination.currentSize) - 1)}
+                onClick={() =>
+                  onPageChange?.(Math.floor(pagination.currentOffset / pagination.currentSize) - 1)
+                }
                 disabled={pagination.currentOffset === 0 || loading}
                 className="rounded-lg border px-3 py-1 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 이전
               </button>
               <button
-                onClick={() => onPageChange?.(Math.floor(pagination.currentOffset / pagination.currentSize) + 1)}
+                onClick={() =>
+                  onPageChange?.(Math.floor(pagination.currentOffset / pagination.currentSize) + 1)
+                }
                 disabled={!pagination.hasNext || loading}
                 className="rounded-lg border px-3 py-1 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -102,9 +112,19 @@ const QnaTab: React.FC<QnaTabProps> = ({
       )}
 
       {/* New Comment Input */}
-      <div className="border-t border-border p-3">
-        <CommentInput onSubmit={handleSubmitNew} />
-      </div>
+      {!disabled && (
+        <div className="border-t border-border p-3">
+          <CommentInput onSubmit={handleSubmitNew} />
+        </div>
+      )}
+
+      {disabled && (
+        <div className="border-t border-border p-3">
+          <div className="rounded-lg bg-gray-100 p-3 text-center text-sm text-gray-500">
+            판매가 완료된 상품입니다. 댓글을 작성할 수 없습니다.
+          </div>
+        </div>
+      )}
     </div>
   );
 };

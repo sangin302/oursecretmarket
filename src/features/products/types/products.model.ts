@@ -283,11 +283,10 @@ export interface SimilarProductsResponse {
 export interface AdvertisementProduct {
   productId: number;
   name: string;
-  price: number;
   thumbnailImage: string | null;
   type: ProductType | string;
   category: ProductCategory | string;
-  boolSold: boolean;
+  price: number;
   adTierId: number;
   createdAt: string;
 }
@@ -341,25 +340,29 @@ export interface CommentsListResponse {
   message: string;
   status: number;
   data: {
-    id: number;
-    groupNo: number;
-    depth: number;
-    groupOrder: number;
-    content: string;
-    author: {
-      id: number;
+    comments: {
+      commentId: number;
+      content: string;
       nickname: string;
+      depth: number;
+      groupOrder: number;
+      author: {
+        userId: number;
+        nickname: string;
+        profileImage?: string;
+      };
+      createdAt: string;
+      updatedAt: string;
+      canEdit: boolean;
+      canDelete: boolean;
+      parentId?: number | null;
+    }[];
+    pagination: {
+      currentOffset: number;
+      currentSize: number;
+      totalElements: number;
+      hasNext: boolean;
     };
-    createdAt: string;
-    updatedAt: string;
-  }[];
-  pagination: {
-    page: number;
-    size: number;
-    totalElements: number;
-    totalPages: number;
-    hasNext: boolean;
-    hasPrevious: boolean;
   };
   timestamp: string;
 }

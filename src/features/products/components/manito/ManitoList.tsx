@@ -66,8 +66,11 @@ export function ManitoList() {
   const loadAdProducts = async () => {
     try {
       setAdLoading(true);
+      console.log('MANITO 광고 상품 로드 시작');
       const res = await getAdvertisementProducts(ProductType.MANITO);
+      console.log('MANITO 광고 상품 응답:', res);
       setAdProducts(res.data || []);
+      console.log('MANITO 광고 상품 개수:', res.data?.length || 0);
     } catch (e: any) {
       console.error('광고 상품 로드 실패:', e);
       setAdProducts([]);
@@ -179,9 +182,18 @@ export function ManitoList() {
       )}
 
       {/* 광고 섹션 - 첫 페이지에서만 표시 */}
-      {currentPage === 1 && (adProducts.length > 0 || adLoading) && (
-        <AdProductGrid products={adProducts} loading={adLoading} />
-      )}
+      {(() => {
+        const shouldShowAds = currentPage === 1 && (adProducts.length > 0 || adLoading);
+        console.log('MANITO 광고 표시 조건:', {
+          currentPage,
+          adProductsLength: adProducts.length,
+          adLoading,
+          shouldShowAds
+        });
+        return shouldShowAds ? (
+          <AdProductGrid products={adProducts} loading={adLoading} type="MANITO" />
+        ) : null;
+      })()}
 
       {/* 마니또 리스트 */}
       {!loading && items.length > 0 ? (

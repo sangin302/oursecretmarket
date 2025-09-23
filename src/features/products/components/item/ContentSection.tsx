@@ -80,6 +80,7 @@ export default function ContentSection(props: {
   // Comments state
   const [comments, setComments] = useState<RawComment[]>([]);
   const [commentsLoading, setCommentsLoading] = useState(false);
+  const [commentsDisabled, setCommentsDisabled] = useState(false);
   const [commentsPagination, setCommentsPagination] = useState({
     currentOffset: 0,
     currentSize: 20,
@@ -90,7 +91,7 @@ export default function ContentSection(props: {
   // Fetch comments
   const fetchComments = useCallback(
     async (page: number = 0) => {
-      if (!product?.productId) return;
+      if (!product?.productId || commentsDisabled) return;
 
       setCommentsLoading(true);
       try {
@@ -101,13 +102,25 @@ export default function ContentSection(props: {
 
         const response = await getCommentsList(String(product.productId), params);
         setComments(response.data.comments || []);
-        setCommentsPagination(response.data.pagination || {
-          currentOffset: 0,
-          currentSize: 20,
-          totalElements: 0,
-          hasNext: false,
-        });
+        setCommentsPagination(
+          response.data.pagination || {
+            currentOffset: 0,
+            currentSize: 20,
+            totalElements: 0,
+            hasNext: false,
+          },
+        );
       } catch (error: any) {
+        const errorResponse = error?.response?.data;
+
+        // 댓글을 작성할 수 없는 상품인 경우 (판매 완료 등)
+        if (errorResponse?.code === 'COMMENT_NOT_MODIFIABLE') {
+          setCommentsDisabled(true);
+          setComments([]);
+          console.warn('댓글을 작성할 수 없는 상품입니다:', errorResponse.message);
+          return;
+        }
+
         console.error('댓글 목록 조회 실패:', error);
         const { title, message } = handleApiError(
           error,
@@ -123,8 +136,14 @@ export default function ContentSection(props: {
         setCommentsLoading(false);
       }
     },
-    [product?.productId, onShowToast],
+    [product?.productId, onShowToast, commentsDisabled],
   );
+
+  // Reset comments disabled state when product changes
+  useEffect(() => {
+    setCommentsDisabled(false);
+    setComments([]);
+  }, [product?.productId]);
 
   // Load comments when product changes or tab switches to QnA
   useEffect(() => {
@@ -218,7 +237,9 @@ export default function ContentSection(props: {
       });
 
       // 댓글 목록 새로고침 (현재 페이지 유지)
-      await fetchComments(Math.floor(commentsPagination.currentOffset / commentsPagination.currentSize));
+      await fetchComments(
+        Math.floor(commentsPagination.currentOffset / commentsPagination.currentSize),
+      );
     } catch (error: any) {
       const { title, message } = handleApiError(
         error,
@@ -244,7 +265,9 @@ export default function ContentSection(props: {
       });
 
       // 댓글 목록 새로고침 (현재 페이지 유지)
-      await fetchComments(Math.floor(commentsPagination.currentOffset / commentsPagination.currentSize));
+      await fetchComments(
+        Math.floor(commentsPagination.currentOffset / commentsPagination.currentSize),
+      );
     } catch (error: any) {
       const { title, message } = handleApiError(
         error,
@@ -305,6 +328,7 @@ export default function ContentSection(props: {
             loading={commentsLoading}
             pagination={commentsPagination}
             onPageChange={handlePageChange}
+            disabled={commentsDisabled}
           />
         )}
       </div>

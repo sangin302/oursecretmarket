@@ -88,8 +88,11 @@ export function ItemList() {
   const loadAdProducts = async () => {
     try {
       setAdLoading(true);
+      console.log('ITEM 광고 상품 로드 시작');
       const res = await getAdvertisementProducts(ProductType.ITEM);
+      console.log('ITEM 광고 상품 응답:', res);
       setAdProducts(res.data || []);
+      console.log('ITEM 광고 상품 개수:', res.data?.length || 0);
     } catch (e: any) {
       console.error('광고 상품 로드 실패:', e);
       setAdProducts([]);
@@ -242,9 +245,18 @@ export function ItemList() {
         )}
 
         {/* 광고 섹션 - 첫 페이지에서만 표시 */}
-        {currentPage === 1 && (adProducts.length > 0 || adLoading) && (
-          <AdProductGrid products={adProducts} loading={adLoading} />
-        )}
+        {(() => {
+          const shouldShowAds = currentPage === 1 && (adProducts.length > 0 || adLoading);
+          console.log('ITEM 광고 표시 조건:', {
+            currentPage,
+            adProductsLength: adProducts.length,
+            adLoading,
+            shouldShowAds
+          });
+          return shouldShowAds ? (
+            <AdProductGrid products={adProducts} loading={adLoading} type="ITEM" />
+          ) : null;
+        })()}
 
         {/* 상품 리스트 */}
         {!loading && items.length > 0 ? (

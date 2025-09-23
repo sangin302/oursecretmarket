@@ -6,6 +6,137 @@ export async function fetchNotifications(): Promise<NotificationListResponse> {
 }
 
 export function createNotificationEventSource(): EventSource {
-  const url = GET<string>('/api/notifications/streams');
-  return new EventSource(url.toString(), { withCredentials: true });
+  const baseUrl = import.meta.env.VITE_BACK_URL;
+  const url = `${baseUrl}/api/notifications/stream`;
+  // withCredentials를 사용해 쿠키 기반 인증 시도
+  return new EventSource(url, { withCredentials: true });
+}
+
+// Fetch API를 사용한 SSE 대안 (Authorization 헤더 지원)
+export async function createNotificationStream(
+  onMessage: (data: any) => void,
+  onError: (error: Error) => void,
+  onOpen?: () => void,
+): Promise<{ close: () => void }> {
+  const baseUrl = import.meta.env.VITE_BACK_URL;
+  const url = `${baseUrl}/api/notifications/stream`;
+  const token = localStorage.getItem('accessToken');
+
+  const headers: HeadersInit = {
+    Accept: 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive',
+  };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  let aborted = false;
+  const abortController = new AbortController();
+
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+      signal: abortController.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+
+    onOpen?.();
+
+    const reader = response.body?.getReader();
+    const decoder = new TextDecoder();
+
+    if (!reader) {
+      throw new Error('No readable stream');
+    }
+
+    const processStream = async () => {
+      let buffer = '';
+
+      try {
+        while (!aborted) {
+          const { done, value } = await reader.read();
+
+          if (done) {
+            console.log('SSE 스트림이 서버에 의해 종료되었습니다.');
+            // 정상적인 스트림 종료도 재연결을 위해 오류로 처리
+            if (!aborted) {
+              onError(new Error('서버에서 연결을 종료했습니다. 재연결을 시도합니다.'));
+            }
+            break;
+          }
+
+          // 버퍼에 새 데이터 추가
+          buffer += decoder.decode(value, { stream: true });
+
+          // 완전한 라인들을 처리
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || ''; // 마지막 불완전한 라인은 버퍼에 유지
+
+          for (const line of lines) {
+            if (!line.trim()) continue; // 빈 라인 건너뛰기
+
+            if (line.startsWith('data: ')) {
+              try {
+                const jsonData = line.slice(6).trim();
+                if (jsonData) {
+                  const data = JSON.parse(jsonData);
+                  onMessage(data);
+                }
+              } catch (parseError) {
+                console.warn('SSE 데이터 파싱 실패:', parseError, 'Line:', line);
+              }
+            } else if (line.startsWith('event: ')) {
+              // event 타입 처리 (필요시)
+              console.debug('SSE event:', line.slice(7));
+            } else if (line.startsWith('retry: ')) {
+              // retry 간격 처리 (필요시)
+              console.debug('SSE retry:', line.slice(7));
+            }
+          }
+        }
+      } catch (error) {
+        if (!aborted) {
+          if (error instanceof TypeError && error.message.includes('network')) {
+            // 네트워크 오류는 재연결을 위해 특별히 처리
+            onError(new Error('네트워크 연결이 끊어졌습니다. 재연결을 시도합니다.'));
+          } else {
+            onError(error as Error);
+          }
+        }
+      } finally {
+        try {
+          reader.releaseLock();
+        } catch {
+          // 이미 해제된 경우 무시
+        }
+      }
+    };
+
+    processStream();
+
+    return {
+      close: () => {
+        aborted = true;
+        abortController.abort();
+      },
+    };
+  } catch (error) {
+    if (error instanceof TypeError && error.message.includes('network')) {
+      onError(new Error('SSE 연결에 실패했습니다. 재연결을 시도합니다.'));
+    } else {
+      onError(error as Error);
+    }
+    return {
+      close: () => {
+        abortController.abort();
+      },
+    };
+  }
 }

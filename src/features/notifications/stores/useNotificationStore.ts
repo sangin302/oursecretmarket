@@ -1,26 +1,30 @@
 ﻿import { create } from 'zustand';
-import type { NotificationItem } from '../types/notification.model';
-import {
-  createNotificationEventSource,
-  fetchNotifications,
-} from '../services/notifications.service';
+import type { NotificationItem, NotificationType } from '../types/notification.model';
+import { createNotificationStream, fetchNotifications } from '../services/notifications.service';
 
 export type NotificationStreamStatus = 'idle' | 'connecting' | 'connected' | 'error';
 
 type NotificationState = {
   notifications: NotificationItem[];
-  unreadTradeCount: number;
+  unreadCount: number;
+  hasNext: boolean;
+  lastNotificationId?: number;
   status: NotificationStreamStatus;
   lastEventAt?: string;
   connect: () => void;
   disconnect: () => void;
   loadInitial: () => Promise<void>;
+  markAsRead: (notificationId: number) => void;
   reset: () => void;
 };
 
 let eventSource: EventSource | null = null;
+let streamConnection: { close: () => void } | null = null;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-const RECONNECT_DELAY_MS = 5000;
+let reconnectAttempts = 0;
+const MAX_RECONNECT_ATTEMPTS = 10;
+const INITIAL_RECONNECT_DELAY_MS = 1000;
+const MAX_RECONNECT_DELAY_MS = 30000;
 
 function clearReconnectTimer() {
   if (reconnectTimer) {
@@ -31,64 +35,59 @@ function clearReconnectTimer() {
 
 export const useNotificationStore = create<NotificationState>((set, get) => ({
   notifications: [],
-  unreadTradeCount: 0,
+  unreadCount: 0,
+  hasNext: false,
+  lastNotificationId: undefined,
   status: 'idle',
   async loadInitial() {
     try {
       const token = localStorage.getItem('accessToken');
       if (!token) {
-        set({ notifications: [], unreadTradeCount: 0 });
+        set({ notifications: [], unreadCount: 0, hasNext: false, lastNotificationId: undefined });
         return;
       }
 
       const response = await fetchNotifications();
-      const items = response.data ?? [];
-      const unreadTrade = items.filter((item) => {
-        if (item.notificationType !== 'TRADE') return false;
-        if (item.isRead === false) return true;
-        if (item.isRead === undefined) {
-          return item.readAt == null;
-        }
-        return false;
-      });
+      console.log(`useNotificationStore loadInitial response: ${JSON.stringify(response)}`);
+      const { notifications, hasNext, lastNotificationId } = response.data;
+
+      const unreadCount = notifications.filter((item) => !item.boolRead).length;
 
       set({
-        notifications: items,
-        unreadTradeCount: unreadTrade.length,
+        notifications,
+        unreadCount,
+        hasNext,
+        lastNotificationId,
       });
     } catch (error) {
       console.error('알림 목록 조회 실패:', error);
     }
+  },
+  markAsRead(notificationId: number) {
+    set((state) => ({
+      notifications: state.notifications.map((item) =>
+        item.id === notificationId
+          ? { ...item, boolRead: true, readAt: new Date().toISOString() }
+          : item,
+      ),
+      unreadCount: Math.max(0, state.unreadCount - 1),
+    }));
   },
   connect() {
     const token = localStorage.getItem('accessToken');
     if (!token) {
       return;
     }
-    if (eventSource) {
+    if (eventSource || streamConnection) {
       return;
     }
 
     clearReconnectTimer();
     set({ status: 'connecting' });
 
-    try {
-      eventSource = createNotificationEventSource();
-    } catch (error) {
-      console.error('알림 SSE 연결 생성 실패:', error);
-      set({ status: 'error' });
-      scheduleReconnect();
-      return;
-    }
-
-    eventSource.onopen = () => {
-      set({ status: 'connected' });
-    };
-
-    eventSource.onmessage = (event) => {
-      if (!event?.data) return;
-      try {
-        const payload = JSON.parse(event.data);
+    // Fetch 기반 스트림으로 대체
+    createNotificationStream(
+      (payload) => {
         if (!payload || typeof payload !== 'object') return;
         if (payload.type === 'heartbeat') {
           set({ lastEventAt: new Date().toISOString() });
@@ -99,22 +98,22 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
         if (!raw || typeof raw !== 'object') return;
 
         const newNotification: NotificationItem = {
-          notificationId: Number(raw.notificationId ?? Date.now()),
-          notificationType: 'TRADE',
+          id: Number(raw.id ?? Date.now()),
           title: String(raw.title ?? ''),
+          type: (raw.type as NotificationType) || 'TRADE',
+          boolRead: false,
+          publisher: {
+            id: Number(raw.publisher?.id ?? 0),
+            nickname: String(raw.publisher?.nickname ?? ''),
+          },
           productId: raw.productId ? Number(raw.productId) : undefined,
-          publisherId: raw.publisherId ? Number(raw.publisherId) : undefined,
-          receiverId: raw.receiverId ? Number(raw.receiverId) : undefined,
           url: raw.url ? String(raw.url) : undefined,
           createdAt: String(raw.createdAt ?? new Date().toISOString()),
-          isRead: false,
           readAt: null,
         };
 
         set((state) => {
-          const alreadyExists = state.notifications.some(
-            (item) => item.notificationId === newNotification.notificationId,
-          );
+          const alreadyExists = state.notifications.some((item) => item.id === newNotification.id);
 
           const notifications = alreadyExists
             ? state.notifications
@@ -122,24 +121,30 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
 
           return {
             notifications,
-            unreadTradeCount: alreadyExists ? state.unreadTradeCount : state.unreadTradeCount + 1,
+            unreadCount: alreadyExists ? state.unreadCount : state.unreadCount + 1,
             lastEventAt: newNotification.createdAt,
           };
         });
-      } catch (parseError) {
-        console.error('알림 SSE 데이터 파싱 실패:', parseError);
-      }
-    };
-
-    eventSource.onerror = (err) => {
-      console.error('알림 SSE 오류:', err);
-      if (eventSource) {
-        eventSource.close();
-        eventSource = null;
-      }
-      set({ status: 'error' });
-      scheduleReconnect();
-    };
+      },
+      (error) => {
+        console.error('알림 SSE 오류:', error);
+        streamConnection = null;
+        set({ status: 'error' });
+        scheduleReconnect();
+      },
+      () => {
+        set({ status: 'connected' });
+        resetReconnectAttempts(); // 성공적으로 연결되면 재연결 시도 횟수 리셋
+      },
+    )
+      .then((connection) => {
+        streamConnection = connection;
+      })
+      .catch((error) => {
+        console.error('알림 SSE 연결 생성 실패:', error);
+        set({ status: 'error' });
+        scheduleReconnect();
+      });
   },
   disconnect() {
     clearReconnectTimer();
@@ -147,18 +152,52 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       eventSource.close();
       eventSource = null;
     }
+    if (streamConnection) {
+      streamConnection.close();
+      streamConnection = null;
+    }
     set({ status: 'idle' });
   },
   reset() {
     get().disconnect();
-    set({ notifications: [], unreadTradeCount: 0, status: 'idle', lastEventAt: undefined });
+    set({
+      notifications: [],
+      unreadCount: 0,
+      hasNext: false,
+      lastNotificationId: undefined,
+      status: 'idle',
+      lastEventAt: undefined,
+    });
   },
 }));
 
 function scheduleReconnect() {
+  if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+    console.warn('최대 재연결 시도 횟수에 도달했습니다. 재연결을 중단합니다.');
+    return;
+  }
+
   clearReconnectTimer();
+
+  // Exponential backoff with jitter
+  const delay = Math.min(
+    INITIAL_RECONNECT_DELAY_MS * Math.pow(2, reconnectAttempts),
+    MAX_RECONNECT_DELAY_MS,
+  );
+  const jitter = Math.random() * 1000; // 0-1초 랜덤 지연
+  const totalDelay = delay + jitter;
+
+  console.log(
+    `${totalDelay.toFixed(0)}ms 후 재연결 시도 (${reconnectAttempts + 1}/${MAX_RECONNECT_ATTEMPTS})`,
+  );
+
   reconnectTimer = setTimeout(() => {
+    reconnectAttempts++;
     const { connect } = useNotificationStore.getState();
     connect();
-  }, RECONNECT_DELAY_MS);
+  }, totalDelay);
+}
+
+function resetReconnectAttempts() {
+  reconnectAttempts = 0;
 }
