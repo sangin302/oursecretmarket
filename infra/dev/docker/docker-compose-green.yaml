@@ -6,7 +6,6 @@ services:
     container_name: fintech-osm-green
     ports:
       - "8082:8080"
-      - "18080:18080"
     env_file:
       - ../.env
     extra_hosts:
