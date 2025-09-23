@@ -77,10 +77,10 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Actuator 관련 예외 처리 - Spring Boot 기본 동작 유지
+     * 정의되지 않은 모든 예외 처리
      */
-    @ExceptionHandler(value = Exception.class)
-    public ResponseEntity<BaseResponse> handleActuatorException(final Exception e, final HttpServletRequest request) {
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<BaseResponse> handleUncaughtException(final Exception e, final HttpServletRequest request) {
         // Actuator 엔드포인트인 경우 기본 처리로 위임
         if (isActuatorEndpoint(request.getRequestURI())) {
             // 예외를 다시 던져서 Spring Boot Actuator의 기본 처리를 따르도록 함
@@ -91,14 +91,6 @@ public class GlobalExceptionHandler {
         }
 
         // 일반 예외는 기존 로직 사용
-        return buildErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR);
-    }
-
-    /**
-     * 정의되지 않은 모든 예외 처리
-     */
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<BaseResponse> handleUncaughtException(final Exception e) {
         return buildErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR);
     }
 
