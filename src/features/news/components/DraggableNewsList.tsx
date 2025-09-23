@@ -1,5 +1,5 @@
 import { DraggableNewsItem } from './DraggableNewsItem';
-import type { NewsArticle } from '../types/News';
+import type { NewsArticle } from '../types/news.models';
 
 interface DraggableNewsListProps {
   articles: NewsArticle[];

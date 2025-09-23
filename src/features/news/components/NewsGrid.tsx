@@ -1,6 +1,6 @@
 // src/features/news/components/NewsGrid.tsx
 import * as React from 'react';
-import type { NewsArticle } from '../types/News';
+import type { NewsArticle } from '../types/news.models';
 
 import { motion } from 'framer-motion';
 import { DraggableNewsCard } from './DraggableNewsCard';
@@ -72,8 +72,6 @@ export function NewsGrid({ articles, onArticleClick, onArticlesReorder }: Props)
 
     const handleSelect = () => setCurrent(api.selectedScrollSnap());
     api.on('select', handleSelect);
-
-    // ⬇️ 옵셔널 호출 제거
     return () => {
       if (api) api.off('select', handleSelect);
     };
@@ -139,13 +137,9 @@ export function NewsGrid({ articles, onArticleClick, onArticlesReorder }: Props)
                     {carouselArticles.map((article, index) => {
                       const isCenter = index === current;
                       const isSide = index === neighbors.left || index === neighbors.right;
-
-                      // 사진처럼: 가운데 큼(살짝 떠오름), 좌우는 조금 작게/투명도 ↓
                       const scale = isCenter ? 1.05 : isSide ? 0.98 : 0.92;
                       const opacity = isCenter ? 1 : isSide ? 0.9 : 0.7;
                       const y = isCenter ? -4 : 4;
-
-                      // 카드 높이(중앙 > 양옆) : DraggableNewsCard가 className을 받으므로 래퍼에서 제어
                       const cardHeight = isCenter
                         ? 'h-[430px] md:h-[460px] lg:h-[480px]'
                         : 'h-[410px] md:h-[440px] lg:h-[460px]';
@@ -153,7 +147,6 @@ export function NewsGrid({ articles, onArticleClick, onArticlesReorder }: Props)
                       return (
                         <CarouselItem
                           key={article.id}
-                          // 데스크톱 3장, 태블릿 2장, 모바일 1장
                           className="basis-full pl-4 sm:basis-1/2 lg:basis-1/3"
                         >
                           <motion.div

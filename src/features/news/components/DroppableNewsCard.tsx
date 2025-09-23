@@ -2,7 +2,7 @@
 import * as React from 'react';
 import { useDrop } from 'react-dnd';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { NewsArticle } from '../types/News';
+import type { NewsArticle } from '../types/news.models';
 import { NewsCard } from './NewsCard';
 import { Card, CardContent } from '../../../components/blocks/Card';
 import { ArrowDown, FileText, Plus } from 'lucide-react';

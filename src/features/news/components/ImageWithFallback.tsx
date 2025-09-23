@@ -46,20 +46,33 @@ export const ImageWithFallback = React.forwardRef<HTMLImageElement, ImageWithFal
     );
 
     const [currentSrcIndex, setCurrentSrcIndex] = React.useState(0);
+    const [status, setStatus] = React.useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+    const [retryKey, setRetryKey] = React.useState(0);
+
     const sources = React.useMemo(
       () => [src ?? '', ...fallbacks].filter(Boolean),
       [src, fallbacks],
     );
-    const [status, setStatus] = React.useState<'idle' | 'loading' | 'loaded' | 'error'>(
-      sources.length ? 'loading' : 'error',
-    );
 
     const currentSrc = sources[currentSrcIndex];
 
-    // src 변경 시 상태 초기화
+    // src 변경 시 상태 초기화 및 즉시 로딩 시작
     React.useEffect(() => {
+      if (sources.length === 0) {
+        setStatus('error');
+        return;
+      }
+
       setCurrentSrcIndex(0);
-      setStatus(sources.length ? 'loading' : 'error');
+      setStatus('loading');
+      setRetryKey((prev) => prev + 1);
+
+      // 약간의 지연 후 fallback 표시 (UX 개선)
+      const timer = setTimeout(() => {
+        console.log('이미지 로딩 시작:', sources[0]);
+      }, 50);
+
+      return () => clearTimeout(timer);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [src, fallbacks.join('|')]);
 
@@ -69,19 +82,27 @@ export const ImageWithFallback = React.forwardRef<HTMLImageElement, ImageWithFal
     };
 
     const handleError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+      console.warn(`이미지 로딩 실패: ${currentSrc}`, {
+        currentIndex: currentSrcIndex,
+        totalSources: sources.length,
+        error: e.type,
+      });
+
       if (currentSrcIndex < sources.length - 1) {
         // 다음 fallback 시도
         setCurrentSrcIndex((i) => i + 1);
         setStatus('loading');
+        console.log(`다음 이미지 시도: ${sources[currentSrcIndex + 1]}`);
       } else {
         setStatus('error');
+        console.error('모든 이미지 소스 로딩 실패');
       }
       onError?.(e);
     };
 
     const showImg = status === 'loaded' || status === 'loading';
-    const showSkeletonUI = showSkeleton && status === 'loading';
-    const showFallbackUI = status === 'error';
+    const showSkeletonUI = showSkeleton && status === 'loading' && sources.length > 0;
+    const showFallbackUI = status === 'error' || (status === 'idle' && sources.length === 0);
 
     return (
       <span className={clsx('relative block overflow-hidden', wrapperClassName)}>
@@ -96,12 +117,16 @@ export const ImageWithFallback = React.forwardRef<HTMLImageElement, ImageWithFal
           >
             {showFallbackUI ? (
               (fallback ?? (
-                <span className="select-none text-sm font-medium text-gray-400">
-                  이미지를 불러올 수 없습니다
-                </span>
+                <div className="flex flex-col items-center justify-center p-4 text-center">
+                  <div className="mb-2 text-3xl">📰</div>
+                  <span className="select-none text-xs font-medium text-gray-500">뉴스 이미지</span>
+                </div>
               ))
             ) : (
-              <span className="select-none text-sm text-gray-300">로딩 중…</span>
+              <div className="flex flex-col items-center justify-center">
+                <div className="mb-2 h-6 w-6 animate-spin rounded-full border-2 border-gray-300 border-t-brand-main-500"></div>
+                <span className="select-none text-xs text-gray-400">로딩 중…</span>
+              </div>
             )}
           </span>
         )}
@@ -109,16 +134,20 @@ export const ImageWithFallback = React.forwardRef<HTMLImageElement, ImageWithFal
         {/* 실제 이미지 */}
         {showImg && currentSrc && (
           <img
+            key={`${currentSrc}-${retryKey}`}
             ref={ref}
             src={currentSrc}
             alt={alt}
             onLoad={handleLoad}
             onError={handleError}
             className={clsx(
-              'block transition-opacity duration-300',
+              'block transition-opacity duration-300 ease-out',
               status === 'loaded' ? 'opacity-100' : 'opacity-0',
               className,
             )}
+            loading="eager"
+            decoding="sync"
+            referrerPolicy="no-referrer"
             {...imgProps}
           />
         )}
