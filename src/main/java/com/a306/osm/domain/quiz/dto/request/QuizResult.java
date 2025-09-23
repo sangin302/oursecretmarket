@@ -24,4 +24,5 @@ public record QuizResult(
 
         @Schema(description = "획득한 쌀", example = "10000")
         int earnedSsal
-) {}
+) {
+}
