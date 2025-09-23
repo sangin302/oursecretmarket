@@ -275,7 +275,7 @@ public interface NewsApi {
     @Operation(
             summary = "즐겨찾기 뉴스 조회",
             description = "즐겨찾기 뉴스 목록을 조회합니다.",
-            security = @SecurityRequirement(name = "bearerAuth")
+            security = @SecurityRequirement(name = "BearerAuthentication")
     )
     @ApiResponse(
             responseCode = "200",
