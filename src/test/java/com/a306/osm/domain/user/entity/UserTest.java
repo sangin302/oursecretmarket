@@ -193,14 +193,27 @@ class UserTest {
     }
 
     @Test
-    void 퀴즈_연속_횟수_업데이트() {
+    void 퀴즈_연속_횟수_업데이트_어제_기록_있음() {
         // given
-        int newStreak = 10;
+        int initialStreak = user.getQuizStreak();
+        boolean hasYesterdayRecord = true;
 
         // when
-        user.updateQuizStreak(newStreak);
+        user.updateQuizStreak(hasYesterdayRecord);
 
         // then
-        assertThat(user.getQuizStreak()).isEqualTo(newStreak);
+        assertThat(user.getQuizStreak()).isEqualTo(initialStreak + 1);
+    }
+
+    @Test
+    void 퀴즈_연속_횟수_업데이트_어제_기록_없음() {
+        // given
+        boolean hasYesterdayRecord = false;
+
+        // when
+        user.updateQuizStreak(hasYesterdayRecord);
+
+        // then
+        assertThat(user.getQuizStreak()).isEqualTo(1); // 새로운 연속 시작
     }
 }
