@@ -49,14 +49,15 @@ public class NewsController implements NewsApi {
         return ApiResponseFactory.success(SuccessCode.NEWS_SEARCH_SUCCESS, response);
     }
 
-    public ResponseEntity<? extends BaseResponse> getRecentNews(
+        @Override
+        @GetMapping("/recent")
+        public ResponseEntity<? extends BaseResponse> getRecentNews(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) Integer size) {
-        RecentNewsResponse response = newsService.getRecentNews(category, size, userDetails.getUser());
-        return ApiResponseFactory.success(SuccessCode.RECENT_NEWS_SUCCESS, response);
-    }
-
+            RecentNewsResponse response = newsService.getRecentNews(category, size, userDetails.getUser());
+            return ApiResponseFactory.success(SuccessCode.RECENT_NEWS_SUCCESS, response);
+        }
     @Override
     @GetMapping("/favorites")
     public ResponseEntity<? extends BaseResponse> getFavoriteNews(

@@ -212,7 +212,7 @@ public interface NewsApi {
 
     @Operation(
             summary = "최근 뉴스 조회",
-            description = "오늘 날짜의 최근 뉴스를 조회합니다. 카테고리 미지정시 각 카테고리별 2개씩, 카테고리 지정시 해당 카테고리 6개를 조회합니다.",
+            description = "오늘 날짜의 최근 뉴스를 조회합니다. 카테고리 미지정 시 각 카테고리별 2개씩 조회합니다. 카테고리 지정 시, `size` 파라미터로 개수를 지정할 수 있으며 기본값은 6개입니다.",
             security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "최근 뉴스 조회 성공",
@@ -233,56 +233,6 @@ public interface NewsApi {
                                                   "newsDate": "2025-01-01T00:00:00",
                                                   "newsUrl": "https://news.example.com/article/105",
                                                   "imageUrl": "https://news.image.com/as12V5Fza",
-                                                  "createdAt": "2025-01-01T11:00:00Z"
-                                                },
-                                                {
-                                                  "id": 108,
-                                                  "title": "부동산 시장 안정화 정책 발표",
-                                                  "summary": "정부가 부동산 시장 안정을 위한 새로운 정책을 발표했습니다.",
-                                                  "category": "SECURITIES",
-                                                  "newsDate": "2025-01-01T00:00:00",
-                                                  "newsUrl": "https://news.example.com/article/108",
-                                                  "imageUrl": "https://news.image.com/as12V5Fzadfs2",
-                                                  "createdAt": "2025-01-01T11:00:00Z"
-                                                },
-                                                {
-                                                  "id": 112,
-                                                  "title": "신재생에너지 투자 확대",
-                                                  "summary": "올해 신재생에너지 분야 투자가 크게 늘어날 전망입니다.",
-                                                  "category": "ECONOMIES",
-                                                  "newsDate": "2025-01-01T00:00:00",
-                                                  "newsUrl": "https://news.example.com/article/112",
-                                                  "imageUrl": "https://news.image.com/as12V5Fzfxa",
-                                                  "createdAt": "2024-12-29T10:30:00Z"
-                                                },
-                                                {
-                                                  "id": 114,
-                                                  "title": "경제 지수 급등",
-                                                  "summary": "올해 경제가 급격하게 좋아질 전망입니다.",
-                                                  "category": "ECONOMIES",
-                                                  "newsDate": "2025-01-01T00:00:00",
-                                                  "newsUrl": "https://news.example.com/article/114",
-                                                  "imageUrl": "https://news.image.com/as12sdgV5Fza",
-                                                  "createdAt": "2025-01-01T11:00:00Z"
-                                                },
-                                                {
-                                                  "id": 116,
-                                                  "title": "부동산 시장 안정화 정책 발표",
-                                                  "summary": "정부가 부동산 시장 안정화를 위한 새로운 정책을 발표했습니다.",
-                                                  "category": "REAL_ESTATES",
-                                                  "newsDate": "2025-01-01T00:00:00",
-                                                  "newsUrl": "https://news.example.com/article/116",
-                                                  "imageUrl": "https://news.image.com/as12V5h43Fza",
-                                                  "createdAt": "2025-01-01T11:00:00Z"
-                                                },
-                                                {
-                                                  "id": 118,
-                                                  "title": "강남구 비롯한 5개 구, 토지매각 규제 해제..",
-                                                  "summary": "올해 5개의 구에 토지 매각 규제가 대대적으로 해제됩니다.",
-                                                  "category": "REAL_ESTATES",
-                                                  "newsDate": "2025-01-01T00:00:00",
-                                                  "newsUrl": "https://news.example.com/article/118",
-                                                  "imageUrl": "https://news.image.com/as12V2537j5Fza",
                                                   "createdAt": "2025-01-01T11:00:00Z"
                                                 }
                                               ],
@@ -315,6 +265,7 @@ public interface NewsApi {
                                             """)))
             }
     )
+    @GetMapping("/recent")
     ResponseEntity<? extends BaseResponse> getRecentNews(
             @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails userDetails,
             @Parameter(description = "뉴스 카테고리", required = false) @RequestParam(required = false) String category,
