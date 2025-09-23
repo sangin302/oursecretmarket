@@ -18,7 +18,6 @@ import type {
   SellToDepositRequest,
   CancelDepositRequest,
   CancelDepositResponse,
-  AdvertisementProductsResponse,
   CreateCommentRequest,
   CommentsListParams,
   CommentsListResponse,
@@ -63,7 +62,8 @@ export async function createProduct(
     } catch (uploadError) {
       console.error('이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${
+          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
@@ -179,7 +179,8 @@ export async function updateProduct(
     } catch (uploadError) {
       console.error('이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${
+          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
@@ -269,13 +270,11 @@ export async function cancelDeposit(request: CancelDepositRequest): Promise<Canc
 }
 
 // 광고 상품 조회
-export async function getAdvertisementProducts(
-  type: ProductType,
-): Promise<any> {
+export async function getAdvertisementProducts(type: ProductType): Promise<any> {
   try {
-    console.log(`getAdvertisementProducts type: ${type}`)
+    console.log(`getAdvertisementProducts type: ${type}`);
     const res = await GET<any>(`/api/advertisements/products/${type}`);
-    console.log(`getAdvertisementProducts : ${JSON.stringify(res)}`)
+    console.log(`getAdvertisementProducts : ${JSON.stringify(res)}`);
     if (!res) throw new Error('광고 상품 조회 실패: 빈 응답');
     return res;
   } catch (apiError: any) {
