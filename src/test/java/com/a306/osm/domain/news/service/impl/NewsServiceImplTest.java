@@ -170,7 +170,8 @@ class NewsServiceImplTest {
                 News.builder().title("Test News 1").category(NewsCategory.ECONOMIES).build(),
                 News.builder().title("Test News 2").category(NewsCategory.ECONOMIES).build()
         );
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any())).willReturn(mockNews);
+        Page<News> newsPage = new PageImpl<>(mockNews);
+        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any())).willReturn(newsPage);
         given(newsMapper.toRecentNewsResponse(mockNews)).willReturn(expectedRecentResponse);
 
         // when
@@ -200,15 +201,13 @@ class NewsServiceImplTest {
                 News.builder().title("Economies News 2").category(NewsCategory.ECONOMIES).build()
         );
 
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.SECURITIES), any())).willReturn(securitiesNews);
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.REAL_ESTATES), any())).willReturn(realEstatesNews);
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any())).willReturn(economiesNews);
+        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.SECURITIES), any())).willReturn(new PageImpl<>(securitiesNews));
+        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.REAL_ESTATES), any())).willReturn(new PageImpl<>(realEstatesNews));
+        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any())).willReturn(new PageImpl<>(economiesNews));
 
-        List<News> allNews = List.of(
-                securitiesNews.get(0), securitiesNews.get(1),
-                realEstatesNews.get(0), realEstatesNews.get(1),
-                economiesNews.get(0), economiesNews.get(1)
-        );
+        List<News> allNews = Stream.of(securitiesNews, realEstatesNews, economiesNews)
+            .flatMap(List::stream)
+            .collect(Collectors.toList());
         given(newsMapper.toRecentNewsResponse(allNews)).willReturn(expectedRecentResponse);
 
         // when
@@ -228,7 +227,7 @@ class NewsServiceImplTest {
         // given
         String category = "";
         List<News> mockNews = List.of(testNews);
-        given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(mockNews);
+        given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(new PageImpl<>(mockNews));
         given(newsMapper.toRecentNewsResponse(any())).willReturn(expectedRecentResponse);
 
         // when
@@ -248,7 +247,7 @@ class NewsServiceImplTest {
     @ValueSource(strings = {"ECONOMIES"})
     void 뉴스가_없을_때_BusinessException이_발행한다(String category) {
         given(newsRepository.findTodayNewsByCategory(any(), any()))
-                .willReturn(Collections.emptyList());
+                .willReturn(Page.empty());
 
         assertThatThrownBy(() -> newsService.getRecentNews(category, testUser))
                 .isInstanceOf(BusinessException.class)
@@ -262,7 +261,7 @@ class NewsServiceImplTest {
     void 다양한_카테고리로_최근_뉴스_조회가_성공한다(NewsCategory category) {
         // given
         List<News> mockNews = List.of(testNews);
-        given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(mockNews);
+        given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(new PageImpl<>(mockNews));
         given(newsMapper.toRecentNewsResponse(any())).willReturn(expectedRecentResponse);
 
         // when

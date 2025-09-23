@@ -89,7 +89,7 @@ public class NewsServiceImpl implements NewsService {
     private List<News> getSpecificCategoryNews(final String category) {
         NewsCategory newsCategory = NewsCategory.valueOf(category);
         Pageable pageable = PageRequest.of(0, 6);
-        List<News> newsList = newsRepository.findTodayNewsByCategory(newsCategory, pageable);
+        List<News> newsList = newsRepository.findTodayNewsByCategory(newsCategory, pageable).getContent();
 
         log.debug("{} 특정 카테고리 최근 뉴스 조회 완료: newsCount={}", LOG_PREFIX, newsList.size());
         return newsList;
@@ -99,7 +99,7 @@ public class NewsServiceImpl implements NewsService {
         List<News> recentNewsList = new ArrayList<>();
         for (NewsCategory newsCategory : NewsCategory.values()) {
             Pageable pageable = PageRequest.of(0, 2);
-            List<News> categoryNews = newsRepository.findTodayNewsByCategory(newsCategory, pageable);
+            List<News> categoryNews = newsRepository.findTodayNewsByCategory(newsCategory, pageable).getContent();
             recentNewsList.addAll(categoryNews);
         }
 
