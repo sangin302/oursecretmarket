@@ -1,8 +1,11 @@
 package com.a306.osm.domain.quiz.service.Impl;
 
+import com.a306.osm.domain.quiz.dto.query.DailyQuizStat;
+import com.a306.osm.domain.quiz.dto.request.QuizHistoriesRequest;
 import com.a306.osm.domain.quiz.dto.request.QuizResult;
 import com.a306.osm.domain.quiz.dto.request.QuizResultsRequest;
 import com.a306.osm.domain.quiz.dto.response.DailyQuizResponse;
+import com.a306.osm.domain.quiz.dto.response.QuizHistoriesResponse;
 import com.a306.osm.domain.quiz.dto.response.QuizResultsResponse;
 import com.a306.osm.domain.quiz.dto.response.QuizWithNews;
 import com.a306.osm.domain.quiz.entity.Quiz;
@@ -14,13 +17,17 @@ import com.a306.osm.domain.quiz.service.QuizService;
 import com.a306.osm.domain.quiz.validator.QuizValidator;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
-
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +38,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class QuizServiceImpl implements QuizService {
 
     private static final String LOG_PREFIX = "[QuizService] ";
+    private static final int MIN_PAGE = 1;
+    private static final int MAX_PAGE = 10;
 
     private final QuizRepository quizRepository;
     private final QuizAnswerRepository quizAnswerRepository;
@@ -72,6 +81,24 @@ public class QuizServiceImpl implements QuizService {
         return calculateQuizResultsResponse(request);
     }
 
+    @Override
+    public QuizHistoriesResponse getQuizHistories(final User user, final QuizHistoriesRequest request) {
+        log.info(LOG_PREFIX + "퀴즈 히스토리 조회 시도 - 사용자 ID: {}", user.getId());
+
+        int page = Objects.isNull(request.page()) ? MIN_PAGE : request.page();
+        int size = Objects.isNull(request.size()) ? MAX_PAGE : request.size();
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "solvedAt"));
+
+        Page<DailyQuizStat> dailyStats = quizAnswerRepository.findDailyQuizStatsByUser(
+                user,
+                request.fromDate(),
+                request.toDate(),
+                pageable
+        );
+
+        log.info(LOG_PREFIX + "퀴즈 히스토리 조회 완료: {}건", dailyStats.getTotalElements());
+        return quizMapper.toQuizHistoriesResponse(dailyStats);
+    }
 
     private void saveQuizAnswers(QuizResultsRequest request, User user) {
         List<QuizAnswer> quizAnswers = request.results().stream()
@@ -90,13 +117,13 @@ public class QuizServiceImpl implements QuizService {
 
     private QuizResultsResponse calculateQuizResultsResponse(QuizResultsRequest request) {
         int totalEarnedSsal = calculateTotalEarnedSsal(request);
-        
+
         long correctCount = request.results().stream()
                 .filter(QuizResult::boolCorrect)
                 .count();
-        
+
         int totalCount = request.results().size();
-        
+
         log.info(LOG_PREFIX + "퀴즈 결과 제출 성공: 총 {}쌀, {}문제 정답, 총 {}문제",
                 totalEarnedSsal, correctCount, totalCount);
         return new QuizResultsResponse(totalEarnedSsal, (int) correctCount, totalCount);

@@ -27,6 +27,7 @@ public enum SuccessCode {
     // 퀴즈
     QUIZ_START_SUCCESS("QUIZ_START_SUCCESS", "퀴즈를 시작합니다.", HttpStatus.OK.value()),
     QUIZ_SUBMIT_SUCCESS("QUIZ_SUBMIT_SUCCESS", "퀴즈 결과가 제출되었습니다.", HttpStatus.OK.value()),
+    QUIZ_HISTORIES_SUCCESS("QUIZ_HISTORIES_SUCCESS", "퀴즈 히스토리 조회가 완료되었습니다.", HttpStatus.OK.value()),
     QUIZ_RECORD_SUCCESS("QUIZ_RECORD_SUCCESS", "퀴즈 점수 기록 조회가 완료되었습니다.", HttpStatus.OK.value()),
     QUIZ_STREAK_SUCCESS("QUIZ_STREAK_SUCCESS", "매일 퀴즈 연속 풀이 기록 조회가 완료되었습니다.", HttpStatus.OK.value()),
 
@@ -75,6 +76,7 @@ public enum SuccessCode {
     NEWS_SEARCH_SUCCESS("NEWS_SEARCH_SUCCESS", "카테고리에 대한 뉴스 제공이 완료되었습니다.", HttpStatus.OK.value()),
     RECENT_NEWS_SUCCESS("RECENT_NEWS_SUCCESS", "6개의 오늘 경제/금융 뉴스 제공이 완료되었습니다.", HttpStatus.OK.value()),
     FAVORITES_SEARCH_SUCCESS("FAVORITES_SEARCH_SUCCESS", "뉴스 즐겨찾기 목록 조회가 완료되었습니다.", HttpStatus.OK.value());
+
     private final String code;
     private final String message;
     private final int status;

@@ -1,8 +1,10 @@
 package com.a306.osm.domain.quiz.controller;
 
 import com.a306.osm.domain.auth.model.CustomUserDetails;
+import com.a306.osm.domain.quiz.dto.request.QuizHistoriesRequest;
 import com.a306.osm.domain.quiz.dto.request.QuizResultsRequest;
 import com.a306.osm.domain.quiz.dto.response.DailyQuizResponse;
+import com.a306.osm.domain.quiz.dto.response.QuizHistoriesResponse;
 import com.a306.osm.domain.quiz.dto.response.QuizResultsResponse;
 import com.a306.osm.global.config.swagger.annotation.ApiInternalServerError;
 import com.a306.osm.global.config.swagger.annotation.ApiUnauthorizedError;
@@ -17,6 +19,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @ApiUnauthorizedError
@@ -126,5 +129,130 @@ public interface QuizApi {
     ResponseEntity<? extends BaseResponse> submitQuiz(
             @Valid @RequestBody QuizResultsRequest request,
             @AuthenticationPrincipal final CustomUserDetails userDetails
+    );
+
+    @Operation(
+            summary = "퀴즈 히스토리 조회",
+            description = "사용자의 일별 퀴즈 풀이 이력을 페이지네이션으로 조회합니다. " +
+                    "fromDate와 toDate를 통해 기간 필터링이 가능합니다.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "퀴즈 히스토리 조회 성공",
+                            content = @Content(mediaType = "application/json",
+                                    schema = @Schema(implementation = QuizHistoriesResponse.class),
+                                    examples = {
+                                            @ExampleObject(name = "QuizHistoriesDefault",
+                                                    summary = "기본 조회 성공 예시",
+                                                    value = """
+                                                            {
+                                                              "code": "QUIZ_HISTORIES_SUCCESS",
+                                                              "message": "퀴즈 히스토리 조회가 완료되었습니다.",
+                                                              "status": 200,
+                                                              "data": {
+                                                                "displayFromDate": "2025-09-23",
+                                                                "displayToDate": "2025-09-23",
+                                                                "dailySummaries": [
+                                                                  {
+                                                                    "solvedAt": "2025-09-23",
+                                                                    "totalScore": 100
+                                                                  }
+                                                                ],
+                                                                "pagination": {
+                                                                  "currentPage": 1,
+                                                                  "pageSize": 10,
+                                                                  "totalElements": 1,
+                                                                  "totalPages": 1,
+                                                                  "hasNext": false,
+                                                                  "hasPrevious": false
+                                                                }
+                                                              },
+                                                              "timestamp": "2025-09-23T06:03:02.170Z"
+                                                            }
+                                                            """
+                                            ),
+                                            @ExampleObject(name = "QuizHistoriesWithFilter",
+                                                    summary = "기간 지정 조회 성공 예시",
+                                                    value = """
+                                                            {
+                                                              "code": "QUIZ_HISTORIES_SUCCESS",
+                                                              "message": "퀴즈 히스토리 조회가 완료되었습니다.",
+                                                              "status": 200,
+                                                              "data": {
+                                                                "displayFromDate": "2025-09-20",
+                                                                "displayToDate": "2025-09-23",
+                                                                "dailySummaries": [
+                                                                  {
+                                                                    "solvedAt": "2025-09-23",
+                                                                    "totalScore": 100
+                                                                  }
+                                                                ],
+                                                                "pagination": {
+                                                                  "currentPage": 1,
+                                                                  "pageSize": 10,
+                                                                  "totalElements": 1,
+                                                                  "totalPages": 1,
+                                                                  "hasNext": false,
+                                                                  "hasPrevious": false
+                                                                }
+                                                              },
+                                                              "timestamp": "2025-09-23T06:01:45.068Z"
+                                                            }
+                                                            """
+                                            ),
+                                            @ExampleObject(name = "QuizHistoriesEmpty",
+                                                    summary = "조회 결과 없음",
+                                                    value = """
+                                                            {
+                                                              "code": "QUIZ_HISTORIES_SUCCESS",
+                                                              "message": "퀴즈 히스토리 조회가 완료되었습니다.",
+                                                              "status": 200,
+                                                              "data": {
+                                                                "displayFromDate": null,
+                                                                "displayToDate": null,
+                                                                "dailySummaries": [],
+                                                                "pagination": {
+                                                                  "currentPage": 1,
+                                                                  "pageSize": 10,
+                                                                  "totalElements": 0,
+                                                                  "totalPages": 0,
+                                                                  "hasNext": false,
+                                                                  "hasPrevious": false
+                                                                }
+                                                              },
+                                                              "timestamp": "2025-09-23T06:03:33.513Z"
+                                                            }
+                                                            """
+                                            )
+                                    })),
+                    @ApiResponse(responseCode = "400", description = "입력값 유효성 검증 실패",
+                            content = @Content(mediaType = "application/json",
+                                    schema = @Schema(implementation = ErrorResponse.class),
+                                    examples = @ExampleObject(name = "QuizHistoriesValidationFail",
+                                            summary = "잘못된 입력값",
+                                            value = """
+                                                    {
+                                                      "code": "VALIDATION_FAILED",
+                                                      "message": "입력값이 유효하지 않습니다.",
+                                                      "status": 400,
+                                                      "timestamp": "2025-09-23T06:10:00Z",
+                                                      "data": {
+                                                        "path": "/api/quiz/histories",
+                                                        "errors": [
+                                                          {
+                                                            "field": "page",
+                                                            "code": "PAGE_TOO_SMALL",
+                                                            "reason": "페이지 번호는 1 이상이어야 합니다.",
+                                                            "rejectedValue": 0
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                    """
+                                    )))
+            }
+    )
+    @GetMapping("/histories")
+    ResponseEntity<? extends BaseResponse> getQuizHistories(
+            @AuthenticationPrincipal final CustomUserDetails userDetails,
+            @Valid QuizHistoriesRequest request
     );
 }
