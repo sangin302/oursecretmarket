@@ -40,6 +40,7 @@ import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -359,7 +360,8 @@ class ProductServiceImplTest {
         ProductDetailResponse.SellerInfo sellerInfo = new ProductDetailResponse.SellerInfo(
                 1, "닉네임", 3, "1반", "profileImage.jpg"
         );
-        return new ProductDetailResponse(1, "name", "text", List.of(), "ITEM", "OTHERS", 1, false, 1, sellerInfo,
+        return new ProductDetailResponse(1, "name", "text", List.of(), "ITEM", "OTHERS", 1, false, 1, LocalDate.now(),
+                LocalDate.now().plusDays(1), sellerInfo,
                 LocalDateTime.now(), LocalDateTime.now());
     }
 
