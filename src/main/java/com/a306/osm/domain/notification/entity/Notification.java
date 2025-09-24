@@ -100,13 +100,15 @@ public class Notification extends BaseEntity {
                                                          final User subscriber, final Product product) {
         validateNotificationCreation(title, publisher, subscriber);
 
+        String type = product.getType().toString().toLowerCase();
+
         return Notification.builder()
                 .title(title)
                 .type(NotificationType.COMMENT)
                 .publisher(publisher)
                 .subscriber(subscriber)
                 .product(product)
-                .url("/products/" + product.getId())
+                .url("/products/" + type + "/" + product.getId())
                 .build();
     }
 
@@ -128,13 +130,15 @@ public class Notification extends BaseEntity {
                                                          final User subscriber, final Product product) {
         validateNotificationCreation(title, publisher, subscriber);
 
+        String type = product.getType().toString().toLowerCase();
+
         return Notification.builder()
                 .title(title)
                 .type(NotificationType.MENTION)
                 .publisher(publisher)
                 .subscriber(subscriber)
                 .product(product)
-                .url("/products/" + product.getId())
+                .url("/products/" + type + "/" + product.getId())
                 .build();
     }
 
