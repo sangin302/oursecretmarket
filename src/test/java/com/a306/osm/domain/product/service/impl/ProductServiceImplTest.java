@@ -252,7 +252,8 @@ class ProductServiceImplTest {
             given(user.getId()).willReturn(2);
             given(userRepository.findUserWithSchoolById(2)).willReturn(Optional.of(user));
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
-            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            doThrow(new BusinessException(PRODUCT_ACCESS_DENIED)).when(productValidator)
+                    .validateProductUpdate(any(), any(), any(), any(), any(), any(), any());
 
             // when & then
             assertThatThrownBy(() -> productService.updateProduct(productId, request, user))
@@ -264,12 +265,13 @@ class ProductServiceImplTest {
         void 판매완료된_상품수정시_예외발생() {
             // given
             Integer productId = 1;
-            product.markAsSold(); // 판매 완료 상태로 변경
             ProductUpdateRequest request = createProductUpdateRequest();
 
             given(seller.getId()).willReturn(1);
             given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(seller));
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            doThrow(new BusinessException(PRODUCT_CANNOT_MODIFY)).when(productValidator)
+                    .validateProductUpdate(any(), any(), any(), any(), any(), any(), any());
 
             // when & then
             assertThatThrownBy(() -> productService.updateProduct(productId, request, seller))
