@@ -39,8 +39,7 @@ engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
     pool_recycle=3600,
-    # echo = False
-    echo=True  # 개발시에는 True로 설정하여 SQL 쿼리 로그 확인
+    echo=False  # SQL 로그 출력 비활성화
 )
 
 # 세션 팩토리
