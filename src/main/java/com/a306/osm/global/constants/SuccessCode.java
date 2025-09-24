@@ -73,7 +73,8 @@ public enum SuccessCode {
 
 
     // 뉴스
-    NEWS_SEARCH_SUCCESS("NEWS_SEARCH_SUCCESS", "카테고리에 대한 뉴스 제공이 완료되었습니다.", HttpStatus.OK.value()),
+    NEWS_SEARCH_SUCCESS("NEWS_SEARCH_SUCCESS", "뉴스 제공이 완료되었습니다.", HttpStatus.OK.value()),
+    NEWS_CATEGORY_SEARCH_SUCCESS("NEWS_CATEGORY_SEARCH_SUCCESS", "카테고리에 대한 뉴스 제공이 완료되었습니다.", HttpStatus.OK.value()),
     RECENT_NEWS_SUCCESS("RECENT_NEWS_SUCCESS", "6개의 오늘 경제/금융 뉴스 제공이 완료되었습니다.", HttpStatus.OK.value()),
     FAVORITES_SEARCH_SUCCESS("FAVORITES_SEARCH_SUCCESS", "뉴스 즐겨찾기 목록 조회가 완료되었습니다.", HttpStatus.OK.value());
 
