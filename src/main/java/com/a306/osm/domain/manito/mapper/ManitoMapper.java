@@ -25,7 +25,7 @@ public interface ManitoMapper {
     Product toManito(ManitoCreateRequest request, User user);
 
     @Mapping(target = "manitoId", source = "id")
-    @Mapping(target = "type", expression = "java(product.getType().name())")
+    @Mapping(target = "type", expression = "java(product.getType().getName())")
     @Mapping(target = "category", expression = "java(product.getCategory().name())")
     ManitoCreateResponse toManitoCreateResponse(Product product);
 }
