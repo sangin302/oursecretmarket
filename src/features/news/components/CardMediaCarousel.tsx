@@ -6,7 +6,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '../../../components/blocks/Carousel';
-import type { NewsArticle } from '../types/news.models';
+import type { NewsArticle } from '../types/News';
 import ImageWithFallback from './ImageWithFallback';
 
 type Size = 'sm' | 'md' | 'lg';
@@ -21,7 +21,7 @@ export function CardMediaCarousel({
   className?: string;
 }) {
   // API 필드 매핑 고려
-  const getImageUrl = () => article.imageUrl || '';
+  const getImageUrl = () => article.imageURL || article.imageUrl || '';
   const images: string[] =
     article.images ?? article.gallery ?? (getImageUrl() ? [getImageUrl()] : []);
 

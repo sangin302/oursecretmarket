@@ -1,5 +1,5 @@
 import { useDrag, useDrop } from 'react-dnd';
-import type { NewsArticle } from '../types/news.models';
+import type { NewsArticle } from '../types/News';
 import { NewsCard } from './NewsCard';
 import { motion } from 'framer-motion';
 import { useCallback, useRef } from 'react';
