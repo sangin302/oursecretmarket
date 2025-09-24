@@ -23,7 +23,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(final HttpServletRequest request,
                                     final HttpServletResponse response,
                                     final FilterChain filterChain) throws IOException, ServletException {
-        
+
         String jwt = resolveToken(request);
 
         if (StringUtils.hasText(jwt) && finalJwtTokenProvider.validateToken(jwt)) {
