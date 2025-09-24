@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 # 각 모듈의 라우터 import (실제 구현 시 주석 해제)
 from app.modules.news_crawler.router import router as news_router
 from app.modules.news_crawler.monitoring_router import router as monitoring_router
-# from app.modules.quiz_generator.router import router as quiz_router  
+from app.modules.quiz_generator.router import router as quiz_router  
 # from app.modules.content_filter.router import router as filter_router
 
 # 공통 설정 import
@@ -44,7 +44,7 @@ app.add_middleware(
 # 각 모듈의 라우터 등록 (실제 구현 시 주석 해제)
 app.include_router(news_router, prefix="/api/v1/news", tags=["뉴스 크롤링"])
 app.include_router(monitoring_router, prefix="/api/v1/news/monitoring", tags=["모니터링"])
-# app.include_router(quiz_router, prefix="/api/v1/quiz", tags=["퀴즈 생성"])
+app.include_router(quiz_router, tags=["퀴즈 생성"])
 # app.include_router(filter_router, prefix="/api/v1/filter", tags=["콘텐츠 필터링"])
 
 @app.get("/")
@@ -72,6 +72,8 @@ async def health_check():
         return {"status": "unhealthy", "error": str(e)}
 
 from app.modules.news_crawler.service import NewsCrawlerService
+from app.modules.quiz_generator.scheduler import get_scheduler, start_quiz_scheduler, stop_quiz_scheduler
+from app.modules.quiz_generator.startup import initialize_quiz_system, shutdown_quiz_system
 from app.core.database import SessionLocal
 
 # 글로벌 스케줄러
@@ -137,9 +139,20 @@ async def startup_event():
         scheduler.start()
         log.info(f"뉴스 크롤링 스케줄러 시작: 매일 {hour:02d}:{minute:02d} (KST)")
         
+        # 퀴즈 생성 스케줄러 시작
+        try:
+            start_quiz_scheduler()
+            log.info("퀴즈 생성 스케줄러 시작: 매일 오전 9시")
+            
+            # 자동 파인튜닝 시스템 초기화
+            initialize_quiz_system()
+            log.info("자동 파인튜닝 시스템 초기화 완료")
+        except Exception as quiz_err:
+            log.error(f"퀴즈 스케줄러 시작 실패: {quiz_err}")
+        
         # 현재 등록된 작업 목록 출력
         jobs = scheduler.get_jobs()
-        log.info(f"등록된 스케줄러 작업: {len(jobs)}개")
+        log.info(f"등록된 APScheduler 작업: {len(jobs)}개")
         for job in jobs:
             log.info(f"  - {job.id}: {job.next_run_time}")
             
@@ -149,9 +162,22 @@ async def startup_event():
 @app.on_event("shutdown") 
 async def shutdown_event():
     log.info("AI 통합 서비스 종료")
+    
+    # 퀴즈 스케줄러 종료
+    try:
+        stop_quiz_scheduler()
+        log.info("퀴즈 스케줄러 종료")
+        
+        # 자동 파인튜닝 시스템 종료
+        shutdown_quiz_system()
+        log.info("자동 파인튜닝 시스템 종료")
+    except Exception as e:
+        log.error(f"퀴즈 스케줄러 종료 실패: {e}")
+    
+    # APScheduler 종료
     if scheduler.running:
         scheduler.shutdown()
-        log.info("스케줄러 종료")
+        log.info("APScheduler 종료")
 
 if __name__ == "__main__":
     import uvicorn
