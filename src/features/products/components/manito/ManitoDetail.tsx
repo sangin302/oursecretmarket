@@ -101,7 +101,7 @@ export default function ManitoDetail() {
       console.log('📡 API 호출 시작 - 상품 상세 및 예치금 조회');
       const [productData, depositsData] = await Promise.all([
         getProductDetail(productId),
-        getProductDeposits(productId).catch(() => []),
+        getProductDeposits(productId).catch(() => ({ data: { deposits: [] } })),
       ]);
 
       console.log('📦 API 응답 데이터:', {
@@ -110,11 +110,11 @@ export default function ManitoDetail() {
           dataKeys: productData ? Object.keys(productData) : [],
           productName: productData?.data?.name,
         },
-        depositsCount: depositsData?.length || 0,
+        depositsCount: depositsData?.data?.deposits?.length || 0,
       });
 
       setProduct(productData);
-      setDeposits(depositsData);
+      setDeposits(depositsData.data?.deposits || []);
 
       // 유사 상품 로드 (마니또는 카테고리가 없으므로 전체에서 검색)
       try {
@@ -166,7 +166,7 @@ export default function ManitoDetail() {
 
         // 예치금 목록 새로고침
         const updatedDeposits = await getProductDeposits(productId);
-        setDeposits(updatedDeposits);
+        setDeposits(updatedDeposits.data?.deposits || []);
       } catch (err) {
         console.error('예치금 생성 실패:', err);
         const errorMessage = handleApiError(err);
@@ -232,7 +232,7 @@ export default function ManitoDetail() {
 
         // 예치금 목록 새로고침
         const updatedDeposits = await getProductDeposits(productId);
-        setDeposits(updatedDeposits);
+        setDeposits(updatedDeposits.data?.deposits || []);
       } catch (err) {
         console.error('예치금 취소 실패:', err);
         const errorMessage = handleApiError(err);
