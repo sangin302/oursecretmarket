@@ -586,57 +586,17 @@ class NewsCrawlerService(NewsServiceProtocol, NewsCrawlerProtocol):
         return urljoin(base_url, url)
     
     def _extract_text(self, soup: BeautifulSoup) -> Optional[str]:
-        """본문 추출 - trafilatura 우선 사용"""
+        """본문 추출 - trafilatura 사용"""
         
-        # 1. trafilatura로 먼저 시도 (가장 정확하고 범용적)
         try:
             text = trafilatura.extract(str(soup))
-            if text and len(text) >= 100:
+            if text and len(text) >= 300:
                 logger.info("Found article body using trafilatura")
                 return self._clean_extracted_text(text)
         except Exception as e:
             logger.warning(f"Trafilatura extraction failed: {e}")
         
-        # 2. 백업: 노이즈 제거 후 서울경제 전용 CSS 셀렉터
-        for sel in [
-            "script", "style", "aside", "header", "footer",
-            "figure", "figcaption", "nav", "form",
-            "[class*='ad']", "[id*='ad']",
-            ".rel_news", ".related", ".keyword", ".sns_wrap",
-        ]:
-            for t in soup.select(sel):
-                t.decompose()
-        
-        # 서울경제 본문 영역 - 실제 테스트된 셀렉터들
-        candidates = [
-            "div#v-left-scroll-in",           # 가장 자주 쓰임
-            "div.article_view",               # 기본 article view
-            "div.article_cont",               # article content
-            "#contents",                      # 일반적인 contents
-            ".view_con", ".art_cont",         # 추가 후보들
-        ]
-        
-        # 각 후보에서 텍스트 추출 시도
-        for candidate in candidates:
-            cont = soup.select_one(candidate)
-            if cont:
-                txt = cont.get_text("\n", strip=True)
-                if len(txt) >= 200:  # 충분한 길이의 텍스트가 있으면 사용
-                    logger.info(f"Found article body using selector: {candidate}")
-                    return self._clean_extracted_text(txt)
-        
-        # 3. 최후 수단: p 태그들에서 추출
-        paragraphs = [
-            p.get_text(" ", strip=True) 
-            for p in soup.select("article p, .article_view p, #contents p, p")
-        ]
-        text = "\n".join([p for p in paragraphs if p and len(p) > 10])
-        
-        if text and len(text) >= 100:
-            logger.info("Found article body using paragraph extraction")
-            return self._clean_extracted_text(text)
-        
-        logger.warning("All text extraction methods failed")
+        logger.warning("Trafilatura extraction failed - article skipped")
         return None
     
     def _clean_extracted_text(self, text: str) -> str:
