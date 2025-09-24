@@ -2,6 +2,7 @@ package com.a306.osm.domain.product.dto.response;
 
 import com.a306.osm.global.annotation.ExcludeFromLogging;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -39,6 +40,12 @@ public record ProductListResponse(
 
             @Schema(description = "광고 티어 ID", example = "1")
             Integer adTierId,
+
+            @Schema(description = "마니또 시작일", example = "2025-09-25")
+            LocalDate fromDate,
+
+            @Schema(description = "마니또 종료일", example = "2025-10-01")
+            LocalDate toDate,
 
             @Schema(description = "등록 일시", example = "2025-01-01T00:00:00Z")
             LocalDateTime createdAt

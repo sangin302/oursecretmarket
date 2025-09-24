@@ -314,6 +314,8 @@ public class ProductServiceImpl implements ProductService {
                         candidateProduct.getUser().getClassName()
                 ),
                 totalScore,
+                candidateProduct.getFromDate(),
+                candidateProduct.getToDate(),
                 candidateProduct.getCreatedAt()
         );
     }

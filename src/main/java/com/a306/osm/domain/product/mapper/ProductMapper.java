@@ -9,9 +9,9 @@ import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
-import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.constants.ProductCategory;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -51,6 +51,8 @@ public interface ProductMapper {
     @Mapping(target = "seller", expression = "java(mapSellerInfo(seller))")
     @Mapping(target = "createdAt", source = "product.createdAt")
     @Mapping(target = "updatedAt", source = "product.updatedAt")
+    @Mapping(target = "fromDate", source = "product.fromDate")
+    @Mapping(target = "toDate", source = "product.toDate")
     ProductDetailResponse toProductDetailResponse(Product product, User seller);
 
 
@@ -108,6 +110,8 @@ public interface ProductMapper {
     @Mapping(target = "boolSold", source = "boolSold")
     @Mapping(target = "adTierId", source = "adTierId")
     @Mapping(target = "createdAt", source = "createdAt")
+    @Mapping(target = "fromDate", source = "fromDate")
+    @Mapping(target = "toDate", source = "toDate")
     ProductListResponse.ProductSummary toProductSummary(Product product);
 
     @Mapping(target = "deposits", expression = "java(mapDepositInfos(depositPage.getContent(), userRepository))")
