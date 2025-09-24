@@ -169,9 +169,6 @@ class FineTuningManager:
         self.current_model = model_name
         logger.info(f"활성 모델 변경: {model_name} (성능 점수: {performance_score})")
 
-    # (구) 단일 DPO 파일 기반 prepare_training_data는 삭제되었습니다. 
-    # _prepare_training_files_from_pairs를 사용하세요.
-
     def upload_training_files(self, train_file: str, val_file: str) -> Dict[str, str]:
         """OpenAI에 학습 파일 업로드"""
         try:
