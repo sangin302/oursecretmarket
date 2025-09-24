@@ -166,24 +166,8 @@ public class ProductServiceImpl implements ProductService {
         log.info(LOG_PREFIX + "상품 수정 시도: productId={}, userId={}", productId, managedUser.getId());
         final Product product = getProductById(productId);
 
-        // 권한 검증
-        if (!product.isOwner(managedUser)) {
-            log.warn(LOG_PREFIX + "수정 권한 없음: productId={}, userId={}", productId, user.getId());
-            throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
-        }
-
-        // 수정 가능 여부 검증
-        if (!product.canBeModified()) {
-            log.warn(LOG_PREFIX + "수정 불가 상태: productId={}", productId);
-            throw new BusinessException(ErrorCode.PRODUCT_CANNOT_MODIFY);
-        }
-
-        // 유효성 검증
-        productValidator.validatePrice(request.price());
-        productValidator.validateProfanity(request.name(), request.text());
-        productValidator.validateImageUrls(request.images());
-        productValidator.validateAdTier(request.adTierId(), user.getSsal());
-        log.debug(LOG_PREFIX + "상품 수정 유효성 검증 통과: productId={}", productId);
+        productValidator.validateProductUpdate(product, managedUser, request.name(), request.text(), request.images(),
+                request.price(), request.adTierId());
 
         // 광고 티어 변경 시 쌀 차감 (기존 티어와 다를 때만)
         if (request.adTierId() != null && !request.adTierId().equals(product.getAdTierId())) {

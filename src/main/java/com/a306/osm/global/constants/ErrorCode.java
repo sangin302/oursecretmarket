@@ -185,6 +185,7 @@ public enum ErrorCode {
     // 광고 관련
     ADVERTISEMENT_TYPE_INVALID("ADVERTISEMENT_TYPE_INVALID", "유효하지 않은 상품 타입입니다. ITEM 또는 MANITO만 허용됩니다.",
             HttpStatus.BAD_REQUEST.value()),
+    ADVERTISEMENT_UPDATE_COOLDOWN("ADVERTISEMENT_UPDATE_COOLDOWN", "광고를 수정한 지 7일이 지나지 않았습니다.", HttpStatus.BAD_REQUEST.value()),
 
     // CommentValidator에서 사용하는 페이징 관련 ErrorCode 상수들 - 누락되어 컴파일 에러 발생하여 추가
     INVALID_OFFSET("INVALID_OFFSET", "오프셋 값이 유효하지 않습니다.", HttpStatus.BAD_REQUEST.value()),
