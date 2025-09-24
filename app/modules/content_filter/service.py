@@ -7,6 +7,8 @@ from .vector_store import VectorStore
 
 # 중앙화된 로거 사용
 from app.core.logging import log as logger
+# GMS API 설정 가져오기
+from ...core.config import GMS_KEY, GMS_BASE_URL, OPENAI_MODEL, OPENAI_TEMPERATURE
 
 
 class ContentFilterService:
@@ -27,18 +29,24 @@ class ContentFilterService:
 
     def _initialize_openai(self):
         """
-        OpenAI 클라이언트 초기화
-        TODO: GMS로 수정
+        GMS를 통한 OpenAI 클라이언트 초기화
+        GPT-5-mini 모델을 GMS API로 호출
         """
         try:
-            api_key = os.getenv('OPENAI_API_KEY')
-            if api_key:
-                self.openai_client = OpenAI(api_key=api_key)
-                logger.info("[ContentFilterService] OpenAI 클라이언트 초기화 성공")
-            else:
-                logger.warning("[ContentFilterService] OPENAI_API_KEY가 설정되지 않음")
+            if not GMS_KEY:
+                logger.warning("[ContentFilterService] GMS_KEY가 설정되지 않음")
+                self.openai_client = None
+                return
+
+            self.openai_client = OpenAI(
+                api_key=GMS_KEY,
+                base_url=GMS_BASE_URL
+            )
+            logger.info(f"[ContentFilterService] GMS 클라이언트 초기화 성공 - 엔드포인트: {GMS_BASE_URL}, 모델: {OPENAI_MODEL}")
+
         except Exception as e:
-            logger.error(f"[ContentFilterService] OpenAI 클라이언트 초기화 실패: {e}")
+            logger.error(f"[ContentFilterService] GMS 클라이언트 초기화 실패: {e}")
+            self.openai_client = None
 
     def _load_data(self):
         """욕설 및 정책 데이터 로드"""
@@ -225,19 +233,40 @@ class ContentFilterService:
 이유: [구체적인 이유]
 카테고리: [해당하는 경우 차별/혐오/폭력/기타 중 하나]"""
 
-            # OpenAI API 호출
-            response = self.openai_client.chat.completions.create(
-                model=os.getenv('OPENAI_MODEL', 'gpt-4o-mini'),
-                messages=[
+            # GMS API 호출 (GPT-5-mini 사용)
+            logger.info(f"[ContentFilterService] GMS API 호출 시작 - 모델: {OPENAI_MODEL}")
+
+            # GMS API 호출 파라미터 설정 (ai_service.py와 동일한 방식)
+            params = {
+                "model": OPENAI_MODEL,
+                "messages": [
                     {"role": "system", "content": "당신은 청소년 대상 서비스의 콘텐츠 검토 전문가입니다. 명백한 욕설이나 부적절한 표현만을 엄격하게 필터링하고, 일반적인 표현은 허용해야 합니다. 의심스러운 경우에는 적합으로 판단하세요."},
                     {"role": "user", "content": prompt}
                 ],
-                max_tokens=int(os.getenv('OPENAI_MAX_TOKENS', 500)),
-                temperature=float(os.getenv('OPENAI_TEMPERATURE', 0.1))
-            )
+                "timeout": 180.0  # 180초 타임아웃 (GMS 서버 불안정 상황 고려)
+            }
 
-            llm_response = response.choices[0].message.content.strip()
-            logger.debug(f"[ContentFilterService] LLM 응답: {llm_response}")
+            # gpt-5-mini 모델은 temperature 기본값(1.0)만 지원
+            if OPENAI_MODEL != "gpt-5-mini":
+                params["temperature"] = OPENAI_TEMPERATURE
+                logger.info(f"[ContentFilterService] temperature 설정: {OPENAI_TEMPERATURE} (모델: {OPENAI_MODEL})")
+            else:
+                logger.info(f"[ContentFilterService] gpt-5-mini 모델이므로 temperature 설정 안함 (기본값 1.0 사용)")
+
+            # 파라미터 디버깅 로그
+            logger.info(f"[ContentFilterService] 최종 API 파라미터: {list(params.keys())}")
+            logger.debug(f"[ContentFilterService] 전체 파라미터: {params}")
+
+            response = self.openai_client.chat.completions.create(**params)
+
+            # GMS API 응답 처리 및 로깅
+            if response and response.choices and response.choices[0].message.content:
+                llm_response = response.choices[0].message.content.strip()
+                logger.info(f"[ContentFilterService] GMS API 응답 성공 - 응답 길이: {len(llm_response)}자")
+                logger.debug(f"[ContentFilterService] LLM 응답: {llm_response}")
+            else:
+                logger.warning("[ContentFilterService] GMS API 응답이 비어있습니다.")
+                return {'isProfane': False}
 
             # 응답 파싱
             return self._parse_llm_response(llm_response)
