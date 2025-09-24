@@ -76,12 +76,12 @@ export default function ManitoDetail() {
   // 토스트 추가 함수
   const addToast = useCallback((message: string, type: 'success' | 'error' | 'info' = 'info') => {
     const id = Math.random().toString(36).substr(2, 9);
-    setToasts(prev => [...prev, { id, message, type }]);
+    setToasts((prev) => [...prev, { id, message, type }]);
   }, []);
 
   // 토스트 제거 함수
   const removeToast = useCallback((id: string) => {
-    setToasts(prev => prev.filter(toast => toast.id !== id));
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }, []);
 
   // 데이터 로드
@@ -102,13 +102,13 @@ export default function ManitoDetail() {
 
       // 유사 상품 로드 (마니또는 카테고리가 없으므로 전체에서 검색)
       try {
-        const similarData = await getSimilarProducts(productId, '', 4);
+        // 수정: getSimilarProducts 함수는 productId 파라미터 1개만 받음 (기존: productId, '', 4)
+        const similarData = await getSimilarProducts(productId);
         setSimilarProducts(similarData || []);
       } catch (err) {
         console.warn('유사 상품 로드 실패:', err);
         setSimilarProducts([]);
       }
-
     } catch (err) {
       console.error('마니또 상세 정보 로드 실패:', err);
       const errorMessage = handleApiError(err);
@@ -132,26 +132,29 @@ export default function ManitoDetail() {
   }, [hasChecked, userInfo, checkLogin]);
 
   // 예치금 생성
-  const handleCreateDeposit = useCallback(async (amount: number) => {
-    if (!productId || !userInfo) return;
+  const handleCreateDeposit = useCallback(
+    async (amount: number) => {
+      if (!productId || !userInfo) return;
 
-    try {
-      setIsProcessing(true);
-      await createDeposit(productId, amount);
-      addToast('예치금이 성공적으로 등록되었습니다.', 'success');
-      setIsDepositModalOpen(false);
+      try {
+        setIsProcessing(true);
+        await createDeposit(productId, amount);
+        addToast('예치금이 성공적으로 등록되었습니다.', 'success');
+        setIsDepositModalOpen(false);
 
-      // 예치금 목록 새로고침
-      const updatedDeposits = await getProductDeposits(productId);
-      setDeposits(updatedDeposits);
-    } catch (err) {
-      console.error('예치금 생성 실패:', err);
-      const errorMessage = handleApiError(err);
-      addToast(errorMessage, 'error');
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [productId, userInfo, addToast]);
+        // 예치금 목록 새로고침
+        const updatedDeposits = await getProductDeposits(productId);
+        setDeposits(updatedDeposits);
+      } catch (err) {
+        console.error('예치금 생성 실패:', err);
+        const errorMessage = handleApiError(err);
+        addToast(errorMessage, 'error');
+      } finally {
+        setIsProcessing(false);
+      }
+    },
+    [productId, userInfo, addToast],
+  );
 
   // 상품 삭제
   const handleDeleteProduct = useCallback(async () => {
@@ -173,45 +176,51 @@ export default function ManitoDetail() {
   }, [productId, isOwner, addToast, navigate]);
 
   // 예치금 판매
-  const handleSellToDeposit = useCallback(async (depositId: string) => {
-    if (!productId) return;
+  const handleSellToDeposit = useCallback(
+    async (depositId: string) => {
+      if (!productId) return;
 
-    try {
-      setIsProcessing(true);
-      await sellToDeposit(productId, depositId);
-      addToast('예치금 판매가 완료되었습니다.', 'success');
+      try {
+        setIsProcessing(true);
+        await sellToDeposit(productId, depositId);
+        addToast('예치금 판매가 완료되었습니다.', 'success');
 
-      // 데이터 새로고침
-      await loadData();
-    } catch (err) {
-      console.error('예치금 판매 실패:', err);
-      const errorMessage = handleApiError(err);
-      addToast(errorMessage, 'error');
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [productId, loadData, addToast]);
+        // 데이터 새로고침
+        await loadData();
+      } catch (err) {
+        console.error('예치금 판매 실패:', err);
+        const errorMessage = handleApiError(err);
+        addToast(errorMessage, 'error');
+      } finally {
+        setIsProcessing(false);
+      }
+    },
+    [productId, loadData, addToast],
+  );
 
   // 예치금 취소
-  const handleCancelDeposit = useCallback(async (depositId: string) => {
-    if (!productId) return;
+  const handleCancelDeposit = useCallback(
+    async (depositId: string) => {
+      if (!productId) return;
 
-    try {
-      setIsProcessing(true);
-      await cancelDeposit(productId, depositId);
-      addToast('예치금이 취소되었습니다.', 'success');
+      try {
+        setIsProcessing(true);
+        await cancelDeposit(productId, depositId);
+        addToast('예치금이 취소되었습니다.', 'success');
 
-      // 예치금 목록 새로고침
-      const updatedDeposits = await getProductDeposits(productId);
-      setDeposits(updatedDeposits);
-    } catch (err) {
-      console.error('예치금 취소 실패:', err);
-      const errorMessage = handleApiError(err);
-      addToast(errorMessage, 'error');
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [productId, addToast]);
+        // 예치금 목록 새로고침
+        const updatedDeposits = await getProductDeposits(productId);
+        setDeposits(updatedDeposits);
+      } catch (err) {
+        console.error('예치금 취소 실패:', err);
+        const errorMessage = handleApiError(err);
+        addToast(errorMessage, 'error');
+      } finally {
+        setIsProcessing(false);
+      }
+    },
+    [productId, addToast],
+  );
 
   if (isLoading) {
     return (
@@ -224,9 +233,7 @@ export default function ManitoDetail() {
   if (error || !normalizedProduct) {
     return (
       <div className="flex h-96 flex-col items-center justify-center">
-        <div className="mb-4 text-lg text-red-600">
-          {error || '마니또를 찾을 수 없습니다.'}
-        </div>
+        <div className="mb-4 text-lg text-red-600">{error || '마니또를 찾을 수 없습니다.'}</div>
         <button
           onClick={() => navigate('/products/manito')}
           className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600"
@@ -277,9 +284,7 @@ export default function ManitoDetail() {
               }}
             >
               <div className="mb-4">
-                <label className="mb-2 block text-sm font-medium">
-                  예치금 금액
-                </label>
+                <label className="mb-2 block text-sm font-medium">예치금 금액</label>
                 <input
                   type="number"
                   name="amount"

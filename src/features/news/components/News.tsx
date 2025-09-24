@@ -4,21 +4,13 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { TouchBackend } from 'react-dnd-touch-backend';
 import { DraggableNewsList } from './DraggableNewsList';
 import { DroppableNewsCard } from './DroppableNewsCard';
-import type {
-  NewsArticle,
-  NewsFilter,
-  FavoritesNewsArticle,
-} from '../types/news.models';
+import type { NewsArticle, NewsFilter, FavoritesNewsArticle } from '../types/news.models';
 import { NewsFilters } from './NewsFilters';
 import { NewsGrid } from './NewsGrid';
 import ImageWithFallback from './ImageWithFallback';
 import { X, ExternalLink } from 'lucide-react';
 import { useNewsStore } from '../stores/useNewsStore';
-import {
-  getRecentNews,
-  getNewsList,
-  getFavoritesNews,
-} from '../services/news.service';
+import { getRecentNews, getNewsList, getFavoritesNews } from '../services/news.service';
 import { NewsCategory } from '../types/enum/news.category.enum';
 import Pagination from '../../../components/blocks/Pagination';
 
