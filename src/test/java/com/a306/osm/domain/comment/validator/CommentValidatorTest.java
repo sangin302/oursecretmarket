@@ -54,23 +54,23 @@ class CommentValidatorTest {
 
     @ParameterizedTest
     @MethodSource("페이지네이션_유효성_검증_데이터")
-    void 페이지네이션_파라미터_유효성_검증(int offset, int limit, boolean shouldThrow, String expectedMessage) {
+    void 페이지네이션_파라미터_유효성_검증(int page, int size, boolean shouldThrow, String expectedMessage) {
         if (shouldThrow) {
-            assertThatThrownBy(() -> commentValidator.validatePaginationParams(offset, limit))
+            assertThatThrownBy(() -> commentValidator.validatePaginationParams(page, size))
                     .isInstanceOf(BusinessException.class);
         } else {
-            commentValidator.validatePaginationParams(offset, limit);
+            commentValidator.validatePaginationParams(page, size);
         }
     }
 
     static Stream<Arguments> 페이지네이션_유효성_검증_데이터() {
         return Stream.of(
-                Arguments.of(0, 10, false, null),
+                Arguments.of(1, 10, false, null),
                 Arguments.of(10, 20, false, null),
-                Arguments.of(-1, 10, true, "offset은 0 이상이어야 합니다."),
-                Arguments.of(0, 0, true, "limit은 1 이상이어야 합니다."),
-                Arguments.of(0, -1, true, "limit은 1 이상이어야 합니다."),
-                Arguments.of(0, 101, true, "limit은 100 이하여야 합니다.")
+                Arguments.of(0, 10, true, "page는 1 이상이어야 합니다."),
+                Arguments.of(1, 0, true, "size는 1 이상이어야 합니다."),
+                Arguments.of(1, -1, true, "size는 1 이상이어야 합니다."),
+                Arguments.of(1, 101, true, "size는 100 이하여야 합니다.")
         );
     }
 

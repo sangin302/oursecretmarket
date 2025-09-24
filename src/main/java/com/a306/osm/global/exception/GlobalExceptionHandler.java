@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.util.StringUtils;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -79,8 +80,25 @@ public class GlobalExceptionHandler {
      * 정의되지 않은 모든 예외 처리
      */
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<BaseResponse> handleUncaughtException(final Exception e) {
+    public ResponseEntity<BaseResponse> handleUncaughtException(final Exception e, final HttpServletRequest request) {
+        // Actuator 엔드포인트인 경우 기본 처리로 위임
+        if (isActuatorEndpoint(request.getRequestURI())) {
+            // 예외를 다시 던져서 Spring Boot Actuator의 기본 처리를 따르도록 함
+            if (e instanceof RuntimeException) {
+                throw (RuntimeException) e;
+            }
+            throw new RuntimeException(e);
+        }
+
+        // 일반 예외는 기존 로직 사용
         return buildErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR);
+    }
+
+    /**
+     * Actuator 엔드포인트 여부 확인
+     */
+    private boolean isActuatorEndpoint(String requestUri) {
+        return StringUtils.hasText(requestUri) && requestUri.startsWith("/actuator/");
     }
 
     /**

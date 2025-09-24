@@ -67,6 +67,7 @@ public enum ErrorCode {
     QUIZ_ALREADY_TAKEN("QUIZ_ALREADY_TAKEN", "오늘 이미 퀴즈를 풀었습니다.", HttpStatus.CONFLICT.value()),
     QUIZ_ALREADY_SUBMITTED("QUIZ_ALREADY_SUBMITTED", "이미 제출된 퀴즈입니다.", HttpStatus.CONFLICT.value()),
     QUIZ_RESULTS_SIZE_INVALID("QUIZ_RESULTS_SIZE_INVALID", "퀴즈 결과는 반드시 10개여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    QUIZ_EARNED_SSAL_INVALID("QUIZ_EARNED_SSAL_INVALID", "획득한 쌀 점수가 올바르지 않습니다.", HttpStatus.BAD_REQUEST.value()),
 
     // 파일 처리 관련
     FILE_NOT_FOUND("FILE_NOT_FOUND", "해당 파일이 존재하지 않습니다.", HttpStatus.NOT_FOUND.value()),
@@ -181,6 +182,9 @@ public enum ErrorCode {
     INVALID_OFFSET("INVALID_OFFSET", "오프셋 값이 유효하지 않습니다.", HttpStatus.BAD_REQUEST.value()),
     INVALID_LIMIT_MIN("INVALID_LIMIT_MIN", "리미트 값은 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     INVALID_LIMIT_MAX("INVALID_LIMIT_MAX", "리미트 값은 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_PAGE("INVALID_PAGE", "페이지 번호는 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_SIZE_MIN("INVALID_SIZE_MIN", "페이지 크기는 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_SIZE_MAX("INVALID_SIZE_MAX", "페이지 크기는 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
 
     // 알림 관련
     NOTIFICATION_NOT_FOUND("NOTIFICATION_NOT_FOUND", "알림을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),

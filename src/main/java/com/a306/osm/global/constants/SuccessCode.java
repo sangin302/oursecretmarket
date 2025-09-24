@@ -27,6 +27,7 @@ public enum SuccessCode {
     // 퀴즈
     QUIZ_START_SUCCESS("QUIZ_START_SUCCESS", "퀴즈를 시작합니다.", HttpStatus.OK.value()),
     QUIZ_SUBMIT_SUCCESS("QUIZ_SUBMIT_SUCCESS", "퀴즈 결과가 제출되었습니다.", HttpStatus.OK.value()),
+    QUIZ_HISTORIES_SUCCESS("QUIZ_HISTORIES_SUCCESS", "퀴즈 히스토리 조회가 완료되었습니다.", HttpStatus.OK.value()),
     QUIZ_RECORD_SUCCESS("QUIZ_RECORD_SUCCESS", "퀴즈 점수 기록 조회가 완료되었습니다.", HttpStatus.OK.value()),
     QUIZ_STREAK_SUCCESS("QUIZ_STREAK_SUCCESS", "매일 퀴즈 연속 풀이 기록 조회가 완료되었습니다.", HttpStatus.OK.value()),
 
@@ -78,6 +79,7 @@ public enum SuccessCode {
 
     // FastAPI 서버 연동 확인용 임시 성공 코드
     REQUEST_SUCCESS("REQUEST_SUCCESS", "요청이 성공적으로 처리되었습니다.", HttpStatus.OK.value());
+
 
     private final String code;
     private final String message;
