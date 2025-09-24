@@ -68,14 +68,17 @@ public class QuizServiceImpl implements QuizService {
     public QuizResultsResponse submitQuizResults(QuizResultsRequest request, User user) {
         log.info(LOG_PREFIX + "퀴즈 결과 제출 시도 - 사용자 ID: {}", user.getId());
 
+        User managedUser = userRepository.findById(user.getId())
+            .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
         // 각 결과에 대한 유효성 검증
         quizValidator.validateQuizResults(request);
 
         // 퀴즈 답변 매핑 및 저장
-        saveQuizAnswers(request, user);
+        saveQuizAnswers(request, managedUser);
 
         // 사용자 상태 업데이트 (ssal, accumulatedSsal, quizStreak)
-        updateUserStats(request, user);
+        updateUserStats(request, managedUser);
 
         // 응답 데이터 계산 및 반환
         return calculateQuizResultsResponse(request);
@@ -138,8 +141,6 @@ public class QuizServiceImpl implements QuizService {
 
         // 퀴즈 연속 학습일 업데이트
         updateQuizStreak(user);
-
-        userRepository.save(user);
 
         log.debug(LOG_PREFIX + "사용자 상태 업데이트 완료 - 사용자 ID: {}, 획득 쌀: {}",
                 user.getId(), totalEarnedSsal);
