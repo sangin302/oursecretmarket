@@ -97,7 +97,11 @@ public class SecurityConfig {
                         .authenticationEntryPoint(customAuthenticationEntryPoint)
                         .accessDeniedHandler(customAccessDeniedHandler))
                 .authorizeHttpRequests(authorize -> authorize
-                        // 인증 없이 접근 허용하는 경로
+                        // Actuator 엔드포인트 명시적 허용 (모니터링용)
+                        .requestMatchers("/actuator/health", "/actuator/info", "/actuator/prometheus").permitAll()
+                        .requestMatchers("/actuator/metrics", "/actuator/metrics/**").permitAll()
+                        .requestMatchers("/actuator/**").denyAll()
+                        // 기타 공개 엔드포인트
                         .requestMatchers(PublicEndPoint.getPublicEndpoints()).permitAll()
                         // 그 외 모든 요청은 인증 필요
                         .anyRequest().authenticated())
