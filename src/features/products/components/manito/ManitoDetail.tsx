@@ -59,9 +59,9 @@ export default function ManitoDetail() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [toasts, setToasts] = useState<ToastState[]>([]);
 
-  // 권한 확인
+  // 권한 확인 (Optional Chaining 강화)
   const isOwner = useMemo(() => {
-    if (!userInfo || !product?.seller?.userId) return false;
+    if (!userInfo?.userId || !product?.seller?.userId) return false;
     return String(userInfo.userId) === String(product.seller.userId);
   }, [userInfo, product]);
 
@@ -125,12 +125,12 @@ export default function ManitoDetail() {
     loadData();
   }, [loadData]);
 
-  // 로그인 상태 확인
+  // 로그인 상태 확인 (ItemDetail 방식으로 변경)
   useEffect(() => {
-    if (hasChecked && !userInfo) {
-      checkLogin();
+    if (!hasChecked) {
+      void checkLogin();
     }
-  }, [hasChecked, userInfo, checkLogin]);
+  }, [hasChecked, checkLogin]);
 
   // 예치금 생성
   const handleCreateDeposit = useCallback(
