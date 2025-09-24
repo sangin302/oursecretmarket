@@ -87,16 +87,31 @@ export default function ManitoDetail() {
 
   // 데이터 로드
   const loadData = useCallback(async () => {
-    if (!productId) return;
+    if (!productId) {
+      console.warn('⚠️ ManitoDetail: productId가 없습니다');
+      return;
+    }
+
+    console.log('🚀 ManitoDetail 데이터 로드 시작:', { productId });
 
     try {
       setIsLoading(true);
       setError(null);
 
+      console.log('📡 API 호출 시작 - 상품 상세 및 예치금 조회');
       const [productData, depositsData] = await Promise.all([
         getProductDetail(productId),
         getProductDeposits(productId).catch(() => []),
       ]);
+
+      console.log('📦 API 응답 데이터:', {
+        productData: {
+          hasData: !!productData,
+          dataKeys: productData ? Object.keys(productData) : [],
+          productName: productData?.data?.name,
+        },
+        depositsCount: depositsData?.length || 0,
+      });
 
       setProduct(productData);
       setDeposits(depositsData);
@@ -111,11 +126,17 @@ export default function ManitoDetail() {
         setSimilarProducts([]);
       }
     } catch (err) {
-      console.error('마니또 상세 정보 로드 실패:', err);
+      console.error('❌ 마니또 상세 정보 로드 실패:', {
+        productId,
+        error: err instanceof Error ? err.message : err,
+        stack: err instanceof Error ? err.stack : undefined,
+        fullError: err,
+      });
       const errorMessage = handleApiError(err);
       setError(errorMessage);
       addToast(errorMessage, 'error');
     } finally {
+      console.log('🏁 ManitoDetail 데이터 로드 완료:', { productId });
       setIsLoading(false);
     }
   }, [productId, addToast]);
