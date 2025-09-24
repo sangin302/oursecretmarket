@@ -376,6 +376,7 @@ public class ProductServiceImpl implements ProductService {
                     .adTier(adTier)
                     .build();
 
+            userRepository.save(user);
             advertisementRepository.save(advertisement);
             log.info(LOG_PREFIX + "광고 생성 성공: productId={}, adTierId={}", product.getId(), adTierId);
         } else {
