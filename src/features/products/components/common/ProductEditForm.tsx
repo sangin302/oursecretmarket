@@ -187,7 +187,7 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
         setErrorMessage('본인이 등록한 상품만 수정할 수 있습니다.');
       } else if (code === 'PRODUCT_ALREADY_SOLD') {
         setErrorHeading('수정 불가');
-        setErrorMessage('이미 판매된 상품은 수정할 수 없습니다.');
+        setErrorMessage('판매가 완료된 상품은 수정할 수 없습니다.');
       } else if (status === 401 || code === 'UNAUTHORIZED') {
         setErrorHeading('로그인이 필요합니다');
         setErrorMessage('인증이 필요합니다. 로그인 페이지로 이동할게요.');

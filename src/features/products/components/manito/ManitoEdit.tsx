@@ -43,7 +43,7 @@ export default function ManitoEdit() {
 
         // Sale status check
         if (rawProduct.boolSold) {
-          setError('이미 판매된 마니또는 수정할 수 없습니다.');
+          setError('판매가 완료된 마니또는 수정할 수 없습니다.');
           setLoading(false);
           return;
         }
@@ -115,5 +115,5 @@ export default function ManitoEdit() {
     );
   }
 
-  return <ProductEditForm product={product} productType="MANITO" />;
+  return <ProductEditForm product={product} />;
 }

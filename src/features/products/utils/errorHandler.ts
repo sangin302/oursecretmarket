@@ -38,8 +38,8 @@ export function handleApiError(
         message = errorMessages;
       }
     } else if (errorData?.code === 'PRODUCT_ALREADY_SOLD') {
-      title = '이미 판매됨';
-      message = '이 상품은 이미 판매되었습니다.';
+      title = '판매 완료';
+      message = '이 상품은 판매가 완료되었습니다.';
     } else if (errorData?.code === 'COMMENT_TOO_LONG') {
       title = '댓글 길이 초과';
       message = '댓글은 500자 이하로 입력해주세요.';

@@ -43,7 +43,7 @@ export default function ItemEdit() {
 
         // Sale status check
         if (rawProduct.boolSold) {
-          setError('이미 판매된 상품은 수정할 수 없습니다.');
+          setError('판매가 완료된 상품은 수정할 수 없습니다.');
           setLoading(false);
           return;
         }
