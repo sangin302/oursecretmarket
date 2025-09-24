@@ -3,10 +3,8 @@
 뉴스 기사, 카테고리, 크롤링 이력 등의 SQLAlchemy ORM 모델
 """
 from sqlalchemy import Column, Integer, String, Text, DateTime, Enum
-from sqlalchemy.ext.declarative import declarative_base
 from datetime import datetime
-
-Base = declarative_base()
+from app.core.database import Base
 
 
 class Article(Base):
