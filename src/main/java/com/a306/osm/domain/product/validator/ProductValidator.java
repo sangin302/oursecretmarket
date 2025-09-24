@@ -1,10 +1,11 @@
 package com.a306.osm.domain.product.validator;
 
-import com.a306.osm.global.constants.AdTier;
-import com.a306.osm.global.constants.ProductCategory;
+import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.exception.BusinessException;
 import java.util.List;
 import java.util.Objects;
@@ -183,4 +184,26 @@ public class ProductValidator {
 //        // S3 Direct URL 또는 CloudFront CDN URL 패턴 검증
 //        return url.matches(S3_URL_PATTERN) || url.matches(CLOUDFRONT_URL_PATTERN);
 //    }
+    public void validateProductUpdate(Product product, User user, String name, String text, List<String> images,
+                                      Integer price, Integer adTierId) {
+        log.info(LOG_PREFIX + "상품 수정 전체 유효성 검증 시작: productId={}", product.getId());
+        // 권한 검증
+        if (!product.isOwner(user)) {
+            log.warn(LOG_PREFIX + "수정 권한 없음: productId={}, userId={}", product.getId(), user.getId());
+            throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
+        }
+
+        // 수정 가능 여부 검증
+        if (!product.canBeModified()) {
+            log.warn(LOG_PREFIX + "수정 불가 상태: productId={}", product.getId());
+            throw new BusinessException(ErrorCode.PRODUCT_CANNOT_MODIFY);
+        }
+
+        // 유효성 검증
+        validatePrice(price);
+        validateProfanity(name, text);
+        validateImageUrls(images);
+        validateAdTier(adTierId, user.getSsal());
+        log.debug(LOG_PREFIX + "상품 수정 유효성 검증 통과: productId={}", product.getId());
+    }
 }
