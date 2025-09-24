@@ -31,10 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.NullSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -164,113 +161,45 @@ class NewsServiceImplTest {
     }
 
     @Test
-    void 카테고리를_지정한_최근_뉴스_조회에_성공한다() {
+    void 가장_최신_날짜의_모든_뉴스_조회에_성공한다() {
         // given
-        String category = "ECONOMIES";
+        LocalDate latestDate = LocalDate.of(2025, 1, 15);
         List<News> mockNews = List.of(
                 News.builder().title("Test News 1").category(NewsCategory.ECONOMIES).build(),
-                News.builder().title("Test News 2").category(NewsCategory.ECONOMIES).build()
+                News.builder().title("Test News 2").category(NewsCategory.SECURITIES).build(),
+                News.builder().title("Test News 3").category(NewsCategory.REAL_ESTATES).build()
         );
-        given(newsRepository.findAllTodayNewsByCategory(eq(NewsCategory.ECONOMIES))).willReturn(mockNews);
+        given(newsRepository.findLatestNewsDate()).willReturn(latestDate);
+        given(newsRepository.findNewsByLatestDate(eq(latestDate))).willReturn(mockNews);
         given(newsMapper.toRecentNewsResponse(mockNews)).willReturn(expectedRecentResponse);
 
         // when
-        RecentNewsResponse response = newsService.getRecentNews(category, testUser);
+        RecentNewsResponse response = newsService.getRecentNews(testUser);
 
         // then
         assertThat(response).isEqualTo(expectedRecentResponse);
-        verify(newsValidator).validateCategory(category);
-        verify(newsRepository).findAllTodayNewsByCategory(eq(NewsCategory.ECONOMIES));
+        verify(newsRepository).findLatestNewsDate();
+        verify(newsRepository).findNewsByLatestDate(eq(latestDate));
         verify(newsMapper).toRecentNewsResponse(mockNews);
     }
 
 
-    @Test
-    void 카테고리_미지정시_오늘_날짜의_모든_뉴스를_조회한다() {
-        // given
-        String category = null;
-        List<News> securitiesNews = List.of(
-                News.builder().title("Securities News 1").category(NewsCategory.SECURITIES).build(),
-                News.builder().title("Securities News 2").category(NewsCategory.SECURITIES).build()
-        );
-        List<News> realEstatesNews = List.of(
-                News.builder().title("Real Estates News 1").category(NewsCategory.REAL_ESTATES).build(),
-                News.builder().title("Real Estates News 2").category(NewsCategory.REAL_ESTATES).build()
-        );
-        List<News> economiesNews = List.of(
-                News.builder().title("Economies News 1").category(NewsCategory.ECONOMIES).build(),
-                News.builder().title("Economies News 2").category(NewsCategory.ECONOMIES).build()
-        );
 
-        List<News> allTodayNews = Stream.of(securitiesNews, realEstatesNews, economiesNews)
-                .flatMap(List::stream)
-                .collect(Collectors.toList());
-        
-        given(newsRepository.findAllTodayNews()).willReturn(allTodayNews);
-        given(newsMapper.toRecentNewsResponse(allTodayNews)).willReturn(expectedRecentResponse);
-
-        // when
-        RecentNewsResponse response = newsService.getRecentNews(category, testUser);
-
-        // then
-        assertThat(response).isEqualTo(expectedRecentResponse);
-        verify(newsValidator).validateCategory(category);
-        verify(newsRepository).findAllTodayNews();
-        verify(newsMapper).toRecentNewsResponse(allTodayNews);
-    }
 
     @Test
-    void 빈_문자열_카테고리로_최근_뉴스_조회시_오늘_모든_뉴스를_조회한다() {
-        // given
-        String category = "";
-        List<News> mockNews = List.of(testNews);
-        given(newsRepository.findAllTodayNews()).willReturn(mockNews);
-        given(newsMapper.toRecentNewsResponse(mockNews)).willReturn(expectedRecentResponse);
+    void 뉴스가_없을_때_BusinessException이_발행한다() {
+        LocalDate latestDate = LocalDate.of(2025, 1, 15);
+        given(newsRepository.findLatestNewsDate()).willReturn(latestDate);
+        given(newsRepository.findNewsByLatestDate(eq(latestDate))).willReturn(Collections.emptyList());
 
-        // when
-        RecentNewsResponse response = newsService.getRecentNews(category, testUser);
-
-        // then
-        assertThat(response).isEqualTo(expectedRecentResponse);
-        verify(newsValidator).validateCategory(category);
-        verify(newsRepository).findAllTodayNews();
-        verify(newsMapper).toRecentNewsResponse(mockNews);
-    }
-
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(strings = {"ECONOMIES"})
-    void 뉴스가_없을_때_BusinessException이_발행한다(String category) {
-        if (category == null) {
-            given(newsRepository.findAllTodayNews()).willReturn(Collections.emptyList());
-        } else {
-            given(newsRepository.findAllTodayNewsByCategory(any())).willReturn(Collections.emptyList());
-        }
-
-        assertThatThrownBy(() -> newsService.getRecentNews(category, testUser))
+        assertThatThrownBy(() -> newsService.getRecentNews(testUser))
                 .isInstanceOf(BusinessException.class)
                 .hasFieldOrPropertyWithValue("errorCode", ErrorCode.NEWS_NOT_FOUND);
 
-        verify(newsValidator).validateCategory(category);
+        verify(newsRepository).findLatestNewsDate();
+        verify(newsRepository).findNewsByLatestDate(eq(latestDate));
     }
 
-    @ParameterizedTest
-    @EnumSource(NewsCategory.class)
-    void 다양한_카테고리로_최근_뉴스_조회가_성공한다(NewsCategory category) {
-        // given
-        List<News> mockNews = List.of(testNews);
-        given(newsRepository.findAllTodayNewsByCategory(eq(category))).willReturn(mockNews);
-        given(newsMapper.toRecentNewsResponse(mockNews)).willReturn(expectedRecentResponse);
-
-        // when
-        RecentNewsResponse response = newsService.getRecentNews(category.name(), testUser);
-
-        // then
-        assertThat(response).isEqualTo(expectedRecentResponse);
-        verify(newsValidator).validateCategory(category.name());
-        verify(newsRepository).findAllTodayNewsByCategory(eq(category));
-        verify(newsMapper).toRecentNewsResponse(mockNews);
-    }
 
     @Test
     void ID_목록과_함께_즐겨찾기_뉴스_조회에_성공한다() {
