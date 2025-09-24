@@ -1,26 +1,8 @@
 import React from 'react';
-
-interface MultipleChoiceQuestion {
-  type: 'multiple';
-  num: number;
-  text: string;
-  choices: string[];
-  correctAnswerIndex: number;
-  explanation: string;
-}
-
-interface ShortAnswerQuestion {
-  type: 'short';
-  num: number;
-  text: string;
-  correctAnswer: string;
-  explanation: string;
-}
-
-type QuestionType = MultipleChoiceQuestion | ShortAnswerQuestion;
+import type { Quiz } from '../types/QuizQuestion';
 
 interface QuizEndProps {
-  questions: QuestionType[];
+  questions: Quiz[];
   selectedAnswers: { [key: number]: number | string };
   elapsedSeconds: number;
   onRetry?: () => void;
@@ -58,12 +40,14 @@ export const QuizEnd: React.FC<QuizEndProps> = ({ questions, selectedAnswers, el
   const RICE_PER_CORRECT_MULTIPLE = 5000;
   const RICE_PER_CORRECT_SHORT = 10000;
 
-  const getIsCorrect = (q: QuestionType, answer: number | string) => {
-    if (q.type === 'multiple') return typeof answer === 'number' && answer === q.correctAnswerIndex;
-    else
+  const getIsCorrect = (q: Quiz, answer: number | string) => {
+    if (q.type === 'MULTIPLE_CHOICE') {
+      return typeof answer === 'number' && q.choiceList?.[answer] === q.answer;
+    } else {
       return (
-        typeof answer === 'string' && answer.trim().toLowerCase() === q.correctAnswer.toLowerCase()
+        typeof answer === 'string' && answer.trim().toLowerCase() === q.answer.trim().toLowerCase()
       );
+    }
   };
 
   const correctCount = questions.reduce(
@@ -156,7 +140,7 @@ export const QuizEnd: React.FC<QuizEndProps> = ({ questions, selectedAnswers, el
                   className="relative flex h-12 w-12 flex-col items-center justify-center rounded-lg border-2 border-emerald-300 bg-white"
                   style={{ boxShadow: '0 2px 8px rgba(34,197,94,0.09)' }}
                 >
-                  <span className="absolute left-1 top-1 text-xs text-gray-400">{q.num}</span>
+                  <span className="absolute left-1 top-1 text-xs text-gray-400">{idx + 1}</span>
                   {correct ? (
                     <svg
                       width="28"
