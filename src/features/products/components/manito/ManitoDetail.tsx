@@ -61,7 +61,8 @@ export default function ManitoDetail() {
 
   // 권한 확인
   const isOwner = useMemo(() => {
-    return userInfo && product && userInfo.userId === product.sellerId;
+    if (!userInfo || !product?.seller?.userId) return false;
+    return String(userInfo.userId) === String(product.seller.userId);
   }, [userInfo, product]);
 
   const normalizedProduct = useMemo(() => {
