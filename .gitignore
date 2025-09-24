@@ -176,6 +176,7 @@ pyrightconfig.json
 .claude
 
 # Training data (퀴즈 학습 데이터)
+finetuning_data/
 training_data/
 app/modules/quiz_generator/training_data/
 
