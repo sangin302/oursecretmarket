@@ -36,7 +36,7 @@ class QuizItem(BaseModel):
     type: QuizTypeEnum = Field(..., description="퀴즈 타입")
     difficulty: int = Field(..., description="난이도 (1-5)", ge=1, le=5)
     answer: str = Field(..., description="정답")
-    choices: Optional[List[str]] = Field(None, description="객관식 선택지 (주관식의 경우 None)")
+    choices: Optional[str] = Field(None, description="객관식 선택지 문자열")
     explanation: str = Field(..., description="정답 해설")
     news_id: int = Field(..., description="뉴스 ID")
 
@@ -64,7 +64,7 @@ class QuizResponse(BaseModel):
     type: QuizTypeEnum
     difficulty: int
     answer: str
-    choices: Optional[List[str]]
+    choices: Optional[str]
     explanation: str
     news_id: int
     created_at: datetime

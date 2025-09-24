@@ -380,12 +380,19 @@ class NewsQuizGeneratorService:
             if not quiz.choices:
                 return self._evaluate_subjective_answer_quality(quiz)
             
-            if len(quiz.choices) != 4:
+            # choices가 문자열이므로 JSON 파싱하여 리스트로 변환
+            try:
+                choices_list = json.loads(quiz.choices)
+            except:
+                # JSON 파싱 실패시 쉼표로 분리
+                choices_list = [c.strip() for c in quiz.choices.split(',')]
+            
+            if len(choices_list) != 4:
                 return 30.0
             
             # 정답 찾기
             correct_answer = quiz.answer
-            distractors = [choice for choice in quiz.choices if choice != correct_answer]
+            distractors = [choice for choice in choices_list if choice != correct_answer]
             
             if len(distractors) != 3:
                 return 40.0
@@ -444,8 +451,8 @@ class NewsQuizGeneratorService:
     def save_quiz_to_db(self, db: Session, quiz: QuizItem, quality_score: QualityScore) -> bool:
         """생성된 퀴즈를 데이터베이스에 저장"""
         try:
-            # choices를 JSON 문자열로 변환 (주관식의 경우 None -> null)
-            choices_json = json.dumps(quiz.choices, ensure_ascii=False) if quiz.choices else None
+            # choices가 이미 문자열이므로 그대로 사용
+            choices_json = quiz.choices if quiz.choices else None
             
             # ORM 객체 생성 - difficulty를 ssal로 매핑
             # 객관식: 5000점, 주관식: 10000점으로 설정
@@ -454,9 +461,17 @@ class NewsQuizGeneratorService:
             # 정답 처리 로직
             if quiz.type == QuizTypeEnum.OBJECTIVE:
                 # 객관식: 정답 번호 (1-4)로 저장
-                if quiz.choices and quiz.answer in quiz.choices:
-                    answer_index = quiz.choices.index(quiz.answer) + 1  # 1부터 시작
-                    final_answer = str(answer_index)
+                if quiz.choices and quiz.answer:
+                    # choices가 문자열이므로 JSON 파싱 후 인덱스 찾기
+                    try:
+                        choices_list = json.loads(quiz.choices)
+                        if quiz.answer in choices_list:
+                            answer_index = choices_list.index(quiz.answer) + 1  # 1부터 시작
+                            final_answer = str(answer_index)
+                        else:
+                            final_answer = "1"  # 기본값
+                    except:
+                        final_answer = "1"  # 파싱 실패시 기본값
                 else:
                     final_answer = "1"  # 기본값
             else:
