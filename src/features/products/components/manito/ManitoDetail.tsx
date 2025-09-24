@@ -61,12 +61,12 @@ export default function ManitoDetail() {
 
   // 권한 확인 (Optional Chaining 강화)
   const isOwner = useMemo(() => {
-    if (!userInfo?.userId || !product?.seller?.userId) return false;
-    return String(userInfo.userId) === String(product.seller.userId);
+    if (!userInfo?.userId || !product?.data?.seller?.userId) return false;
+    return String(userInfo.userId) === String(product.data.seller.userId);
   }, [userInfo, product]);
 
   const normalizedProduct = useMemo(() => {
-    return product ? normalizeProductDetail(product) : null;
+    return product ? normalizeProductDetail(product.data) : null;
   }, [product]);
 
   const depositStats = useMemo(() => {
