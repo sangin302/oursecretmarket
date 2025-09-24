@@ -36,6 +36,9 @@ public record ManitoCreateRequest(
         @Schema(description = "상품 가격 (100원 이상, 10원 단위)", example = "10000")
         Integer price,
 
+        @Schema(description = "광고 티어 ID (1: PREMIUM, 2: BASIC, 3: LITE)", example = "1")
+        Integer adTierId,
+        
         @NotNull(message = "MANITO_FROMDATE_REQUIRED")
         @FutureOrPresent(message = "MANITO_FROMDATE_IN_PAST")
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)

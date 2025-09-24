@@ -5,46 +5,42 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
-public class ManitoCreateResponse {
 
-    @Schema(description = "생성된 마니또 ID", example = "1")
-    private Integer manitoId;
+public record ManitoCreateResponse(
 
-    @Schema(description = "마니또명", example = "개발 1팀 마니또")
-    private String name;
+        @Schema(description = "생성된 마니또 ID", example = "1")
+        Integer manitoId,
 
-    @Schema(description = "마니또 설명", example = "팀워크 증진을 위한 마니또 이벤트")
-    private String text;
+        @Schema(description = "마니또명", example = "개발 1팀 마니또")
+        String name,
 
-    @ExcludeFromLogging
-    @Schema(description = "마니또 이미지 URL 배열", example = "[\"https://cdn.example.com/products/image1.jpg\"]")
-    private List<String> images;
+        @Schema(description = "마니또 설명", example = "팀워크 증진을 위한 마니또 이벤트")
+        String text,
 
-    @Schema(description = "마니또 타입", example = "MANITO")
-    private String type;
+        @ExcludeFromLogging
+        @Schema(description = "마니또 이미지 URL 배열", example = "[\"https://cdn.example.com/products/image1.jpg\"]")
+        List<String> images,
 
-    @Schema(description = "마니또 카테고리", example = "OTHERS")
-    private String category;
+        @Schema(description = "마니또 타입", example = "MANITO")
+        String type,
 
-    @Schema(description = "마니또 가격", example = "10000")
-    private int price;
+        @Schema(description = "마니또 카테고리", example = "OTHERS")
+        String category,
 
-    @Schema(description = "마니또 시작일", example = "2025-09-25")
-    private LocalDate fromDate;
+        @Schema(description = "마니또 가격", example = "10000")
+        int price,
 
-    @Schema(description = "마니또 종료일", example = "2025-10-01")
-    private LocalDate toDate;
+        @Schema(description = "마니또 시작일", example = "2025-09-25")
+        LocalDate fromDate,
 
-    @Schema(description = "광고 티어 ID", example = "1")
-    private Integer adTierId;
+        @Schema(description = "마니또 종료일", example = "2025-10-01")
+        LocalDate toDate,
 
-    @Schema(description = "등록 일시", example = "2025-09-24T10:00:00")
-    private LocalDateTime createdAt;
+        @Schema(description = "광고 티어 ID", example = "1")
+        Integer adTierId,
+
+        @Schema(description = "등록 일시", example = "2025-09-24T10:00:00")
+        LocalDateTime createdAt
+) {
 }
