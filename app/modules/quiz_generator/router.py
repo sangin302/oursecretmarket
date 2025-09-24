@@ -20,7 +20,7 @@ from app.modules.quiz_generator.models import Quiz
 logger = logging.getLogger(__name__)
 
 # 라우터 생성
-router = APIRouter(prefix="/api/v1/quiz", tags=["Quiz Generator"])
+router = APIRouter(tags=["Quiz Generator"])
 
 # 서비스 인스턴스 (싱글톤 패턴)
 quiz_service = None
