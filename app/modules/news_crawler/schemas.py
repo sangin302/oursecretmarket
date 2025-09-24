@@ -11,8 +11,8 @@ from enum import Enum
 class NewsCategory(str, Enum):
     """뉴스 카테고리"""
     SECURITIES = "증권"
-    REAL_ESTATE = "부동산"
-    ECONOMY = "경제"
+    REAL_ESTATES = "부동산"
+    ECONOMIES = "경제"
 
 
 class ArticleBase(BaseModel):
@@ -67,7 +67,7 @@ class CrawlResponse(BaseModel):
 class SummaryRequest(BaseModel):
     """요약 요청 스키마"""
     text: str
-    method: Optional[str] = "textrank"  # "textrank" 또는 "simple"
+    method: Optional[str] = "textrank"  
 
 
 class SummaryResponse(BaseModel):
@@ -76,6 +76,22 @@ class SummaryResponse(BaseModel):
     method_used: str
     original_length: int
     summary_length: int
+
+
+class EducationalSummaryRequest(BaseModel):
+    """교육용 요약 요청 스키마"""
+    body: str
+    summary: str
+    category: Optional[str] = ""
+
+
+class EducationalSummaryResponse(BaseModel):
+    """교육용 요약 응답 스키마"""
+    educational_summary: str
+    category: str
+    original_length: int
+    summary_length: int
+    educational_length: int
 
 
 class HealthResponse(BaseModel):

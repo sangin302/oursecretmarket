@@ -3,10 +3,8 @@
 뉴스 기사, 카테고리, 크롤링 이력 등의 SQLAlchemy ORM 모델
 """
 from sqlalchemy import Column, Integer, String, Text, DateTime, Enum
-from sqlalchemy.ext.declarative import declarative_base
 from datetime import datetime
-
-Base = declarative_base()
+from app.core.database import Base
 
 
 class Article(Base):
@@ -17,9 +15,10 @@ class Article(Base):
     news_url = Column(String(255), nullable=False, comment='뉴스 URL')
     title = Column(String(100), nullable=False, comment='제목')
     body = Column(Text, nullable=False, comment='뉴스 원문')
-    summary = Column(String(100), nullable=False, comment='AI로 요약한 결과')
+    summary = Column(Text, nullable=False, comment='교육용 AI 요약 (실패시 TextRank 폴백)')
+    image_url = Column(String(255), nullable=True, comment='뉴스 이미지 URL')
     news_date = Column(DateTime, nullable=False, comment='뉴스 일자')
-    category = Column(Enum('증권', '부동산', '경제', name='news_category'), nullable=False, comment='뉴스 타입')
+    category = Column(Enum('SECURITIES', 'REAL_ESTATES', 'ECONOMIES', name='news_category'), nullable=False, comment='뉴스 타입')
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow, comment='생성 일시')
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow, comment='수정 일시')
     
