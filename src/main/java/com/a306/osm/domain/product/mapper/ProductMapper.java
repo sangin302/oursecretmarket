@@ -102,6 +102,7 @@ public interface ProductMapper {
 
 
     @Mapping(target = "productId", source = "id")
+    @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "name", source = "name")
     @Mapping(target = "thumbnailImage", expression = "java(getThumbnailImage(product.getImageUrls()))")
     @Mapping(target = "type", expression = "java(product.getType().getDescription())")

@@ -19,6 +19,9 @@ public record ProductListResponse(
             @Schema(description = "상품 ID", example = "1")
             Integer productId,
 
+            @Schema(description = "유저 ID", example = "1")
+            Integer userId,
+
             @Schema(description = "상품명", example = "아이폰 13")
             String name,
 
