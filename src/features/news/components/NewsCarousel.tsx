@@ -22,7 +22,6 @@ export default function NewsCarousel({
   articles,
   onArticleClick,
   autoRotateInterval = 5000,
-  className,
 }: NewsCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoRotating, setIsAutoRotating] = useState(true);
@@ -122,9 +121,7 @@ export default function NewsCarousel({
   // 아이템이 없을 때 처리
   if (totalItems === 0) {
     return (
-      <div
-        className={clsx('flex h-96 items-center justify-center rounded-lg bg-gray-100', className)}
-      >
+      <div className="flex h-96 items-center justify-center rounded-lg bg-gray-100">
         <p className="text-gray-500">표시할 뉴스가 없습니다.</p>
       </div>
     );
@@ -172,7 +169,7 @@ export default function NewsCarousel({
   const visibleCards = getVisibleCards();
 
   return (
-    <div className={clsx('relative overflow-hidden rounded-xl bg-white shadow-lg', className)}>
+    <div className="relative overflow-hidden rounded-xl bg-white shadow-lg">
       {/* 헤더 */}
       <div className="flex items-center justify-between border-b bg-brand-main-500 px-6 py-4">
         <h2 className="text-xl font-bold text-white">최신 뉴스</h2>

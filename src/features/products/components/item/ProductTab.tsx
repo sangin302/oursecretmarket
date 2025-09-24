@@ -137,7 +137,7 @@ export default function ProductTab({
           <div className="mb-4">
             <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center">
               <div className="text-sm font-medium text-red-800">
-                🔴 이 상품은 이미 판매되었습니다
+                🔴 이 상품은 판매가 완료되었습니다
               </div>
               <div className="mt-1 text-xs text-red-600">더 이상 희망가를 제시할 수 없습니다</div>
             </div>

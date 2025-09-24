@@ -369,8 +369,8 @@ export interface CommentsListResponse {
       parentId?: number | null;
     }[];
     pagination: {
-      currentOffset: number;
-      currentSize: number;
+      currentPage: number;
+      pageSize: number;
       totalElements: number;
       hasNext: boolean;
     };

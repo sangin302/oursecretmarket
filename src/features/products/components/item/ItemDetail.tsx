@@ -37,9 +37,9 @@ function convertDepositItemToDeposit(item: DepositItem): Deposit & { userId?: nu
     id: String(item.depositId),
     nickname: item.nickname,
     amount: item.price,
-    processed: false, // API 응답에 없으므로 기본값
+    processed: false,
     createdAt: item.createdAt,
-    userId: item.userId, // userId 추가
+    userId: item.userId,
   };
 }
 
@@ -55,7 +55,7 @@ export default function ItemDetail() {
 
   // 탭/채팅
   const [tab, setTab] = useState<'product' | 'qna'>('product');
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<string[]>([]); // ✅ string[]
   const [draft, setDraft] = useState('');
 
   // 예치금
@@ -74,6 +74,9 @@ export default function ItemDetail() {
   const showToast = (payload: Omit<ToastState, 'open'> & { open?: boolean }) =>
     setToast({ open: true, autoCloseMs: 3000, ...payload });
   const closeToast = () => setToast((t) => (t ? { ...t, open: false } : t));
+
+  // 유사 상품(상태를 먼저 선언) ✅
+  const [similarProducts, setSimilarProducts] = useState<ProductDetailResponse['data'][]>([]);
 
   useEffect(() => {
     if (!hasChecked) {
@@ -139,7 +142,7 @@ export default function ItemDetail() {
         setDepositsLoading(false);
       }
     },
-    [productId],
+    [productId, userInfo?.userId], // 🔧 의존성 보강(경고 방지)
   );
 
   // 유사 상품 데이터 가져오기
@@ -148,33 +151,28 @@ export default function ItemDetail() {
 
     try {
       const response = await getSimilarProducts(productId);
-
-      // 응답 구조에 맞게 similarProducts 배열 추출
       const similarItems = response?.data?.similarProducts || [];
 
-      // API 응답을 ProductDetailResponse['data'] 구조로 변환
-      const products = similarItems.map((item) => {
-        // API 응답을 내부 Product 구조로 변환
+      const products = similarItems.map((item: any) => {
         const productData: ProductDetailResponse['data'] = {
           productId: item.id,
           name: item.name,
-          text: '', // API에 없는 필드는 기본값
+          text: '',
           price: item.price,
           images: item.imageUrl ? [item.imageUrl] : [],
           category: item.category,
           type: item.type,
           createdAt: item.createdAt,
           updatedAt: item.createdAt,
-          boolSold: false, // API에 없는 필드는 기본값
+          boolSold: false,
           seller: {
             userId: item.seller.id,
             nickname: item.seller.nickname,
             grade: item.seller.grade,
             className: item.seller.className,
-            profileImage: '', // API에 없는 필드는 기본값
+            profileImage: '',
           },
         };
-
         return productData;
       });
 
@@ -193,16 +191,10 @@ export default function ItemDetail() {
     }
   }, [product, tab, fetchDeposits, fetchSimilarProducts]);
 
-  // 채팅 전송
+  // 채팅 전송(데모용) ✅ string[]
   const sendMessage = useCallback(() => {
     if (!draft.trim()) return;
-    const newMessage = {
-      id: Date.now(),
-      text: draft,
-      timestamp: new Date().toISOString(),
-      sender: 'user',
-    };
-    setMessages((prev) => [...prev, newMessage]);
+    setMessages((prev) => [...prev, draft.trim()]);
     setDraft('');
   }, [draft]);
 
@@ -243,18 +235,16 @@ export default function ItemDetail() {
     () => statDeposits(deposits?.map((d) => ({ amount: d.amount })) ?? []),
     [deposits],
   );
-  const [similarProducts, setSimilarProducts] = useState<ProductDetailResponse['data'][]>([]);
 
   const handleSellTo = useCallback(
     async (depositId: string) => {
       if (!product?.productId) return;
 
-      // 이미 판매된 상품인지 확인
       if (product.boolSold) {
         showToast({
           variant: 'warning',
-          title: '판매 불가',
-          message: '이미 판매된 상품입니다.',
+          title: '판매 완료',
+          message: '판매가 완료 되었습니다.',
         });
         return;
       }
@@ -277,7 +267,6 @@ export default function ItemDetail() {
           message: '성공적으로 판매되었습니다.',
         });
 
-        // 상품 정보와 예치금 목록 새로고침
         const response = await getProductDetail(String(product.productId));
         const normalizedProduct = normalizeProductDetail(response.data);
         setProduct(normalizedProduct);
@@ -330,7 +319,7 @@ export default function ItemDetail() {
       showToast({
         variant: 'warning',
         title: '수정 불가',
-        message: '이미 판매된 상품은 수정할 수 없습니다.',
+        message: '판매가 완료된 상품은 수정할 수 없습니다.',
       });
       return;
     }
@@ -360,7 +349,7 @@ export default function ItemDetail() {
       showToast({
         variant: 'warning',
         title: '삭제 불가',
-        message: '이미 판매된 상품은 삭제할 수 없습니다.',
+        message: '판매가 완료된 상품은 삭제할 수 없습니다.',
       });
       return;
     }
@@ -378,7 +367,6 @@ export default function ItemDetail() {
         message: '상품이 삭제되었습니다.',
         autoCloseMs: 2000,
       });
-      // 성공 메시지와 함께 ItemList로 이동
       setTimeout(
         () =>
           navigate(
@@ -405,17 +393,15 @@ export default function ItemDetail() {
     async (price: string) => {
       if (!product?.productId) return;
 
-      // 품절 상품인지 확인
       if (product.boolSold) {
         showToast({
           variant: 'warning',
           title: '제출 불가',
-          message: '이미 판매된 상품입니다. 희망가를 제시할 수 없습니다.',
+          message: '판매가 완료된 상품입니다. 희망가를 제시할 수 없습니다.',
         });
         return;
       }
 
-      // 자신의 게시물인지 확인
       if (isOwner) {
         showToast({
           variant: 'warning',
@@ -425,12 +411,21 @@ export default function ItemDetail() {
         return;
       }
 
-      // 이미 희망가를 제시했는지 확인
       if (hasUserDeposit) {
         showToast({
           variant: 'warning',
           title: '제출 불가',
-          message: '이미 희망가를 제시한 상품입니다.',
+          message: '이미 희망가를 제시하셨습니다.',
+        });
+        return;
+      }
+
+      const amount = Number(price); // ✅ 숫자 변환
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast({
+          variant: 'warning',
+          title: '입력 오류',
+          message: '유효한 금액을 입력하세요.',
         });
         return;
       }
@@ -438,7 +433,7 @@ export default function ItemDetail() {
       try {
         await createDeposit({
           productId: String(product.productId),
-          price: price,
+          price: String(amount),
         });
 
         showToast({
@@ -447,7 +442,6 @@ export default function ItemDetail() {
           message: '구매 희망가가 성공적으로 제출되었습니다.',
         });
 
-        // 예치금 목록 새로고침
         fetchDeposits(currentPage);
       } catch (err: any) {
         console.error('예치금 제출 실패:', err);
@@ -482,7 +476,6 @@ export default function ItemDetail() {
           message: '제시한 희망가가 성공적으로 취소되었습니다.',
         });
 
-        // 예치금 목록 새로고침
         fetchDeposits(currentPage);
       } catch (err: any) {
         console.error('예치금 취소 실패:', err);
@@ -574,7 +567,7 @@ export default function ItemDetail() {
             onDelete={handleDelete}
             onSubmitDeposit={handleSubmitDeposit}
             onCancelDeposit={handleCancelDeposit}
-            currentUserId={String(userInfo?.userId)}
+            currentUserId={userInfo ? String(userInfo.userId) : undefined}
             onShowToast={showToast}
           />
         </div>

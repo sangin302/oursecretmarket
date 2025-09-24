@@ -142,7 +142,7 @@ function MonthHeader({
 
         {/* ⬇️ 더 큰 드롭다운 */}
         {isDropdownOpen && (
-          <div className="absolute right-0 top-full z-[100] mt-2">
+          <div className="absolute left-1/2 top-full z-[100] mt-2 -translate-x-1/2">
             <div className="w-[280px] max-w-[90vw] rounded-xl border bg-white/95 p-4 shadow-2xl backdrop-blur supports-[backdrop-filter]:bg-white/80">
               <div className="mb-4 text-center text-base font-semibold text-gray-800">
                 년/월 선택

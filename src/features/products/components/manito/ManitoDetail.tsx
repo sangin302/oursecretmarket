@@ -58,20 +58,25 @@ export default function ManitoDetail() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [toasts, setToasts] = useState<ToastState[]>([]);
+  const [activeIdx, setActiveIdx] = useState(0);
 
-  // 권한 확인
+  // 권한 확인 (Optional Chaining 강화)
   const isOwner = useMemo(() => {
-    return userInfo && product && userInfo.userId === product.sellerId;
+    if (!userInfo?.userId || !product?.data?.seller?.userId) return false;
+    return String(userInfo.userId) === String(product.data.seller.userId);
   }, [userInfo, product]);
 
   const normalizedProduct = useMemo(() => {
-    return product ? normalizeProductDetail(product) : null;
+    return product ? normalizeProductDetail(product.data) : null;
   }, [product]);
 
   const depositStats = useMemo(() => {
     const convertedDeposits = deposits.map(convertDepositItemToDeposit);
     return statDeposits(convertedDeposits);
   }, [deposits]);
+
+  const images = normalizedProduct?.images || [];
+  const activeImg = images[activeIdx] || images[0];
 
   // 토스트 추가 함수
   const addToast = useCallback((message: string, type: 'success' | 'error' | 'info' = 'info') => {
@@ -86,34 +91,56 @@ export default function ManitoDetail() {
 
   // 데이터 로드
   const loadData = useCallback(async () => {
-    if (!productId) return;
+    if (!productId) {
+      console.warn('⚠️ ManitoDetail: productId가 없습니다');
+      return;
+    }
+
+    console.log('🚀 ManitoDetail 데이터 로드 시작:', { productId });
 
     try {
       setIsLoading(true);
       setError(null);
 
+      console.log('📡 API 호출 시작 - 상품 상세 및 예치금 조회');
       const [productData, depositsData] = await Promise.all([
         getProductDetail(productId),
-        getProductDeposits(productId).catch(() => []),
+        getProductDeposits(productId).catch(() => ({ data: { deposits: [] } })),
       ]);
 
+      console.log('📦 API 응답 데이터:', {
+        productData: {
+          hasData: !!productData,
+          dataKeys: productData ? Object.keys(productData) : [],
+          productName: productData?.data?.name,
+        },
+        depositsCount: depositsData?.data?.deposits?.length || 0,
+      });
+
       setProduct(productData);
-      setDeposits(depositsData);
+      setDeposits(depositsData.data?.deposits || []);
 
       // 유사 상품 로드 (마니또는 카테고리가 없으므로 전체에서 검색)
       try {
-        const similarData = await getSimilarProducts(productId, '', 4);
+        // 수정: getSimilarProducts 함수는 productId 파라미터 1개만 받음 (기존: productId, '', 4)
+        const similarData = await getSimilarProducts(productId);
         setSimilarProducts(similarData || []);
       } catch (err) {
         console.warn('유사 상품 로드 실패:', err);
         setSimilarProducts([]);
       }
     } catch (err) {
-      console.error('마니또 상세 정보 로드 실패:', err);
+      console.error('❌ 마니또 상세 정보 로드 실패:', {
+        productId,
+        error: err instanceof Error ? err.message : err,
+        stack: err instanceof Error ? err.stack : undefined,
+        fullError: err,
+      });
       const errorMessage = handleApiError(err);
       setError(errorMessage);
       addToast(errorMessage, 'error');
     } finally {
+      console.log('🏁 ManitoDetail 데이터 로드 완료:', { productId });
       setIsLoading(false);
     }
   }, [productId, addToast]);
@@ -123,12 +150,12 @@ export default function ManitoDetail() {
     loadData();
   }, [loadData]);
 
-  // 로그인 상태 확인
+  // 로그인 상태 확인 (ItemDetail 방식으로 변경)
   useEffect(() => {
-    if (hasChecked && !userInfo) {
-      checkLogin();
+    if (!hasChecked) {
+      void checkLogin();
     }
-  }, [hasChecked, userInfo, checkLogin]);
+  }, [hasChecked, checkLogin]);
 
   // 예치금 생성
   const handleCreateDeposit = useCallback(
@@ -143,7 +170,7 @@ export default function ManitoDetail() {
 
         // 예치금 목록 새로고침
         const updatedDeposits = await getProductDeposits(productId);
-        setDeposits(updatedDeposits);
+        setDeposits(updatedDeposits.data?.deposits || []);
       } catch (err) {
         console.error('예치금 생성 실패:', err);
         const errorMessage = handleApiError(err);
@@ -209,7 +236,7 @@ export default function ManitoDetail() {
 
         // 예치금 목록 새로고침
         const updatedDeposits = await getProductDeposits(productId);
-        setDeposits(updatedDeposits);
+        setDeposits(updatedDeposits.data?.deposits || []);
       } catch (err) {
         console.error('예치금 취소 실패:', err);
         const errorMessage = handleApiError(err);
@@ -248,7 +275,13 @@ export default function ManitoDetail() {
       {/* 메인 컨텐츠 */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {/* 이미지 섹션 */}
-        <ImageSection images={normalizedProduct.images} />
+        <ImageSection
+          product={normalizedProduct}
+          images={images}
+          activeImg={activeImg}
+          activeIdx={activeIdx}
+          onImageSelect={setActiveIdx}
+        />
 
         {/* 컨텐츠 섹션 */}
         <ContentSection
