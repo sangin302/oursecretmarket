@@ -99,6 +99,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         // 인증 없이 접근 허용하는 경로
                         .requestMatchers(PublicEndPoint.getPublicEndpoints()).permitAll()
+                        // Actuator 엔드포인트 보안 설정 (모니터링용)
+                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        .requestMatchers("/actuator/prometheus", "/actuator/metrics", "/actuator/metrics/**").permitAll()
+                        .requestMatchers("/actuator/**").denyAll()
                         // 그 외 모든 요청은 인증 필요
                         .anyRequest().authenticated())
                 .oauth2Login(oauth2 -> oauth2

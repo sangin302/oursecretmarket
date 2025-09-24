@@ -19,6 +19,9 @@ public enum PublicEndPoint {
 
     // actuator
     ACTUATOR_HEALTH("/actuator/health"),
+    ACTUATOR_INFO("/actuator/info"),
+    ACTUATOR_METRICS("/actuator/metrics"),
+    ACTUATOR_METRICS_ALL("/actuator/metrics/**"),
 
     // auth
     AUTH_SIGN_IN("/api/auth/sign-in"),
