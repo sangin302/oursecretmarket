@@ -44,7 +44,7 @@ app.add_middleware(
 # 각 모듈의 라우터 등록 (실제 구현 시 주석 해제)
 app.include_router(news_router, prefix="/api/v1/news", tags=["뉴스 크롤링"])
 app.include_router(monitoring_router, prefix="/api/v1/news/monitoring", tags=["모니터링"])
-app.include_router(quiz_router, prefix="/api/v1/quiz", tags=["퀴즈 생성"])
+app.include_router(quiz_router, tags=["퀴즈 생성"])
 app.include_router(filter_router, prefix="/api/v1/filter", tags=["콘텐츠 필터링"])
 
 @app.get("/")
