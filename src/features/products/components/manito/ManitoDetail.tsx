@@ -58,6 +58,7 @@ export default function ManitoDetail() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [toasts, setToasts] = useState<ToastState[]>([]);
+  const [activeIdx, setActiveIdx] = useState(0);
 
   // 권한 확인 (Optional Chaining 강화)
   const isOwner = useMemo(() => {
@@ -73,6 +74,9 @@ export default function ManitoDetail() {
     const convertedDeposits = deposits.map(convertDepositItemToDeposit);
     return statDeposits(convertedDeposits);
   }, [deposits]);
+
+  const images = normalizedProduct?.images || [];
+  const activeImg = images[activeIdx] || images[0];
 
   // 토스트 추가 함수
   const addToast = useCallback((message: string, type: 'success' | 'error' | 'info' = 'info') => {
@@ -271,7 +275,13 @@ export default function ManitoDetail() {
       {/* 메인 컨텐츠 */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {/* 이미지 섹션 */}
-        <ImageSection images={normalizedProduct.images} />
+        <ImageSection
+          product={normalizedProduct}
+          images={images}
+          activeImg={activeImg}
+          activeIdx={activeIdx}
+          onImageSelect={setActiveIdx}
+        />
 
         {/* 컨텐츠 섹션 */}
         <ContentSection
