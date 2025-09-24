@@ -19,6 +19,7 @@ import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.Provider;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ProductCategory;
+import com.a306.osm.global.constants.TradeType;
 import java.io.IOException;
 import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.BeforeEach;
@@ -78,6 +79,7 @@ class SseNotificationServiceImplTest {
         testProduct = Product.builder()
                 .name("테스트 상품")
                 .text("테스트 상품 설명")
+                .type(TradeType.ITEM)
                 .price(10000)
                 .user(testPublisher)
                 .category(ProductCategory.BOOKS)

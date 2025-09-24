@@ -1,6 +1,7 @@
 package com.a306.osm.domain.notification.service.impl;
 
 import static com.a306.osm.global.constants.ProductCategory.BOOKS;
+import static com.a306.osm.global.constants.TradeType.ITEM;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -85,6 +86,7 @@ class NotificationServiceImplTest {
         testProduct = Product.builder()
                 .name("테스트 상품")
                 .text("테스트 상품 설명")
+                .type(ITEM)
                 .price(10000)
                 .user(testPublisher)
                 .category(BOOKS)
