@@ -20,6 +20,7 @@ import com.a306.osm.domain.news.validator.NewsValidator;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -78,9 +79,9 @@ class NewsServiceImplTest {
     @Test
     void 카테고리를_지정한_뉴스_목록_조회에_성공한다() {
         String category = "ECONOMIES";
-        NewsListRequest request = new NewsListRequest(1, 6);
+        NewsListRequest request = new NewsListRequest(1, 6, LocalDate.of(2025, 9, 1), LocalDate.of(2025, 9, 3));
         Page<News> newsPage = new PageImpl<>(List.of(testNews));
-        given(newsRepository.findNewsByCriteria(eq(NewsCategory.ECONOMIES), any(Pageable.class))).willReturn(newsPage);
+        given(newsRepository.findNewsByDateRange(eq(NewsCategory.ECONOMIES), any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).willReturn(newsPage);
         given(newsMapper.toNewsListResponse(newsPage)).willReturn(expectedResponse);
 
         NewsListResponse response = newsService.getNewsList(category, request, testUser);
@@ -88,16 +89,16 @@ class NewsServiceImplTest {
         assertThat(response).isEqualTo(expectedResponse);
         verify(newsValidator).validateNewsListRequest(request);
         verify(newsValidator).validateCategory(category);
-        verify(newsRepository).findNewsByCriteria(eq(NewsCategory.ECONOMIES), any(Pageable.class));
+        verify(newsRepository).findNewsByDateRange(eq(NewsCategory.ECONOMIES), any(LocalDate.class), any(LocalDate.class), any(Pageable.class));
         verify(newsMapper).toNewsListResponse(newsPage);
     }
 
     @Test
     void 카테고리_미지정해도_뉴스_목록_조회에_성공한다() {
         String category = null;
-        NewsListRequest request = new NewsListRequest(1, 6);
+        NewsListRequest request = new NewsListRequest(1, 6, LocalDate.of(2025, 9, 1), LocalDate.of(2025, 9, 3));
         Page<News> newsPage = new PageImpl<>(List.of(testNews));
-        given(newsRepository.findNewsByCriteria(eq(null), any(Pageable.class))).willReturn(newsPage);
+        given(newsRepository.findNewsByDateRange(eq(null), any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).willReturn(newsPage);
         given(newsMapper.toNewsListResponse(newsPage)).willReturn(expectedResponse);
 
         NewsListResponse response = newsService.getNewsList(category, request, testUser);
@@ -105,36 +106,36 @@ class NewsServiceImplTest {
         assertThat(response).isEqualTo(expectedResponse);
         verify(newsValidator).validateNewsListRequest(request);
         verify(newsValidator).validateCategory(category);
-        verify(newsRepository).findNewsByCriteria(eq(null), any(Pageable.class));
+        verify(newsRepository).findNewsByDateRange(eq(null), any(LocalDate.class), any(LocalDate.class), any(Pageable.class));
         verify(newsMapper).toNewsListResponse(newsPage);
     }
 
     @Test
     void 빈_문자열_카테고리로_조회하면_전체가_조회된다() {
         String category = "";
-        NewsListRequest request = new NewsListRequest(1, 6);
+        NewsListRequest request = new NewsListRequest(1, 6, LocalDate.of(2025, 9, 1), LocalDate.of(2025, 9, 3));
         Page<News> newsPage = new PageImpl<>(List.of(testNews));
-        given(newsRepository.findNewsByCriteria(eq(null), any(Pageable.class))).willReturn(newsPage);
+        given(newsRepository.findNewsByDateRange(eq(null), any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).willReturn(newsPage);
         given(newsMapper.toNewsListResponse(newsPage)).willReturn(expectedResponse);
 
         NewsListResponse response = newsService.getNewsList(category, request, testUser);
 
         assertThat(response).isEqualTo(expectedResponse);
-        verify(newsRepository).findNewsByCriteria(eq(null), any(Pageable.class));
+        verify(newsRepository).findNewsByDateRange(eq(null), any(LocalDate.class), any(LocalDate.class), any(Pageable.class));
     }
 
     @ParameterizedTest
     @MethodSource("defaultPaginationArguments")
     void 기본값_적용_뉴스_목록_조회를_성공합니다(Integer reqPage, Integer reqSize, int expectedPage, int expectedSize) {
-        NewsListRequest request = new NewsListRequest(reqPage, reqSize);
+        NewsListRequest request = new NewsListRequest(reqPage, reqSize, LocalDate.of(2025, 9, 1), LocalDate.of(2025, 9, 3));
         Page<News> newsPage = new PageImpl<>(Collections.emptyList());
-        given(newsRepository.findNewsByCriteria(any(), any(Pageable.class))).willReturn(newsPage);
+        given(newsRepository.findNewsByDateRange(any(), any(LocalDate.class), any(LocalDate.class), any(Pageable.class))).willReturn(newsPage);
         given(newsMapper.toNewsListResponse(any())).willReturn(expectedResponse);
 
         newsService.getNewsList(null, request, testUser);
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
-        verify(newsRepository).findNewsByCriteria(any(), pageableCaptor.capture());
+        verify(newsRepository).findNewsByDateRange(any(), any(LocalDate.class), any(LocalDate.class), pageableCaptor.capture());
         Pageable captured = pageableCaptor.getValue();
         assertThat(captured.getPageNumber()).isEqualTo(expectedPage);
         assertThat(captured.getPageSize()).isEqualTo(expectedSize);
@@ -152,9 +153,9 @@ class NewsServiceImplTest {
     @Test
     void 빈_결과가_성공적으로_조회된다() {
         String category = "ECONOMIES";
-        NewsListRequest request = new NewsListRequest(1, 6);
+        NewsListRequest request = new NewsListRequest(1, 6, LocalDate.of(2025, 9, 1), LocalDate.of(2025, 9, 3));
         Page<News> emptyPage = Page.empty();
-        given(newsRepository.findNewsByCriteria(any(), any())).willReturn(emptyPage);
+        given(newsRepository.findNewsByDateRange(any(), any(LocalDate.class), any(LocalDate.class), any())).willReturn(emptyPage);
         given(newsMapper.toNewsListResponse(emptyPage)).willReturn(expectedResponse);
 
         NewsListResponse response = newsService.getNewsList(category, request, testUser);
@@ -170,43 +171,22 @@ class NewsServiceImplTest {
                 News.builder().title("Test News 1").category(NewsCategory.ECONOMIES).build(),
                 News.builder().title("Test News 2").category(NewsCategory.ECONOMIES).build()
         );
-        Page<News> newsPage = new PageImpl<>(mockNews);
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any())).willReturn(newsPage);
+        given(newsRepository.findAllTodayNewsByCategory(eq(NewsCategory.ECONOMIES))).willReturn(mockNews);
         given(newsMapper.toRecentNewsResponse(mockNews)).willReturn(expectedRecentResponse);
 
         // when
-        RecentNewsResponse response = newsService.getRecentNews(category, null, testUser);
+        RecentNewsResponse response = newsService.getRecentNews(category, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedRecentResponse);
         verify(newsValidator).validateCategory(category);
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any());
+        verify(newsRepository).findAllTodayNewsByCategory(eq(NewsCategory.ECONOMIES));
         verify(newsMapper).toRecentNewsResponse(mockNews);
     }
 
-    @Test
-    void 최근_뉴스_조회시_size_파라미터가_적용된다() {
-        // given
-        String category = "ECONOMIES";
-        Integer requestSize = 4;
-        List<News> mockNews = List.of(News.builder().title("mock news").build());
-        Page<News> mockPage = new PageImpl<>(mockNews);
-
-        given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(mockPage);
-        given(newsMapper.toRecentNewsResponse(any())).willReturn(new RecentNewsResponse(List.of()));
-
-        // when
-        newsService.getRecentNews(category, requestSize, testUser);
-
-        // then
-        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
-        verify(newsRepository).findTodayNewsByCategory(any(), pageableCaptor.capture());
-        Pageable captured = pageableCaptor.getValue();
-        assertThat(captured.getPageSize()).isEqualTo(requestSize);
-    }
 
     @Test
-    void 카테고리_미지정시_모든_카테고리의_최근_뉴스를_조회한다() {
+    void 카테고리_미지정시_오늘_날짜의_모든_뉴스를_조회한다() {
         // given
         String category = null;
         List<News> securitiesNews = List.of(
@@ -222,58 +202,52 @@ class NewsServiceImplTest {
                 News.builder().title("Economies News 2").category(NewsCategory.ECONOMIES).build()
         );
 
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.SECURITIES), any())).willReturn(
-                new PageImpl<>(securitiesNews));
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.REAL_ESTATES), any())).willReturn(
-                new PageImpl<>(realEstatesNews));
-        given(newsRepository.findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any())).willReturn(
-                new PageImpl<>(economiesNews));
-
-        List<News> allNews = Stream.of(securitiesNews, realEstatesNews, economiesNews)
+        List<News> allTodayNews = Stream.of(securitiesNews, realEstatesNews, economiesNews)
                 .flatMap(List::stream)
                 .collect(Collectors.toList());
-        given(newsMapper.toRecentNewsResponse(allNews)).willReturn(expectedRecentResponse);
+        
+        given(newsRepository.findAllTodayNews()).willReturn(allTodayNews);
+        given(newsMapper.toRecentNewsResponse(allTodayNews)).willReturn(expectedRecentResponse);
 
         // when
-        RecentNewsResponse response = newsService.getRecentNews(category, null, testUser);
+        RecentNewsResponse response = newsService.getRecentNews(category, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedRecentResponse);
         verify(newsValidator).validateCategory(category);
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.SECURITIES), any());
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.REAL_ESTATES), any());
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any());
-        verify(newsMapper).toRecentNewsResponse(allNews);
+        verify(newsRepository).findAllTodayNews();
+        verify(newsMapper).toRecentNewsResponse(allTodayNews);
     }
 
     @Test
-    void 빈_문자열_카테고리로_최근_뉴스_조회시_모든_카테고리를_조회한다() {
+    void 빈_문자열_카테고리로_최근_뉴스_조회시_오늘_모든_뉴스를_조회한다() {
         // given
         String category = "";
         List<News> mockNews = List.of(testNews);
-        given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(new PageImpl<>(mockNews));
-        given(newsMapper.toRecentNewsResponse(any())).willReturn(expectedRecentResponse);
+        given(newsRepository.findAllTodayNews()).willReturn(mockNews);
+        given(newsMapper.toRecentNewsResponse(mockNews)).willReturn(expectedRecentResponse);
 
         // when
-        RecentNewsResponse response = newsService.getRecentNews(category, null, testUser);
+        RecentNewsResponse response = newsService.getRecentNews(category, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedRecentResponse);
         verify(newsValidator).validateCategory(category);
-        // 모든 카테고리가 호출되는지 확인
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.SECURITIES), any());
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.REAL_ESTATES), any());
-        verify(newsRepository).findTodayNewsByCategory(eq(NewsCategory.ECONOMIES), any());
+        verify(newsRepository).findAllTodayNews();
+        verify(newsMapper).toRecentNewsResponse(mockNews);
     }
 
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"ECONOMIES"})
     void 뉴스가_없을_때_BusinessException이_발행한다(String category) {
-        given(newsRepository.findTodayNewsByCategory(any(), any()))
-                .willReturn(Page.empty());
+        if (category == null) {
+            given(newsRepository.findAllTodayNews()).willReturn(Collections.emptyList());
+        } else {
+            given(newsRepository.findAllTodayNewsByCategory(any())).willReturn(Collections.emptyList());
+        }
 
-        assertThatThrownBy(() -> newsService.getRecentNews(category, null, testUser))
+        assertThatThrownBy(() -> newsService.getRecentNews(category, testUser))
                 .isInstanceOf(BusinessException.class)
                 .hasFieldOrPropertyWithValue("errorCode", ErrorCode.NEWS_NOT_FOUND);
 
@@ -285,16 +259,17 @@ class NewsServiceImplTest {
     void 다양한_카테고리로_최근_뉴스_조회가_성공한다(NewsCategory category) {
         // given
         List<News> mockNews = List.of(testNews);
-        given(newsRepository.findTodayNewsByCategory(any(), any())).willReturn(new PageImpl<>(mockNews));
-        given(newsMapper.toRecentNewsResponse(any())).willReturn(expectedRecentResponse);
+        given(newsRepository.findAllTodayNewsByCategory(eq(category))).willReturn(mockNews);
+        given(newsMapper.toRecentNewsResponse(mockNews)).willReturn(expectedRecentResponse);
 
         // when
-        RecentNewsResponse response = newsService.getRecentNews(category.name(), null, testUser);
+        RecentNewsResponse response = newsService.getRecentNews(category.name(), testUser);
 
         // then
         assertThat(response).isEqualTo(expectedRecentResponse);
         verify(newsValidator).validateCategory(category.name());
-        verify(newsRepository).findTodayNewsByCategory(eq(category), any());
+        verify(newsRepository).findAllTodayNewsByCategory(eq(category));
+        verify(newsMapper).toRecentNewsResponse(mockNews);
     }
 
     @Test
