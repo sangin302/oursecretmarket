@@ -216,7 +216,7 @@ public interface NewsApi {
 
     @Operation(
             summary = "최근 뉴스 조회",
-            description = "오늘 날짜의 최근 뉴스를 조회합니다. 카테고리 미지정 시 오늘 날짜의 모든 뉴스를 조회합니다. 카테고리 지정 시 오늘 날짜의 해당 카테고리 뉴스를 모두 조회합니다.",
+            description = "DB에 저장된 뉴스 중 가장 최신 날짜의 모든 경제/금융 뉴스를 조회합니다.",
             security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "최근 뉴스 조회 성공",
@@ -271,8 +271,7 @@ public interface NewsApi {
     )
     @GetMapping("/recent")
     ResponseEntity<? extends BaseResponse> getRecentNews(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Parameter(description = "뉴스 카테고리", required = false) @RequestParam(required = false) String category
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails userDetails
     );
 
     @Operation(

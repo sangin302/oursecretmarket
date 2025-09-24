@@ -61,9 +61,8 @@ public class NewsController implements NewsApi {
         @Override
         @GetMapping("/recent")
         public ResponseEntity<? extends BaseResponse> getRecentNews(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestParam(required = false) String category) {
-            RecentNewsResponse response = newsService.getRecentNews(category, userDetails.getUser());
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+            RecentNewsResponse response = newsService.getRecentNews(userDetails.getUser());
             return ApiResponseFactory.success(SuccessCode.RECENT_NEWS_SUCCESS, response);
         }
     @Override

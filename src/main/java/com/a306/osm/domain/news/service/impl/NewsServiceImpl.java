@@ -13,6 +13,7 @@ import com.a306.osm.domain.news.validator.NewsValidator;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -66,36 +67,30 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public RecentNewsResponse getRecentNews(final String category, final User user) {
-        log.debug("{} 최근 뉴스 조회 요청: category={}, userId={}", LOG_PREFIX, category, user.getId());
+    public RecentNewsResponse getRecentNews(final User user) {
+        log.debug("{} 최근 뉴스 조회 요청: userId={}", LOG_PREFIX, user.getId());
 
-        newsValidator.validateCategory(category);
-
-        List<News> recentNewsList = StringUtils.hasText(category)
-                ? getSpecificCategoryNews(category)
-                : getAllTodayNews();
-
-        // 뉴스가 하나도 없는 경우 예외 발생
-        if (recentNewsList.isEmpty()) {
-            log.warn("{} 조회 가능한 최근 뉴스가 없음: userId={}", LOG_PREFIX, user.getId());
+        // DB에서 가장 최신 날짜 조회
+        LocalDate latestDate = newsRepository.findLatestNewsDate();
+        if (latestDate == null) {
+            log.warn("{} DB에 뉴스가 존재하지 않음: userId={}", LOG_PREFIX, user.getId());
             throw new BusinessException(ErrorCode.NEWS_NOT_FOUND);
         }
 
-        log.debug("{} 최근 뉴스 조회 완료: category={}, userId={}, newsCount={}",
-                LOG_PREFIX, category, user.getId(), recentNewsList.size());
+        // 최신 날짜의 모든 뉴스 조회
+        List<News> recentNewsList = newsRepository.findNewsByLatestDate(latestDate);
+
+        // 뉴스가 하나도 없는 경우 예외 발생
+        if (recentNewsList.isEmpty()) {
+            log.warn("{} 조회 가능한 최근 뉴스가 없음: latestDate={}, userId={}", 
+                    LOG_PREFIX, latestDate, user.getId());
+            throw new BusinessException(ErrorCode.NEWS_NOT_FOUND);
+        }
+
+        log.debug("{} 최근 뉴스 조회 완료: latestDate={}, userId={}, newsCount={}",
+                LOG_PREFIX, latestDate, user.getId(), recentNewsList.size());
 
         return newsMapper.toRecentNewsResponse(recentNewsList);
-    }
-
-    private List<News> getSpecificCategoryNews(final String category) {
-        NewsCategory newsCategory = NewsCategory.valueOf(category);
-        return newsRepository.findAllTodayNewsByCategory(newsCategory);
-    }
-
-    private List<News> getAllTodayNews() {
-        List<News> recentNewsList = newsRepository.findAllTodayNews();
-        log.debug("{} 오늘 날짜 전체 뉴스 조회 완료: newsCount={}", LOG_PREFIX, recentNewsList.size());
-        return recentNewsList;
     }
 
     @Override
