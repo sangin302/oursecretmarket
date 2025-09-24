@@ -1,3 +1,4 @@
+// src/components/blocks/Carousel.tsx
 import * as React from 'react';
 import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react';
 import type { EmblaCarouselType, EmblaOptionsType } from 'embla-carousel';
@@ -11,6 +12,7 @@ type CarouselCtx = {
   viewportRef: UseEmblaCarouselType[0];
   canScrollPrev: boolean;
   canScrollNext: boolean;
+  selectedIndex: number;
   scrollPrev: () => void;
   scrollNext: () => void;
 };
@@ -24,18 +26,18 @@ export interface CarouselProps extends React.HTMLAttributes<HTMLDivElement> {
   setApi?: (api: CarouselApi) => void;
 }
 
-/**
- * Root
- */
+/** Root */
 export function Carousel({ className, opts, setApi, children, ...rest }: CarouselProps) {
   const [viewportRef, api] = useEmblaCarousel(opts);
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);
   const [canScrollNext, setCanScrollNext] = React.useState(false);
+  const [selectedIndex, setSelectedIndex] = React.useState(0);
 
   const onSelect = React.useCallback(() => {
     if (!api) return;
     setCanScrollPrev(api.canScrollPrev());
     setCanScrollNext(api.canScrollNext());
+    setSelectedIndex(api.selectedScrollSnap());
   }, [api]);
 
   React.useEffect(() => {
@@ -58,6 +60,7 @@ export function Carousel({ className, opts, setApi, children, ...rest }: Carouse
     viewportRef,
     canScrollPrev,
     canScrollNext,
+    selectedIndex,
     scrollPrev,
     scrollNext,
   };
@@ -71,10 +74,7 @@ export function Carousel({ className, opts, setApi, children, ...rest }: Carouse
   );
 }
 
-/**
- * Viewport + Container
- * 사용 예) <CarouselContent className="-ml-6"> ... <CarouselItem className="pl-6 basis-1/3" />
- */
+/** Viewport + Container */
 export type CarouselContentProps = React.HTMLAttributes<HTMLDivElement>;
 export function CarouselContent({ className, children, ...rest }: CarouselContentProps) {
   const ctx = React.useContext(CarouselContext);
@@ -89,18 +89,22 @@ export function CarouselContent({ className, children, ...rest }: CarouselConten
   );
 }
 
-/**
- * Slide
- * 기본적으로 한 화면 꽉 채우기(basis-full). 필요 시 외부에서 basis-1/3 처럼 덮어쓰기.
- */
-export type CarouselItemProps = React.HTMLAttributes<HTMLDivElement>;
-export function CarouselItem({ className, children, ...rest }: CarouselItemProps) {
+/** Slide */
+export type CarouselItemProps = React.HTMLAttributes<HTMLDivElement> & { index?: number };
+export function CarouselItem({ className, children, index, ...rest }: CarouselItemProps) {
+  const ctx = React.useContext(CarouselContext);
+  const isSelected = typeof index === 'number' && ctx ? ctx.selectedIndex === index : false;
+
   return (
     <div
+      data-selected={isSelected ? 'true' : 'false'}
       className={cn(
-        // embla slide 권장 스타일
         'min-w-0 shrink-0 grow-0 basis-full',
-        // 간격(gap) 제어는 부모에서 -ml / pl로 처리
+        'transition-all duration-300',
+        // 가운데 카드 강조
+        isSelected
+          ? 'scale-100 opacity-100 ring-1 ring-emerald-100 drop-shadow-xl'
+          : 'scale-[0.96] opacity-70',
         className,
       )}
       {...rest}
@@ -110,16 +114,12 @@ export function CarouselItem({ className, children, ...rest }: CarouselItemProps
   );
 }
 
-/**
- * Prev / Next Buttons
- * (아이콘 외부 패키지 없이 간단한 SVG 사용)
- */
+/** Prev / Next Buttons */
 export type ControlBtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { asChild?: boolean };
 
 export function CarouselPrevious({ className, disabled, ...rest }: ControlBtnProps) {
   const ctx = React.useContext(CarouselContext);
   if (!ctx) throw new Error('CarouselPrevious must be used within <Carousel>');
-
   const isDisabled = disabled ?? !ctx.canScrollPrev;
 
   return (
@@ -129,17 +129,18 @@ export function CarouselPrevious({ className, disabled, ...rest }: ControlBtnPro
       onClick={ctx.scrollPrev}
       disabled={isDisabled}
       className={cn(
-        'inline-flex items-center justify-center rounded-full',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'absolute left-0 top-1/2 z-10 -translate-y-1/2',
+        'grid h-9 w-9 place-items-center rounded-full bg-white shadow-lg ring-1 ring-black/5',
+        'disabled:cursor-not-allowed disabled:opacity-40',
+        'hover:brightness-95',
         className,
       )}
       {...rest}
     >
-      {/* Left Chevron */}
       <svg
         viewBox="0 0 24 24"
-        width="20"
-        height="20"
+        width="18"
+        height="18"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
@@ -153,7 +154,6 @@ export function CarouselPrevious({ className, disabled, ...rest }: ControlBtnPro
 export function CarouselNext({ className, disabled, ...rest }: ControlBtnProps) {
   const ctx = React.useContext(CarouselContext);
   if (!ctx) throw new Error('CarouselNext must be used within <Carousel>');
-
   const isDisabled = disabled ?? !ctx.canScrollNext;
 
   return (
@@ -163,17 +163,18 @@ export function CarouselNext({ className, disabled, ...rest }: ControlBtnProps) 
       onClick={ctx.scrollNext}
       disabled={isDisabled}
       className={cn(
-        'inline-flex items-center justify-center rounded-full',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'absolute right-0 top-1/2 z-10 -translate-y-1/2',
+        'grid h-9 w-9 place-items-center rounded-full bg-white shadow-lg ring-1 ring-black/5',
+        'disabled:cursor-not-allowed disabled:opacity-40',
+        'hover:brightness-95',
         className,
       )}
       {...rest}
     >
-      {/* Right Chevron */}
       <svg
         viewBox="0 0 24 24"
-        width="20"
-        height="20"
+        width="18"
+        height="18"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"

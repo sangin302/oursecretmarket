@@ -1,7 +1,7 @@
 import type { NewsCategory } from './enum/news.category.enum';
 
 export interface NewsFilter {
-  category: NewsCategory;
+  category: NewsCategory | 'all';
 }
 
 export interface NewsArticle {
@@ -29,17 +29,32 @@ export interface NewsArticle {
   likeCount?: number;
 }
 
-// 카테고리별 뉴스 응답 타입
+// 카테고리별 뉴스 응답 타입 (NewsListApiResponse와 동일한 구조)
 export interface CategoryNewsResponse {
-  data: NewsArticle[];
-  totalPages: number;
-  totalItems: number;
-  currentPage: number;
-  itemsPerPage: number;
-}
-
-export interface RandomNewsResponse {
-  data: NewsArticle[];
+  code: string;
+  message: string;
+  status: number;
+  data: {
+    content: NewsArticle[];
+    pageable: {
+      pageNumber: number;
+      pageSize: number;
+      sort: { empty: boolean; sorted: boolean; unsorted: boolean };
+      offset: number;
+      paged: boolean;
+      unpaged: boolean;
+    };
+    last: boolean;
+    totalPages: number;
+    totalElements: number;
+    first: boolean;
+    size: number;
+    number: number;
+    sort: { empty: boolean; sorted: boolean; unsorted: boolean };
+    numberOfElements: number;
+    empty: boolean;
+  };
+  timestamp: string;
 }
 
 // API 응답 타입
@@ -47,7 +62,7 @@ export interface RecentNewsResponse {
   code: string;
   message: string;
   status: number;
-  data: NewsArticle[];
+  data: { ['data']: NewsArticle[] };
   timestamp: string;
 }
 

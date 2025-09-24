@@ -356,7 +356,7 @@ export default function ContentSection(props: {
             onEditComment={handleEditComment}
             onDeleteComment={handleDeleteComment}
             loading={commentsLoading}
-            // ✅ 1-based 페이지네이션 전달
+            // 1-based 페이지네이션 전달
             pagination={commentsPagination}
             onPageChange={handlePageChange}
             disabled={commentsDisabled}

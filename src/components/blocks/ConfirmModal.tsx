@@ -170,7 +170,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               className={[
                 'h-10 rounded-full px-5 text-sm font-semibold text-white',
                 theme.confirm,
-                // ✅ variant별 ring 색상
+                // variant별 ring 색상
                 'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
                 theme.ring,
               ].join(' ')}
