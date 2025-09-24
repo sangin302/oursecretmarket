@@ -8,7 +8,7 @@ from .vector_store import VectorStore
 # 중앙화된 로거 사용
 from app.core.logging import log as logger
 # GMS API 설정 가져오기
-from ...core.config import GMS_KEY, GMS_BASE_URL, OPENAI_MODEL, OPENAI_TEMPERATURE
+from ...core.config import GMS_KEY, GMS_BASE_URL, OPENAI_MODEL_FILTERING, OPENAI_TEMPERATURE_FILTERING
 
 
 class ContentFilterService:
@@ -42,7 +42,7 @@ class ContentFilterService:
                 api_key=GMS_KEY,
                 base_url=GMS_BASE_URL
             )
-            logger.info(f"[ContentFilterService] GMS 클라이언트 초기화 성공 - 엔드포인트: {GMS_BASE_URL}, 모델: {OPENAI_MODEL}")
+            logger.info(f"[ContentFilterService] GMS 클라이언트 초기화 성공 - 엔드포인트: {GMS_BASE_URL}, 모델: {OPENAI_MODEL_FILTERING}")
 
         except Exception as e:
             logger.error(f"[ContentFilterService] GMS 클라이언트 초기화 실패: {e}")
@@ -234,11 +234,11 @@ class ContentFilterService:
 카테고리: [해당하는 경우 차별/혐오/폭력/기타 중 하나]"""
 
             # GMS API 호출 (GPT-5-mini 사용)
-            logger.info(f"[ContentFilterService] GMS API 호출 시작 - 모델: {OPENAI_MODEL}")
+            logger.info(f"[ContentFilterService] GMS API 호출 시작 - 모델: {OPENAI_MODEL_FILTERING}")
 
             # GMS API 호출 파라미터 설정 (ai_service.py와 동일한 방식)
             params = {
-                "model": OPENAI_MODEL,
+                "model": OPENAI_MODEL_FILTERING,
                 "messages": [
                     {"role": "system", "content": "당신은 청소년 대상 서비스의 콘텐츠 검토 전문가입니다. 명백한 욕설이나 부적절한 표현만을 엄격하게 필터링하고, 일반적인 표현은 허용해야 합니다. 의심스러운 경우에는 적합으로 판단하세요."},
                     {"role": "user", "content": prompt}
@@ -247,9 +247,9 @@ class ContentFilterService:
             }
 
             # gpt-5-mini 모델은 temperature 기본값(1.0)만 지원
-            if OPENAI_MODEL != "gpt-5-mini":
-                params["temperature"] = OPENAI_TEMPERATURE
-                logger.info(f"[ContentFilterService] temperature 설정: {OPENAI_TEMPERATURE} (모델: {OPENAI_MODEL})")
+            if OPENAI_MODEL_FILTERING != "gpt-5-mini":
+                params["temperature"] = OPENAI_TEMPERATURE_FILTERING
+                logger.info(f"[ContentFilterService] temperature 설정: {OPENAI_TEMPERATURE_FILTERING} (모델: {OPENAI_MODEL_FILTERING})")
             else:
                 logger.info(f"[ContentFilterService] gpt-5-mini 모델이므로 temperature 설정 안함 (기본값 1.0 사용)")
 

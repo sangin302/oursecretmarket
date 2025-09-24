@@ -74,6 +74,12 @@ GMS_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"  # GMS를 통한 
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5-mini")  # 기본값: gpt-5-mini
 OPENAI_TEMPERATURE = float(os.getenv("OPENAI_TEMPERATURE", "1.0"))  # gpt-5/gpt-5-mini 모델은 기본값 1.0만 지원
 
+# 컨텐츠 필터링
+OPENAI_MODEL_FILTERING = os.getenv("OPENAI_MODEL_FILTERING", "gpt-5-mini")
+OPENAI_TEMPERATURE_FILTERING = float(os.getenv("OPENAI_TEMPERATURE_FILTERING", "1.0"))
+
+
+
 def get_mysql_dsn() -> str:
     dsn = os.getenv("MYSQL_DSN")
     if not dsn:
