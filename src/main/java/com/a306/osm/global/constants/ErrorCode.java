@@ -176,7 +176,12 @@ public enum ErrorCode {
 
     // 카테고리 관련 (공통)
     CATEGORY_INVALID("CATEGORY_INVALID", "유효하지 않은 카테고리입니다.", HttpStatus.BAD_REQUEST.value()),
+    
+    // 뉴스 관련
     NEWS_NOT_FOUND("NEWS_NOT_FOUND", "뉴스가 존재하지 않습니다.", HttpStatus.NOT_FOUND.value()),
+    START_DATE_REQUIRED("START_DATE_REQUIRED", "startDate는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    END_DATE_REQUIRED("END_DATE_REQUIRED", "endDate는 필수입니다.", HttpStatus.BAD_REQUEST.value()),
+    DATE_RANGE_TOO_WIDE("DATE_RANGE_TOO_WIDE", "조회 기간은 최대 31일까지 가능합니다.", HttpStatus.BAD_REQUEST.value()),
     // 광고 관련
     ADVERTISEMENT_TYPE_INVALID("ADVERTISEMENT_TYPE_INVALID", "유효하지 않은 상품 타입입니다. ITEM 또는 MANITO만 허용됩니다.",
             HttpStatus.BAD_REQUEST.value()),

@@ -4,6 +4,8 @@ import com.a306.osm.domain.news.dto.request.NewsListRequest;
 import com.a306.osm.domain.news.entity.NewsCategory;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,11 +40,12 @@ public class NewsValidator {
      * @throws BusinessException 유효성 검증 실패시 발생
      */
     public void validateNewsListRequest(final NewsListRequest request) {
-        log.debug("{} 뉴스 목록 요청 유효성 검증 시작: page={}, size={}",
-                LOG_PREFIX, request.page(), request.size());
+        log.debug("{} 뉴스 목록 요청 유효성 검증 시작: page={}, size={}, startDate={}, endDate={}",
+                LOG_PREFIX, request.page(), request.size(), request.startDate(), request.endDate());
 
         // 각각의 검증 메서드 호출
         validatePaginationParams(request.page(), request.size());
+        validateDateRange(request.startDate(), request.endDate());
 
         log.debug("{} 뉴스 목록 요청 유효성 검증 완료", LOG_PREFIX);
     }
@@ -116,5 +119,41 @@ public class NewsValidator {
             log.warn("{} 페이지 크기가 너무 큼: size={}", LOG_PREFIX, size);
             throw new BusinessException(ErrorCode.SIZE_TOO_LARGE);
         }
+    }
+
+    /**
+     * 날짜 범위의 유효성을 검증합니다.
+     *
+     * @param startDate 시작 날짜
+     * @param endDate   종료 날짜
+     */
+    private void validateDateRange(final LocalDate startDate, final LocalDate endDate) {
+        log.debug("{} 날짜 범위 검증 시작: startDate={}, endDate={}", LOG_PREFIX, startDate, endDate);
+
+        if (startDate == null) {
+            log.warn("{} 시작 날짜가 누락됨", LOG_PREFIX);
+            throw new BusinessException(ErrorCode.START_DATE_REQUIRED);
+        }
+
+        if (endDate == null) {
+            log.warn("{} 종료 날짜가 누락됨", LOG_PREFIX);
+            throw new BusinessException(ErrorCode.END_DATE_REQUIRED);
+        }
+
+        // endDate >= startDate 검증
+        if (endDate.isBefore(startDate)) {
+            log.warn("{} 종료 날짜가 시작 날짜보다 이전: startDate={}, endDate={}", 
+                    LOG_PREFIX, startDate, endDate);
+            throw new BusinessException(ErrorCode.INVALID_DATE_RANGE);
+        }
+
+        // 최대 31일 제한 검증
+        long daysBetween = ChronoUnit.DAYS.between(startDate, endDate) + 1; // 시작일과 종료일 포함
+        if (daysBetween > 31) {
+            log.warn("{} 조회 기간이 31일을 초과: {}일", LOG_PREFIX, daysBetween);
+            throw new BusinessException(ErrorCode.DATE_RANGE_TOO_WIDE);
+        }
+
+        log.debug("{} 날짜 범위 검증 완료: 조회 기간 {}일", LOG_PREFIX, daysBetween);
     }
 }
