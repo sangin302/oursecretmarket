@@ -167,9 +167,15 @@ export async function getProductDetail(productId: string): Promise<ProductDetail
     const res = await GET<ProductDetailResponse>(url);
     console.log('✅ 마니또 상세 조회 응답 성공:', {
       productId,
+      fullResponse: res, // 전체 응답 구조 확인
+    });
+
+    console.log('🔍 응답 데이터 상세 분석:', {
       hasData: !!res,
       dataKeys: res ? Object.keys(res) : [],
       productName: res?.data?.name || 'N/A',
+      sellerInfo: res?.data?.seller || null,
+      sellerUserId: res?.data?.seller?.userId || 'MISSING',
     });
 
     if (!res) {
