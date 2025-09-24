@@ -232,6 +232,19 @@ if [ "$SUCCESS" = false ]; then
     exit 1
 fi
 
+# SSE 연결 상태 확인
+echo "🔍 배포 전 SSE 연결 상태 확인..."
+if [ "$CURRENT_ENV" != "" ]; then
+    ACTIVE_SSE=$(curl -s localhost:${OLD_PORT}/api/notifications/sse-status 2>/dev/null | jq '.activeConnections' 2>/dev/null || echo "0")
+    echo "현재 활성 SSE 연결: $ACTIVE_SSE"
+
+    # SSE 연결이 많을 경우 추가 대기
+    if [ "$ACTIVE_SSE" -gt "10" ]; then
+        echo "⚠️ 활성 SSE 연결이 많습니다 ($ACTIVE_SSE개). 추가 대기 중..."
+        sleep 15
+    fi
+fi
+
 # nginx 설정 업데이트
 echo "🔧 nginx 설정 업데이트 중..."
 

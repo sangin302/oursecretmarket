@@ -146,4 +146,9 @@ public class SseNotificationServiceImpl implements SseNotificationService {
             }
         }
     }
+
+    @Override
+    public int getActiveConnectionCount() {
+        return connections.size();
+    }
 }

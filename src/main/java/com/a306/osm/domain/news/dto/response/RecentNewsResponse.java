@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 최근 뉴스 조회 응답 DTO
  * <p>
- * 오늘 날짜의 뉴스를 조회하여 반환하는 DTO - 카테고리 미지정시: 각 카테고리별 최신 2개씩 총 6개 - 카테고리 지정시: 해당 카테고리 최신 6개
+ * DB에 저장된 뉴스 중 가장 최신 날짜의 모든 경제/금융 뉴스를 조회하여 반환하는 DTO
  */
 public record RecentNewsResponse(
 
