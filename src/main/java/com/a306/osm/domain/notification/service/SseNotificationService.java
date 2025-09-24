@@ -35,4 +35,11 @@ public interface SseNotificationService {
      * @param userId 사용자 ID
      */
     void closeConnection(Integer userId);
+
+    /**
+     * 현재 활성 SSE 연결 수를 반환합니다.
+     *
+     * @return 활성 연결 수
+     */
+    int getActiveConnectionCount();
 }

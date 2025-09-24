@@ -311,4 +311,106 @@ class SseNotificationServiceImplTest {
                 () -> assertThat(connections.get(testUser.getId())).isNotEqualTo(firstEmitter)
         );
     }
+
+    // 새로운 getActiveConnectionCount() 메서드 테스트 추가
+
+    @Test
+    void 초기_상태에서_활성_연결수는_0이어야_한다() {
+        // When
+        int count = sseNotificationService.getActiveConnectionCount();
+
+        // Then
+        assertThat(count).isEqualTo(0);
+    }
+
+    @Test
+    void SSE_연결_생성시_활성_연결수가_증가해야_한다() {
+        // Given & When
+        sseNotificationService.createConnection(testUser);
+        int count = sseNotificationService.getActiveConnectionCount();
+
+        // Then
+        assertThat(count).isEqualTo(1);
+    }
+
+    @Test
+    void 여러_사용자_연결시_활성_연결수가_정확해야_한다() {
+        // Given
+        User user1 = User.builder().email("user1@test.com").nickname("user1").name("User1").provider(Provider.LOCAL).build();
+        User user2 = User.builder().email("user2@test.com").nickname("user2").name("User2").provider(Provider.LOCAL).build();
+        User user3 = User.builder().email("user3@test.com").nickname("user3").name("User3").provider(Provider.LOCAL).build();
+
+        ReflectionTestUtils.setField(user1, "id", 10);
+        ReflectionTestUtils.setField(user2, "id", 20);
+        ReflectionTestUtils.setField(user3, "id", 30);
+
+        // When
+        sseNotificationService.createConnection(user1);
+        sseNotificationService.createConnection(user2);
+        sseNotificationService.createConnection(user3);
+        int count = sseNotificationService.getActiveConnectionCount();
+
+        // Then
+        assertThat(count).isEqualTo(3);
+    }
+
+    @Test
+    void SSE_연결_종료시_활성_연결수가_감소해야_한다() {
+        // Given
+        sseNotificationService.createConnection(testUser);
+        assertThat(sseNotificationService.getActiveConnectionCount()).isEqualTo(1);
+
+        // When
+        sseNotificationService.closeConnection(testUser.getId());
+        int count = sseNotificationService.getActiveConnectionCount();
+
+        // Then
+        assertThat(count).isEqualTo(0);
+    }
+
+    @Test
+    void 동시_연결_생성_및_종료시_연결수가_정확해야_한다() {
+        // Given
+        User user1 = User.builder().email("user1@test.com").nickname("user1").name("User1").provider(Provider.LOCAL).build();
+        User user2 = User.builder().email("user2@test.com").nickname("user2").name("User2").provider(Provider.LOCAL).build();
+
+        ReflectionTestUtils.setField(user1, "id", 100);
+        ReflectionTestUtils.setField(user2, "id", 200);
+
+        // When
+        sseNotificationService.createConnection(user1);
+        sseNotificationService.createConnection(user2);
+        assertThat(sseNotificationService.getActiveConnectionCount()).isEqualTo(2);
+
+        sseNotificationService.closeConnection(user1.getId());
+        int count = sseNotificationService.getActiveConnectionCount();
+
+        // Then
+        assertThat(count).isEqualTo(1);
+        assertThat(connections).containsKey(user2.getId());
+        assertThat(connections).doesNotContainKey(user1.getId());
+    }
+
+    @Test
+    void 알림_전송_실패로_연결_제거시_활성_연결수가_감소해야_한다() throws IOException {
+        // Given
+        connections.put(testUser.getId(), mockEmitter);
+        doThrow(new IOException("전송 실패")).when(mockEmitter).send(any(SseEmitter.SseEventBuilder.class));
+
+        try (MockedStatic<SseNotificationResponse> mockedResponse = mockStatic(SseNotificationResponse.class)) {
+            SseNotificationResponse mockResponse = mock(SseNotificationResponse.class);
+            mockedResponse.when(() -> SseNotificationResponse.from(testNotification))
+                    .thenReturn(mockResponse);
+
+            // 초기 연결 수 확인
+            assertThat(sseNotificationService.getActiveConnectionCount()).isEqualTo(1);
+
+            // When
+            sseNotificationService.sendNotification(testNotification);
+            int count = sseNotificationService.getActiveConnectionCount();
+
+            // Then
+            assertThat(count).isEqualTo(0);
+        }
+    }
 }

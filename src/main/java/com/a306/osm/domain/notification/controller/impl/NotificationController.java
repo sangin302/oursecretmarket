@@ -85,4 +85,15 @@ public class NotificationController implements NotificationApi {
 
         return sseNotificationService.createConnection(userDetails.getUser());
     }
+
+    @GetMapping("/sse-status")
+    public ResponseEntity<Map<String, Object>> getSseStatus() {
+        int activeConnections = sseNotificationService.getActiveConnectionCount();
+
+        return ResponseEntity.ok(Map.of(
+            "activeConnections", activeConnections,
+            "serverTime", java.time.LocalDateTime.now(),
+            "serverStatus", "running"
+        ));
+    }
 }
