@@ -9,6 +9,7 @@ import com.a306.osm.domain.deposit.mapper.DepositMapper;
 import com.a306.osm.domain.deposit.repository.DepositRepository;
 import com.a306.osm.domain.deposit.service.DepositService;
 import com.a306.osm.domain.deposit.validator.DepositValidator;
+import com.a306.osm.domain.notification.service.NotificationService;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.trade.service.TradeService;
@@ -36,6 +37,7 @@ public class DepositServiceImpl implements DepositService {
     private final DepositValidator depositValidator;
     private final DepositMapper depositMapper;
     private final TradeService tradeService;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -125,7 +127,16 @@ public class DepositServiceImpl implements DepositService {
         tradeService.createTradeHistories(buyer.getId(), seller.getId(), product.getName(), deposit.getPrice(),
                 product.getType());
 
-        // 10. 나머지 예치금들 자동 반환
+        // 8. 거래 체결 알림 발송 (구매자에게)
+        String notificationTitle = String.format("'%s' 거래가 체결되었습니다.", product.getName());
+        try {
+            notificationService.createTradeNotification(seller, buyer, product, notificationTitle);
+            log.info("{} 거래 체결 알림 발송 완료 - 구매자: {}", LOG_PREFIX, buyer.getId());
+        } catch (Exception e) {
+            log.error("{} 거래 체결 알림 발송 실패 - 구매자: {}, error: {}", LOG_PREFIX, buyer.getId(), e.getMessage());
+        }
+
+        // 9. 나머지 예치금들 자동 반환
         refundRemainingDeposits(product.getId(), deposit.getId());
 
         log.info("{} 거래 체결 완료 - 예치금: {}", LOG_PREFIX, request.depositId());
