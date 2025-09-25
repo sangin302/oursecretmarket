@@ -2,32 +2,28 @@
 
 import type {
   DailyQuizResponse,
-  QuizSubmitRequest,
+  QuizSubmitRequestBody,
   QuizSubmitResponse,
+  QuizHistoryResponse,
 } from '../../types/QuizQuestion';
-import { GET } from '../../../../shared/api/api';
-import { POST } from '../../../../shared/api/api';
-
-const BASE_URL = import.meta.env.VITE_BACK_URL ?? '';
+import { GET, POST } from '../../../../shared/api/api';
 
 export async function fetchDailyQuizzes(): Promise<DailyQuizResponse> {
   try {
-    const response = await GET<DailyQuizResponse>(`${BASE_URL}/api/quizzes/daily`);
+    const response = await GET<DailyQuizResponse>('/api/quizzes/daily');
     return response;
   } catch (error) {
     throw new Error(
       '퀴즈 데이터를 가져오는 데 실패했습니다: ' +
-        (error instanceof Error ? error.message : String(error)),
+      (error instanceof Error ? error.message : String(error)),
     );
   }
 }
 
-export async function submitQuizAnswers(answers: QuizSubmitRequest[]): Promise<QuizSubmitResponse> {
+export async function submitQuizAnswers(body: QuizSubmitRequestBody): Promise<QuizSubmitResponse> {
   try {
-    console.log('submitQuizAnswers - request payload:', answers);
-
-    const data = await POST('/api/quizzes/submit', answers);
-    console.log('fetchDailyQuizzes response data:', data);
+    const data = await POST<QuizSubmitRequestBody, QuizSubmitResponse>('/api/quizzes/submit', body);
+    console.log('submitQuizAnswers response data:', data);
 
     if (
       !data ||
@@ -40,9 +36,40 @@ export async function submitQuizAnswers(answers: QuizSubmitRequest[]): Promise<Q
       throw new Error('서버로부터 올바른 응답을 받지 못했습니다');
     }
 
-    return data as QuizSubmitResponse;
+    return data;
   } catch (error) {
-    console.error('submitQuizAnswers error:', error);
-    throw new Error('퀴즈 제출 실패');
+    // 상세 에러 로깅
+    const err: any = error;
+    const status = err?.response?.status;
+    const respData = err?.response?.data;
+    console.error('submitQuizAnswers error:', status, respData ?? err?.message ?? err);
+    const serverMsg =
+      (respData && (respData.message || respData.error || respData.msg)) || err?.message;
+    throw new Error(serverMsg || '퀴즈 제출 실패');
+  }
+}
+
+export async function fetchQuizHistories(params?: {
+  page?: number;
+  size?: number;
+  fromDate?: string;
+  toDate?: string;
+}): Promise<QuizHistoryResponse> {
+  try {
+    const queryParams = new URLSearchParams();
+    if (params?.page) queryParams.append('page', params.page.toString());
+    if (params?.size) queryParams.append('size', params.size.toString());
+    if (params?.fromDate) queryParams.append('fromDate', params.fromDate);
+    if (params?.toDate) queryParams.append('toDate', params.toDate);
+    console.log('fetchQuizHistories queryParams:', queryParams.toString());
+    const url = `/api/quizzes/histories${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response = await GET<QuizHistoryResponse>(url);
+    console.log('fetchQuizHistories response data:', response);
+    return response;
+  } catch (error) {
+    throw new Error(
+      '퀴즈 히스토리 데이터를 가져오는 데 실패했습니다: ' +
+      (error instanceof Error ? error.message : String(error)),
+    );
   }
 }
