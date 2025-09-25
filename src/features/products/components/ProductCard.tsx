@@ -8,7 +8,7 @@ export type ProductCardProps = {
   name: string;
   text?: string;
   price: number;
-  imageUrl?: string[] | null;
+  images?: string[] | string;
   className?: string;
   currency?: string;
   onClick?: () => void; // 전체 카드 클릭(상세로)
@@ -16,6 +16,7 @@ export type ProductCardProps = {
   onPrefetch?: () => void;
   boolSold?: boolean;
   type?: 'ITEM' | 'MANITO';
+  compact?: boolean; // 더 컴팩트한 표시용
 };
 
 const formatPrice = (n: number) => n.toLocaleString('ko-KR');
@@ -24,7 +25,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   name,
   text,
   price,
-  imageUrl,
+  images,
   className,
   currency = 'ssal',
   onClick,
@@ -32,9 +33,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onPrefetch,
   boolSold = false,
   type = 'ITEM',
+  compact = false,
 }) => {
-  const cover = imageUrl?.[0];
-  const soldLabel = type === 'ITEM' ? '품절' : '매칭';
+  const cover = images?.[0];
+  const soldLabel = type === 'ITEM' ? '판매 완료' : '교류 완료';
   const isSoldOut = boolSold && !isAds;
 
   return (
@@ -83,12 +85,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* 본문 */}
       <div className={clsx('space-y-1 p-3', isAds && 'bg-orange-100')}>
         <h3
-          className={clsx('truncate font-semibold', isAds ? 'text-neutral-900' : 'text-gray-900')}
+          className={clsx(
+            'truncate',
+            'font-semibold',
+            isAds ? 'text-neutral-900' : 'text-gray-900',
+          )}
+          title={name}
         >
           {name}
         </h3>
-        {text && <p className="truncate text-sm text-gray-500">{text}</p>}
-        <p className="font-bold text-neutral-500">
+        {text && compact && (
+          <p className="line-clamp-1 text-xs text-gray-500" title={text}>
+            {text}
+          </p>
+        )}
+        {text && !compact && (
+          <p className="truncate text-sm text-gray-500" title={text}>
+            {text}
+          </p>
+        )}
+        <p className={clsx('text-sm font-bold text-neutral-500')}>
           {formatPrice(price)}
           {currency && (
             <span className={clsx('ml-1', isAds ? 'text-amber-500' : 'text-emerald-600')}>

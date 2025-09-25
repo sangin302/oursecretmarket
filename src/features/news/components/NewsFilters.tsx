@@ -1,14 +1,20 @@
 // src/features/news/components/NewsFilters.tsx
 import { Filter } from 'lucide-react';
-import type { NewsFilter, NewsCategory } from '../types/News';
-import { CATEGORY_LABELS, getCategoryChipClasses } from '../utils/categoryChips';
+import type { NewsFilter } from '../types/news.models';
+import { NewsCategory } from '../types/enum/news.category.enum';
+import { CATEGORY_LABELS, getCategoryChipClasses } from '../constants/news.constants';
 
 interface Props {
   filter: NewsFilter; // { category: NewsCategory | null; sortBy: ...; timeRange: ... }
   onFilterChange: (filter: NewsFilter) => void;
 }
 export function NewsFilters({ filter, onFilterChange }: Props) {
-  const categories: NewsCategory[] = ['all', 'SECURITIES', 'REAL_ESTATES', 'ECONOMIES'];
+  const categories: (NewsCategory | 'all')[] = [
+    'all',
+    NewsCategory.SECURITIES,
+    NewsCategory.REAL_ESTATES,
+    NewsCategory.ECONOMIES,
+  ];
 
   return (
     <div className="mb-6 rounded-lg border bg-white p-4 shadow-sm">

@@ -3,29 +3,29 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
 type NewsStoreState = {
-  favoriteIds: string[];
-  addFavorite: (id: string) => void;
-  removeFavorite: (id: string) => void;
+  favoriteIds: number[];
+  addFavorite: (id: number) => void;
+  removeFavorite: (id: number) => void;
   clearFavorites: () => void;
-  isFavorite: (id: string) => boolean;
+  isFavorite: (id: number) => boolean;
 };
 
 export const useNewsStore = create<NewsStoreState>()(
   persist(
     (set, get) => ({
       favoriteIds: [],
-      addFavorite: (id: string) =>
+      addFavorite: (id: number) =>
         set((state) => {
           if (state.favoriteIds.includes(id)) return state;
           const newFavorites = [id, ...state.favoriteIds].slice(0, 5); // 최대 5개
           return { favoriteIds: newFavorites };
         }),
-      removeFavorite: (id: string) =>
+      removeFavorite: (id: number) =>
         set((state) => ({
           favoriteIds: state.favoriteIds.filter((fId) => fId !== id),
         })),
       clearFavorites: () => set({ favoriteIds: [] }),
-      isFavorite: (id: string) => get().favoriteIds.includes(id),
+      isFavorite: (id: number) => get().favoriteIds.includes(id),
     }),
     {
       name: 'news-store',

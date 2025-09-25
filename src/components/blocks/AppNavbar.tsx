@@ -2,6 +2,7 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useLoginInfoStore } from '../../features/auth/stores/useLoginInfoStore';
 import { useLayoutEffect, useRef, useEffect, useState } from 'react';
+import { useNotificationStore } from '../../features/notifications/stores/useNotificationStore';
 import clsx from 'clsx';
 import { Button } from '../atoms/Button';
 import logoImage from '../../assets/logo.png';
@@ -13,9 +14,19 @@ function formatNumber(n: number) {
 
 export const AppNavbar: React.FC = () => {
   const { userInfo, logout, checkLogin } = useLoginInfoStore();
+  const unreadCount = useNotificationStore((state) => state.unreadCount);
+  const notifications = useNotificationStore((state) => state.notifications);
+  const connectNotifications = useNotificationStore((state) => state.connect);
+  const disconnectNotifications = useNotificationStore((state) => state.disconnect);
+  const loadInitialNotifications = useNotificationStore((state) => state.loadInitial);
+  const resetNotifications = useNotificationStore((state) => state.reset);
   const ref = useRef<HTMLElement>(null);
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
+  const userId = userInfo?.userId;
+  const tradeBadgeText = unreadCount > 99 ? '99+' : String(unreadCount);
+  const markAsRead = useNotificationStore((state) => state.markAsRead);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   useEffect(() => {
     checkLogin();
@@ -42,7 +53,60 @@ export const AppNavbar: React.FC = () => {
     return () => window.removeEventListener('resize', update);
   }, []);
 
+  useEffect(() => {
+    if (!userId) {
+      resetNotifications();
+      return;
+    }
+
+    void loadInitialNotifications();
+    connectNotifications();
+
+    return () => {
+      disconnectNotifications();
+    };
+  }, [
+    userId,
+    loadInitialNotifications,
+    connectNotifications,
+    disconnectNotifications,
+    resetNotifications,
+  ]);
+
   const isProductsRoute = location.pathname.startsWith('/products');
+
+  const handleAvatarClick = () => {
+    setShowNotifications(!showNotifications);
+  };
+
+  const handleNotificationClick = (notification: any) => {
+    markAsRead(notification.id);
+    if (notification.url) {
+      window.location.href = notification.url;
+    } else if (notification.productId) {
+      window.location.href = `/products/item/${notification.productId}`;
+    }
+    setShowNotifications(false);
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (showNotifications && event.target instanceof Element) {
+        const notificationDropdown = event.target.closest('.notification-dropdown');
+        if (!notificationDropdown) {
+          setShowNotifications(false);
+        }
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showNotifications]);
+
+  // Handle notification dropdown scroll events
+  const handleDropdownScroll = (e: React.WheelEvent) => {
+    e.stopPropagation();
+  };
 
   return (
     <nav
@@ -153,8 +217,74 @@ export const AppNavbar: React.FC = () => {
           <div className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-main-400/40 px-2 shadow-sm md:h-14 md:gap-4 md:px-3">
             {/* 아바타 + 환영 */}
             <div className="flex h-full items-center gap-2 md:gap-3">
-              <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow md:h-10 md:w-10">
-                <img className="h-8 w-auto" src={userInfo?.imageUrl ?? mascotImage} />
+              <div className="notification-dropdown relative">
+                <button
+                  onClick={handleAvatarClick}
+                  className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow transition-transform hover:scale-105 md:h-10 md:w-10"
+                >
+                  <img className="h-8 w-auto" src={userInfo?.imageUrl ?? mascotImage} />
+                </button>
+                {unreadCount > 0 && (
+                  <button
+                    onClick={handleAvatarClick}
+                    className="absolute -right-1 -top-1 z-10 min-h-[18px] min-w-[18px] cursor-pointer rounded-full bg-red-500 px-1 text-center text-[11px] font-bold leading-[18px] text-white shadow-md transition-colors hover:bg-red-600"
+                  >
+                    {tradeBadgeText}
+                  </button>
+                )}
+
+                {/* Notification Dropdown */}
+                {showNotifications && (
+                  <div
+                    className="absolute right-0 top-full z-50 mt-2 w-80 rounded-lg border bg-white shadow-xl"
+                    onWheel={handleDropdownScroll}
+                  >
+                    <div className="border-b p-3">
+                      <h3 className="font-bold text-gray-800">알림</h3>
+                    </div>
+                    <div
+                      className="max-h-96 overflow-y-auto overscroll-contain"
+                      onWheel={handleDropdownScroll}
+                    >
+                      {notifications.length === 0 ? (
+                        <div className="p-4 text-center text-gray-500">알림이 없습니다</div>
+                      ) : (
+                        notifications.slice(0, 10).map((notification) => (
+                          <div
+                            key={notification.id}
+                            onClick={() => handleNotificationClick(notification)}
+                            className={clsx(
+                              'cursor-pointer border-b p-3 transition-colors last:border-b-0 hover:bg-gray-50',
+                              !notification.boolRead && 'bg-blue-50',
+                            )}
+                          >
+                            <div className="flex items-start gap-3">
+                              <div className="flex-1">
+                                <p className="text-sm font-medium text-gray-800">
+                                  {notification.title}
+                                </p>
+                                <p className="mt-1 text-xs text-gray-500">
+                                  {notification.publisher.nickname}
+                                </p>
+                                <p className="mt-1 text-xs text-gray-400">
+                                  {new Date(notification.createdAt).toLocaleDateString('ko-KR', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
+                                </p>
+                              </div>
+                              {!notification.boolRead && (
+                                <div className="mt-1 h-2 w-2 rounded-full bg-blue-500"></div>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="hidden leading-tight lg:block">
                 <p className="text-xs font-extrabold text-brand-main-500 md:text-sm">

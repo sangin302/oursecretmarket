@@ -1,13 +1,25 @@
 // src/features/products/components/ManitoList.tsx
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ProductCard } from './ProductCard';
-import Pagination from '../../../components/blocks/Pagination';
-import { Button } from '../../../components/atoms/Button';
-import { ProductType } from '../types/enum/product.type.enum';
-import { ProductCategory } from '../types/enum/product.category.enum';
-import type { ProductOrder, ProductSortBy, Product } from '../types/products.model';
-import { listProductsByType, ProductsNormalizer } from '../services/products.service';
+import { ProductCard } from '../ProductCard';
+import Pagination from '../../../../components/blocks/Pagination';
+import { Button } from '../../../../components/atoms/Button';
+import { ProductType } from '../../types/enum/product.type.enum';
+import { ProductCategory } from '../../types/enum/product.category.enum';
+import type {
+  ProductOrder,
+  ProductSortBy,
+  Product,
+  AdvertisementProduct,
+  ProductsListResponse,
+} from '../../types/products.model';
+import {
+  listProductsByType,
+  searchProducts,
+  ProductsNormalizer,
+  getAdvertisementProducts,
+} from '../../services/products.service';
+import AdProductGrid from '../item/AdProductGrid';
 
 const PAGE_SIZE = 20;
 
@@ -35,7 +47,8 @@ export function ManitoList() {
 
   // 데이터 상태
   const [items, setItems] = useState<Product[]>([]);
-  const [adCards] = useState<{ id: number; name: string; price: number; imageUrl?: string }[]>([]);
+  const [adProducts, setAdProducts] = useState<AdvertisementProduct[]>([]);
+  const [adLoading, setAdLoading] = useState(false);
 
   // 페이지네이션
   const [currentPage, setCurrentPage] = useState(1);
@@ -51,22 +64,46 @@ export function ManitoList() {
   );
   const count = items.length;
 
+  // 광고 상품 로드 함수
+  const loadAdProducts = async () => {
+    try {
+      setAdLoading(true);
+      const res = await getAdvertisementProducts(ProductType.MANITO);
+      setAdProducts(res.data.advertisements || []);
+    } catch (e: any) {
+      console.error('광고 상품 로드 실패:', e);
+      setAdProducts([]);
+    } finally {
+      setAdLoading(false);
+    }
+  };
+
   // loadPage 함수
   const loadPage = async (page: number) => {
     try {
       setLoading(true);
       setErr(null);
 
-      const res = await listProductsByType(ProductType.MANITO, {
-        page: page,
-        size: PAGE_SIZE,
-        category: category || undefined,
-        boolSold,
-        sortBy: sortByParam,
-        order: orderParam,
-      });
+      // 검색어가 있으면 검색 API 사용, 없으면 목록 API 사용
+      const res: ProductsListResponse = query.trim()
+        ? await searchProducts({
+            keyword: query,
+            type: ProductType.MANITO, // 마니또는 카테고리 없이 type만 필수
+            page: page,
+            size: PAGE_SIZE,
+            sortBy: sortByParam,
+            order: orderParam,
+          })
+        : await listProductsByType(ProductType.MANITO, {
+            page: page,
+            size: PAGE_SIZE,
+            category: category || undefined,
+            boolSold,
+            sortBy: sortByParam,
+            order: orderParam,
+          });
 
-      const normalized = res.data.products.map(ProductsNormalizer.normalize);
+      const normalized = res.data.products.map(ProductsNormalizer.fromList);
       setItems(normalized);
 
       setCurrentPage(page);
@@ -83,7 +120,12 @@ export function ManitoList() {
   useEffect(() => {
     setCurrentPage(1);
     void loadPage(1);
-  }, [category, boolSold, sortByParam, orderParam]);
+  }, [query, category, boolSold, sortByParam, orderParam]);
+
+  // 광고 상품 로드 (모든 페이지에서)
+  useEffect(() => {
+    void loadAdProducts();
+  }, []);
 
   const handlePageChange = useCallback(
     (page: number) => {
@@ -146,39 +188,25 @@ export function ManitoList() {
         <div className="py-12 text-center text-sm text-gray-500">로딩 중…</div>
       )}
 
-      {/* 광고 섹션 */}
-      {adCards.length > 0 && (
-        <section className="mb-6">
-          <div className="mb-2 flex items-center gap-2">
-            <span className="text-xs font-extrabold text-black/50">스폰서</span>
-            <h2 className="text-base font-extrabold text-black">추천 광고</h2>
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {adCards.map((ad) => (
-              <ProductCard
-                key={`ad-${ad.id}`}
-                name={ad.name}
-                price={ad.price}
-                imageUrl={ad.imageUrl ? [ad.imageUrl] : undefined}
-                onClick={() => navigate(`/products/manito/${ad.id}`)}
-                isAds
-              />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* 광고 섹션 - 모든 페이지에서 표시 */}
+      {(() => {
+        const shouldShowAds = adProducts.length > 0 || adLoading;
+        return shouldShowAds ? (
+          <AdProductGrid products={adProducts} loading={adLoading} type="MANITO" />
+        ) : null;
+      })()}
 
       {/* 마니또 리스트 */}
       {!loading && items.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {items.map((product) => (
             <ProductCard
-              key={product.id}
+              key={product.productId}
               name={product.name}
               text={product.text}
               price={product.price}
-              imageUrl={product.imageUrl}
-              onClick={() => navigate(`/products/manito/${product.id}`)}
+              images={product.images}
+              onClick={() => navigate(`/products/manito/${product.productId}`)}
               boolSold={product.boolSold}
               type="MANITO"
             />

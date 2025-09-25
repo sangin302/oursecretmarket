@@ -302,16 +302,17 @@ export const HomePage: React.FC = () => {
 function BrandIntro({ colors }: { colors: string[] }) {
   return (
     <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
-      <div className="absolute inset-0 flex">
+      {/* 초기 하얀색 배경 */}
+      <div className="intro-white-bg absolute inset-0 bg-white" />
+
+      {/* 색상 스트라이프들 */}
+      <div className="intro-full-screen flex flex-col">
         {colors.map((c, i) => (
           <div
             key={i}
-            className="intro-stripe"
             style={{
-              width: `${100 / colors.length}%`,
-              left: `${(100 / colors.length) * i}%`,
+              height: `${100 / colors.length}%`,
               backgroundColor: c,
-              animationDelay: `${i * 0.3}s`,
             }}
           />
         ))}

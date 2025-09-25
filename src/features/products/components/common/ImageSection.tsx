@@ -1,9 +1,9 @@
 // src/features/products/components/item-detail/ImageSection.tsx
 import clsx from 'clsx';
-import type { Product } from '../../types/products.model';
+import type { ProductDetailResponse } from '../../types/products.model';
 
 interface ImageSectionProps {
-  product: Product;
+  product: ProductDetailResponse['data'];
   images: string[];
   activeImg?: string;
   activeIdx: number;
@@ -54,12 +54,12 @@ export default function ImageSection({
         )}
 
         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <button className="rounded-full bg-brand-main-500/30 px-4 py-2 text-brand-main-700">
-            싸피얼짱
-          </button>
-          <button className="rounded-full bg-brand-main-500/30 px-4 py-2 text-brand-main-700">
-            1학년 2반
-          </button>
+          <div className="rounded-full bg-brand-main-500/30 px-4 py-2 text-center text-brand-main-700">
+            {product.seller?.nickname} 님
+          </div>
+          <div className="rounded-full bg-brand-main-500/30 px-4 py-2 text-center text-brand-main-700">
+            {product.seller?.grade} 학년 {product.seller?.className} 반
+          </div>
         </div>
       </div>
     </section>

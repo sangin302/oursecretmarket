@@ -1,7 +1,7 @@
 // src/features/products/components/item-create/ImageUploadSection.tsx
 import clsx from 'clsx';
 import { ProductType } from '../../types/enum/product.type.enum';
-
+import { X } from 'lucide-react';
 interface ImageUploadSectionProps {
   images: string[];
   activeImg?: string;
@@ -15,6 +15,9 @@ interface ImageUploadSectionProps {
   productType: ProductType;
   adEnabled?: boolean;
   showAdWarning?: boolean;
+  // 수정 모드용 props
+  existingImages?: string[];
+  onRemoveExisting?: (index: number) => void;
 }
 
 export default function ImageUploadSection({
@@ -28,6 +31,8 @@ export default function ImageUploadSection({
   productName,
   productType,
   showAdWarning = false,
+  existingImages = [],
+  onRemoveExisting,
 }: ImageUploadSectionProps) {
   return (
     <section className="h-full">
@@ -50,21 +55,40 @@ export default function ImageUploadSection({
         {/* 썸네일 이미지들 */}
         {images.length > 0 && (
           <div className="mt-3 grid grid-cols-3 gap-2">
-            {images.map((src, i) => (
-              <button
-                key={src + i}
-                type="button"
-                onClick={() => onImageSelect(i)}
-                className={clsx(
-                  'aspect-square overflow-hidden rounded-lg border',
-                  i === activeIdx
-                    ? 'ring-2 ring-brand-main-500'
-                    : 'hover:ring-2 hover:ring-brand-point-500',
-                )}
-              >
-                <img src={src} alt={`preview-${i}`} className="h-full w-full object-cover" />
-              </button>
-            ))}
+            {images.map((src, i) => {
+              const isExistingImage = i < existingImages.length;
+              return (
+                <div key={src + i} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => onImageSelect(i)}
+                    className={clsx(
+                      'aspect-square w-full overflow-hidden rounded-lg border',
+                      i === activeIdx
+                        ? 'ring-2 ring-brand-main-500'
+                        : 'hover:ring-2 hover:ring-brand-point-500',
+                    )}
+                  >
+                    <img src={src} alt={`preview-${i}`} className="h-full w-full object-cover" />
+                  </button>
+
+                  {/* 기존 이미지 삭제 버튼 */}
+                  {isExistingImage && onRemoveExisting && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemoveExisting(i);
+                      }}
+                      className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white hover:bg-red-600"
+                      title="이미지 삭제"
+                    >
+                      <X />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
 

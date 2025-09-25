@@ -70,8 +70,6 @@ const SignUpForm: React.FC = () => {
     const token = urlParams.get('token');
 
     if (token) {
-      console.log('JWT token 감지됨:', token);
-
       // JWT 토큰 만료 확인
       if (isJWTExpired(token)) {
         console.error('JWT 토큰이 만료되었습니다.');
@@ -85,8 +83,6 @@ const SignUpForm: React.FC = () => {
       // JWT에서 사용자 정보 추출
       const userInfo = extractUserInfoFromJWT(token);
       if (userInfo) {
-        console.log('JWT에서 추출한 사용자 정보:', userInfo);
-
         // 폼 데이터에 JWT 정보 자동 입력
         setFormData((prev) => ({
           ...prev,
@@ -252,8 +248,6 @@ const SignUpForm: React.FC = () => {
 
       // 카카오 이미지 URL 초기화 (사용자가 직접 업로드한 경우)
       setKakaoImageUrl(null);
-
-      console.log('사용자 이미지 선택됨:', file.name);
     }
   };
 
@@ -270,16 +264,12 @@ const SignUpForm: React.FC = () => {
   // 사용자 이미지를 S3에 업로드하는 함수
   const uploadUserImageToS3 = async (file: File): Promise<string | null> => {
     try {
-      console.log('사용자 이미지 S3 업로드 시작:', file.name);
-
       // 파일 확장자 확인
       const extension = file.name.split('.').pop() || 'jpg';
       const s3Key = `profile/${Date.now()}-user-profile.${extension}`;
 
       // S3에 업로드
       const s3Url = await uploadToS3(file, s3Key);
-      console.log('사용자 이미지 S3 업로드 성공:', s3Url);
-
       return s3Url;
     } catch (error) {
       console.error('사용자 이미지 S3 업로드 실패:', error);
@@ -290,8 +280,6 @@ const SignUpForm: React.FC = () => {
   // 카카오 이미지를 S3에 업로드하는 함수
   const uploadKakaoImageToS3 = async (imageUrl: string): Promise<string | null> => {
     try {
-      console.log('카카오 이미지 다운로드 시작:', imageUrl);
-
       // 카카오 이미지 다운로드
       const response = await fetch(imageUrl);
       if (!response.ok) {
@@ -309,8 +297,6 @@ const SignUpForm: React.FC = () => {
       // S3에 업로드
       const s3Key = `profile/${Date.now()}-kakao-profile.${extension}`;
       const s3Url = await uploadToS3(file, s3Key);
-      console.log('S3 업로드 성공:', s3Url);
-
       return s3Url;
     } catch (error) {
       console.error('카카오 이미지 S3 업로드 실패:', error);
@@ -390,20 +376,16 @@ const SignUpForm: React.FC = () => {
 
       // 사용자가 직접 업로드한 이미지가 있으면 우선 처리
       if (userImageFile) {
-        console.log('사용자 이미지를 S3에 업로드 중...');
         const uploadedImageUrl = await uploadUserImageToS3(userImageFile);
         if (uploadedImageUrl) {
           finalFormData.imageUrl = uploadedImageUrl;
-          console.log('사용자 이미지 S3 업로드된 URL:', uploadedImageUrl);
         }
       }
       // 사용자 이미지가 없고 카카오 이미지가 있으면 카카오 이미지 업로드
       else if (kakaoImageUrl) {
-        console.log('카카오 이미지를 S3에 업로드 중...');
         const uploadedImageUrl = await uploadKakaoImageToS3(kakaoImageUrl);
         if (uploadedImageUrl) {
           finalFormData.imageUrl = uploadedImageUrl;
-          console.log('카카오 이미지 S3 업로드된 URL:', uploadedImageUrl);
         }
       }
 

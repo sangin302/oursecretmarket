@@ -1,6 +1,6 @@
 // src/features/auth/types/user.model.ts
 export type UserSummaryApi = {
-  id?: number;
+  userId?: number;
   name?: string;
   email?: string;
   nickname: string;
@@ -17,7 +17,7 @@ export type UserSummaryApi = {
 };
 
 export interface UserSummary {
-  id: number;
+  userId: number;
   nickname: string;
   imageUrl?: string;
   ssal: number;

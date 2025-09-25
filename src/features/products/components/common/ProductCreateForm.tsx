@@ -10,6 +10,9 @@ import InputText from '../../../../components/atoms/InputText';
 import { DropdownSelect } from '../../../../components/blocks/DropdownSelect';
 import { ConfirmModal } from '../../../../components/blocks/ConfirmModal';
 import { AD_TIER_PRESETS, formatMoney } from '../../types/adtier.model';
+import { useLoginInfoStore } from '../../../auth/stores/useLoginInfoStore';
+import { createManito } from '../../services/manito.service';
+import ManitoDatePicker from './ManitoDatePicker';
 
 type BaseFormState = {
   name: string;
@@ -17,6 +20,8 @@ type BaseFormState = {
   price: string;
   adEnabled: boolean;
   adTierId?: number;
+  fromDate?: string; // yyyy-MM-dd
+  toDate?: string; // yyyy-MM-dd
 };
 
 type Props = {
@@ -28,6 +33,7 @@ type Props = {
 
 export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: Props) {
   const navigate = useNavigate();
+  const { refreshUserInfo } = useLoginInfoStore();
 
   const noun = fixedType === ProductType.MANITO ? '마니또' : '상품';
   const showCategory = fixedType === ProductType.ITEM;
@@ -41,6 +47,11 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
   );
   const [adEnabled, setAdEnabled] = useState(!!initial?.adEnabled);
   const [adTierId, setAdTierId] = useState<number | undefined>(initial?.adTierId ?? 1);
+
+  // 마니또 전용 날짜 상태
+  const today = new Date().toISOString().split('T')[0]; // yyyy-MM-dd
+  const [fromDate, setFromDate] = useState(initial?.fromDate ?? today);
+  const [toDate, setToDate] = useState(initial?.toDate ?? today);
 
   // ── 이미지
   const [files, setFiles] = useState<File[]>([]);
@@ -122,31 +133,105 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
       return;
     }
 
+    // 마니또의 경우 날짜 검증
+    if (fixedType === ProductType.MANITO) {
+      if (!fromDate || !toDate) {
+        setErrorHeading('입력 오류');
+        setErrorMessage('마니또 기간을 선택해주세요.');
+        setErrorConfirmText('확인');
+        setErrorOnConfirm(() => null);
+        setShowErrorModal(true);
+        return;
+      }
+
+      const startDate = new Date(fromDate + 'T00:00:00');
+      const endDate = new Date(toDate + 'T00:00:00');
+      const todayDate = new Date();
+      todayDate.setHours(0, 0, 0, 0);
+
+      if (startDate < todayDate) {
+        setErrorHeading('입력 오류');
+        setErrorMessage('시작일은 오늘 또는 미래여야 합니다.');
+        setErrorConfirmText('확인');
+        setErrorOnConfirm(() => null);
+        setShowErrorModal(true);
+        return;
+      }
+
+      if (endDate < startDate) {
+        setErrorHeading('입력 오류');
+        setErrorMessage('종료일은 시작일보다 빠를 수 없습니다.');
+        setErrorConfirmText('확인');
+        setErrorOnConfirm(() => null);
+        setShowErrorModal(true);
+        return;
+      }
+
+      const diffDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays > 7) {
+        setErrorHeading('입력 오류');
+        setErrorMessage('마니또 기간은 최대 7일입니다.');
+        setErrorConfirmText('확인');
+        setErrorOnConfirm(() => null);
+        setShowErrorModal(true);
+        return;
+      }
+    }
+
     try {
       setSubmitting(true);
 
-      const payload: CreateProductRequest = {
-        name: name.trim(),
-        text: text.trim(),
-        images: files,
-        type: fixedType,
-        category: showCategory ? category : ProductCategory.OTHERS,
-        price: priceNum,
-        adTierId: adEnabled ? adTierId : undefined,
-      } as any;
+      if (fixedType === ProductType.MANITO) {
+        // 마니또 전용 API 호출
+        const manitoPayload = {
+          name: name.trim(),
+          text: text.trim(),
+          images: files,
+          price: priceNum,
+          adTierId: adEnabled ? adTierId : undefined,
+          fromDate,
+          toDate,
+        };
+        const result = await createManito(manitoPayload);
 
-      const result = await createProduct(payload);
-      const res = result as CreateProductResponse;
+        // 광고 등록 성공 시 사용자 정보 갱신
+        if (adEnabled && adTierId) {
+          await refreshUserInfo();
+        }
 
-      const id = String((res as any)?.data?.id ?? (res as any)?.productId ?? '');
-      const t = String((res as any)?.data?.type ?? fixedType).toLowerCase();
+        const id = String(result?.manitoId ?? '');
+        navigate(id ? `/products/manito/${id}` : `/products/manito`, { replace: true });
+      } else {
+        // 기존 상품 등록 로직
+        const payload: CreateProductRequest = {
+          name: name.trim(),
+          text: text.trim(),
+          images: files,
+          type: fixedType,
+          category: showCategory ? category : ProductCategory.OTHERS,
+          price: priceNum,
+          adTierId: adEnabled ? adTierId : undefined,
+        };
 
-      navigate(
-        id
-          ? `/products/${t === ProductType.MANITO ? 'manito' : 'item'}/${id}`
-          : `/products/${t === ProductType.MANITO ? 'manito' : 'item'}`,
-        { replace: true },
-      );
+        const result = await createProduct(payload);
+        const res = result as CreateProductResponse;
+
+        // 광고 등록 성공 시 사용자 정보 갱신
+        if (adEnabled && adTierId) {
+          await refreshUserInfo();
+        }
+
+        // CreateProductResponse 구조에 따라 productId 추출
+        const id = String(res?.productId ?? '');
+        const t = String(res?.type ?? fixedType).toLowerCase();
+
+        navigate(
+          id
+            ? `/products/${t === ProductType.MANITO ? 'manito' : 'item'}/${id}`
+            : `/products/${t === ProductType.MANITO ? 'manito' : 'item'}`,
+          { replace: true },
+        );
+      }
     } catch (e: any) {
       // ---- 예외 처리 시작 ----
       const err = e?.response?.data ?? e ?? {};
@@ -244,6 +329,9 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
     category,
     navigate,
     noun,
+    fromDate,
+    toDate,
+    refreshUserInfo,
   ]);
 
   return (
@@ -277,11 +365,11 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                   size="lg"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={`예) ${fixedType === ProductType.MANITO ? '코딩 공부 좀 알려주세요~~!!!' : '갤럭시 S23'}`}
+                  placeholder={`예) ${fixedType === ProductType.MANITO ? '금융 용어 좀 알려주세요~~!!!' : '갤럭시 S23'}`}
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className={showCategory ? 'grid grid-cols-2 gap-4' : 'grid grid-cols-1 gap-4'}>
                 {showCategory && (
                   <div>
                     <label className="mb-1 block text-sm font-medium">카테고리</label>
@@ -300,23 +388,70 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                   </div>
                 )}
 
-                <div>
-                  <label className="mb-1 block text-sm font-medium">가격(쌀)</label>
-                  <InputText
-                    id="price"
-                    type="number"
-                    size="lg"
-                    value={price}
-                    onChange={(e) => {
-                      const v = e.target.value.replace(/[^\d,]/g, '');
-                      setPrice(v);
-                    }}
-                    placeholder="예) 50,000"
-                    inputMode="numeric"
-                  />
-                </div>
+                {/* 아이템일 때는 여기에 가격 필드 추가 */}
+                {fixedType === ProductType.ITEM && (
+                  <div>
+                    <label className="mb-1 block text-sm font-medium">가격(쌀)</label>
+                    <InputText
+                      id="price"
+                      type="number"
+                      size="lg"
+                      value={price}
+                      onChange={(e) => {
+                        const v = e.target.value.replace(/[^\d,]/g, '');
+                        setPrice(v);
+                      }}
+                      placeholder="예) 50,000"
+                      inputMode="numeric"
+                    />
+                  </div>
+                )}
+              </div>
 
-                {/* 광고 토글 */}
+              {/* 마니또일 때는 광고 설정과 가격을 한 행에, 아이템일 때는 광고 설정만 별도 블록 */}
+              {fixedType === ProductType.MANITO ? (
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="mb-1 block text-sm font-medium">광고 설정</label>
+                    <div className="flex items-center space-x-3">
+                      <button
+                        type="button"
+                        onClick={() => setAdEnabled((v) => !v)}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                          adEnabled ? 'bg-brand-main-500' : 'bg-gray-200'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                            adEnabled ? 'translate-x-6' : 'translate-x-1'
+                          }`}
+                        />
+                      </button>
+                      <span
+                        className={`text-sm ${adEnabled ? 'text-brand-main-600 font-medium' : 'text-gray-500'}`}
+                      >
+                        {adEnabled ? '광고 활성화' : '광고 비활성화'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-sm font-medium">가격(쌀)</label>
+                    <InputText
+                      id="price"
+                      type="number"
+                      size="lg"
+                      value={price}
+                      onChange={(e) => {
+                        const v = e.target.value.replace(/[^\d,]/g, '');
+                        setPrice(v);
+                      }}
+                      placeholder="예) 50,000"
+                      inputMode="numeric"
+                    />
+                  </div>
+                </div>
+              ) : (
                 <div>
                   <label className="mb-1 block text-sm font-medium">광고 설정</label>
                   <div className="flex items-center space-x-3">
@@ -340,7 +475,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                     </span>
                   </div>
                 </div>
-              </div>
+              )}
 
               {adEnabled && (
                 <div>
@@ -373,6 +508,20 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                   }
                 />
               </div>
+
+              {/* 마니또 전용: 날짜 선택 */}
+              {fixedType === ProductType.MANITO && (
+                <div>
+                  <ManitoDatePicker
+                    startDate={fromDate}
+                    endDate={toDate}
+                    onRangeChange={(start, end) => {
+                      setFromDate(start);
+                      setToDate(end);
+                    }}
+                  />
+                </div>
+              )}
             </div>
 
             <div className="mt-6 flex gap-3">
@@ -418,7 +567,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
   );
 }
 // ── 선택된 티어 상세 안내(가격·가중치)
-function AdTierHint({ adTierId }: { adTierId?: number }) {
+export function AdTierHint({ adTierId }: { adTierId?: number }) {
   const tier = AD_TIER_PRESETS.find((t) => t.id === (adTierId ?? 1));
   if (!tier) return null;
   return (

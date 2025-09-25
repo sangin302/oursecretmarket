@@ -7,8 +7,10 @@ type Props = {
   variant: 'success' | 'warning' | 'error' | 'hint';
   title?: string;
   message: string;
-  offsetPx?: number; // Navbar 하단과 간격 (기본 8px)
+  autoCloseMs?: number;
+  offsetPx?: number;
   onClose?: () => void;
+  className?: string;
 };
 
 export const ToastDock: React.FC<Props> = ({
@@ -16,21 +18,29 @@ export const ToastDock: React.FC<Props> = ({
   variant,
   title,
   message,
+  autoCloseMs,
   offsetPx = 8,
   onClose,
+  className,
 }) => {
+  if (!open || !message) return null;
+
   return (
     <div
-      className="fixed left-1/2 z-[60] -translate-x-1/2"
+      className={`fixed left-1/2 z-[1000] -translate-x-1/2 px-3 sm:px-0 ${className || ''}`}
       style={{ top: `calc(var(--navbar-h, 64px) + ${offsetPx}px)` }}
     >
-      <ToastMessage
-        open={open}
-        variant={variant}
-        title={title}
-        message={message}
-        onClose={onClose}
-      />
+      <div className="pointer-events-auto max-w-[90vw] sm:max-w-sm">
+        <ToastMessage
+          open={open}
+          variant={variant}
+          title={title}
+          message={message}
+          autoCloseMs={autoCloseMs}
+          onClose={onClose}
+          className="backdrop-blur"
+        />
+      </div>
     </div>
   );
 };

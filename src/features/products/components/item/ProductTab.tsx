@@ -1,12 +1,18 @@
 // src/features/products/components/item-detail/ProductTab.tsx
-import type { Product } from '../../types/products.model';
+import type { ProductDetailResponse } from '../../types/products.model';
 import DepositList from './DepositList';
 import InfoStat from './InfoStat';
 import { ProductCard } from '../ProductCard';
 import Pagination from '../../../../components/blocks/Pagination';
-import type { Deposit } from '../../hooks/useDepositsPagination';
+import type { Deposit } from '../../types/products.model';
 import { formatDate, formatPrice, formatCategory } from '../../utils/formatters';
 import type { ProductCategory } from '../../types/enum/product.category.enum';
+import { ProductType } from '../../types/enum/product.type.enum';
+import { Button } from '../../../../components/atoms/Button';
+import { useState, useMemo, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import InputText from '../../../../components/atoms/InputText';
+import ManitoDateDisplay from '../common/ManitoDateDisplay';
 
 export default function ProductTab({
   product,
@@ -25,11 +31,14 @@ export default function ProductTab({
   isOwner,
   onEdit,
   onDelete,
+  onSubmitDeposit,
+  onCancelDeposit,
+  currentUserId,
 }: {
-  product: Product;
+  product: ProductDetailResponse['data'];
   deposits: Deposit[];
   depositStats: { min: number; max: number; avg: number; count: number };
-  similarProducts: Product[];
+  similarProducts: ProductDetailResponse['data'][];
   onSellTo: (depositId: string) => void;
   currentPage: number;
   totalPages: number;
@@ -42,11 +51,40 @@ export default function ProductTab({
   isOwner?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
+  onSubmitDeposit?: (price: string) => void;
+  onCancelDeposit?: (depositId: string) => void;
+  currentUserId?: string;
 }) {
+  const navigate = useNavigate();
+  const [depositPrice, setDepositPrice] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const isValidPrice = useMemo(() => {
+    const n = Number(depositPrice);
+    return Number.isFinite(n) && n > 0;
+  }, [depositPrice]);
+
   const handlePageChange = (page: number) => {
     if (!loading) goTo(page);
   };
 
+  const handleSubmitDeposit = useCallback(async () => {
+    if (!onSubmitDeposit || !isValidPrice) return;
+    setSubmitting(true);
+    try {
+      await onSubmitDeposit(depositPrice.trim());
+      setDepositPrice('');
+    } finally {
+      setSubmitting(false);
+    }
+  }, [onSubmitDeposit, isValidPrice, depositPrice]);
+
+  const handleProductClick = useCallback(
+    (productId: number) => {
+      navigate(`/products/item/${productId}`);
+    },
+    [navigate],
+  );
   return (
     <div className="flex flex-1 flex-col gap-6">
       <div className="rounded-2xl border bg-white p-4 shadow">
@@ -57,33 +95,49 @@ export default function ProductTab({
           </div>
           {isOwner && (
             <div className="ml-4 flex gap-2">
-              <button
-                onClick={onEdit}
-                className="rounded-lg bg-blue-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-600"
-              >
+              <Button onClick={onEdit} variant="primary">
                 수정
-              </button>
-              <button
-                onClick={onDelete}
-                className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-600"
-              >
+              </Button>
+              <Button onClick={onDelete} variant="error">
                 삭제
-              </button>
+              </Button>
             </div>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <InfoStat label="카테고리" value={formatCategory(product.category as ProductCategory)} />
-        <InfoStat label="가격" value={`${formatPrice(product.price)} ssal`} strong />
-        <InfoStat label="등록일" value={formatDate(product.createdAt)} />
-        <InfoStat label="수정일" value={formatDate(product.updatedAt)} />
-      </div>
+      {/* 마니또 전용 날짜 표시 */}
+      {product.type === ProductType.MANITO ? (
+        <ManitoDateDisplay fromDate={product.fromDate} toDate={product.toDate} className="mb-6" />
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <InfoStat label="카테고리" value={formatCategory(product.category as ProductCategory)} />
+          <InfoStat label="가격" value={`${formatPrice(product.price)} ssal`} strong />
+          <InfoStat label="등록일" value={formatDate(product?.createdAt || '')} />
+          <InfoStat
+            label="수정일"
+            value={formatDate(product?.updatedAt || product?.createdAt || '')}
+          />
+        </div>
+      )}
+
+      {/* 마니또는 가격 정보를 별도로 표시 */}
+      {product.type === ProductType.MANITO && (
+        <div className="grid grid-cols-2 gap-3">
+          <InfoStat label="가격" value={`${formatPrice(product.price)} ssal`} strong />
+          <InfoStat label="등록일" value={formatDate(product?.createdAt || '')} />
+          <InfoStat
+            label="수정일"
+            value={formatDate(product?.updatedAt || product?.createdAt || '')}
+          />
+        </div>
+      )}
 
       <div className="rounded-2xl border bg-white p-4 shadow">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-emerald-700">구매 희망가</h2>
+          <h2 className="text-lg font-extrabold text-emerald-700">
+            {product.type === ProductType.MANITO ? '교류 희망가' : '구매 희망가'}
+          </h2>
           <div className="text-xs text-neutral-500">
             {depositStats.count > 0 ? (
               <>
@@ -96,7 +150,75 @@ export default function ProductTab({
           </div>
         </div>
 
-        <DepositList items={deposits} loading={loading} onSellTo={onSellTo} />
+        {/* 품절 상품 알림 */}
+        {product.boolSold && (
+          <div className="mb-4">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center">
+              <div className="text-sm font-medium text-red-800">
+                🔴 이{' '}
+                {product.type === ProductType.MANITO
+                  ? '교류는 성사 완료되었습니다'
+                  : '구매는 성사 완료되었습니다'}
+              </div>
+              <div className="mt-1 text-xs text-red-600">
+                {product.type === ProductType.MANITO
+                  ? '더 이상 교류 희망가를 제시할 수 없습니다'
+                  : '더 이상 구매 희망가를 제시할 수 없습니다'}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/*희망가 입력 + 버튼 UI 개선 */}
+        {!isOwner && onSubmitDeposit && !product.boolSold && (
+          <div className="mb-4">
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
+              {/* 입력 + 단위 배지 */}
+              <div className="flex items-stretch gap-2">
+                <InputText
+                  id="price"
+                  type="number"
+                  size="lg"
+                  placeholder="예: 500"
+                  value={depositPrice}
+                  inputMode="numeric"
+                  // 숫자만 유지 (소수/음수 제거)
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/[^\d]/g, '');
+                    setDepositPrice(v);
+                  }}
+                  disabled={submitting}
+                  className="w-full"
+                />
+                <div className="text-base font-extrabold text-emerald-700">
+                  <span className="font-bold">ssal</span>
+                </div>
+              </div>
+
+              {/* 버튼 */}
+              <Button
+                onClick={handleSubmitDeposit}
+                size="lg"
+                variant="primary"
+                disabled={!isValidPrice || submitting}
+                className="sm:min-w-[120px]"
+              >
+                {submitting ? '제출 중...' : '희망가 제시'}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <DepositList
+          items={deposits}
+          loading={loading}
+          onSellTo={onSellTo}
+          onCancelDeposit={onCancelDeposit}
+          currentUserId={currentUserId}
+          isOwner={isOwner}
+          isSoldOut={product.boolSold}
+          productType={product.type as 'ITEM' | 'MANITO'}
+        />
 
         <Pagination
           currentPage={currentPage}
@@ -114,7 +236,9 @@ export default function ProductTab({
 
       <div className="rounded-2xl border bg-white p-4 shadow">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-emerald-700">같은 카테고리 추천</h2>
+          <h2 className="text-lg font-extrabold text-emerald-700">
+            유사 {product.type === ProductType.MANITO ? '교류' : '상품'} 조회
+          </h2>
           {similarProducts.length > 0 && (
             <div className="text-xs text-neutral-500">
               이 카테고리 평균가&nbsp;
@@ -132,14 +256,16 @@ export default function ProductTab({
         </div>
 
         {similarProducts.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {similarProducts.map((p) => (
               <ProductCard
-                key={`sim-${p.id}`}
+                key={p.productId}
                 name={p.name}
                 text={p.text}
                 price={p.price}
-                imageUrl={p.imageUrl}
+                images={p.images}
+                onClick={() => handleProductClick(p.productId)}
+                compact={true}
               />
             ))}
           </div>

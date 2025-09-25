@@ -1,3 +1,4 @@
+// src/components/blocks/ConfirmModal.tsx
 import React, { useEffect, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '../atoms/Button';
@@ -6,50 +7,61 @@ type Variant = 'success' | 'info' | 'warning' | 'danger';
 
 type ConfirmModalProps = {
   open: boolean;
-  /** 상단 색 바(헤더)에 들어갈 라벨. 예: '알림' */
+  // 상단 색 바(헤더)에 들어갈 라벨. 예: '알림'
   title?: string;
-  /** 본문 큰 제목(질문) */
+  // 본문 큰 제목(질문)
   heading: string;
-  /** 본문 보조 설명 */
+  // 본문 보조 설명
   description?: string;
-  /** 확인 버튼 텍스트 (기본: '확인') */
+  // 확인 버튼 텍스트 (기본: '확인')
   confirmText?: string;
-  /** 취소 버튼 텍스트 (기본: '취소') */
+  // 취소 버튼 텍스트 (기본: '취소')
   cancelText?: string;
-  /** 닫기(취소) 핸들러 */
   onCancel?: () => void;
-  /** 확인 핸들러 */
+  // 닫기(취소) 핸들러
   onConfirm?: () => void;
-  /** 헤더/버튼 컬러 테마 */
+  // 헤더/버튼 컬러 테마
   variant?: Variant;
-  /** 배경 클릭 시 닫기 (기본 true) */
+  // 배경 클릭 시 닫기 (기본 true)
   dismissOnBackdrop?: boolean;
-  /** 추가 className (패널) */
+  // 추가 className (패널)
   className?: string;
 };
 
-const VARIANT = {
+const VARIANT: Record<
+  Variant,
+  {
+    header: string; // 상단 헤더 바
+    border: string; // 패널 보더
+    confirm: string; // 확인 버튼 배경/호버
+    ring: string; // 확인 버튼 링색
+  }
+> = {
   success: {
     header: 'bg-emerald-600',
     border: 'border-emerald-500',
     confirm: 'bg-emerald-600 hover:bg-emerald-700',
+    ring: 'focus-visible:ring-emerald-300',
   },
   info: {
     header: 'bg-sky-600',
     border: 'border-sky-500',
     confirm: 'bg-sky-600 hover:bg-sky-700',
+    ring: 'focus-visible:ring-sky-300',
   },
   warning: {
     header: 'bg-amber-600',
     border: 'border-amber-500',
     confirm: 'bg-amber-600 hover:bg-amber-700',
+    ring: 'focus-visible:ring-amber-300',
   },
   danger: {
     header: 'bg-rose-600',
     border: 'border-rose-500',
     confirm: 'bg-rose-600 hover:bg-rose-700',
+    ring: 'focus-visible:ring-rose-300',
   },
-} as const;
+};
 
 export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   open,
@@ -68,7 +80,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   const labelId = useId();
   const descId = useId();
 
-  // ESC로 닫기
+  // ESC/Enter 키
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -116,7 +128,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             className || '',
           ].join(' ')}
         >
-          {/* Header (녹색 바) */}
+          {/* Header */}
           <div
             className={['px-4 py-4 text-base font-semibold text-white', theme.header].join(' ')}
             id={labelId}
@@ -142,10 +154,15 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <Button
               type="button"
               onClick={onCancel}
-              className="h-10 rounded-full bg-border px-5 text-sm font-semibold text-white hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300"
+              className={[
+                'h-10 rounded-full px-5 text-sm font-semibold',
+                'bg-gray-200 text-gray-700 hover:bg-gray-300',
+                'focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2',
+              ].join(' ')}
             >
               {cancelText}
             </Button>
+
             <Button
               autoFocus
               type="button"
@@ -153,7 +170,9 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               className={[
                 'h-10 rounded-full px-5 text-sm font-semibold text-white',
                 theme.confirm,
-                'focus:outline-none focus:ring-2 focus:ring-emerald-300',
+                // variant별 ring 색상
+                'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                theme.ring,
               ].join(' ')}
             >
               {confirmText}
