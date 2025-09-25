@@ -452,10 +452,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                     />
                   </div>
                 </div>
-              )}
-
-              {/* 아이템일 때는 광고 설정을 별도 블록으로 */}
-              {fixedType === ProductType.ITEM && (
+              ) : (
                 <div>
                   <label className="mb-1 block text-sm font-medium">광고 설정</label>
                   <div className="flex items-center space-x-3">

@@ -3,7 +3,6 @@ import { POST } from '../../../shared/api/api';
 import { uploadToS3, safeSegment, toPngFile } from '../../../shared/utils/s3';
 import type { CreateManitoRequest, CreateManitoResponse } from '../types/product.manito.model';
 
-
 /** (File | string)[] → string[] (S3 URL) */
 async function normalizeAndUploadManitoImages(
   items: Array<File | string>,
@@ -41,7 +40,8 @@ export async function createManito(
     } catch (uploadError) {
       console.error('마니또 이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${
+          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
