@@ -16,8 +16,10 @@ import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -120,8 +122,10 @@ public class DepositServiceImpl implements DepositService {
         depositRepository.save(deposit);
 
         // 6. 상품 판매 완료 처리
-        product.markAsSold();
-        productRepository.save(product);
+        if (Objects.equals(product.getType(), TradeType.ITEM)) {
+            product.markAsSold();
+            productRepository.save(product);
+        }
 
         // 7. 거래 내역 생성
         tradeService.createTradeHistories(buyer.getId(), seller.getId(), product.getName(), deposit.getPrice(),
@@ -137,7 +141,9 @@ public class DepositServiceImpl implements DepositService {
         }
 
         // 9. 나머지 예치금들 자동 반환
-        refundRemainingDeposits(product.getId(), deposit.getId());
+        if (Objects.equals(product.getType(), TradeType.ITEM)) {
+            refundRemainingDeposits(product.getId(), deposit.getId());
+        }
 
         log.info("{} 거래 체결 완료 - 예치금: {}", LOG_PREFIX, request.depositId());
         return depositMapper.toDepositCompleteResponse(deposit, product, buyer, seller, deposit.getPrice());
