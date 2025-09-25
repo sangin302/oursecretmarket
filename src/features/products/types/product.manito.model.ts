@@ -38,7 +38,7 @@ export interface UpdateManitoRequest {
   price: number;
   adTierId?: number;
   fromDate: string; // yyyy-MM-dd
-  toDate: string;   // yyyy-MM-dd
+  toDate: string; // yyyy-MM-dd
 }
 
 // 마니또 수정 응답

@@ -402,7 +402,7 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
 
                 {/* 마니또 전용: 날짜 선택 */}
                 {fixedType === ProductType.MANITO && (
-                  <div className="mt-4 mb-6">
+                  <div className="mb-6 mt-4">
                     <label className="mb-3 block text-sm font-medium">마니또 기간</label>
                     <div className="relative z-10">
                       <ManitoDatePicker

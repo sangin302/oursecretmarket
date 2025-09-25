@@ -96,7 +96,6 @@ export default function ManitoDetail() {
         setLoading(true);
         setError(null);
         const response = await getProductDetail(productId);
-        console.log(`response : ${JSON.stringify(response)}`);
         setProduct(response.data);
       } catch (err: any) {
         console.error('마니또 상세 조회 실패:', err);

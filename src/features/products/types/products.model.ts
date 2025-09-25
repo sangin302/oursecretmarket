@@ -112,7 +112,7 @@ export interface UpdateProductRequest {
   adTierId?: number;
   // 마니또 전용 필드
   fromDate?: string; // yyyy-MM-dd
-  toDate?: string;   // yyyy-MM-dd
+  toDate?: string; // yyyy-MM-dd
 }
 
 export interface UpdateProductResponse {
@@ -165,7 +165,7 @@ export interface ProductDetailResponse {
     deletedAt?: string | null;
     // 마니또 전용 필드
     fromDate?: string; // yyyy-MM-dd
-    toDate?: string;   // yyyy-MM-dd
+    toDate?: string; // yyyy-MM-dd
   };
   timestamp: string;
 }

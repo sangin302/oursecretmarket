@@ -1,8 +1,12 @@
-﻿import { GET } from '../../../shared/api/api';
+﻿import { GET, PUT } from '../../../shared/api/api';
 import type { NotificationListResponse } from '../types/notification.model';
 
 export async function fetchNotifications(): Promise<NotificationListResponse> {
   return GET<NotificationListResponse>('/api/notifications');
+}
+
+export async function markNotificationAsRead(notificationId: number): Promise<any> {
+  return PUT(`/api/notifications/${notificationId}/read`);
 }
 
 export function createNotificationEventSource(): EventSource {
@@ -64,7 +68,6 @@ export async function createNotificationStream(
           const { done, value } = await reader.read();
 
           if (done) {
-            console.log('SSE 스트림이 서버에 의해 종료되었습니다.');
             // 정상적인 스트림 종료도 재연결을 위해 오류로 처리
             if (!aborted) {
               onError(new Error('서버에서 연결을 종료했습니다. 재연결을 시도합니다.'));
@@ -80,24 +83,32 @@ export async function createNotificationStream(
           buffer = lines.pop() || ''; // 마지막 불완전한 라인은 버퍼에 유지
 
           for (const line of lines) {
-            if (!line.trim()) continue; // 빈 라인 건너뛰기
+            if (!line.trim()) {
+              continue;
+            }
 
-            if (line.startsWith('data: ')) {
-              try {
-                const jsonData = line.slice(6).trim();
-                if (jsonData) {
-                  const data = JSON.parse(jsonData);
-                  onMessage(data);
-                }
-              } catch (parseError) {
-                console.warn('SSE 데이터 파싱 실패:', parseError, 'Line:', line);
+            if (line.startsWith('data:')) {
+              const jsonData = line.startsWith('data: ')
+                ? line.slice(6).trim()
+                : line.slice(5).trim();
+
+              if (!jsonData) {
+                continue;
               }
-            } else if (line.startsWith('event: ')) {
-              // event 타입 처리 (필요시)
-              console.debug('SSE event:', line.slice(7));
-            } else if (line.startsWith('retry: ')) {
-              // retry 간격 처리 (필요시)
-              console.debug('SSE retry:', line.slice(7));
+
+              if (!jsonData.startsWith('{')) {
+                continue;
+              }
+
+              try {
+                const data = JSON.parse(jsonData);
+                onMessage(data);
+              } catch (parseError) {
+                console.error('JSON 파싱 실패:', parseError);
+                console.error('Failed data:', jsonData);
+              }
+            } else {
+              console.error('Unknown SSE line format:', line);
             }
           }
         }

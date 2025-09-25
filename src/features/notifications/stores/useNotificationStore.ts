@@ -1,6 +1,10 @@
 ﻿import { create } from 'zustand';
 import type { NotificationItem, NotificationType } from '../types/notification.model';
-import { createNotificationStream, fetchNotifications } from '../services/notifications.service';
+import {
+  createNotificationStream,
+  fetchNotifications,
+  markNotificationAsRead as markNotificationAsReadAPI,
+} from '../services/notifications.service';
 
 export type NotificationStreamStatus = 'idle' | 'connecting' | 'connected' | 'error';
 
@@ -62,7 +66,24 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       console.error('알림 목록 조회 실패:', error);
     }
   },
-  markAsRead(notificationId: number) {
+  async markAsRead(notificationId: number) {
+    // 옵티미스틱 업데이트를 위한 원래 상태 저장
+    const originalState = get();
+    const targetNotification = originalState.notifications.find(
+      (item) => item.id === notificationId,
+    );
+
+    if (!targetNotification) {
+      console.warn(`Notification with id ${notificationId} not found`);
+      return;
+    }
+
+    // 이미 읽은 알림은 처리하지 않음
+    if (targetNotification.boolRead) {
+      return;
+    }
+
+    // 1. 즉시 UI 업데이트 (옵티미스틱)
     set((state) => ({
       notifications: state.notifications.map((item) =>
         item.id === notificationId
@@ -71,12 +92,32 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       ),
       unreadCount: Math.max(0, state.unreadCount - 1),
     }));
+
+    try {
+      // 2. 서버 API 호출
+      await markNotificationAsReadAPI(notificationId);
+    } catch (error) {
+      console.error(`Failed to mark notification ${notificationId} as read:`, error);
+
+      // 3. 실패 시 롤백
+      set((state) => ({
+        notifications: state.notifications.map((item) =>
+          item.id === notificationId ? { ...item, boolRead: false, readAt: null } : item,
+        ),
+        unreadCount: originalState.unreadCount,
+      }));
+
+      // TODO: 에러 토스트 메시지 표시 (토스트 시스템이 있다면)
+      console.error('알림 읽음 처리에 실패했습니다. 다시 시도해주세요.');
+    }
   },
   connect() {
     const token = localStorage.getItem('accessToken');
     if (!token) {
+      console.warn('SSE 연결 실패: 액세스 토큰이 없습니다');
       return;
     }
+
     if (eventSource || streamConnection) {
       return;
     }
@@ -92,23 +133,36 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
           set({ lastEventAt: new Date().toISOString() });
           return;
         }
-        if (payload.type !== 'trade_completed_notification') return;
-        const raw = payload.data ?? {};
-        if (!raw || typeof raw !== 'object') return;
+        let notificationData = payload;
+
+        if (payload.eventType === 'notification' && payload.data) {
+          notificationData = payload.data;
+        }
+
+        if (!notificationData.type) {
+          console.warn('Notification without type:', notificationData);
+        }
 
         const newNotification: NotificationItem = {
-          id: Number(raw.id ?? Date.now()),
-          title: String(raw.title ?? ''),
-          type: (raw.type as NotificationType) || 'TRADE',
-          boolRead: false,
+          id: Number(notificationData.notificationId || notificationData.id || Date.now()),
+          title: String(notificationData.title ?? '알림'),
+          type: (notificationData.type as NotificationType) || 'TRADE',
+          boolRead: notificationData.boolRead ?? false,
           publisher: {
-            id: Number(raw.publisher?.id ?? 0),
-            nickname: String(raw.publisher?.nickname ?? ''),
+            id: Number(notificationData.publisher?.userId || notificationData.publisher?.id || 0),
+            nickname: String(
+              notificationData.publisherNickname ||
+              notificationData.publisher?.nickname ||
+              '알 수 없음',
+            ),
           },
-          productId: raw.productId ? Number(raw.productId) : undefined,
-          url: raw.url ? String(raw.url) : undefined,
-          createdAt: String(raw.createdAt ?? new Date().toISOString()),
-          readAt: null,
+          productId:
+            notificationData.productId || notificationData.product?.productId
+              ? Number(notificationData.productId || notificationData.product?.productId)
+              : undefined,
+          url: notificationData.url ? String(notificationData.url) : undefined,
+          createdAt: String(notificationData.createdAt ?? new Date().toISOString()),
+          readAt: notificationData.readAt || null,
         };
 
         set((state) => {
@@ -133,7 +187,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       },
       () => {
         set({ status: 'connected' });
-        resetReconnectAttempts(); // 성공적으로 연결되면 재연결 시도 횟수 리셋
+        resetReconnectAttempts();
       },
     )
       .then((connection) => {
@@ -185,10 +239,6 @@ function scheduleReconnect() {
   );
   const jitter = Math.random() * 1000; // 0-1초 랜덤 지연
   const totalDelay = delay + jitter;
-
-  console.log(
-    `${totalDelay.toFixed(0)}ms 후 재연결 시도 (${reconnectAttempts + 1}/${MAX_RECONNECT_ATTEMPTS})`,
-  );
 
   reconnectTimer = setTimeout(() => {
     reconnectAttempts++;

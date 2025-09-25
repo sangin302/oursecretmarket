@@ -54,7 +54,9 @@ export default function DepositList({
 
             <div className="flex w-20 justify-end">
               {/* 마니또는 여러 명과 거래 가능, 일반 상품은 품절 시 거래 불가 */}
-              {(productType === 'MANITO' || !isSoldOut) && isOwner && d.userId !== Number(currentUserId) ? (
+              {(productType === 'MANITO' || !isSoldOut) &&
+              isOwner &&
+              d.userId !== Number(currentUserId) ? (
                 <Button
                   onClick={() => {
                     if (onSellTo) {
@@ -66,7 +68,9 @@ export default function DepositList({
                 >
                   {productType === 'MANITO' ? '교류하기' : '판매하기'}
                 </Button>
-              ) : (productType === 'MANITO' || !isSoldOut) && !isOwner && d.userId === Number(currentUserId) ? (
+              ) : (productType === 'MANITO' || !isSoldOut) &&
+                !isOwner &&
+                d.userId === Number(currentUserId) ? (
                 <Button
                   onClick={() => {
                     if (onCancelDeposit) {
