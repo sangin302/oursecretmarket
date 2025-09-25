@@ -15,19 +15,22 @@ import com.a306.osm.domain.quiz.repository.QuizAnswerRepository;
 import com.a306.osm.domain.quiz.repository.QuizRepository;
 import com.a306.osm.domain.quiz.service.QuizService;
 import com.a306.osm.domain.quiz.validator.QuizValidator;
+import com.a306.osm.domain.tax.entity.Tax;
+import com.a306.osm.domain.tax.entity.TaxBracket;
+import com.a306.osm.domain.tax.repository.TaxRepository;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -53,6 +56,7 @@ public class QuizServiceImpl implements QuizService {
     private final QuizMapper quizMapper;
     private final QuizValidator quizValidator;
     private final UserRepository userRepository;
+    private final TaxRepository taxRepository;
 
     @Override
     public DailyQuizResponse getDailyQuizzes(Integer userId) {
@@ -139,15 +143,41 @@ public class QuizServiceImpl implements QuizService {
     private void updateUserStats(QuizResultsRequest request, User user) {
         int totalEarnedSsal = calculateTotalEarnedSsal(request);
 
-        // 쌀 추가 및 누적 쌀 업데이트
-        user.addSsal(totalEarnedSsal);
-        user.updateAccumulatedSsal(totalEarnedSsal);
+        // 세금 계산
+        int taxAmount = (int) (totalEarnedSsal * user.getTaxBracket().getTaxRate());
+        int netSsal = totalEarnedSsal - taxAmount;
+
+        if (taxAmount > 0) {
+            Tax tax = Tax.builder()
+                    .amount(taxAmount)
+                    .bracket(user.getTaxBracket())
+                    .user(user)
+                    .build();
+            taxRepository.save(tax);
+        }
+
+        // 쌀 추가, 누적 쌀 및 세금 업데이트
+        user.addSsal(netSsal);
+        user.updateAccumulatedSsal(totalEarnedSsal); // 누적 쌀은 세전 금액으로
+        user.addMonthlyQuizIncome(totalEarnedSsal);
+        user.increaseAccumulatedTax(taxAmount);
+
+        // TaxBracket 업데이트
+        TaxBracket newBracket = Arrays.stream(TaxBracket.values())
+                .filter(bracket -> user.getMonthlyQuizIncome() >= bracket.getMinIncome())
+                .max(Comparator.comparing(TaxBracket::getMinIncome))
+                .orElse(TaxBracket.BRACKET_1);
+
+        if (user.getTaxBracket() != newBracket) {
+            user.updateTaxBracket(newBracket);
+            log.info(LOG_PREFIX + "사용자 ID: {}의 TaxBracket 업데이트 -> {}", user.getId(), newBracket);
+        }
 
         // 퀴즈 연속 학습일 업데이트
         updateQuizStreak(user);
 
-        log.debug(LOG_PREFIX + "사용자 상태 업데이트 완료 - 사용자 ID: {}, 획득 쌀: {}",
-                user.getId(), totalEarnedSsal);
+        log.debug(LOG_PREFIX + "사용자 상태 업데이트 완료 - 사용자 ID: {}, 획득 쌀: {}, 세금: {}",
+                user.getId(), netSsal, taxAmount);
     }
 
     private int calculateTotalEarnedSsal(QuizResultsRequest request) {
