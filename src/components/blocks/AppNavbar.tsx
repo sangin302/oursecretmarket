@@ -58,9 +58,9 @@ export const AppNavbar: React.FC = () => {
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-2 px-4 py-2 md:gap-3 md:px-6 md:py-3">
         {/* Left: Logo */}
         <div className="flex items-center">
-          <a href="/" aria-label="홈">
-            <img src={logoImage} alt="logo" className="h-24 w-auto" />
-          </a>
+          <NavLink to="/mypage" aria-label="마이페이지">
+            <img src={logoImage} alt="logo" className="h-24 w-auto cursor-pointer" />
+          </NavLink>
         </div>
 
         {/* Center: 네비게이션 (퀴즈 · 장터/마니또 · 경제 뉴스) */}

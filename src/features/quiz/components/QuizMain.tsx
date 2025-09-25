@@ -2,34 +2,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
-interface QuizStat {
-  label: string;
-  value: string;
-  colorClass: string;
-  bgClass: string;
-}
-
-const quizStats: QuizStat[] = [
-  {
-    label: '오늘 참여자',
-    value: '1,234',
-    colorClass: 'text-blue-700',
-    bgClass: 'bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200',
-  },
-  {
-    label: '총 회원 수',
-    value: '1,234',
-    colorClass: 'text-emerald-700',
-    bgClass: 'bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200',
-  },
-  {
-    label: '평균 정답률',
-    value: '87%',
-    colorClass: 'text-amber-700',
-    bgClass: 'bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200',
-  },
-];
-
 const QuizMain: React.FC = () => {
   const navigate = useNavigate();
 
@@ -69,20 +41,6 @@ const QuizMain: React.FC = () => {
 
         {/* 퀴즈 통계 카드 및 본문 */}
         <div className="relative z-10 mx-auto max-w-4xl">
-          <div className="mb-16 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {quizStats.map((stat) => (
-              <div
-                key={stat.label}
-                className={`${stat.bgClass} transform rounded-2xl border-2 p-6 text-center shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl`}
-              >
-                <div className={`mb-2 text-3xl font-bold ${stat.colorClass}`}>{stat.value}</div>
-                <div className="text-sm font-medium uppercase tracking-wide text-gray-600">
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </div>
-
           <div className="text-center">
             <div className="mb-6 inline-flex items-center rounded-full border border-green-200 bg-gradient-to-r from-green-100 to-emerald-100 px-6 py-2 text-sm font-semibold text-green-800 shadow-md">
               <div className="mr-2 h-2 w-2 animate-pulse rounded-full bg-green-500"></div>
@@ -114,7 +72,7 @@ const QuizMain: React.FC = () => {
                       획득 가능 마일리지
                     </div>
                     <div className="text-4xl font-bold text-amber-800">
-                      80,000<span className="ml-1 text-lg font-medium">P</span>
+                      80,000<span className="ml-1 text-lg font-medium">쌀</span>
                     </div>
                   </div>
                 </div>

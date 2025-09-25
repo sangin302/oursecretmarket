@@ -1,18 +1,22 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    proxy: {
+      '/api': {
+        // target: 'http://localhost:8080',
+        target: 'https://api.fintech-osm.store',
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     rollupOptions: {
       output: {
         manualChunks: undefined,
       },
     },
-  },
-  // SPA 모드에서 히스토리 라우팅 지원
-  server: {
-    historyApiFallback: true,
   },
 });

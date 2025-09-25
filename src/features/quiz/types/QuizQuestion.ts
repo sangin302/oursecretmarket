@@ -27,3 +27,37 @@ export interface DailyQuizResponse {
     quizzes: Quiz[];
   };
 }
+
+// types/QuizQuestion.ts 등
+export interface QuizEndProps {
+  questions: Quiz[];
+  selectedAnswers: { [key: number]: number | string };
+  elapsedSeconds: number;
+  onRetry?: () => void;
+  onBack: () => void;
+  correctness: boolean[]; // <-- 이 줄이 반드시 포함되어야 함!
+}
+
+
+// 퀴즈제출
+export interface QuizSubmitRequest {
+  quizId: number;
+  quizAnswer: string;
+  userAnswer: string;
+  boolCorrect: boolean;
+  earnedSsal: number;
+}
+
+export interface QuizSubmitResponseData {
+  totalEarnedSsal: number;
+  correctCount: number;
+  totalCount: number;
+}
+
+export interface QuizSubmitResponse {
+  code: string;
+  message: string;
+  status: number;
+  data: QuizSubmitResponseData;
+  timestamp: string;
+}
