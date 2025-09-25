@@ -162,14 +162,16 @@ public interface QuizApi {
                             examples = @ExampleObject(name = "QuizSubmitSuccess", summary = "퀴즈 제출 성공 예시", value = """
                                     {
                                       "code": "QUIZ_SUBMIT_SUCCESS",
-                                      "message": "퀴즈 제출이 완료되었습니다.",
+                                      "message": "퀴즈 결과가 제출되었습니다.",
                                       "status": 200,
                                       "data": {
-                                        "totalEarnedSsal": 80000,
-                                        "correctCount": 8,
+                                        "totalEarnedSsal": 70000,
+                                        "taxAmount": 10500,
+                                        "taxBracket": "BRACKET_4",
+                                        "correctCount": 7,
                                         "totalCount": 10
                                       },
-                                      "timestamp": "2025-09-11T12:30:00Z"
+                                      "timestamp": "2025-09-25T15:43:20.344Z"
                                     }
                                     """
                             ))),

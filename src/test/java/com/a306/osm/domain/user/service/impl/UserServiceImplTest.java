@@ -4,6 +4,7 @@ import static com.a306.osm.global.constants.ErrorCode.EMAIL_DUPLICATED;
 import static com.a306.osm.global.constants.ErrorCode.PASSWORD_CONFIRMATION_MISMATCH;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -33,7 +34,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import static org.junit.jupiter.api.Assertions.assertAll;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -163,8 +163,8 @@ class UserServiceImplTest {
         // Mapper가 반환할 객체를 직접 생성
         Integer userId = 1;
         UserSummaryResponse expectedResponse = new UserSummaryResponse(
-                userId, "김싸피", "ssafy@ssafy.com", "우갸갹", 3, "1반", "url", 5000, 10000, 5,
-                "싸피중학교", "서울", 300, 1000000
+                userId, "김싸피", "ssafy@ssafy.com", "우갸갹", 3, "1반", "url", 5000, 10000, 500, 5, "소득세구간1",
+                "싸피중학교", "서울", 300, 1000000L
         );
         given(userMapper.toUserSummaryResponse(user)).willReturn(expectedResponse);
 
@@ -189,16 +189,16 @@ class UserServiceImplTest {
 
         CustomUserDetails userDetails = new CustomUserDetails(user);
         given(userRepository.findUserWithSchoolById(expectedUserId))
-            .willReturn(Optional.of(user));
+                .willReturn(Optional.of(user));
 
         UserSummaryResponse expectedResponse = new UserSummaryResponse(
-            expectedUserId, // userId는 user.getId()와 동일해야 함
-            "김싸피", "ssafy@ssafy.com", "우갸갹", 3, "1반",
-            "profile.jpg", 5000, 10000, 5,
-            "싸피중학교", "서울", 300, 1000000
+                expectedUserId, // userId는 user.getId()와 동일해야 함
+                "김싸피", "ssafy@ssafy.com", "우갸갹", 3, "1반",
+                "profile.jpg", 5000, 10000, 500, 5, "소득세구간1",
+                "싸피중학교", "서울", 300, 1000000L
         );
         given(userMapper.toUserSummaryResponse(user))
-            .willReturn(expectedResponse);
+                .willReturn(expectedResponse);
 
         // when
         UserSummaryResponse actualResponse = userService.getUserSummary(userDetails);
@@ -221,15 +221,15 @@ class UserServiceImplTest {
 
         CustomUserDetails userDetails = new CustomUserDetails(user);
         given(userRepository.findUserWithSchoolById(userId))
-            .willReturn(Optional.of(user));
+                .willReturn(Optional.of(user));
 
         UserSummaryResponse expectedResponse = new UserSummaryResponse(
-            userId, "김싸피", "ssafy@ssafy.com", "우갸갹",
-            3, "1반", null, 5000, 10000, 5,
-            "싸피중학교", "서울", 300, 1000000
+                userId, "김싸피", "ssafy@ssafy.com", "우갸갹",
+                3, "1반", null, 5000, 10000, 500, 5, "소득세구간1",
+                "싸피중학교", "서울", 300, 1000000L
         );
         given(userMapper.toUserSummaryResponse(user))
-            .willReturn(expectedResponse);
+                .willReturn(expectedResponse);
 
         // when
         UserSummaryResponse actualResponse = userService.getUserSummary(userDetails);
@@ -251,16 +251,16 @@ class UserServiceImplTest {
 
         CustomUserDetails userDetails = new CustomUserDetails(user);
         given(userRepository.findUserWithSchoolById(expectedUserId))
-            .willReturn(Optional.of(user));
+                .willReturn(Optional.of(user));
 
         UserSummaryResponse expectedResponse = new UserSummaryResponse(
-            expectedUserId, // Integer 타입 userId
-            "김싸피", "ssafy@ssafy.com", "우갸갹",
-            3, "1반", null, 5000, 10000, 5,
-            "싸피중학교", "서울", 300, 1000000
+                expectedUserId, // Integer 타입 userId
+                "김싸피", "ssafy@ssafy.com", "우갸갹",
+                3, "1반", null, 5000, 10000, 500, 5, "소득세구간1",
+                "싸피중학교", "서울", 300, 1000000L
         );
         given(userMapper.toUserSummaryResponse(user))
-            .willReturn(expectedResponse);
+                .willReturn(expectedResponse);
 
         // when
         UserSummaryResponse actualResponse = userService.getUserSummary(userDetails);
@@ -284,12 +284,12 @@ class UserServiceImplTest {
 
         CustomUserDetails userDetails = new CustomUserDetails(user);
         given(userRepository.findUserWithSchoolById(userId))
-            .willReturn(Optional.empty());
+                .willReturn(Optional.empty());
 
         // when & then
         assertThatThrownBy(() -> userService.getUserSummary(userDetails))
-            .isInstanceOf(BusinessException.class)
-            .hasFieldOrPropertyWithValue("errorCode", ErrorCode.USER_NOT_FOUND);
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("errorCode", ErrorCode.USER_NOT_FOUND);
 
         // mapper는 호출되지 않아야 함
         verify(userMapper, times(0)).toUserSummaryResponse(any());
@@ -307,29 +307,29 @@ class UserServiceImplTest {
 
         CustomUserDetails userDetails = new CustomUserDetails(user);
         given(userRepository.findUserWithSchoolById(expectedUserId))
-            .willReturn(Optional.of(user));
+                .willReturn(Optional.of(user));
 
         String expectedName = "김싸피";
         String expectedEmail = "ssafy@ssafy.com";
         String expectedNickname = "우갸갹";
 
         UserSummaryResponse expectedResponse = new UserSummaryResponse(
-            expectedUserId, expectedName, expectedEmail, expectedNickname,
-            3, "1반", "profile.jpg", 5000, 10000, 5,
-            "싸피중학교", "서울", 300, 1000000
+                expectedUserId, expectedName, expectedEmail, expectedNickname,
+                3, "1반", "profile.jpg", 5000, 10000, 500, 5, "소득세구간1",
+                "싸피중학교", "서울", 300, 1000000L
         );
         given(userMapper.toUserSummaryResponse(user))
-            .willReturn(expectedResponse);
+                .willReturn(expectedResponse);
 
         // when
         UserSummaryResponse actualResponse = userService.getUserSummary(userDetails);
 
         // then
         assertAll("UserSummaryResponse 모든 필드 검증",
-            () -> assertThat(actualResponse.userId()).isEqualTo(expectedUserId),
-            () -> assertThat(actualResponse.name()).isEqualTo(expectedName),
-            () -> assertThat(actualResponse.email()).isEqualTo(expectedEmail),
-            () -> assertThat(actualResponse.nickname()).isEqualTo(expectedNickname)
+                () -> assertThat(actualResponse.userId()).isEqualTo(expectedUserId),
+                () -> assertThat(actualResponse.name()).isEqualTo(expectedName),
+                () -> assertThat(actualResponse.email()).isEqualTo(expectedEmail),
+                () -> assertThat(actualResponse.nickname()).isEqualTo(expectedNickname)
         );
 
         // 메서드 호출 검증

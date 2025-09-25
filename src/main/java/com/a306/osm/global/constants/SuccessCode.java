@@ -51,6 +51,7 @@ public enum SuccessCode {
 
     // 거래 API
     TRADE_LIST_SUCCESS("TRADE_LIST_SUCCESS", "거래 내역을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+    TAX_HISTORY_SUCCESS("TAX_HISTORY_SUCCESS", "세금 내역 조회를 성공했습니다.", HttpStatus.OK.value()),
 
     // 댓글
     COMMENT_LIST_SUCCESS("COMMENT_LIST_SUCCESS", "댓글 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),

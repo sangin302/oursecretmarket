@@ -257,28 +257,30 @@ public interface UserApi {
                     @ApiResponse(responseCode = "200", description = "회원 정보 요약 조회 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = SuccessResponse.class),
                             examples = @ExampleObject(name = "UserSummarySuccess", summary = "회원 정보 요약 조회 성공 예시", value = """
-                                        {
-                                          "code": "USERS_SUMMARY_SUCCESS",
-                                          "message": "회원 정보 요약 조회가 완료되었습니다.",
-                                          "status": 200,
-                                          "data": {
-                                            "userId": 1,
-                                            "name": "김싸피",
-                                            "email": "ssafy@ssafy.com",
-                                            "nickname": "우갸갹",
-                                            "grade": 3,
-                                            "className": "1반",
-                                            "imageUrl": "https://.../image.jpg",
-                                            "ssal": 5000,
-                                            "accumulatedSsal": 10000,
-                                            "quizStreak": 5,
-                                            "schoolName": "싸피중학교",
-                                            "schoolCity": "서울",
-                                            "schoolStudentsNum": 300,
-                                            "schoolTotalTax": 1000000
-                                          },
-                                          "timestamp": "2025-09-15T10:00:00Z"
-                                        }
+                                    {
+                                      "code": "USERS_SUMMARY_SUCCESS",
+                                      "message": "회원 정보 요약 조회가 완료되었습니다.",
+                                      "status": 200,
+                                      "data": {
+                                        "userId": 2,
+                                        "name": "김건학",
+                                        "email": "gonagi@example.com",
+                                        "nickname": "gonagi",
+                                        "grade": 3,
+                                        "className": "10",
+                                        "imageUrl": "https://cdn.yourdomain.com/profile.jpg",
+                                        "ssal": 0,
+                                        "accumulatedSsal": 0,
+                                        "accumulatedTax": 0,
+                                        "quizStreak": 0,
+                                        "taxBracketName": "소득세구간1",
+                                        "schoolName": "가락고등학교",
+                                        "schoolCity": "서울특별시",
+                                        "schoolStudentsNum": 0,
+                                        "schoolTotalTax": 132300
+                                      },
+                                      "timestamp": "2025-09-25T15:47:00.481Z"
+                                    }
                                     """
                             )))
             }
