@@ -172,6 +172,21 @@ public interface ProductApi {
     );
 
     @Operation(
+            summary = "내 상품 목록 조회",
+            description = "내가 작성한 상품 목록을 조회합니다.",
+            security = @SecurityRequirement(name = "BearerAuthentication"),
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "내 상품 목록 조회 성공", content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ProductListResponse.class)))
+            }
+    )
+    ResponseEntity<? extends BaseResponse> getMyProductList(
+            @Parameter(description = "상품 목록 조회 조건")
+            @Valid ProductListRequest request,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    );
+
+    @Operation(
             summary = "상품 검색",
             description = "키워드로 상품을 검색합니다.",
             security = @SecurityRequirement(name = "BearerAuthentication"),

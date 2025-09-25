@@ -1,5 +1,8 @@
 package com.a306.osm.domain.manito.service.impl;
 
+import static java.time.LocalDateTime.*;
+import static java.time.temporal.ChronoUnit.DAYS;
+
 import com.a306.osm.domain.advertisement.entity.Advertisement;
 import com.a306.osm.domain.advertisement.repository.AdvertisementRepository;
 import com.a306.osm.domain.manito.dto.request.ManitoCreateRequest;
@@ -31,7 +34,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 @Slf4j
 public class ManitoServiceImpl implements ManitoService {
+
     private static final String LOG_PREFIX = "[ManitoServiceImpl]";
+    private static final int SEVEN_DAYS = 7;
 
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
@@ -86,6 +91,7 @@ public class ManitoServiceImpl implements ManitoService {
         log.info(LOG_PREFIX + "마니또 수정 시도: productId={}, userId={}", productId, user.getId());
         productValidator.validateProductUpdate(product, user, request.name(), request.text(), request.images(),
                 request.price(), request.adTierId());
+        manitoValidator.validateManitoIsEditable(product);
 
         // 광고 티어 변경 시 쌀 차감 (기존 티어와 다를 때만)
         if (!Objects.isNull(request.adTierId()) && !request.adTierId().equals(product.getAdTierId())) {
@@ -131,8 +137,8 @@ public class ManitoServiceImpl implements ManitoService {
             log.info(LOG_PREFIX + "기존 광고 업데이트 시도: adId={}", advertisement.getId());
 
             // 7일 쿨다운 체크
-            if (java.time.temporal.ChronoUnit.DAYS.between(advertisement.getUpdatedAt(), java.time.LocalDateTime.now())
-                    <= 7) {
+            if (DAYS.between(advertisement.getUpdatedAt(), now())
+                    <= SEVEN_DAYS) {
                 throw new BusinessException(ErrorCode.ADVERTISEMENT_UPDATE_COOLDOWN);
             }
 
