@@ -3,6 +3,7 @@ package com.a306.osm.domain.user.entity;
 import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
+import com.a306.osm.domain.tax.entity.Tax;
 import com.a306.osm.domain.trade.entity.TradeHistory;
 import com.a306.osm.global.annotation.ExcludeFromLogging;
 import com.a306.osm.global.annotation.Sensitive;
@@ -20,13 +21,11 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -111,7 +110,14 @@ public class User extends BaseEntity {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Deposit> deposits = new ArrayList<>();
 
-    @Builder
+    @OneToMany(mappedBy = "user", cascade = {
+            CascadeType.PERSIST,
+            CascadeType.MERGE,
+            CascadeType.DETACH,
+            CascadeType.REFRESH}
+    )
+    private List<Tax> taxes = new ArrayList<>();
+
     public User(final UUID uuid, final String name, final String email, final String nickname, final String password,
                 final int grade, final String className, final String imageUrl, final int ssal,
                 final int accumulatedSsal, final Provider provider, final String providerId, final boolean boolBlocked,
