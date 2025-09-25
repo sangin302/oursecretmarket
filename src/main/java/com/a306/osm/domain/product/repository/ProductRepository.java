@@ -3,6 +3,7 @@ package com.a306.osm.domain.product.repository;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -94,4 +95,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
     @Query("SELECT p FROM Product p JOIN FETCH p.user WHERE p.id = :productId AND p.boolActive = true")
     Optional<Product> findActiveProductById(@Param("productId") Integer productId);
+
+    @Query("SELECT p FROM Product p WHERE p.type = com.a306.osm.global.constants.TradeType.MANITO AND p.boolActive = true AND p.toDate < :today")
+    List<Product> findExpiredManitos(@Param("today") LocalDate today);
 }
