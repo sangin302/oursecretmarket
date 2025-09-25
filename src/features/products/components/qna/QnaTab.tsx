@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { useLoginInfoStore } from '../../../auth/stores/useLoginInfoStore';
 import type { RawComment } from '../../types/comment.model';
+import { ConfirmModal } from '../../../../components/blocks/ConfirmModal';
+import { ToastDock } from '../../../../components/blocks/ToastDock';
 
 interface Pagination {
-  page: number; // 1-based
-  size: number;
+  currentPage: number; // 1-based
+  currentSize: number;
   totalElements: number;
   hasNext: boolean;
 }
@@ -29,223 +32,643 @@ export default function QnaTab(props: {
     disabled,
   } = props;
 
+  const { userInfo } = useLoginInfoStore();
+
   const [newContent, setNewContent] = useState('');
   const [replyForId, setReplyForId] = useState<number | null>(null);
   const [replyContent, setReplyContent] = useState('');
   const [editForId, setEditForId] = useState<number | null>(null);
   const [editContent, setEditContent] = useState('');
 
+  // ConfirmModal 상태
+  const [confirmModal, setConfirmModal] = useState<{
+    open: boolean;
+    commentId?: number;
+    title?: string;
+    message?: string;
+  }>({ open: false });
+
+  // Toast 상태
+  const [toast, setToast] = useState<{
+    open: boolean;
+    variant: 'success' | 'error' | 'warning' | 'hint';
+    message: string;
+  }>({ open: false, variant: 'success', message: '' });
+
   const handleSend = () => {
     if (!newContent.trim()) return;
-    onSubmitComment(newContent.trim(), null);
-    setNewContent('');
+    try {
+      onSubmitComment(newContent.trim(), null);
+      setNewContent('');
+      showToast('success', '댓글이 등록되었습니다.');
+    } catch (error) {
+      showToast('error', '댓글 등록에 실패했습니다.');
+    }
   };
 
   const handleReplySend = (parentId: number) => {
     if (!replyContent.trim()) return;
-    onSubmitComment(replyContent.trim(), parentId);
-    setReplyForId(null);
-    setReplyContent('');
+    try {
+      onSubmitComment(replyContent.trim(), parentId);
+      setReplyForId(null);
+      setReplyContent('');
+      showToast('success', '답글이 등록되었습니다.');
+    } catch (error) {
+      showToast('error', '답글 등록에 실패했습니다.');
+    }
   };
 
   const handleEditSend = (commentId: number) => {
     if (!editContent.trim()) return;
-    onEditComment(commentId, editContent.trim());
-    setEditForId(null);
-    setEditContent('');
+    try {
+      onEditComment(commentId, editContent.trim());
+      setEditForId(null);
+      setEditContent('');
+      showToast('success', '댓글이 수정되었습니다.');
+    } catch (error) {
+      showToast('error', '댓글 수정에 실패했습니다.');
+    }
   };
 
-  const pageCount = Math.max(1, Math.ceil(pagination.totalElements / pagination.size));
+  const handleDeleteComment = (commentId: number) => {
+    setConfirmModal({
+      open: true,
+      commentId,
+      title: '댓글 삭제',
+      message: '정말로 댓글을 삭제하시겠습니까? 삭제된 댓글은 복구할 수 없습니다.',
+    });
+  };
+
+  const handleConfirmDelete = () => {
+    if (confirmModal.commentId) {
+      onDeleteComment(confirmModal.commentId);
+      setToast({
+        open: true,
+        variant: 'success',
+        message: '댓글이 성공적으로 삭제되었습니다.',
+      });
+    }
+    setConfirmModal({ open: false });
+  };
+
+  const showToast = (variant: 'success' | 'error', message: string) => {
+    setToast({ open: true, variant, message });
+  };
+
+  // 현재 사용자가 댓글 작성자인지 확인하는 함수
+  const isCommentOwner = (comment: any) => {
+    return userInfo && comment.author && userInfo.userId === comment.author.userId;
+  };
+
+  // 페이지네이션 계산 개선 (hasNext 기반)
+  const safeCurrentPage = Math.max(1, pagination.currentPage || 1);
+  // hasNext를 기준으로 페이지 수 계산
+  const pageCount = pagination.hasNext
+    ? safeCurrentPage + 1 // 다음 페이지가 있으면 현재 페이지 + 1
+    : safeCurrentPage; // 다음 페이지가 없으면 현재 페이지가 마지막
+
+  const safePage = safeCurrentPage;
 
   return (
-    <div className="space-y-4">
-      {/* 작성 폼 */}
-      <div className="rounded-lg border bg-white p-3">
-        <textarea
-          value={newContent}
-          onChange={(e) => setNewContent(e.target.value)}
-          placeholder={disabled ? '이 상품에는 댓글을 작성할 수 없습니다.' : '댓글을 입력하세요'}
-          className="h-24 w-full resize-y rounded border p-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
-          disabled={disabled || loading}
-          maxLength={500}
-        />
-        <div className="mt-2 flex justify-end">
-          <button
-            onClick={handleSend}
-            disabled={disabled || loading || !newContent.trim()}
-            className="rounded bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
-          >
-            등록
-          </button>
-        </div>
-      </div>
-
-      {/* 목록 */}
-      <div className="space-y-3">
-        {comments.length === 0 && !loading && (
-          <div className="py-8 text-center text-sm text-gray-500">등록된 댓글이 없습니다.</div>
-        )}
-
-        {comments.map((c) => {
-          const isReply = (c as any).depth >= 2;
-          const canEdit = (c as any).canEdit === true;
-          const canDelete = (c as any).canDelete === true;
-
-          return (
-            <div
-              key={(c as any).id}
-              className={`rounded-lg border bg-white p-3 ${isReply ? 'ml-6' : ''}`}
-            >
-              <div className="flex items-start gap-3">
-                {/* 아바타 */}
-                <img
-                  src={(c as any).author?.profileImage}
-                  alt={(c as any).author?.nickname ?? 'author'}
-                  className="h-8 w-8 flex-shrink-0 rounded-full object-cover"
+    <div className="flex h-full flex-col space-y-4">
+      {/* 댓글 목록 - 최대 높이 제한으로 스크롤 추가 */}
+      <div className="max-h-[800px] flex-1 space-y-3 overflow-y-auto pr-2">
+        {loading ? (
+          <div className="py-8 text-center">
+            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-emerald-500"></div>
+            <div className="mt-2 text-sm text-gray-500">댓글을 불러오는 중...</div>
+          </div>
+        ) : comments.length === 0 ? (
+          <div className="py-12 text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
+              <svg
+                className="h-8 w-8 text-gray-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
                 />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <div className="truncate text-sm font-semibold text-gray-900">
-                      {(c as any).author?.nickname ?? (c as any).nickname ?? '익명'}
-                    </div>
-                    <div className="text-xs text-gray-400">
-                      {new Date((c as any).createdAt).toLocaleString()}
-                    </div>
-                  </div>
+              </svg>
+            </div>
+            <p className="mb-1 text-sm font-medium text-gray-900">아직 댓글이 없어요</p>
+            <p className="text-sm text-gray-500">첫 번째 댓글을 남겨보세요!</p>
+          </div>
+        ) : (
+          comments.map((comment, index) => {
+            const indentLevel = Math.max(0, comment.depth - 1); // depth 1이 최상위
+            const maxIndent = 6; // 최대 들여쓰기 레벨
+            const actualIndent = Math.min(indentLevel, maxIndent);
+            const canEdit = comment.canEdit === true || isCommentOwner(comment);
+            const canDelete = comment.canDelete === true || isCommentOwner(comment);
 
-                  {/* 내용 / 수정폼 */}
-                  {editForId === (c as any).id ? (
-                    <div className="mt-2">
-                      <textarea
-                        value={editContent}
-                        onChange={(e) => setEditContent(e.target.value)}
-                        className="w-full rounded border p-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                        maxLength={500}
-                      />
-                      <div className="mt-2 flex gap-2">
-                        <button
-                          onClick={() => handleEditSend((c as any).id)}
-                          className="rounded bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
-                        >
-                          저장
-                        </button>
-                        <button
-                          onClick={() => {
-                            setEditForId(null);
-                            setEditContent('');
-                          }}
-                          className="rounded bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700"
-                        >
-                          취소
-                        </button>
+            // 안전한 키 생성 (commentId가 유효하지 않으면 index 사용)
+            const safeCommentId = comment.commentId != null ? Number(comment.commentId) : null;
+            const uniqueKey =
+              safeCommentId !== null ? `comment-${safeCommentId}` : `comment-index-${index}`;
+
+            // 그룹별 색상 테마 정의 (brand-point를 기본으로)
+            const colorThemes = [
+              {
+                bg: 'bg-brand-point-50',
+                border: 'border-brand-point-200',
+                hover: 'hover:border-brand-point-300 hover:bg-brand-point-100',
+                accent: 'bg-brand-point-500',
+                replyBg: 'bg-brand-point-100',
+                replyText: 'text-brand-point-700',
+              },
+              {
+                bg: 'bg-brand-main-50',
+                border: 'border-brand-main-200',
+                hover: 'hover:border-brand-main-300 hover:bg-brand-main-100',
+                accent: 'bg-brand-main-500',
+                replyBg: 'bg-brand-main-100',
+                replyText: 'text-brand-main-700',
+              },
+              {
+                bg: 'bg-blue-50',
+                border: 'border-blue-200',
+                hover: 'hover:border-blue-300 hover:bg-blue-100',
+                accent: 'bg-blue-500',
+                replyBg: 'bg-blue-100',
+                replyText: 'text-blue-700',
+              },
+              {
+                bg: 'bg-emerald-50',
+                border: 'border-emerald-200',
+                hover: 'hover:border-emerald-300 hover:bg-emerald-100',
+                accent: 'bg-emerald-500',
+                replyBg: 'bg-emerald-100',
+                replyText: 'text-emerald-700',
+              },
+              {
+                bg: 'bg-purple-50',
+                border: 'border-purple-200',
+                hover: 'hover:border-purple-300 hover:bg-purple-100',
+                accent: 'bg-purple-500',
+                replyBg: 'bg-purple-100',
+                replyText: 'text-purple-700',
+              },
+            ];
+
+            // groupOrder에 따라 색상 테마 선택 (순환)
+            const themeIndex = comment.groupOrder % colorThemes.length;
+            const theme = colorThemes[themeIndex];
+
+            return (
+              <div
+                key={uniqueKey}
+                className="group relative transition-colors duration-200"
+                style={{ marginLeft: `${actualIndent * 1.5}rem` }}
+              >
+                {/* 세로 연결선 (depth > 1일 때) */}
+                {actualIndent > 0 && (
+                  <div
+                    className={`absolute bottom-0 left-0 top-0 w-1 ${theme.accent} opacity-30`}
+                    style={{ left: `${-actualIndent * 1.5 + 0.75}rem` }}
+                  />
+                )}
+                <div
+                  className={`rounded-xl p-4 shadow-sm transition-all duration-200 ${theme.bg} ${theme.hover} ${
+                    comment.depth === 1
+                      ? `border-2 ${theme.border}`
+                      : `border ${theme.border} opacity-90`
+                  }`}
+                >
+                  {/* 댓글 헤더 */}
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="relative">
+                        <img
+                          src={comment.author?.profileImage || 'https://via.placeholder.com/32'}
+                          alt={comment.author?.nickname ?? 'author'}
+                          className="h-10 w-10 rounded-full object-cover ring-2 ring-gray-100"
+                        />
+                        {actualIndent > 0 && (
+                          <div className={`absolute -left-6 top-5 h-px w-4 ${theme.accent}`}></div>
+                        )}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-gray-900">
+                            {comment.author?.nickname ?? comment.nickname ?? '익명'}
+                          </span>
+                          {actualIndent > 0 && (
+                            <span
+                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${theme.replyBg} ${theme.replyText}`}
+                            >
+                              답글
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1">
+                          <time className="text-xs text-gray-500">
+                            {new Date(comment.createdAt).toLocaleString('ko-KR', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </time>
+                          {comment.createdAt !== comment.updatedAt && (
+                            <span className="text-xs text-gray-400">(수정됨)</span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  ) : (
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-gray-800">
-                      {(c as any).content}
-                    </p>
-                  )}
 
-                  {/* 액션 */}
-                  <div className="mt-2 flex items-center gap-3 text-xs text-gray-500">
-                    {/* 답글 */}
-                    <button
-                      onClick={() => {
-                        if (replyForId === (c as any).id) {
-                          setReplyForId(null);
-                          setReplyContent('');
-                        } else {
-                          setReplyForId((c as any).id);
-                          setReplyContent('');
-                        }
-                      }}
-                      className="hover:text-gray-700"
-                    >
-                      답글
-                    </button>
-
-                    {/* 수정/삭제 권한 */}
-                    {canEdit && editForId !== (c as any).id && (
+                    {/* 액션 버튼들 */}
+                    <div className="flex items-center gap-1 transition-opacity">
                       <button
                         onClick={() => {
-                          setEditForId((c as any).id);
-                          setEditContent((c as any).content ?? '');
+                          const currentCommentId = comment.commentId;
+
+                          // ID 유효성 검사
+                          if (currentCommentId == null || currentCommentId === undefined) {
+                            showToast('error', '댓글 ID가 없습니다.');
+                            return;
+                          }
+
+                          if (replyForId === currentCommentId) {
+                            setReplyForId(null);
+                            setReplyContent('');
+                          } else {
+                            setReplyForId(currentCommentId);
+                            setReplyContent('');
+                          }
                         }}
-                        className="hover:text-gray-700"
+                        className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-emerald-50 hover:text-emerald-600"
+                        title="답글"
                       >
-                        수정
+                        <svg
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+                          />
+                        </svg>
                       </button>
-                    )}
-                    {canDelete && (
-                      <button
-                        onClick={() => onDeleteComment((c as any).id)}
-                        className="text-red-500 hover:text-red-600"
-                      >
-                        삭제
-                      </button>
+
+                      {canEdit && isCommentOwner(comment) && editForId !== comment.commentId && (
+                        <button
+                          onClick={() => {
+                            const commentId = comment.commentId;
+
+                            if (commentId == null || commentId === undefined) {
+                              showToast('error', '댓글 ID가 없습니다.');
+                              return;
+                            }
+                            setEditForId(commentId);
+                            setEditContent(comment.content ?? '');
+                          }}
+                          className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-600"
+                          title="수정"
+                        >
+                          <svg
+                            className="h-4 w-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.5}
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                          </svg>
+                        </button>
+                      )}
+
+                      {canDelete && isCommentOwner(comment) && (
+                        <button
+                          onClick={() => {
+                            const commentId = comment.commentId;
+
+                            if (commentId == null || commentId === undefined) {
+                              showToast('error', '댓글 ID가 없습니다.');
+                              return;
+                            }
+                            handleDeleteComment(commentId);
+                          }}
+                          className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                          title="삭제"
+                        >
+                          <svg
+                            className="h-4 w-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.5}
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                            />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 댓글 내용 / 수정폼 */}
+                  <div className="mt-3">
+                    {editForId === comment.commentId ? (
+                      <div className="space-y-3">
+                        <textarea
+                          value={editContent}
+                          onChange={(e) => setEditContent(e.target.value)}
+                          className="min-h-[100px] w-full resize-y rounded-lg border border-gray-300 p-3 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          maxLength={500}
+                          placeholder="댓글을 수정하세요..."
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => {
+                              setEditForId(null);
+                              setEditContent('');
+                            }}
+                            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                          >
+                            취소
+                          </button>
+                          <button
+                            onClick={() => handleEditSend(comment.commentId)}
+                            disabled={!editContent.trim()}
+                            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            저장
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="whitespace-pre-wrap leading-relaxed text-gray-800">
+                        {comment.content}
+                      </p>
                     )}
                   </div>
 
-                  {/* 답글 폼 */}
-                  {replyForId === (c as any).id && (
-                    <div className="mt-2">
-                      <textarea
-                        value={replyContent}
-                        onChange={(e) => setReplyContent(e.target.value)}
-                        placeholder="답글을 입력하세요"
-                        className="w-full rounded border p-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                        maxLength={500}
-                      />
-                      <div className="mt-2 flex gap-2">
-                        <button
-                          onClick={() => handleReplySend((c as any).id)}
-                          className="rounded bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
-                        >
-                          등록
-                        </button>
-                        <button
-                          onClick={() => {
-                            setReplyForId(null);
-                            setReplyContent('');
-                          }}
-                          className="rounded bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700"
-                        >
-                          취소
-                        </button>
+                  {/* 답글 폼 - 디버깅용 간소화 */}
+                  {replyForId !== null && replyForId === comment.commentId && (
+                    <div className="mt-4 border-t border-gray-100 pt-4">
+                      <div className="mb-2 text-xs text-gray-500">
+                        {comment.author?.nickname ?? '익명'}님에게 답글 작성 중
+                      </div>
+                      <div className="space-y-3">
+                        <textarea
+                          value={replyContent}
+                          onChange={(e) => setReplyContent(e.target.value)}
+                          placeholder={`${comment.author?.nickname ?? '익명'}님에게 답글을 입력하세요...`}
+                          className="min-h-[80px] w-full resize-y rounded-lg border border-gray-300 p-3 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          maxLength={500}
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => {
+                              setReplyForId(null);
+                              setReplyContent('');
+                            }}
+                            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                          >
+                            취소
+                          </button>
+                          <button
+                            onClick={() => handleReplySend(comment.commentId)}
+                            disabled={!replyContent.trim()}
+                            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            답글 등록
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
 
-      {/* 페이지네이션 (간단형) */}
+      {/* 페이지네이션 */}
       {pagination.totalElements > 0 && (
-        <div className="mt-4 flex items-center justify-between text-sm">
-          <div className="text-gray-500">
-            {pagination.page} / {pageCount} 페이지 (총 {pagination.totalElements}개)
+        <div className="-mx-4 flex items-center justify-between rounded-b-xl border-t border-gray-100 bg-gray-50 px-4 py-4">
+          <div className="flex items-center text-sm text-gray-600">
+            <span className="font-medium text-gray-900">{pagination.totalElements}개</span>의 댓글
+            <span className="mx-2">•</span>
+            <span>
+              {safePage} / {pageCount} 페이지
+            </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
-              onClick={() => onPageChange(Math.max(1, pagination.page - 1))}
-              disabled={loading || pagination.page <= 1}
-              className="rounded bg-gray-100 px-3 py-1.5 disabled:opacity-50"
+              onClick={() => onPageChange(Math.max(1, safePage - 1))}
+              disabled={loading || safePage <= 1}
+              className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-white hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-50"
+              title="이전 페이지"
             >
-              이전
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
             </button>
+            <div className="flex items-center gap-1 px-2">
+              {(() => {
+                // 표시할 페이지 번호들 계산
+                const maxDisplayPages = 5;
+                const actualPageCount = Math.max(1, pageCount);
+
+                // 총 페이지가 maxDisplayPages 이하면 모든 페이지 표시
+                if (actualPageCount <= maxDisplayPages) {
+                  return Array.from({ length: actualPageCount }, (_, i) => {
+                    const pageNum = i + 1;
+                    const isActive = pageNum === safePage;
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => onPageChange(pageNum)}
+                        disabled={loading}
+                        className={`h-8 w-8 rounded-lg text-sm font-medium transition-colors ${
+                          isActive
+                            ? 'bg-emerald-600 text-white'
+                            : 'text-gray-600 hover:bg-white hover:text-emerald-600'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  });
+                }
+
+                // 총 페이지가 많을 때는 현재 페이지 주변 표시 (미래 확장용)
+                return Array.from(
+                  { length: Math.min(maxDisplayPages, actualPageCount) },
+                  (_, i) => {
+                    const pageNum = i + 1;
+                    const isActive = pageNum === safePage;
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => onPageChange(pageNum)}
+                        disabled={loading}
+                        className={`h-8 w-8 rounded-lg text-sm font-medium transition-colors ${
+                          isActive
+                            ? 'bg-emerald-600 text-white'
+                            : 'text-gray-600 hover:bg-white hover:text-emerald-600'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  },
+                );
+              })()}
+            </div>
             <button
-              onClick={() => onPageChange(Math.min(pageCount, pagination.page + 1))}
-              disabled={loading || pagination.page >= pageCount || !pagination.hasNext}
-              className="rounded bg-gray-100 px-3 py-1.5 disabled:opacity-50"
+              onClick={() => onPageChange(Math.min(pageCount, safePage + 1))}
+              disabled={loading || safePage >= pageCount || !pagination.hasNext}
+              className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-white hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-50"
+              title="다음 페이지"
             >
-              다음
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
             </button>
           </div>
         </div>
       )}
+
+      {/* 댓글 작성 폼 - 맨 아래로 이동 */}
+      <div className="mt-6 border-t border-gray-200 pt-6">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="flex items-start gap-3">
+            <div className="flex-shrink-0">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100">
+                <svg
+                  className="h-5 w-5 text-emerald-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div className="flex-1">
+              <textarea
+                value={newContent}
+                onChange={(e) => setNewContent(e.target.value)}
+                placeholder={
+                  disabled
+                    ? '이 상품에는 댓글을 작성할 수 없습니다.'
+                    : '궁금한 점이 있다면 댓글로 문의해보세요!'
+                }
+                className="min-h-[100px] w-full resize-none rounded-lg border border-gray-200 p-3 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500"
+                disabled={disabled || loading}
+                maxLength={500}
+              />
+              <div className="mt-3 flex items-center justify-between">
+                <div className="flex items-center text-xs text-gray-500">
+                  <span
+                    className={`${newContent.length > 400 ? 'text-orange-600' : newContent.length > 450 ? 'text-red-600' : ''}`}
+                  >
+                    {newContent.length}
+                  </span>
+                  <span className="mx-1">/</span>
+                  <span>500자</span>
+                </div>
+                <div className="flex gap-2">
+                  {newContent.trim() && (
+                    <button
+                      onClick={() => setNewContent('')}
+                      className="rounded-lg bg-gray-100 px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200"
+                    >
+                      취소
+                    </button>
+                  )}
+                  <button
+                    onClick={handleSend}
+                    disabled={disabled || loading || !newContent.trim()}
+                    className="flex items-center gap-2 rounded-lg bg-emerald-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {loading ? (
+                      <>
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                        등록 중...
+                      </>
+                    ) : (
+                      <>
+                        <svg
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                          />
+                        </svg>
+                        댓글 등록
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ConfirmModal */}
+      <ConfirmModal
+        open={confirmModal.open}
+        title={confirmModal.title}
+        heading="댓글을 삭제하시겠습니까?"
+        description={confirmModal.message}
+        variant="danger"
+        confirmText="삭제"
+        cancelText="취소"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setConfirmModal({ open: false })}
+      />
+
+      {/* Toast */}
+      <ToastDock
+        open={toast.open}
+        variant={toast.variant}
+        message={toast.message}
+        autoCloseMs={3000}
+        onClose={() => setToast({ ...toast, open: false })}
+      />
     </div>
   );
 }

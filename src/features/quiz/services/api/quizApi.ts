@@ -61,10 +61,8 @@ export async function fetchQuizHistories(params?: {
     if (params?.size) queryParams.append('size', params.size.toString());
     if (params?.fromDate) queryParams.append('fromDate', params.fromDate);
     if (params?.toDate) queryParams.append('toDate', params.toDate);
-    console.log('fetchQuizHistories queryParams:', queryParams.toString());
     const url = `/api/quizzes/histories${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
     const response = await GET<QuizHistoryResponse>(url);
-    console.log('fetchQuizHistories response data:', response);
     return response;
   } catch (error) {
     throw new Error(

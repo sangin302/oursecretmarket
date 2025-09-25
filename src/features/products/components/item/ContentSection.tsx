@@ -36,8 +36,8 @@ type ApiComment = {
 };
 
 const DEFAULT_PAGING = {
-  page: 1,
-  size: 20,
+  currentPage: 1,
+  currentSize: 20,
   totalElements: 0,
   hasNext: false,
 };
@@ -106,31 +106,30 @@ export default function ContentSection(props: {
   const [commentsDisabled, setCommentsDisabled] = useState(false);
   const [commentsLoaded, setCommentsLoaded] = useState(false);
   const [commentsPagination, setCommentsPagination] = useState({
-    page: DEFAULT_PAGING.page,
-    size: DEFAULT_PAGING.size,
+    currentPage: DEFAULT_PAGING.currentPage,
+    currentSize: DEFAULT_PAGING.currentSize,
     totalElements: 0,
     hasNext: false,
   });
 
   /** API → UI 모델로 어댑트 (RawComment에 맞게 매핑) */
-  const adapt = (c: ApiComment): RawComment =>
-    ({
-      id: c.commentId,
-      content: c.content,
-      depth: c.depth,
-      groupOrder: c.groupOrder,
-      author: {
-        id: c.author.userId,
-        nickname: c.author.nickname,
-        profileImage: c.author.profileImage,
-      },
-      nickname: c.nickname,
-      createdAt: c.createdAt,
-      updatedAt: c.updatedAt,
-      canEdit: c.canEdit,
-      canDelete: c.canDelete,
-      parentId: undefined,
-    }) as unknown as RawComment;
+  const adapt = (c: ApiComment): RawComment => ({
+    commentId: c.commentId,
+    content: c.content,
+    depth: c.depth,
+    groupOrder: c.groupOrder,
+    author: {
+      userId: c.author.userId,
+      nickname: c.author.nickname,
+      profileImage: c.author.profileImage,
+    },
+    nickname: c.nickname,
+    createdAt: c.createdAt,
+    updatedAt: c.updatedAt,
+    canEdit: c.canEdit,
+    canDelete: c.canDelete,
+    parentId: undefined,
+  });
 
   // Fetch comments (1-based page)
   const fetchComments = useCallback(
@@ -141,7 +140,7 @@ export default function ContentSection(props: {
       try {
         const params: CommentsListParams = {
           page: page1Based,
-          size: DEFAULT_PAGING.size,
+          size: DEFAULT_PAGING.currentSize,
         };
 
         const response = await getCommentsList(String(product.productId), params);
@@ -154,8 +153,8 @@ export default function ContentSection(props: {
         setCommentsPagination(
           p
             ? {
-                page: p.currentPage,
-                size: p.pageSize,
+                currentPage: p.currentPage,
+                currentSize: p.pageSize,
                 totalElements: p.totalElements,
                 hasNext: p.hasNext,
               }
@@ -276,7 +275,7 @@ export default function ContentSection(props: {
         title: '댓글 수정 완료',
         message: '댓글이 성공적으로 수정되었습니다.',
       });
-      await fetchComments(commentsPagination.page);
+      await fetchComments(commentsPagination.currentPage);
     } catch (error: any) {
       const { title, message } = handleApiError(
         error,
@@ -295,7 +294,7 @@ export default function ContentSection(props: {
         title: '댓글 삭제 완료',
         message: '댓글이 성공적으로 삭제되었습니다.',
       });
-      await fetchComments(commentsPagination.page);
+      await fetchComments(commentsPagination.currentPage);
     } catch (error: any) {
       const { title, message } = handleApiError(
         error,
@@ -350,7 +349,7 @@ export default function ContentSection(props: {
             onEditComment={handleEditComment}
             onDeleteComment={handleDeleteComment}
             loading={commentsLoading}
-            pagination={commentsPagination} // ✅ 1-based
+            pagination={commentsPagination}
             onPageChange={handlePageChange}
             disabled={commentsDisabled}
           />

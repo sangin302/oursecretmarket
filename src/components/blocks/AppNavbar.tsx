@@ -28,6 +28,9 @@ export const AppNavbar: React.FC = () => {
   const markAsRead = useNotificationStore((state) => state.markAsRead);
   const [showNotifications, setShowNotifications] = useState(false);
 
+  // HomePage인지 확인
+  const isHomePage = location.pathname === '/';
+
   useEffect(() => {
     checkLogin();
   }, []);
@@ -36,12 +39,13 @@ export const AppNavbar: React.FC = () => {
   useEffect(() => {
     const handleScroll = () => {
       const scrollTop = window.scrollY;
-      setIsScrolled(scrollTop > 20); // 20px 이상 스크롤하면 배경 표시
+      // HomePage에서는 항상 투명하게 유지, 다른 페이지에서는 스크롤 시 배경 표시
+      setIsScrolled(!isHomePage && scrollTop > 20);
     };
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isHomePage]);
 
   useLayoutEffect(() => {
     const update = () => {
@@ -154,6 +158,8 @@ export const AppNavbar: React.FC = () => {
                     'font-extrabold transition-all duration-200 hover:scale-105 active:scale-95',
                     isActive
                       ? 'bg-brand-main-500 text-white shadow-md'
+                      : isHomePage
+                      ? 'text-gray-800 hover:bg-brand-main-500/60 hover:text-white'
                       : 'text-gray-600 hover:bg-brand-main-500/60 hover:text-white',
                   )
                 }
@@ -171,6 +177,8 @@ export const AppNavbar: React.FC = () => {
                   'hover:scale-105 active:scale-95',
                   isProductsRoute
                     ? 'bg-brand-main-500/15 text-brand-main-700 shadow-sm'
+                    : isHomePage
+                    ? 'text-gray-800 hover:bg-brand-main-500/10'
                     : 'text-gray-600 hover:bg-brand-main-500/10',
                 )}
               >
