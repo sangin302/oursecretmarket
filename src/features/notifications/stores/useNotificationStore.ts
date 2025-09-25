@@ -54,10 +54,16 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       const response = await fetchNotifications();
       const { notifications, hasNext, lastNotificationId } = response.data;
 
-      const unreadCount = notifications.filter((item) => !item.boolRead).length;
+      // notificationId를 id로 매핑
+      const mappedNotifications = notifications.map((notification) => ({
+        ...notification,
+        id: notification.notificationId,
+      }));
+
+      const unreadCount = mappedNotifications.filter((item) => !item.boolRead).length;
 
       set({
-        notifications,
+        notifications: mappedNotifications,
         unreadCount,
         hasNext,
         lastNotificationId,
@@ -107,7 +113,6 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
         unreadCount: originalState.unreadCount,
       }));
 
-      // TODO: 에러 토스트 메시지 표시 (토스트 시스템이 있다면)
       console.error('알림 읽음 처리에 실패했습니다. 다시 시도해주세요.');
     }
   },
