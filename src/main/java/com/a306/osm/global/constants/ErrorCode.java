@@ -111,6 +111,7 @@ public enum ErrorCode {
     MANITO_TODATE_REQUIRED("MANITO_TODATE_REQUIRED", "마니또 종료일은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     MANITO_TODATE_IN_PAST("MANITO_TODATE_IN_PAST", "마니또 종료일은 과거 날짜로 설정할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
     MANITO_PERIOD_EXCEEDED("MANITO_PERIOD_EXCEEDED", "마니또 기간은 최대 7일까지 설정 가능합니다.", HttpStatus.BAD_REQUEST.value()),
+    MANITO_ALREADY_ENDED("MANITO_ALREADY_ENDED", "이미 종료된 마니또는 수정할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
     SEARCH_KEYWORD_REQUIRED("SEARCH_KEYWORD_REQUIRED", "검색 키워드는 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     SEARCH_KEYWORD_INVALID_LENGTH("SEARCH_KEYWORD_INVALID_LENGTH", "검색 키워드는 1-50자 사이여야 합니다.",
             HttpStatus.BAD_REQUEST.value()),
