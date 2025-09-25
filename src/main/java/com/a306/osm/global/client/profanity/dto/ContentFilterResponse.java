@@ -1,4 +1,4 @@
-package com.a306.osm.global.client.dto;
+package com.a306.osm.global.client.profanity.dto;
 
 /**
  * FastAPI 콘텐츠 필터링 응답 Record

@@ -1,8 +1,7 @@
 package com.a306.osm.domain.product.validator;
 
-import com.a306.osm.global.client.service.FastApiClient;
-import com.a306.osm.global.client.service.ProfanityDetectionService;
-import com.a306.osm.global.client.dto.ProfanityDetectionResult;
+import com.a306.osm.global.client.profanity.service.ProfanityDetectionService;
+import com.a306.osm.global.client.profanity.dto.ContentFilterResponse;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
@@ -64,7 +63,7 @@ public class ProductValidator {
     public void validateProfanity(final String name, final String text) {
         log.debug("{} 욕설/금칙어 검증 시작: name='{}'", LOG_PREFIX, name);
 
-        ProfanityDetectionResult result = profanityDetectionService.detectProfanity(name, text);
+        ContentFilterResponse result = profanityDetectionService.detectProfanity(name, text);
 
         if (result.isProfane()) {
             log.warn("{} 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,

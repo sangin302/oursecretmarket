@@ -1,7 +1,7 @@
-package com.a306.osm.global.client.service;
+package com.a306.osm.global.client.profanity.client;
 
-import com.a306.osm.global.client.dto.ContentFilterRequest;
-import com.a306.osm.global.client.dto.ContentFilterResponse;
+import com.a306.osm.global.client.profanity.dto.ContentFilterRequest;
+import com.a306.osm.global.client.profanity.dto.ContentFilterResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;

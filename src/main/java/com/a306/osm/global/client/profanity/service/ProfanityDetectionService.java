@@ -1,6 +1,6 @@
-package com.a306.osm.global.client.service;
+package com.a306.osm.global.client.profanity.service;
 
-import com.a306.osm.global.client.dto.ProfanityDetectionResult;
+import com.a306.osm.global.client.profanity.dto.ContentFilterResponse;
 
 public interface ProfanityDetectionService {
 
@@ -11,5 +11,5 @@ public interface ProfanityDetectionService {
      * @param content 검사할 내용
      * @return 욕설 감지 결과 (욕설 포함 여부, 이유, 카테고리 등)
      */
-    ProfanityDetectionResult detectProfanity(String title, String content);
+    ContentFilterResponse detectProfanity(String title, String content);
 }

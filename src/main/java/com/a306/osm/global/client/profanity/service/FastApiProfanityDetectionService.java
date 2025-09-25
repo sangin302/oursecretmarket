@@ -1,8 +1,8 @@
-package com.a306.osm.global.client.service;
+package com.a306.osm.global.client.profanity.service;
 
-import com.a306.osm.global.client.dto.ContentFilterRequest;
-import com.a306.osm.global.client.dto.ContentFilterResponse;
-import com.a306.osm.global.client.dto.ProfanityDetectionResult;
+import com.a306.osm.global.client.profanity.dto.ContentFilterRequest;
+import com.a306.osm.global.client.profanity.dto.ContentFilterResponse;
+import com.a306.osm.global.client.profanity.client.FastApiClient;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import java.util.Objects;
@@ -20,7 +20,7 @@ public class FastApiProfanityDetectionService implements ProfanityDetectionServi
     private final FastApiClient fastApiClient;
 
     @Override
-    public ProfanityDetectionResult detectProfanity(final String title, final String content) {
+    public ContentFilterResponse detectProfanity(final String title, final String content) {
         log.debug("{} FastAPI 욕설/비속어 감지 요청 시작: title='{}'", LOG_PREFIX, title);
 
         try {
@@ -35,7 +35,7 @@ public class FastApiProfanityDetectionService implements ProfanityDetectionServi
             log.debug("{} FastAPI 욕설/비속어 감지 결과: isProfane={}, profaneReason={}, profaneCategory={}", LOG_PREFIX,
                     response.isProfane(), response.profaneReason(), response.profaneCategory());
 
-            return new ProfanityDetectionResult(response.isProfane(), response.profaneReason(), response.profaneCategory());
+            return response;
         } catch (Exception e) {
 
             log.error("{} FastAPI 콘텐츠 필터링 API 호출 실패: {}", LOG_PREFIX, e.getMessage());
