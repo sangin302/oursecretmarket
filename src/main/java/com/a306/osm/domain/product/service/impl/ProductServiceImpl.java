@@ -1,5 +1,7 @@
 package com.a306.osm.domain.product.service.impl;
 
+import static java.time.temporal.ChronoUnit.DAYS;
+
 import com.a306.osm.domain.advertisement.entity.Advertisement;
 import com.a306.osm.domain.advertisement.repository.AdvertisementRepository;
 import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
@@ -28,10 +30,12 @@ import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -47,6 +51,7 @@ import org.springframework.util.CollectionUtils;
 public class ProductServiceImpl implements ProductService {
 
     private static final String LOG_PREFIX = "[ProductService] ";
+    private static final int SEVEN_DAYS = 7;
 
     private final ProductRepository productRepository;
     private final DepositRepository depositRepository;
@@ -376,21 +381,40 @@ public class ProductServiceImpl implements ProductService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_AD_TIER_INVALID));
         final int requiredSsal = adTier.getRequiredSsal();
 
+        // 쌀 차감
         if (requiredSsal > 0) {
             log.info(LOG_PREFIX + "사용자 {}의 쌀 {}개 차감 (광고 티어 {})", user.getId(), requiredSsal, adTierId);
-
             user.deductSsal(requiredSsal);
+            userRepository.save(user);
+        }
 
+        // 광고 생성 또는 업데이트
+        Optional<Advertisement> existingAdOpt = advertisementRepository.findByProduct(product);
+
+        if (existingAdOpt.isPresent()) {
+            // Update existing ad
+            Advertisement advertisement = existingAdOpt.get();
+            log.info(LOG_PREFIX + "기존 광고 업데이트 시도: adId={}", advertisement.getId());
+
+            // 7일 쿨다운 체크
+            if (DAYS.between(advertisement.getUpdatedAt(), LocalDateTime.now())
+                    <= SEVEN_DAYS) {
+                throw new BusinessException(ErrorCode.ADVERTISEMENT_UPDATE_COOLDOWN);
+            }
+
+            advertisement.updateAd(adTier);
+            advertisementRepository.save(advertisement);
+            log.info(LOG_PREFIX + "기존 광고 업데이트 완료: adId={}, newTier={}", advertisement.getId(), adTier);
+        } else {
+            // Create new ad
+            log.info(LOG_PREFIX + "기존 광고 없음. 새로 생성: productId={}", product.getId());
             Advertisement advertisement = Advertisement.builder()
                     .product(product)
                     .adTier(adTier)
                     .build();
-
-            userRepository.save(user);
             advertisementRepository.save(advertisement);
-            log.info(LOG_PREFIX + "광고 생성 성공: productId={}, adTierId={}", product.getId(), adTierId);
-        } else {
-            log.debug(LOG_PREFIX + "유효하지 않은 광고 티어 또는 미지정: adTierId={}", adTierId);
         }
+
+        log.info(LOG_PREFIX + "광고 생성/수정 성공: productId={}, adTierId={}", product.getId(), adTierId);
     }
 }
