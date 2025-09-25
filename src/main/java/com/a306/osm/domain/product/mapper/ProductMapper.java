@@ -33,7 +33,7 @@ import org.springframework.data.domain.Page;
 )
 public interface ProductMapper {
 
-    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "type", expression = "java(product.getType().name())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "productId", source = "id")
     @Mapping(target = "images", source = "imageUrls")
@@ -43,7 +43,7 @@ public interface ProductMapper {
     @Mapping(target = "name", source = "product.name")
     @Mapping(target = "text", source = "product.text")
     @Mapping(target = "images", source = "product.imageUrls")
-    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "type", expression = "java(product.getType().name())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "price", source = "product.price")
     @Mapping(target = "boolSold", source = "product.boolSold")
@@ -105,7 +105,7 @@ public interface ProductMapper {
     @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "name", source = "name")
     @Mapping(target = "thumbnailImage", expression = "java(getThumbnailImage(product.getImageUrls()))")
-    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "type", expression = "java(product.getType().name())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "price", source = "price")
     @Mapping(target = "boolSold", source = "boolSold")
@@ -164,7 +164,7 @@ public interface ProductMapper {
                 baseProduct.getId(),
                 baseProduct.getName(),
                 baseProduct.getCategory().getDescription(),
-                baseProduct.getType().getDescription()
+                baseProduct.getType().name()
         );
 
         List<String> nameKeywords = extractKeywords(baseProduct.getName());
