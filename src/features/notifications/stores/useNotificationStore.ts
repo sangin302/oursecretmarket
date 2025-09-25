@@ -152,8 +152,8 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
             id: Number(notificationData.publisher?.userId || notificationData.publisher?.id || 0),
             nickname: String(
               notificationData.publisherNickname ||
-              notificationData.publisher?.nickname ||
-              '알 수 없음',
+                notificationData.publisher?.nickname ||
+                '알 수 없음',
             ),
           },
           productId:

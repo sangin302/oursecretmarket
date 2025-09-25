@@ -38,7 +38,6 @@ export interface QuizEndProps {
   correctness: boolean[]; // <-- 이 줄이 반드시 포함되어야 함!
 }
 
-
 // 퀴즈제출
 export interface QuizSubmitRequest {
   quizId: number;

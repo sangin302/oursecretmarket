@@ -1,6 +1,10 @@
 // src\features\quiz\services\api\quizApi.ts
 
-import type { DailyQuizResponse, QuizSubmitRequest, QuizSubmitResponse } from '../../types/QuizQuestion';
+import type {
+  DailyQuizResponse,
+  QuizSubmitRequest,
+  QuizSubmitResponse,
+} from '../../types/QuizQuestion';
 import { GET } from '../../../../shared/api/api';
 import { POST } from '../../../../shared/api/api';
 
@@ -18,9 +22,7 @@ export async function fetchDailyQuizzes(): Promise<DailyQuizResponse> {
   }
 }
 
-export async function submitQuizAnswers(
-  answers: QuizSubmitRequest[]
-): Promise<QuizSubmitResponse> {
+export async function submitQuizAnswers(answers: QuizSubmitRequest[]): Promise<QuizSubmitResponse> {
   try {
     console.log('submitQuizAnswers - request payload:', answers);
 
