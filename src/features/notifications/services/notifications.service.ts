@@ -6,7 +6,8 @@ export async function fetchNotifications(): Promise<NotificationListResponse> {
 }
 
 export async function markNotificationAsRead(notificationId: number): Promise<any> {
-  return PUT(`/api/notifications/${notificationId}/read`);
+  const url = `/api/notifications/${notificationId}/read`;
+  return PUT(url);
 }
 
 export function createNotificationEventSource(): EventSource {
@@ -84,6 +85,16 @@ export async function createNotificationStream(
 
           for (const line of lines) {
             if (!line.trim()) {
+              continue;
+            }
+
+            // SSE 이벤트 타입 처리 (event:connect 등)
+            if (line.startsWith('event:')) {
+              continue;
+            }
+
+            // SSE 주석 처리 (:SSE connection established 등)
+            if (line.startsWith(':')) {
               continue;
             }
 

@@ -80,7 +80,15 @@ export const AppNavbar: React.FC = () => {
   };
 
   const handleNotificationClick = (notification: any) => {
-    markAsRead(notification.id);
+    const notificationId = notification.id || notification.notificationId;
+
+    if (!notificationId) {
+      console.error('알림 ID가 없습니다:', notification);
+      return;
+    }
+
+    markAsRead(notificationId);
+
     if (notification.url) {
       window.location.href = notification.url;
     } else if (notification.productId) {
@@ -251,7 +259,7 @@ export const AppNavbar: React.FC = () => {
                       ) : (
                         notifications.slice(0, 10).map((notification) => (
                           <div
-                            key={notification.id}
+                            key={notification.id || notification.notificationId}
                             onClick={() => handleNotificationClick(notification)}
                             className={clsx(
                               'cursor-pointer border-b p-3 transition-colors last:border-b-0 hover:bg-gray-50',
