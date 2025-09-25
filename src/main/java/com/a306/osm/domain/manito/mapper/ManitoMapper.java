@@ -22,6 +22,7 @@ public interface ManitoMapper {
     @Mapping(target = "user", source = "user")
     @Mapping(target = "category", expression = "java(com.a306.osm.global.constants.ProductCategory.OTHERS)")
     @Mapping(target = "name", source = "request.name")
+    @Mapping(target = "imageUrls", source = "request.images")
     Product toManito(ManitoCreateRequest request, User user);
 
     @Mapping(target = "manitoId", source = "id")
