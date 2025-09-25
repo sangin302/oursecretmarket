@@ -242,6 +242,8 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
     navigate,
     noun,
     productIdParam,
+    fromDate,
+    toDate,
   ]);
 
   return (
