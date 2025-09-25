@@ -312,7 +312,7 @@ public class ProductServiceImpl implements ProductService {
                 candidateProduct.getName(),
                 candidateProduct.getPrice(),
                 candidateProduct.getCategory().getDescription(),
-                candidateProduct.getType().getDescription(),
+                candidateProduct.getType().getName(),
                 CollectionUtils.isEmpty(candidateProduct.getImageUrls()) ? null
                         : candidateProduct.getImageUrls().get(0),
                 new SellerInfo(

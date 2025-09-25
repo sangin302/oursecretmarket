@@ -74,7 +74,7 @@ public interface ProductMapper {
     default List<ProductListResponse.ProductSummary> mapProductSummaries(List<Product> products) {
         return products.stream()
                 .map(this::toProductSummary)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
@@ -142,7 +142,7 @@ public interface ProductMapper {
                             deposit.getCreatedAt()
                     );
                 })
-                .collect(Collectors.toList());
+                .toList();
     }
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
@@ -187,6 +187,6 @@ public interface ProductMapper {
                 .filter(keyword -> keyword.length() > 1)
                 .map(String::toLowerCase)
                 .distinct()
-                .collect(Collectors.toList());
+                .toList();
     }
 }
