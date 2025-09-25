@@ -9,17 +9,17 @@ import ManitoDetailPage from '../pages/products/ManitoDetailPage';
 import { useLoginInfoStore } from '../features/auth/stores/useLoginInfoStore';
 import ItemCreatePage from '../pages/products/ItemCreatePage';
 import ManitoCreatePage from '../pages/products/ManitoCreatePage';
+import { OAuthCallbackPage } from '../pages/auth/OAuthCallbackPage';
 
 const HomePage = lazy(() => import('../pages/home/HomePage'));
 const QuizMainPage = lazy(() => import('../../src/pages/quizpage/QuizMainPage'));
 const QuizSolvePage = lazy(() => import('../../src/pages/quizpage/QuizSolvePage'));
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 const SignupPage = lazy(() => import('../pages/auth/SignupPage'));
-import { OAuthCallbackPage } from '../pages/auth/OAuthCallbackPage';
 const ItemEditPage = lazy(() => import('../pages/products/ItemEditPage'));
 const ManitoEditPage = lazy(() => import('../pages/products/ManitoEditPage'));
 const NewsPage = lazy(() => import('../pages/news/NewsPage'));
-
+const MyPage = lazy(() => import('../pages/MyPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 // ── Route Guards
@@ -143,6 +143,15 @@ export function AppRoutes() {
     //     </Protected>
     //   ),
     // },
+
+    {
+      path: '/mypage',
+      element: (
+        <Protected>
+          <MyPage />
+        </Protected>
+      ),
+    },
 
     // 뉴스 (Navbar "뉴스" 버튼)
     {

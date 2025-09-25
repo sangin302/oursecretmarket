@@ -1,0 +1,172 @@
+import React, { useEffect, useState } from 'react';
+import type { UserSummaryResponse } from '../types/MyUserSummary';
+import type { QuizRecordData } from '../types/QuizRecord';
+import { fetchUserSummary, fetchQuizRecords } from '../service/api/myApi';
+
+export function MyInfo() {
+  const [user, setUser] = useState<UserSummaryResponse['data'] | null>(null);
+  const [quizRecords, setQuizRecords] = useState<QuizRecordData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const token = localStorage.getItem('accessToken');
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        setLoading(true);
+        const [userRes, quizRes] = await Promise.all([fetchUserSummary(), fetchQuizRecords()]);
+        setUser(userRes.data);
+        setQuizRecords(quizRes.data);
+      } catch (error) {
+        console.error('Failed to load user or quiz data:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadData();
+  }, [token]);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!user) {
+    return <div>사용자 정보를 불러올 수 없습니다.</div>;
+  }
+
+  // 365일 학습일 랜덤 컬러 생성 임시 데이터
+  const days = Array.from({ length: 365 }, () => ({
+    count: Math.floor(Math.random() * 5),
+  }));
+
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  const colors = ['bg-gray-100', 'bg-green-100', 'bg-green-200', 'bg-green-400', 'bg-green-600'];
+
+  const daysByWeekday = weekdays.map((_, idx) => days.filter((_, dayIdx) => dayIdx % 7 === idx));
+
+  return (
+    <section className="mx-auto mt-20 grid w-full max-w-7xl grid-cols-3 items-start gap-8">
+      {/* 왼쪽 프로필 카드 */}
+      <div className="row-span-2 flex h-full max-h-[500px] flex-col overflow-auto rounded-xl border-2 border-green-400 bg-white p-6 shadow">
+        <div className="mb-3 flex items-center gap-2 text-lg font-bold">
+          <span role="img" aria-label="profile">
+            ⏱️
+          </span>{' '}
+          내 프로필
+        </div>
+        <div className="mb-4 flex items-center justify-center">
+          <div className="mr-6 flex h-20 w-20 items-center justify-center rounded-full border-2 border-gray-300 bg-gray-100">
+            <img
+              src={user.imageUrl}
+              alt="avatar"
+              className="h-full w-full rounded-full object-cover"
+            />
+          </div>
+          <div className="flex flex-col justify-between gap-1 text-sm text-gray-700">
+            <div>
+              <span className="font-bold">학교:</span> {user.schoolName}
+            </div>
+            <div>
+              <span className="font-bold">닉네임:</span> {user.nickname}
+            </div>
+            <div>
+              <span className="font-bold">학년/반:</span> {user.grade}학년 {user.className}반
+            </div>
+          </div>
+        </div>
+        <div className="mb-5 mt-2 text-center text-2xl font-bold">{user.name}</div>
+
+        {/* 퀴즈 기록 */}
+        <div className="mt-0 flex w-full flex-col items-start rounded-xl border-2 bg-white p-3">
+          <div className="mb-2 text-lg font-bold text-gray-600">📊 퀴즈 기록</div>
+          <div className="flex w-full flex-col gap-2">
+            {quizRecords && quizRecords.dailySummaries.length > 0 ? (
+              quizRecords.dailySummaries.map((record) => (
+                <div
+                  key={record.solvedAt}
+                  className="flex justify-between rounded bg-gray-100 px-3 py-2 text-sm font-semibold"
+                >
+                  <span>{record.solvedAt}</span>
+                  <span>{record.totalScore}점</span>
+                </div>
+              ))
+            ) : (
+              <div>퀴즈 기록이 없습니다.</div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 오른쪽 위 마일리지 */}
+      <div className="flex min-h-[160px] flex-col items-center justify-center rounded-xl border-2 border-green-400 bg-white p-6 shadow">
+        <div className="mb-2 flex items-center gap-2 text-lg font-bold">
+          <span role="img" aria-label="mile">
+            📦
+          </span>{' '}
+          마일리지
+        </div>
+        <div className="mb-1 text-3xl font-bold tracking-wider">
+          {user.ssal.toLocaleString()} <span className="font-normal">쌀</span>
+        </div>
+        <div className="text-center text-sm text-gray-500">
+          누적 마일리지 :{' '}
+          <span className="tracking-wide">{user.accumulatedSsal.toLocaleString()} 쌀</span>
+        </div>
+      </div>
+
+      {/* 오른쪽 위 총 세금 */}
+      <div className="flex min-h-[160px] flex-col items-center justify-center rounded-xl border-2 border-green-400 bg-white p-6 shadow">
+        <div className="mb-2 flex items-center gap-2 text-lg font-bold">
+          <span role="img" aria-label="tax">
+            🏆
+          </span>{' '}
+          학교 총 세금
+        </div>
+        <div className="mb-1 text-3xl font-bold tracking-wider">
+          {user.schoolTotalTax.toLocaleString()} <span className="font-normal">쌀</span>
+        </div>
+      </div>
+
+      {/* 오른쪽 아래 학습일 스트릭 */}
+      <div className="col-span-2 mt-0 flex min-h-[180px] flex-col rounded-xl border-2 border-green-400 bg-white p-6 shadow">
+        <div className="mb-3 text-lg font-bold text-green-600">학습일</div>
+        <div className="mb-5 flex justify-between text-xs text-gray-500">
+          {months.map((month) => (
+            <span key={month} className="w-8 text-center">
+              {month}
+            </span>
+          ))}
+        </div>
+        <div className="mx-auto flex">
+          <div className="flex flex-col gap-0.5">
+            {daysByWeekday.map((dayArr, rowIdx) => (
+              <div key={rowIdx} className="flex">
+                {dayArr.map((day, idx) => (
+                  <div
+                    key={idx}
+                    className={`mr-0.5 h-3 w-3 rounded border border-gray-200 ${colors[day.count]}`}
+                    title={`횟수: ${day.count}`}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

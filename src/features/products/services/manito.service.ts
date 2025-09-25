@@ -54,7 +54,8 @@ export async function createManito(
     } catch (uploadError) {
       console.error('마니또 이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${
+          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
@@ -88,7 +89,8 @@ export async function updateManito(
     } catch (uploadError) {
       console.error('마니또 이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${
+          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
