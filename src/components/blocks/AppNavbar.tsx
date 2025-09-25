@@ -89,6 +89,12 @@ export const AppNavbar: React.FC = () => {
 
     markAsRead(notificationId);
 
+    // TRADE 타입 알림은 읽음 처리만 하고 네비게이션하지 않음
+    if (notification.type === 'TRADE') {
+      setShowNotifications(false);
+      return;
+    }
+
     if (notification.url) {
       window.location.href = notification.url;
     } else if (notification.productId) {

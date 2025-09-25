@@ -235,17 +235,19 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
               )}
             </div>
           )}
-          <button
-            className={`mt-4 rounded-lg px-8 py-3 text-white transition-colors disabled:opacity-50 ${
-              isSubmitted
-                ? 'bg-green-500 hover:bg-green-400'
-                : 'bg-brand-main-500 hover:bg-brand-main-400'
-            }`}
-            onClick={handleSubmit}
-            disabled={isSubmitting || isSubmitted}
-          >
-            {isSubmitting ? '제출 중...' : isSubmitted ? '✅ 제출 완료' : '완료'}
-          </button>
+          <div className="flex justify-center">
+            <button
+              className={`mt-4 rounded-lg px-8 py-3 text-white transition-colors disabled:opacity-50 ${
+                isSubmitted
+                  ? 'bg-green-500 hover:bg-green-400'
+                  : 'bg-brand-main-500 hover:bg-brand-main-400'
+              }`}
+              onClick={handleSubmit}
+              disabled={isSubmitting || isSubmitted}
+            >
+              {isSubmitting ? '제출 중...' : isSubmitted ? '✅ 제출 완료' : '완료'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
