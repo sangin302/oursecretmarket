@@ -13,7 +13,7 @@ import com.a306.osm.domain.news.validator.NewsValidator;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -36,7 +36,6 @@ public class NewsServiceImpl implements NewsService {
     private static final String LOG_PREFIX = "[NewsService]";
     private static final int DEFAULT_PAGE = 1;
     private static final int DEFAULT_SIZE = 6;
-    private static final int DEFAULT_CATEGORY_SIZE = 2;
 
     private final NewsRepository newsRepository;
     private final NewsValidator newsValidator;
@@ -44,8 +43,8 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     public NewsListResponse getNewsList(final String category, final NewsListRequest request, final User user) {
-        log.debug("{} 뉴스 목록 조회 요청: category={}, page={}, size={}, userId={}", LOG_PREFIX,
-                category, request.page(), request.size(), user.getId());
+        log.debug("{} 뉴스 목록 조회 요청: category={}, page={}, size={}, startDate={}, endDate={}, userId={}", 
+                LOG_PREFIX, category, request.page(), request.size(), request.startDate(), request.endDate(), user.getId());
 
         newsValidator.validateNewsListRequest(request);
         newsValidator.validateCategory(category);
@@ -57,7 +56,8 @@ public class NewsServiceImpl implements NewsService {
                 ? NewsCategory.valueOf(category)
                 : null;
 
-        Page<News> newsPage = newsRepository.findNewsByCriteria(newsCategory, pageable);
+        Page<News> newsPage = newsRepository.findNewsByDateRange(
+                newsCategory, request.startDate(), request.endDate(), pageable);
 
         log.debug("{} 조회 결과: totalElements={}, totalPages={}, currentPage={}, numberOfElements={}",
                 LOG_PREFIX, newsPage.getTotalElements(), newsPage.getTotalPages(),
@@ -67,45 +67,30 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public RecentNewsResponse getRecentNews(final String category, final Integer size, final User user) {
-        log.debug("{} 최근 뉴스 조회 요청: category={}, size={}, userId={}", LOG_PREFIX, category, size, user.getId());
+    public RecentNewsResponse getRecentNews(final User user) {
+        log.debug("{} 최근 뉴스 조회 요청: userId={}", LOG_PREFIX, user.getId());
 
-        newsValidator.validateCategory(category);
-
-        List<News> recentNewsList = StringUtils.hasText(category)
-                ? getSpecificCategoryNews(category, size)
-                : getAllCategoriesNews();
-
-        // 뉴스가 하나도 없는 경우 예외 발생
-        if (recentNewsList.isEmpty()) {
-            log.warn("{} 조회 가능한 최근 뉴스가 없음: userId={}", LOG_PREFIX, user.getId());
+        // DB에서 가장 최신 날짜 조회
+        LocalDate latestDate = newsRepository.findLatestNewsDate();
+        if (latestDate == null) {
+            log.warn("{} DB에 뉴스가 존재하지 않음: userId={}", LOG_PREFIX, user.getId());
             throw new BusinessException(ErrorCode.NEWS_NOT_FOUND);
         }
 
-        log.debug("{} 최근 뉴스 조회 완료: category={}, userId={}, newsCount={}",
-                LOG_PREFIX, category, user.getId(), recentNewsList.size());
+        // 최신 날짜의 모든 뉴스 조회
+        List<News> recentNewsList = newsRepository.findNewsByLatestDate(latestDate);
 
-        return newsMapper.toRecentNewsResponse(recentNewsList);
-    }
-
-    private List<News> getSpecificCategoryNews(final String category, final Integer size) {
-        NewsCategory newsCategory = NewsCategory.valueOf(category);
-        int requestSize = Optional.ofNullable(size).orElse(DEFAULT_SIZE);
-        Pageable pageable = PageRequest.of(DEFAULT_PAGE - 1, requestSize);
-
-        return newsRepository.findTodayNewsByCategory(newsCategory, pageable).getContent();
-    }
-
-    private List<News> getAllCategoriesNews() {
-        List<News> recentNewsList = new ArrayList<>();
-        for (NewsCategory newsCategory : NewsCategory.values()) {
-            Pageable pageable = PageRequest.of(DEFAULT_PAGE - 1, DEFAULT_CATEGORY_SIZE);
-            List<News> categoryNews = newsRepository.findTodayNewsByCategory(newsCategory, pageable).getContent();
-            recentNewsList.addAll(categoryNews);
+        // 뉴스가 하나도 없는 경우 예외 발생
+        if (recentNewsList.isEmpty()) {
+            log.warn("{} 조회 가능한 최근 뉴스가 없음: latestDate={}, userId={}", 
+                    LOG_PREFIX, latestDate, user.getId());
+            throw new BusinessException(ErrorCode.NEWS_NOT_FOUND);
         }
 
-        log.debug("{} 전체 카테고리 최근 뉴스 조회 완료: newsCount={}", LOG_PREFIX, recentNewsList.size());
-        return recentNewsList;
+        log.debug("{} 최근 뉴스 조회 완료: latestDate={}, userId={}, newsCount={}",
+                LOG_PREFIX, latestDate, user.getId(), recentNewsList.size());
+
+        return newsMapper.toRecentNewsResponse(recentNewsList);
     }
 
     @Override

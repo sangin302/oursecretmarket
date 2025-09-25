@@ -19,13 +19,12 @@ public interface NewsService {
     NewsListResponse getNewsList(String category, NewsListRequest request, User user);
 
     /**
-     * 오늘 날짜의 최근 뉴스를 조회합니다. - 카테고리 미지정시: 각 카테고리별 최신 2개씩 총 6개 - 카테고리 지정시: 해당 카테고리 최신 6개
+     * 가장 최신 날짜의 모든 뉴스를 조회합니다.
      *
-     * @param category 뉴스 카테고리 (optional)
-     * @param user     현재 로그인한 사용자 정보
+     * @param user 현재 로그인한 사용자 정보
      * @return 최근 뉴스 응답 DTO
      */
-    RecentNewsResponse getRecentNews(String category, Integer size, User user);
+    RecentNewsResponse getRecentNews(User user);
 
     /**
      * 즐겨찾기 뉴스 목록을 조회합니다.

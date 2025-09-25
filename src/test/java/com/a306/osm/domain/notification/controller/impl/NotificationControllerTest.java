@@ -431,4 +431,69 @@ class NotificationControllerTest {
                 .andDo(print())
                 .andExpect(status().is3xxRedirection());
     }
+
+    // 새로운 SSE 상태 API 테스트 추가
+
+    @Test
+    @WithMockUser
+    void SSE_상태_조회_API_성공() throws Exception {
+        // Given
+        when(sseNotificationService.getActiveConnectionCount()).thenReturn(5);
+
+        // When & Then
+        mockMvc.perform(get("/api/notifications/sse-status")
+                        .with(user(userDetails)))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeConnections").value(5))
+                .andExpect(jsonPath("$.serverTime").exists())
+                .andExpect(jsonPath("$.serverStatus").value("running"));
+    }
+
+    @Test
+    void 컨트롤러_직접_호출_테스트_SSE_상태_조회() {
+        // Given
+        when(sseNotificationService.getActiveConnectionCount()).thenReturn(10);
+
+        // When
+        ResponseEntity<Map<String, Object>> response = notificationController.getSseStatus();
+
+        // Then
+        assertAll(
+                () -> assertThat(response.getStatusCodeValue()).isEqualTo(200),
+                () -> assertThat(response.getBody()).isNotNull(),
+                () -> assertThat(response.getBody().get("activeConnections")).isEqualTo(10),
+                () -> assertThat(response.getBody().get("serverTime")).isNotNull(),
+                () -> assertThat(response.getBody().get("serverStatus")).isEqualTo("running")
+        );
+    }
+
+    @Test
+    @WithMockUser
+    void SSE_상태_조회_연결이_없을때() throws Exception {
+        // Given
+        when(sseNotificationService.getActiveConnectionCount()).thenReturn(0);
+
+        // When & Then
+        mockMvc.perform(get("/api/notifications/sse-status")
+                        .with(user(userDetails)))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeConnections").value(0))
+                .andExpect(jsonPath("$.serverStatus").value("running"));
+    }
+
+    @Test
+    @WithMockUser
+    void 여러_SSE_연결이_있을때_상태_조회() throws Exception {
+        // Given
+        when(sseNotificationService.getActiveConnectionCount()).thenReturn(100);
+
+        // When & Then
+        mockMvc.perform(get("/api/notifications/sse-status")
+                        .with(user(userDetails)))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeConnections").value(100));
+    }
 }

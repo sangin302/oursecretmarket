@@ -1,7 +1,6 @@
 package com.a306.osm.domain.news.controller;
 
 import com.a306.osm.domain.auth.model.CustomUserDetails;
-import com.a306.osm.domain.news.dto.request.NewsListRequest;
 import com.a306.osm.domain.news.dto.response.FavoritesNewsResponse;
 import com.a306.osm.domain.news.dto.response.NewsListResponse;
 import com.a306.osm.domain.news.dto.response.RecentNewsResponse;
@@ -17,8 +16,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,7 +31,7 @@ public interface NewsApi {
 
     @Operation(
             summary = "전체 뉴스 목록 조회",
-            description = "전체 뉴스 목록을 페이지네이션으로 조회합니다.",
+            description = "지정된 날짜 범위의 전체 뉴스 목록을 페이지네이션으로 조회합니다.",
             security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "뉴스 목록 조회 성공",
@@ -111,23 +111,25 @@ public interface NewsApi {
             }
     )
     ResponseEntity<? extends BaseResponse> getAllNewsList(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Parameter(description = "뉴스 목록 조회 조건 (페이지, 크기)")
-            @Valid NewsListRequest request
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Parameter(description = "페이지 번호 (1부터 시작)", example = "1") @RequestParam(required = false, defaultValue = "1") Integer page,
+            @Parameter(description = "페이지당 조회할 항목 수", example = "6") @RequestParam(required = false, defaultValue = "6") Integer size,
+            @Parameter(description = "조회 시작일(포함) - YYYY-MM-DD", example = "2025-09-01", required = true) @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @Parameter(description = "조회 종료일(포함) - YYYY-MM-DD", example = "2025-09-03", required = true) @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     );
 
     @Operation(
             summary = "카테고리별 뉴스 목록 조회",
-            description = "특정 카테고리의 뉴스 목록을 페이지네이션으로 조회합니다.",
+            description = "지정된 날짜 범위의 특정 카테고리 뉴스 목록을 페이지네이션으로 조회합니다.",
             security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "뉴스 목록 조회 성공",
                             content = @Content(mediaType = "application/json",
                                     schema = @Schema(implementation = NewsListResponse.class),
-                                    examples = @ExampleObject(name = "NewsListCategorySuccess",
+                                            examples = @ExampleObject(name = "NewsListCategorySuccess",
                                             summary = "카테고리별 뉴스 목록 조회 성공 예시", value = """
                                             {
-                                              "code": "NEWS_SEARCH_SUCCESS",
+                                              "code": "NEWS_CATEGORY_SEARCH_SUCCESS",
                                               "message": "카테고리에 대한 뉴스 제공이 완료되었습니다.",
                                               "status": 200,
                                               "data": {
@@ -198,7 +200,7 @@ public interface NewsApi {
             }
     )
     ResponseEntity<? extends BaseResponse> getNewsListByCategory(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails userDetails,
             @Parameter(description = "뉴스 카테고리", required = true,
                     examples = {
                             @ExampleObject(name = "SECURITIES", value = "SECURITIES"),
@@ -206,23 +208,25 @@ public interface NewsApi {
                             @ExampleObject(name = "ECONOMIES", value = "ECONOMIES")
                     })
             String category,
-            @Parameter(description = "뉴스 목록 조회 조건 (페이지, 크기)")
-            @Valid NewsListRequest request
+            @Parameter(description = "페이지 번호 (1부터 시작)", example = "1") @RequestParam(required = false, defaultValue = "1") Integer page,
+            @Parameter(description = "페이지당 조회할 항목 수", example = "6") @RequestParam(required = false, defaultValue = "6") Integer size,
+            @Parameter(description = "조회 시작일(포함) - YYYY-MM-DD", example = "2025-09-01", required = true) @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @Parameter(description = "조회 종료일(포함) - YYYY-MM-DD", example = "2025-09-03", required = true) @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     );
 
     @Operation(
             summary = "최근 뉴스 조회",
-            description = "오늘 날짜의 최근 뉴스를 조회합니다. 카테고리 미지정 시 각 카테고리별 2개씩 조회합니다. 카테고리 지정 시, `size` 파라미터로 개수를 지정할 수 있으며 기본값은 6개입니다.",
+            description = "DB에 저장된 뉴스 중 가장 최신 날짜의 모든 경제/금융 뉴스를 조회합니다.",
             security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "최근 뉴스 조회 성공",
                             content = @Content(mediaType = "application/json",
                                     schema = @Schema(implementation = RecentNewsResponse.class),
-                                    examples = @ExampleObject(name = "RecentNewsSuccess",
-                                            summary = "최근 뉴스 조회 성공 예시", value = """
+                            examples = @ExampleObject(name = "RecentNewsSuccess",
+                                    summary = "최근 뉴스 조회 성공 예시", value = """
                                             {
                                               "code": "RECENT_NEWS_SUCCESS",
-                                              "message": "6개의 오늘 경제/금융 뉴스 제공이 완료되었습니다.",
+                                              "message": "오늘 경제/금융 뉴스 제공이 완료되었습니다.",
                                               "status": 200,
                                               "data": [
                                                 {
@@ -267,9 +271,7 @@ public interface NewsApi {
     )
     @GetMapping("/recent")
     ResponseEntity<? extends BaseResponse> getRecentNews(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Parameter(description = "뉴스 카테고리", required = false) @RequestParam(required = false) String category,
-            @Parameter(description = "조회할 뉴스 개수", required = false) @RequestParam(required = false) Integer size
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails userDetails
     );
 
     @Operation(

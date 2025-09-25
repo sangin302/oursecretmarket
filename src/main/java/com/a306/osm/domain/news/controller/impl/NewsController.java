@@ -10,9 +10,10 @@ import com.a306.osm.domain.news.service.NewsService;
 import com.a306.osm.global.constants.SuccessCode;
 import com.a306.osm.global.dto.response.ApiResponseFactory;
 import com.a306.osm.global.dto.response.BaseResponse;
-import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,8 +33,12 @@ public class NewsController implements NewsApi {
     @GetMapping
     public ResponseEntity<? extends BaseResponse> getAllNewsList(
             @AuthenticationPrincipal final CustomUserDetails userDetails,
-            @Valid final NewsListRequest request
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "6") Integer size,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     ) {
+        NewsListRequest request = new NewsListRequest(page, size, startDate, endDate);
         NewsListResponse response = newsService.getNewsList(null, request, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.NEWS_SEARCH_SUCCESS, response);
     }
@@ -43,19 +48,21 @@ public class NewsController implements NewsApi {
     public ResponseEntity<? extends BaseResponse> getNewsListByCategory(
             @AuthenticationPrincipal final CustomUserDetails userDetails,
             @PathVariable final String category,
-            @Valid final NewsListRequest request
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "6") Integer size,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     ) {
+        NewsListRequest request = new NewsListRequest(page, size, startDate, endDate);
         NewsListResponse response = newsService.getNewsList(category, request, userDetails.getUser());
-        return ApiResponseFactory.success(SuccessCode.NEWS_SEARCH_SUCCESS, response);
+        return ApiResponseFactory.success(SuccessCode.NEWS_CATEGORY_SEARCH_SUCCESS, response);
     }
 
         @Override
         @GetMapping("/recent")
         public ResponseEntity<? extends BaseResponse> getRecentNews(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) Integer size) {
-            RecentNewsResponse response = newsService.getRecentNews(category, size, userDetails.getUser());
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+            RecentNewsResponse response = newsService.getRecentNews(userDetails.getUser());
             return ApiResponseFactory.success(SuccessCode.RECENT_NEWS_SUCCESS, response);
         }
     @Override

@@ -3,6 +3,8 @@ package com.a306.osm.domain.news.dto.request;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
 
 public record NewsListRequest(
 
@@ -16,6 +18,14 @@ public record NewsListRequest(
         @Schema(description = "페이지당 조회할 항목 수 (1-10)",
                 example = "6",
                 defaultValue = "6")
-        Integer size
+        Integer size,
+
+        @NotNull(message = "START_DATE_REQUIRED")
+        @Schema(description = "조회 시작일(포함) - YYYY-MM-DD", example = "2025-09-01", required = true)
+        LocalDate startDate,
+
+        @NotNull(message = "END_DATE_REQUIRED")
+        @Schema(description = "조회 종료일(포함) - YYYY-MM-DD", example = "2025-09-03", required = true)
+        LocalDate endDate
 ) {
 }

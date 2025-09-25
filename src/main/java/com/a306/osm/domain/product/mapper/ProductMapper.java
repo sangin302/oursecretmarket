@@ -9,9 +9,9 @@ import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
-import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.constants.ProductCategory;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,7 +33,7 @@ import org.springframework.data.domain.Page;
 )
 public interface ProductMapper {
 
-    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "type", expression = "java(product.getType().name())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "productId", source = "id")
     @Mapping(target = "images", source = "imageUrls")
@@ -43,7 +43,7 @@ public interface ProductMapper {
     @Mapping(target = "name", source = "product.name")
     @Mapping(target = "text", source = "product.text")
     @Mapping(target = "images", source = "product.imageUrls")
-    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "type", expression = "java(product.getType().name())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "price", source = "product.price")
     @Mapping(target = "boolSold", source = "product.boolSold")
@@ -51,6 +51,8 @@ public interface ProductMapper {
     @Mapping(target = "seller", expression = "java(mapSellerInfo(seller))")
     @Mapping(target = "createdAt", source = "product.createdAt")
     @Mapping(target = "updatedAt", source = "product.updatedAt")
+    @Mapping(target = "fromDate", source = "product.fromDate")
+    @Mapping(target = "toDate", source = "product.toDate")
     ProductDetailResponse toProductDetailResponse(Product product, User seller);
 
 
@@ -100,14 +102,17 @@ public interface ProductMapper {
 
 
     @Mapping(target = "productId", source = "id")
+    @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "name", source = "name")
     @Mapping(target = "thumbnailImage", expression = "java(getThumbnailImage(product.getImageUrls()))")
-    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "type", expression = "java(product.getType().name())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "price", source = "price")
     @Mapping(target = "boolSold", source = "boolSold")
     @Mapping(target = "adTierId", source = "adTierId")
     @Mapping(target = "createdAt", source = "createdAt")
+    @Mapping(target = "fromDate", source = "fromDate")
+    @Mapping(target = "toDate", source = "toDate")
     ProductListResponse.ProductSummary toProductSummary(Product product);
 
     @Mapping(target = "deposits", expression = "java(mapDepositInfos(depositPage.getContent(), userRepository))")
@@ -159,7 +164,7 @@ public interface ProductMapper {
                 baseProduct.getId(),
                 baseProduct.getName(),
                 baseProduct.getCategory().getDescription(),
-                baseProduct.getType().getDescription()
+                baseProduct.getType().name()
         );
 
         List<String> nameKeywords = extractKeywords(baseProduct.getName());

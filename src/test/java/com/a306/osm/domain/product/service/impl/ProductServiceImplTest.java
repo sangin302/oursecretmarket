@@ -40,6 +40,7 @@ import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -251,7 +252,8 @@ class ProductServiceImplTest {
             given(user.getId()).willReturn(2);
             given(userRepository.findUserWithSchoolById(2)).willReturn(Optional.of(user));
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
-            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            doThrow(new BusinessException(PRODUCT_ACCESS_DENIED)).when(productValidator)
+                    .validateProductUpdate(any(), any(), any(), any(), any(), any(), any());
 
             // when & then
             assertThatThrownBy(() -> productService.updateProduct(productId, request, user))
@@ -263,12 +265,13 @@ class ProductServiceImplTest {
         void 판매완료된_상품수정시_예외발생() {
             // given
             Integer productId = 1;
-            product.markAsSold(); // 판매 완료 상태로 변경
             ProductUpdateRequest request = createProductUpdateRequest();
 
             given(seller.getId()).willReturn(1);
             given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(seller));
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            doThrow(new BusinessException(PRODUCT_CANNOT_MODIFY)).when(productValidator)
+                    .validateProductUpdate(any(), any(), any(), any(), any(), any(), any());
 
             // when & then
             assertThatThrownBy(() -> productService.updateProduct(productId, request, seller))
@@ -359,7 +362,8 @@ class ProductServiceImplTest {
         ProductDetailResponse.SellerInfo sellerInfo = new ProductDetailResponse.SellerInfo(
                 1, "닉네임", 3, "1반", "profileImage.jpg"
         );
-        return new ProductDetailResponse(1, "name", "text", List.of(), "ITEM", "OTHERS", 1, false, 1, sellerInfo,
+        return new ProductDetailResponse(1, "name", "text", List.of(), "ITEM", "OTHERS", 1, false, 1, LocalDate.now(),
+                LocalDate.now().plusDays(1), sellerInfo,
                 LocalDateTime.now(), LocalDateTime.now());
     }
 

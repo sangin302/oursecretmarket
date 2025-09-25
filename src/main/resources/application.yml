@@ -37,6 +37,8 @@ logging:
     org.hibernate.type.descriptor.sql: OFF # SQL 타입 디스크립터 로그
     org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF # SQL 예외 로그
     org.hibernate.stat: OFF               # Hibernate 통계 로그
+    # SSE 알림 서비스 디버그 로그
+    com.a306.osm.domain.notification.service.impl.SseNotificationServiceImpl: DEBUG
 
 jwt:
   secret: ${JWT_SECRET}
