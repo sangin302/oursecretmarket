@@ -120,6 +120,29 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    public ProductListResponse getMyProductList(final ProductListRequest request, final User user) {
+        productValidator.validateCategory(request.category());
+
+        final ProductCategory category = request.category() != null && !request.category().trim().isEmpty() ?
+                ProductCategory.valueOf(request.category().trim()) : null;
+
+        final String sortBy = request.sortBy() != null ? request.sortBy() : "CREATED_AT";
+        final String order = request.order() != null ? request.order() : "DESC";
+        final int page = request.page() != null ? request.page() : 1;
+        final int size = request.size() != null ? request.size() : 20;
+        log.info(LOG_PREFIX + "내 상품 목록 조회: userId={}, category={}, boolSold={}, sortBy={}, order={}, page={}, size={}",
+                user.getId(), request.category(), request.boolSold(), sortBy, order, page, size);
+
+        final PageRequest pageRequest = PageRequest.of(page - 1, size);
+
+        final Page<Product> productPage = productRepository.findMyProductsWithFilters(
+                user.getId(), category, request.boolSold(), sortBy, order, pageRequest);
+        log.info(LOG_PREFIX + "내 상품 목록 조회 완료: totalElements={}", productPage.getTotalElements());
+
+        return productMapper.toProductListResponse(productPage);
+    }
+
+    @Override
     public ProductListResponse searchProducts(final ProductSearchRequest request, final User user) {
         // 카테고리 유효성 검증
         productValidator.validateCategory(request.category());
@@ -143,6 +166,7 @@ public class ProductServiceImpl implements ProductService {
 
         return productMapper.toProductListResponse(productPage);
     }
+
 
     @Override
     public ProductDetailResponse getProductDetail(final Integer productId, final User user) {
