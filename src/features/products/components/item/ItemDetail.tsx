@@ -55,7 +55,7 @@ export default function ItemDetail() {
 
   // 탭/채팅
   const [tab, setTab] = useState<'product' | 'qna'>('product');
-  const [messages, setMessages] = useState<string[]>([]); // ✅ string[]
+  const [messages, setMessages] = useState<string[]>([]);
   const [draft, setDraft] = useState('');
 
   // 예치금
@@ -75,7 +75,7 @@ export default function ItemDetail() {
     setToast({ open: true, autoCloseMs: 3000, ...payload });
   const closeToast = () => setToast((t) => (t ? { ...t, open: false } : t));
 
-  // 유사 상품(상태를 먼저 선언) ✅
+  // 유사 상품
   const [similarProducts, setSimilarProducts] = useState<ProductDetailResponse['data'][]>([]);
 
   useEffect(() => {
@@ -142,7 +142,7 @@ export default function ItemDetail() {
         setDepositsLoading(false);
       }
     },
-    [productId, userInfo?.userId], // 🔧 의존성 보강(경고 방지)
+    [productId, userInfo?.userId],
   );
 
   // 유사 상품 데이터 가져오기
@@ -191,7 +191,7 @@ export default function ItemDetail() {
     }
   }, [product, tab, fetchDeposits, fetchSimilarProducts]);
 
-  // 채팅 전송(데모용) ✅ string[]
+  // 채팅 전송
   const sendMessage = useCallback(() => {
     if (!draft.trim()) return;
     setMessages((prev) => [...prev, draft.trim()]);
@@ -423,7 +423,7 @@ export default function ItemDetail() {
         return;
       }
 
-      const amount = Number(price); // ✅ 숫자 변환
+      const amount = Number(price);
       if (!Number.isFinite(amount) || amount <= 0) {
         showToast({
           variant: 'warning',
@@ -471,11 +471,6 @@ export default function ItemDetail() {
   const handleCancelDeposit = useCallback(
     async (depositId: string) => {
       if (!product?.productId) return;
-
-      // 취소할 예치금의 금액을 찾기
-      const depositToCancel = deposits?.find((d) => d.id === depositId);
-      const depositAmount = depositToCancel?.amount || 0;
-
       try {
         await cancelDeposit({ depositId });
 
