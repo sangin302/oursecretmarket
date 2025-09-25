@@ -85,11 +85,18 @@ public class QuizServiceImpl implements QuizService {
         // 퀴즈 답변 매핑 및 저장
         saveQuizAnswers(request, managedUser);
 
+        // 결과 계산
+        int totalEarnedSsal = calculateTotalEarnedSsal(request);
+        TaxBracket currentTaxBracket = managedUser.getTaxBracket();
+        int taxAmount = (int) (totalEarnedSsal * currentTaxBracket.getTaxRate());
+        long correctCount = request.results().stream().filter(QuizResult::boolCorrect).count();
+        int totalCount = request.results().size();
+
         // 사용자 상태 업데이트 (ssal, accumulatedSsal, quizStreak)
-        updateUserStats(request, managedUser);
+        updateUserStats(managedUser, totalEarnedSsal, taxAmount);
 
         // 응답 데이터 계산 및 반환
-        return calculateQuizResultsResponse(request);
+        return createQuizResultsResponse(totalEarnedSsal, taxAmount, currentTaxBracket, (int) correctCount, totalCount);
     }
 
     @Override
@@ -126,25 +133,14 @@ public class QuizServiceImpl implements QuizService {
         log.debug(LOG_PREFIX + "퀴즈 결과 저장 완료: {}건", quizAnswers.size());
     }
 
-    private QuizResultsResponse calculateQuizResultsResponse(QuizResultsRequest request) {
-        int totalEarnedSsal = calculateTotalEarnedSsal(request);
-
-        long correctCount = request.results().stream()
-                .filter(QuizResult::boolCorrect)
-                .count();
-
-        int totalCount = request.results().size();
-
-        log.info(LOG_PREFIX + "퀴즈 결과 제출 성공: 총 {}쌀, {}문제 정답, 총 {}문제",
-                totalEarnedSsal, correctCount, totalCount);
-        return new QuizResultsResponse(totalEarnedSsal, (int) correctCount, totalCount);
+    private QuizResultsResponse createQuizResultsResponse(int totalEarnedSsal, int taxAmount, TaxBracket taxBracket,
+                                                          int correctCount, int totalCount) {
+        log.info(LOG_PREFIX + "퀴즈 결과 제출 성공: 총 {}쌀, 세금 {}, {}문제 정답, 총 {}문제",
+                totalEarnedSsal, taxAmount, correctCount, totalCount);
+        return new QuizResultsResponse(totalEarnedSsal, taxAmount, taxBracket, correctCount, totalCount);
     }
 
-    private void updateUserStats(QuizResultsRequest request, User user) {
-        int totalEarnedSsal = calculateTotalEarnedSsal(request);
-
-        // 세금 계산
-        int taxAmount = (int) (totalEarnedSsal * user.getTaxBracket().getTaxRate());
+    private void updateUserStats(User user, int totalEarnedSsal, int taxAmount) {
         int netSsal = totalEarnedSsal - taxAmount;
 
         if (taxAmount > 0) {
