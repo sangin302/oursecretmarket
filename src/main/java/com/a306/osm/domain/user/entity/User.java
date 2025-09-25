@@ -93,6 +93,9 @@ public class User extends BaseEntity {
     @Column(name = "bool_active", nullable = false)
     private boolean boolActive;
 
+    @Column(name = "accumulated_tax", nullable = false)
+    private int accumulatedTax;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "school_id")
     private School school;
@@ -163,6 +166,10 @@ public class User extends BaseEntity {
         if (amount > 0) {
             this.accumulatedSsal += amount;
         }
+    }
+
+    public void increaseAccumulatedTax(final int amount) {
+        this.accumulatedTax += amount;
     }
 
     public boolean hasSufficientSsal(final int amount) {
