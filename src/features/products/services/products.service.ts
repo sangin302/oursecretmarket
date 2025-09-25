@@ -33,6 +33,8 @@ import type {
   ManitoListParams,
   ManitoListState,
   ItemDetailState,
+  ProductSortBy,
+  ProductOrder,
 } from '../types/products.model';
 
 /** (File | string)[] → string[] (S3 URL) */
@@ -74,8 +76,7 @@ export async function createProduct(
     } catch (uploadError) {
       console.error('이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${
-          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
@@ -158,6 +159,30 @@ export async function listProductsByType(
   return res;
 }
 
+// 상품 검색
+export async function searchProducts(params: {
+  keyword?: string;
+  category?: ProductCategory | string;
+  type: ProductType | string;
+  page?: number;
+  size?: number;
+  sortBy?: ProductSortBy;
+  order?: ProductOrder;
+}): Promise<ProductsListResponse> {
+  const qp: Record<string, any> = {};
+  if (params.keyword?.trim()) qp.keyword = params.keyword.trim();
+  if (params.category && params.type !== 'MANITO') qp.category = params.category; // 마니또는 카테고리 제외
+  qp.type = params.type; // type은 필수
+  if (params.page != null) qp.page = params.page;
+  if (params.size != null) qp.size = params.size;
+  if (params.sortBy) qp.sortBy = params.sortBy;
+  if (params.order) qp.order = params.order;
+
+  const res = await GET<ProductsListResponse>('/api/products/search', { params: qp });
+  if (!res) throw new Error('상품 검색 실패: 빈 응답');
+  return res;
+}
+
 // 상세 조회
 export async function getProductDetail(productId: string): Promise<ProductDetailResponse> {
   const url = `/api/products/${productId}`;
@@ -207,8 +232,7 @@ export async function updateProduct(
     } catch (uploadError) {
       console.error('이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${
-          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }

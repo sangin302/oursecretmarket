@@ -14,6 +14,7 @@ import type {
 } from '../../types/products.model';
 import {
   listProductsByType,
+  searchProducts,
   ProductsNormalizer,
   getAdvertisementProducts,
 } from '../../services/products.service';
@@ -104,14 +105,26 @@ export function ItemList() {
       setLoading(true);
       setErr(null);
 
-      const res = await listProductsByType(ProductType.ITEM, {
-        page: page,
-        size: PAGE_SIZE,
-        category: category || undefined,
-        boolSold,
-        sortBy: sortByParam,
-        order: orderParam,
-      });
+      // 검색어가 있으면 검색 API 사용, 없으면 목록 API 사용
+      const res = query.trim()
+        ? await searchProducts({
+            keyword: query,
+            category: category || undefined,
+            type: ProductType.ITEM,
+            page: page,
+            size: PAGE_SIZE,
+            sortBy: sortByParam,
+            order: orderParam,
+          })
+        : await listProductsByType(ProductType.ITEM, {
+            page: page,
+            size: PAGE_SIZE,
+            category: category || undefined,
+            boolSold,
+            sortBy: sortByParam,
+            order: orderParam,
+          });
+
       const normalized: RawProduct[] = res.data.products.map((raw) =>
         ProductsNormalizer.fromList(raw),
       );
@@ -131,7 +144,7 @@ export function ItemList() {
   useEffect(() => {
     setCurrentPage(1);
     void loadPage(1);
-  }, [category, boolSold, sortByParam, orderParam]);
+  }, [query, category, boolSold, sortByParam, orderParam]);
 
   // 광고 상품 로드 (모든 페이지에서)
   useEffect(() => {
