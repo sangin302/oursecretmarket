@@ -111,6 +111,11 @@ public class Product extends BaseEntity {
         this.adTierId = adTierId;
     }
 
+    public void updateDate(final LocalDate fromDate, final LocalDate toDate) {
+        this.fromDate = fromDate;
+        this.toDate = toDate;
+    }
+
     public void markAsSold() {
         this.boolSold = true;
     }
