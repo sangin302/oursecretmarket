@@ -4,6 +4,7 @@ import com.a306.osm.domain.deposit.entity.Deposit;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.tax.entity.Tax;
+import com.a306.osm.domain.tax.entity.TaxBracket;
 import com.a306.osm.domain.trade.entity.TradeHistory;
 import com.a306.osm.global.annotation.ExcludeFromLogging;
 import com.a306.osm.global.annotation.Sensitive;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -97,6 +99,13 @@ public class User extends BaseEntity {
     @Column(name = "accumulated_tax", nullable = false)
     private int accumulatedTax;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tax_bracket", nullable = false)
+    private TaxBracket taxBracket;
+
+    @Column(name = "monthly_quiz_income", nullable = false)
+    private int monthlyQuizIncome;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "school_id")
     private School school;
@@ -122,6 +131,7 @@ public class User extends BaseEntity {
     )
     private List<Tax> taxes = new ArrayList<>();
 
+    @Builder
     public User(final UUID uuid, final String name, final String email, final String nickname, final String password,
                 final int grade, final String className, final String imageUrl, final int ssal,
                 final int accumulatedSsal, final Provider provider, final String providerId, final boolean boolBlocked,
@@ -142,10 +152,10 @@ public class User extends BaseEntity {
         this.quizStreak = quizStreak;
         this.boolActive = boolActive;
         this.school = school;
+        this.taxBracket = TaxBracket.BRACKET_1;
+        this.monthlyQuizIncome = 0;
     }
 
-    // TradeHistory 관련 코드 - gonagi씨 확인 필
-    // =======================================
     public void deductSsal(final int amount) {
         if (amount <= 0) {
             throw new BusinessException(ErrorCode.INVALID_TRADE_PRICE);
@@ -180,8 +190,6 @@ public class User extends BaseEntity {
         return this.ssal >= amount;
     }
 
-    // =======================================
-
     public void updateQuizStreak(final boolean hasYesterdayRecord) {
         if (hasYesterdayRecord) {
             this.quizStreak += 1;
@@ -193,5 +201,17 @@ public class User extends BaseEntity {
     public void updateOAuthInfo(final Provider provider, final String providerId) {
         this.provider = provider;
         this.providerId = providerId;
+    }
+
+    public void updateTaxBracket(TaxBracket taxBracket) {
+        this.taxBracket = taxBracket;
+    }
+
+    public void addMonthlyQuizIncome(int income) {
+        this.monthlyQuizIncome += income;
+    }
+
+    public void resetMonthlyQuizIncome() {
+        this.monthlyQuizIncome = 0;
     }
 }
