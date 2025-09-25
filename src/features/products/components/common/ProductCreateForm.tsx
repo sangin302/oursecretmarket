@@ -77,6 +77,10 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
 
   const handleFileChange = useCallback(
     (list: FileList | null) => {
+      console.log('🔍 파일 변경 이벤트:', {
+        listLength: list?.length || 0,
+        list: list ? Array.from(list).map(f => ({ name: f.name, size: f.size, type: f.type })) : null
+      });
       if (!list) return;
       const arr = Array.from(list);
       if (arr.length > maxFiles) {
@@ -192,6 +196,19 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
           fromDate,
           toDate,
         };
+
+        console.log('🔍 마니또 등록 페이로드:', {
+          ...manitoPayload,
+          imagesInfo: {
+            filesLength: files.length,
+            filesDetails: files.map((f, i) => ({
+              index: i,
+              name: f.name,
+              size: f.size,
+              type: f.type
+            }))
+          }
+        });
 
         const result = await createManito(manitoPayload);
 

@@ -13,11 +13,15 @@ export interface Product {
   text?: string;
   price: number;
   images?: string[];
+  thumbnailImage?: string | null;
   category: ProductCategory | string;
   type: ProductType | string;
   createdAt: string;
   updatedAt?: string;
   boolSold?: boolean;
+  // 마니또 전용 필드
+  fromDate?: string | null;
+  toDate?: string | null;
   seller?: {
     userId: string;
     nickname: string;
@@ -30,6 +34,7 @@ export interface Product {
 // 상품 조회 응답 타입
 export interface RawProduct {
   productId: number;
+  userId: number;
   name: string;
   thumbnailImage: string | null;
   type: ProductType | string;
@@ -37,6 +42,9 @@ export interface RawProduct {
   price: number;
   boolSold: boolean;
   adTierId: number | null;
+  // 마니또 전용 필드
+  fromDate?: string | null;
+  toDate?: string | null;
   createdAt: string;
 }
 
@@ -102,6 +110,9 @@ export interface UpdateProductRequest {
   type?: ProductType | string;
   images?: string[];
   adTierId?: number;
+  // 마니또 전용 필드
+  fromDate?: string; // yyyy-MM-dd
+  toDate?: string;   // yyyy-MM-dd
 }
 
 export interface UpdateProductResponse {
@@ -152,6 +163,9 @@ export interface ProductDetailResponse {
     createdAt?: string;
     updatedAt?: string;
     deletedAt?: string | null;
+    // 마니또 전용 필드
+    fromDate?: string; // yyyy-MM-dd
+    toDate?: string;   // yyyy-MM-dd
   };
   timestamp: string;
 }

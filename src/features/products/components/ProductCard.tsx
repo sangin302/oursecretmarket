@@ -36,7 +36,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   compact = false,
 }) => {
   const cover = images?.[0];
-  const soldLabel = type === 'ITEM' ? '판매 완료' : '매칭 완료';
+  const soldLabel = type === 'ITEM' ? '판매 완료' : '교류 완료';
   const isSoldOut = boolSold && !isAds;
 
   return (

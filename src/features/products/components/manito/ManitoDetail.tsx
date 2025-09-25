@@ -37,7 +37,7 @@ function convertDepositItemToDeposit(item: DepositItem): Deposit & { userId?: nu
     id: String(item.depositId),
     nickname: item.nickname,
     amount: item.price,
-    processed: false,
+    processed: (item as any).boolProcessed || false, // API에서 boolProcessed 필드 사용
     createdAt: item.createdAt,
     userId: item.userId,
   };
@@ -46,318 +46,551 @@ function convertDepositItemToDeposit(item: DepositItem): Deposit & { userId?: nu
 export default function ManitoDetail() {
   const navigate = useNavigate();
   const { productId } = useParams<{ productId: string }>();
-  const { userInfo, hasChecked, checkLogin } = useLoginInfoStore();
+  const { userInfo, hasChecked, checkLogin, refreshUserInfo } = useLoginInfoStore();
 
-  // 상태 관리
-  const [product, setProduct] = useState<ProductDetailResponse | null>(null);
-  const [deposits, setDeposits] = useState<DepositItem[]>([]);
-  const [similarProducts, setSimilarProducts] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  // 상품 상태
+  const [product, setProduct] = useState<ProductDetailResponse['data'] | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [toasts, setToasts] = useState<ToastState[]>([]);
-  const [activeIdx, setActiveIdx] = useState(0);
 
-  // 권한 확인 (Optional Chaining 강화)
-  const isOwner = useMemo(() => {
-    if (!userInfo?.userId || !product?.data?.seller?.userId) return false;
-    return String(userInfo.userId) === String(product.data.seller.userId);
-  }, [userInfo, product]);
+  // 탭/채팅
+  const [tab, setTab] = useState<'product' | 'qna'>('product');
+  const [messages, setMessages] = useState<string[]>([]);
+  const [draft, setDraft] = useState('');
 
-  const normalizedProduct = useMemo(() => {
-    return product ? normalizeProductDetail(product.data) : null;
-  }, [product]);
+  // 예치금
+  const [deposits, setDeposits] = useState<(Deposit & { userId?: number })[] | null>(null);
+  const [, setTotalAmount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [depositsLoading, setDepositsLoading] = useState(false);
+  const [hasUserDeposit, setHasUserDeposit] = useState(false);
 
-  const depositStats = useMemo(() => {
-    const convertedDeposits = deposits.map(convertDepositItemToDeposit);
-    return statDeposits(convertedDeposits);
-  }, [deposits]);
+  // 삭제 확인 모달
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  const images = normalizedProduct?.images || [];
-  const activeImg = images[activeIdx] || images[0];
+  // Toast
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const showToast = (payload: Omit<ToastState, 'open'> & { open?: boolean }) =>
+    setToast({ open: true, autoCloseMs: 3000, ...payload });
+  const closeToast = () => setToast((t) => (t ? { ...t, open: false } : t));
 
-  // 토스트 추가 함수
-  const addToast = useCallback((message: string, type: 'success' | 'error' | 'info' = 'info') => {
-    const id = Math.random().toString(36).substr(2, 9);
-    setToasts((prev) => [...prev, { id, message, type }]);
-  }, []);
+  // 유사 상품
+  const [similarProducts, setSimilarProducts] = useState<ProductDetailResponse['data'][]>([]);
 
-  // 토스트 제거 함수
-  const removeToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((toast) => toast.id !== id));
-  }, []);
-
-  // 데이터 로드
-  const loadData = useCallback(async () => {
-    if (!productId) {
-      console.warn('⚠️ ManitoDetail: productId가 없습니다');
-      return;
-    }
-
-    try {
-      setIsLoading(true);
-      setError(null);
-      const [productData, depositsData] = await Promise.all([
-        getProductDetail(productId),
-        getProductDeposits(productId).catch(() => ({ data: { deposits: [] } })),
-      ]);
-
-      console.log('📦 API 응답 데이터:', {
-        productData: {
-          hasData: !!productData,
-          dataKeys: productData ? Object.keys(productData) : [],
-          productName: productData?.data?.name,
-        },
-        depositsCount: depositsData?.data?.deposits?.length || 0,
-      });
-
-      setProduct(productData);
-      setDeposits(depositsData.data?.deposits || []);
-
-      // 유사 상품 로드 (마니또는 카테고리가 없으므로 전체에서 검색)
-      try {
-        // 수정: getSimilarProducts 함수는 productId 파라미터 1개만 받음 (기존: productId, '', 4)
-        const similarData = await getSimilarProducts(productId);
-        setSimilarProducts(similarData || []);
-      } catch (err) {
-        console.warn('유사 상품 로드 실패:', err);
-        setSimilarProducts([]);
-      }
-    } catch (err) {
-      console.error('❌ 마니또 상세 정보 로드 실패:', {
-        productId,
-        error: err instanceof Error ? err.message : err,
-        stack: err instanceof Error ? err.stack : undefined,
-        fullError: err,
-      });
-      const errorMessage = handleApiError(err);
-      setError(errorMessage);
-      addToast(errorMessage, 'error');
-    } finally {
-      console.log('🏁 ManitoDetail 데이터 로드 완료:', { productId });
-      setIsLoading(false);
-    }
-  }, [productId, addToast]);
-
-  // 초기 로드
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  // 로그인 상태 확인 (ItemDetail 방식으로 변경)
   useEffect(() => {
     if (!hasChecked) {
       void checkLogin();
     }
   }, [hasChecked, checkLogin]);
 
-  // 예치금 생성
-  const handleCreateDeposit = useCallback(
-    async (amount: number) => {
-      if (!productId || !userInfo) return;
-
-      try {
-        setIsProcessing(true);
-        await createDeposit(productId, amount);
-        addToast('예치금이 성공적으로 등록되었습니다.', 'success');
-        setIsDepositModalOpen(false);
-
-        // 예치금 목록 새로고침
-        const updatedDeposits = await getProductDeposits(productId);
-        setDeposits(updatedDeposits.data?.deposits || []);
-      } catch (err) {
-        console.error('예치금 생성 실패:', err);
-        const errorMessage = handleApiError(err);
-        addToast(errorMessage, 'error');
-      } finally {
-        setIsProcessing(false);
-      }
-    },
-    [productId, userInfo, addToast],
-  );
-
-  // 상품 삭제
-  const handleDeleteProduct = useCallback(async () => {
-    if (!productId || !isOwner) return;
-
-    try {
-      setIsProcessing(true);
-      await deleteProduct(productId);
-      addToast('마니또가 성공적으로 삭제되었습니다.', 'success');
-      navigate('/products/manito');
-    } catch (err) {
-      console.error('마니또 삭제 실패:', err);
-      const errorMessage = handleApiError(err);
-      addToast(errorMessage, 'error');
-    } finally {
-      setIsProcessing(false);
-      setIsDeleteModalOpen(false);
+  useEffect(() => {
+    if (!productId) {
+      setError('상품 ID가 없습니다.');
+      setLoading(false);
+      return;
     }
-  }, [productId, isOwner, addToast, navigate]);
 
-  // 예치금 판매
-  const handleSellToDeposit = useCallback(
-    async (depositId: string) => {
+    const fetchProduct = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const response = await getProductDetail(productId);
+        console.log(`response : ${JSON.stringify(response)}`);
+        setProduct(response.data);
+      } catch (err: any) {
+        console.error('마니또 상세 조회 실패:', err);
+        setError(err?.message ?? '마니또를 불러오지 못했습니다.');
+        showToast({
+          variant: 'error',
+          title: '불러오기 실패',
+          message: '마니또 정보를 가져오지 못했습니다.',
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProduct();
+  }, [productId]);
+
+  // 예치금 데이터 가져오기
+  const fetchDeposits = useCallback(
+    async (page: number = 1) => {
       if (!productId) return;
 
       try {
-        setIsProcessing(true);
-        await sellToDeposit(productId, depositId);
-        addToast('예치금 판매가 완료되었습니다.', 'success');
-
-        // 데이터 새로고침
-        await loadData();
-      } catch (err) {
-        console.error('예치금 판매 실패:', err);
-        const errorMessage = handleApiError(err);
-        addToast(errorMessage, 'error');
+        setDepositsLoading(true);
+        const response = await getProductDeposits(productId, { page, size: 20 });
+        const userHasDeposit = response.data.deposits.some(
+          (d) => d.userId === Number(userInfo?.userId),
+        );
+        setHasUserDeposit(userHasDeposit);
+        const convertedDeposits = response.data.deposits.map(convertDepositItemToDeposit);
+        setDeposits(convertedDeposits);
+        setTotalAmount(response.data.totalAmount);
+        setCurrentPage(response.data.pagination.currentPage);
+        setTotalPages(response.data.pagination.totalPages);
+      } catch (err: any) {
+        console.error('예치금 목록 조회 실패:', err);
+        showToast({
+          variant: 'error',
+          title: '불러오기 실패',
+          message: '예치금 목록을 가져오지 못했습니다.',
+        });
       } finally {
-        setIsProcessing(false);
+        setDepositsLoading(false);
       }
     },
-    [productId, loadData, addToast],
+    [productId, userInfo?.userId],
+  );
+
+  // 유사 상품 데이터 가져오기
+  const fetchSimilarProducts = useCallback(async () => {
+    if (!productId) return;
+
+    try {
+      const response = await getSimilarProducts(productId);
+      const similarItems = response?.data?.similarProducts || [];
+
+      const products = similarItems.map((item: any) => {
+        const productData: ProductDetailResponse['data'] = {
+          productId: item.id,
+          name: item.name,
+          text: '',
+          price: item.price,
+          images: item.imageUrl ? [item.imageUrl] : [],
+          category: item.category,
+          type: item.type,
+          createdAt: item.createdAt,
+          updatedAt: item.createdAt,
+          boolSold: false,
+          seller: {
+            userId: item.seller.id,
+            nickname: item.seller.nickname,
+            grade: item.seller.grade,
+            className: item.seller.className,
+            profileImage: '',
+          },
+        };
+        return productData;
+      });
+
+      setSimilarProducts(products);
+    } catch (err: any) {
+      console.error('유사 상품 조회 실패:', err);
+      setSimilarProducts([]);
+    }
+  }, [productId]);
+
+  // 상품 로드 후 예치금 데이터와 유사 상품 데이터 가져오기
+  useEffect(() => {
+    if (product && tab === 'product') {
+      fetchDeposits(1);
+      fetchSimilarProducts();
+    }
+  }, [product, tab, fetchDeposits, fetchSimilarProducts]);
+
+  // 채팅 전송
+  const sendMessage = useCallback(() => {
+    if (!draft.trim()) return;
+    setMessages((prev) => [...prev, draft.trim()]);
+    setDraft('');
+  }, [draft]);
+
+  // 페이지네이션
+  const hasPrev = currentPage > 1;
+  const hasNext = currentPage < totalPages;
+  const goPrev = useCallback(() => {
+    if (hasPrev) {
+      const newPage = currentPage - 1;
+      setCurrentPage(newPage);
+      fetchDeposits(newPage);
+    }
+  }, [hasPrev, currentPage, fetchDeposits]);
+
+  const goNext = useCallback(() => {
+    if (hasNext) {
+      const newPage = currentPage + 1;
+      setCurrentPage(newPage);
+      fetchDeposits(newPage);
+    }
+  }, [hasNext, currentPage, fetchDeposits]);
+
+  const goTo = useCallback(
+    (page: number) => {
+      if (page >= 1 && page <= totalPages && page !== currentPage) {
+        setCurrentPage(page);
+        fetchDeposits(page);
+      }
+    },
+    [totalPages, currentPage, fetchDeposits],
+  );
+
+  const images = useMemo(() => (product?.images ?? []).slice(0, 3), [product]);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const activeImg = images[activeIdx];
+
+  const depositStats = useMemo(
+    () => statDeposits(deposits?.map((d) => ({ amount: d.amount })) ?? []),
+    [deposits],
+  );
+
+  const handleSellTo = useCallback(
+    async (depositId: string) => {
+      if (!product?.productId) return;
+
+      if (product.boolSold) {
+        showToast({
+          variant: 'warning',
+          title: '판매 완료',
+          message: '판매가 완료 되었습니다.',
+        });
+        return;
+      }
+
+      try {
+        if (!depositId) {
+          showToast({
+            variant: 'error',
+            title: '판매 실패',
+            message: '유효한 입금 정보를 찾을 수 없어 판매를 진행할 수 없습니다.',
+          });
+          return;
+        }
+
+        await sellToDeposit({ depositId });
+
+        showToast({
+          variant: 'success',
+          title: '교류 완료',
+          message: '성공적으로 교류가 체결되었습니다.',
+        });
+
+        // 사용자 정보 갱신
+        await refreshUserInfo();
+
+        // 마니또는 여러 명과 교류 가능하므로 상품 정보만 갱신
+        const response = await getProductDetail(String(product.productId));
+        const normalizedProduct = normalizeProductDetail(response.data);
+        setProduct(normalizedProduct);
+        fetchDeposits(currentPage);
+      } catch (err: any) {
+        console.error('판매하기 실패:', err);
+
+        const { title, message } = handleApiError(
+          err,
+          '판매 실패',
+          '판매 처리에 실패했습니다. 다시 시도해주세요.',
+        );
+
+        showToast({
+          variant: 'error',
+          title,
+          message,
+        });
+      }
+    },
+    [product, fetchDeposits, currentPage],
+  );
+
+  // 권한
+  const isOwner = useMemo(() => {
+    if (!userInfo || !product?.seller?.userId) return false;
+    return String(userInfo.userId) === String(product.seller.userId);
+  }, [userInfo, product]);
+
+  // 수정
+  const handleEdit = useCallback(() => {
+    if (!product) return;
+    if (!hasChecked) {
+      showToast({
+        variant: 'hint',
+        title: '로그인 확인 중',
+        message: '로그인 상태를 확인하는 중입니다. 잠시 후 다시 시도해주세요.',
+      });
+      return;
+    }
+    if (!isOwner) {
+      showToast({
+        variant: 'warning',
+        title: '수정 권한 없음',
+        message: '판매자만 마니또를 수정할 수 있어요.',
+      });
+      return;
+    }
+    if (product.boolSold) {
+      showToast({
+        variant: 'warning',
+        title: '수정 불가',
+        message: '판매가 완료된 마니또는 수정할 수 없습니다.',
+      });
+      return;
+    }
+    navigate(`/products/manito/edit/${product.productId}`);
+  }, [navigate, product, isOwner, hasChecked]);
+
+  // 삭제
+  const handleDelete = useCallback(() => {
+    if (!product) return;
+    if (!hasChecked) {
+      showToast({
+        variant: 'hint',
+        title: '로그인 확인 중',
+        message: '로그인 상태를 확인하는 중입니다. 잠시 후 다시 시도해주세요.',
+      });
+      return;
+    }
+    if (!isOwner) {
+      showToast({
+        variant: 'warning',
+        title: '삭제 권한 없음',
+        message: '판매자만 마니또를 삭제할 수 있어요.',
+      });
+      return;
+    }
+    if (product.boolSold) {
+      showToast({
+        variant: 'warning',
+        title: '삭제 불가',
+        message: '판매가 완료된 마니또는 삭제할 수 없습니다.',
+      });
+      return;
+    }
+    setShowDeleteModal(true);
+  }, [product, isOwner, hasChecked]);
+
+  const confirmDelete = useCallback(async () => {
+    if (!product) return;
+    try {
+      await deleteProduct(String(product.productId));
+      setShowDeleteModal(false);
+      showToast({
+        variant: 'success',
+        title: '마니또 삭제',
+        message: '마니또가 삭제되었습니다.',
+        autoCloseMs: 2000,
+      });
+      setTimeout(
+        () =>
+          navigate(
+            '/products/manito?success=deleted&message=' +
+              encodeURIComponent('마니또가 삭제되었습니다.'),
+          ),
+        400,
+      );
+    } catch (error) {
+      console.error('마니또 삭제 실패:', error);
+      showToast({
+        variant: 'error',
+        title: '마니또 삭제',
+        message: '마니또 삭제에 실패했습니다.',
+      });
+      setShowDeleteModal(false);
+    }
+  }, [product, navigate]);
+
+  const cancelDelete = useCallback(() => setShowDeleteModal(false), []);
+
+  // 예치금 제출
+  const handleSubmitDeposit = useCallback(
+    async (price: string) => {
+      if (!product?.productId) return;
+
+      if (product.boolSold) {
+        showToast({
+          variant: 'warning',
+          title: '제출 불가',
+          message: '판매가 완료된 마니또입니다. 희망가를 제시할 수 없습니다.',
+        });
+        return;
+      }
+
+      if (isOwner) {
+        showToast({
+          variant: 'warning',
+          title: '제출 불가',
+          message: '본인이 등록한 마니또에는 희망가를 제시할 수 없습니다.',
+        });
+        return;
+      }
+
+      if (hasUserDeposit) {
+        showToast({
+          variant: 'warning',
+          title: '제출 불가',
+          message: '이미 희망가를 제시하셨습니다.',
+        });
+        return;
+      }
+
+      const amount = Number(price);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast({
+          variant: 'warning',
+          title: '입력 오류',
+          message: '유효한 금액을 입력하세요.',
+        });
+        return;
+      }
+
+      try {
+        await createDeposit({
+          productId: String(product.productId),
+          price: String(amount),
+        });
+
+        showToast({
+          variant: 'success',
+          title: '희망가 제시 완료',
+          message: '구매 희망가가 성공적으로 제출되었습니다.',
+        });
+
+        // 사용자 정보 갱신
+        await refreshUserInfo();
+        fetchDeposits(currentPage);
+      } catch (err: any) {
+        console.error('예치금 제출 실패:', err);
+
+        const { title, message } = handleApiError(
+          err,
+          '제출 실패',
+          '희망가 제시에 실패했습니다. 다시 시도해주세요.',
+        );
+
+        showToast({
+          variant: 'error',
+          title,
+          message,
+        });
+      }
+    },
+    [product, currentPage, fetchDeposits, isOwner, hasUserDeposit],
   );
 
   // 예치금 취소
   const handleCancelDeposit = useCallback(
     async (depositId: string) => {
-      if (!productId) return;
-
+      if (!product?.productId) return;
       try {
-        setIsProcessing(true);
-        await cancelDeposit(productId, depositId);
-        addToast('예치금이 취소되었습니다.', 'success');
+        await cancelDeposit({ depositId });
 
-        // 예치금 목록 새로고침
-        const updatedDeposits = await getProductDeposits(productId);
-        setDeposits(updatedDeposits.data?.deposits || []);
-      } catch (err) {
+        showToast({
+          variant: 'success',
+          title: '희망가 취소 완료',
+          message: '제시한 희망가가 성공적으로 취소되었습니다.',
+        });
+
+        // 사용자 정보 갱신
+        await refreshUserInfo();
+        fetchDeposits(currentPage);
+      } catch (err: any) {
         console.error('예치금 취소 실패:', err);
-        const errorMessage = handleApiError(err);
-        addToast(errorMessage, 'error');
-      } finally {
-        setIsProcessing(false);
+
+        const { title, message } = handleApiError(
+          err,
+          '취소 실패',
+          '희망가 취소에 실패했습니다. 다시 시도해주세요.',
+        );
+
+        showToast({
+          variant: 'error',
+          title,
+          message,
+        });
       }
     },
-    [productId, addToast],
+    [product, currentPage, fetchDeposits, deposits, refreshUserInfo],
   );
 
-  if (isLoading) {
+  if (loading) {
     return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-lg">로딩 중...</div>
+      <div className="mx-auto max-w-6xl px-4 py-16 pt-[var(--navbar-h,64px)] text-center">
+        <div className="mb-2 text-lg font-semibold">마니또 정보를 불러오는 중...</div>
+        <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-emerald-500"></div>
       </div>
     );
   }
 
-  if (error || !normalizedProduct) {
+  if (error || !product) {
     return (
-      <div className="flex h-96 flex-col items-center justify-center">
-        <div className="mb-4 text-lg text-red-600">{error || '마니또를 찾을 수 없습니다.'}</div>
+      <div className="mx-auto max-w-6xl px-4 py-16 pt-[var(--navbar-h,64px)] text-center">
+        <div className="mb-2 text-lg font-semibold">{error || '마니또를 찾을 수 없습니다.'}</div>
         <button
-          onClick={() => navigate('/products/manito')}
-          className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600"
+          onClick={() => navigate(-1)}
+          className="rounded-full bg-brand-main-500 px-5 py-2 text-white shadow hover:brightness-95"
         >
-          목록으로 돌아가기
+          돌아가기
         </button>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-8">
-      {/* 메인 컨텐츠 */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        {/* 이미지 섹션 */}
-        <ImageSection
-          product={normalizedProduct}
-          images={images}
-          activeImg={activeImg}
-          activeIdx={activeIdx}
-          onImageSelect={setActiveIdx}
+    <>
+      {toast && (
+        <ToastDock
+          open={toast.open}
+          variant={toast.variant}
+          title={toast.title}
+          message={toast.message}
+          autoCloseMs={toast.autoCloseMs}
+          onClose={closeToast}
         />
-
-        {/* 컨텐츠 섹션 */}
-        <ContentSection
-          product={normalizedProduct}
-          deposits={deposits.map(convertDepositItemToDeposit)}
-          depositStats={depositStats}
-          isOwner={isOwner}
-          isProcessing={isProcessing}
-          onCreateDeposit={() => setIsDepositModalOpen(true)}
-          onEdit={() => navigate(`/products/manito/${productId}/edit`)}
-          onDelete={() => setIsDeleteModalOpen(true)}
-          onSellToDeposit={handleSellToDeposit}
-          onCancelDeposit={handleCancelDeposit}
-          similarProducts={similarProducts}
-          productType="MANITO" // 마니또 타입 지정
-        />
-      </div>
-
-      {/* 예치금 모달 */}
-      {isDepositModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="w-full max-w-md rounded-lg bg-white p-6">
-            <h3 className="mb-4 text-lg font-semibold">예치금 등록</h3>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const formData = new FormData(e.target as HTMLFormElement);
-                const amount = parseInt(formData.get('amount') as string);
-                if (amount > 0) {
-                  handleCreateDeposit(amount);
-                }
-              }}
-            >
-              <div className="mb-4">
-                <label className="mb-2 block text-sm font-medium">예치금 금액</label>
-                <input
-                  type="number"
-                  name="amount"
-                  min="1000"
-                  step="1000"
-                  required
-                  className="w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
-                  placeholder="최소 1,000원"
-                />
-              </div>
-              <div className="flex justify-end space-x-2">
-                <button
-                  type="button"
-                  onClick={() => setIsDepositModalOpen(false)}
-                  className="rounded border border-gray-300 px-4 py-2 hover:bg-gray-50"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={isProcessing}
-                  className="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600 disabled:opacity-50"
-                >
-                  {isProcessing ? '등록 중...' : '등록'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
       )}
 
-      {/* 삭제 확인 모달 */}
-      <ConfirmModal
-        isOpen={isDeleteModalOpen}
-        title="마니또 삭제"
-        message="정말로 이 마니또를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
-        confirmText="삭제"
-        cancelText="취소"
-        onConfirm={handleDeleteProduct}
-        onCancel={() => setIsDeleteModalOpen(false)}
-        isProcessing={isProcessing}
-      />
+      <div className="mx-auto max-w-6xl px-3 pt-[var(--navbar-h,64px)] md:px-4">
+        <div className="grid grid-cols-1 items-stretch gap-8 py-6 lg:grid-cols-2">
+          <ImageSection
+            product={product}
+            images={images}
+            activeImg={activeImg}
+            activeIdx={activeIdx}
+            onImageSelect={setActiveIdx}
+          />
 
-      {/* 토스트 메시지 */}
-      <ToastDock toasts={toasts} onRemove={removeToast} />
-    </div>
+          <ContentSection
+            product={product}
+            tab={tab}
+            onTabChange={setTab}
+            messages={messages}
+            draft={draft}
+            onDraftChange={setDraft}
+            onSendMessage={sendMessage}
+            deposits={deposits}
+            depositStats={depositStats}
+            similarProducts={similarProducts}
+            onSellTo={handleSellTo}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            hasPrev={hasPrev}
+            hasNext={hasNext}
+            loading={depositsLoading}
+            goPrev={goPrev}
+            goNext={goNext}
+            goTo={goTo}
+            isOwner={isOwner}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onSubmitDeposit={handleSubmitDeposit}
+            onCancelDeposit={handleCancelDeposit}
+            currentUserId={userInfo ? String(userInfo.userId) : undefined}
+            onShowToast={showToast}
+          />
+        </div>
+
+        <ConfirmModal
+          open={showDeleteModal}
+          title="마니또 삭제"
+          heading="정말로 이 마니또를 삭제하시겠습니까?"
+          description="삭제된 마니또는 복구할 수 없습니다. 신중히 결정해 주세요."
+          confirmText="삭제"
+          cancelText="취소"
+          variant="danger"
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
+        />
+      </div>
+    </>
   );
 }

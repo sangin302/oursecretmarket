@@ -11,6 +11,7 @@ import type {
   ProductSortBy,
   Product,
   AdvertisementProduct,
+  ProductsListResponse,
 } from '../../types/products.model';
 import {
   listProductsByType,
@@ -82,7 +83,7 @@ export function ManitoList() {
       setLoading(true);
       setErr(null);
 
-      const res = await listProductsByType(ProductType.MANITO, {
+      const res: ProductsListResponse = await listProductsByType(ProductType.MANITO, {
         page: page,
         size: PAGE_SIZE,
         category: category || undefined,
@@ -193,7 +194,7 @@ export function ManitoList() {
               name={product.name}
               text={product.text}
               price={product.price}
-              imageUrl={product.imageUrl}
+              images={product.images}
               onClick={() => navigate(`/products/manito/${product.productId}`)}
               boolSold={product.boolSold}
               type="MANITO"

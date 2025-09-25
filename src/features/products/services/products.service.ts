@@ -74,8 +74,7 @@ export async function createProduct(
     } catch (uploadError) {
       console.error('이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${
-          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }
@@ -93,21 +92,21 @@ export async function createProduct(
 }
 
 /** 목록 아이템 → Product 정규화 */
-function normalizeListProduct(raw: RawProduct): RawProduct {
+function normalizeListProduct(raw: RawProduct): Product {
   return {
-    productId: Number(raw.productId),
+    productId: String(raw.productId),
     name: raw.name,
-    text: (raw as any).text ?? '',
+    text: '',
     price: raw.price,
-    imageUrl: raw.thumbnailImage ? [raw.thumbnailImage] : undefined,
+    images: raw.thumbnailImage ? [raw.thumbnailImage] : [],
     thumbnailImage: raw.thumbnailImage,
     category: raw.category as ProductCategory,
     type: raw.type as ProductType,
     createdAt: raw.createdAt,
-    boolSold: (raw as any).boolSold,
-    adTierId: raw.adTierId,
-    // 필요 시 seller 등 추가 매핑
-  } as RawProduct;
+    boolSold: raw.boolSold,
+    fromDate: raw.fromDate,
+    toDate: raw.toDate,
+  };
 }
 
 /** 상세 응답 data → Product 정규화 */
@@ -165,13 +164,13 @@ export async function getProductDetail(productId: string): Promise<ProductDetail
   try {
     const res = await GET<ProductDetailResponse>(url);
     if (!res) {
-      console.error('❌ 마니또 상세 조회 실패: 빈 응답', { productId });
+      console.error('상품 상세 조회 실패: 빈 응답', { productId });
       throw new Error('상품 상세 조회 실패: 빈 응답');
     }
 
     return res;
   } catch (error) {
-    console.error('❌ 마니또 상세 조회 에러:', {
+    console.error('상품 상세 조회 에러:', {
       productId,
       url,
       error: error instanceof Error ? error.message : error,
@@ -207,8 +206,7 @@ export async function updateProduct(
     } catch (uploadError) {
       console.error('이미지 업로드/변환 실패:', uploadError);
       throw new Error(
-        `이미지 업로드에 실패했습니다: ${
-          uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
+        `이미지 업로드에 실패했습니다: ${uploadError instanceof Error ? uploadError.message : '알 수 없는 오류'
         }`,
       );
     }

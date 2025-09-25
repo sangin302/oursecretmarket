@@ -7,10 +7,12 @@ import Pagination from '../../../../components/blocks/Pagination';
 import type { Deposit } from '../../types/products.model';
 import { formatDate, formatPrice, formatCategory } from '../../utils/formatters';
 import type { ProductCategory } from '../../types/enum/product.category.enum';
+import { ProductType } from '../../types/enum/product.type.enum';
 import { Button } from '../../../../components/atoms/Button';
 import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import InputText from '../../../../components/atoms/InputText';
+import ManitoDateDisplay from '../common/ManitoDateDisplay';
 
 export default function ProductTab({
   product,
@@ -104,19 +106,38 @@ export default function ProductTab({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <InfoStat label="카테고리" value={formatCategory(product.category as ProductCategory)} />
-        <InfoStat label="가격" value={`${formatPrice(product.price)} ssal`} strong />
-        <InfoStat label="등록일" value={formatDate(product?.createdAt || '')} />
-        <InfoStat
-          label="수정일"
-          value={formatDate(product?.updatedAt || product?.createdAt || '')}
-        />
-      </div>
+      {/* 마니또 전용 날짜 표시 */}
+      {product.type === ProductType.MANITO ? (
+        <ManitoDateDisplay fromDate={product.fromDate} toDate={product.toDate} className="mb-6" />
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <InfoStat label="카테고리" value={formatCategory(product.category as ProductCategory)} />
+          <InfoStat label="가격" value={`${formatPrice(product.price)} ssal`} strong />
+          <InfoStat label="등록일" value={formatDate(product?.createdAt || '')} />
+          <InfoStat
+            label="수정일"
+            value={formatDate(product?.updatedAt || product?.createdAt || '')}
+          />
+        </div>
+      )}
+
+      {/* 마니또는 가격 정보를 별도로 표시 */}
+      {product.type === ProductType.MANITO && (
+        <div className="grid grid-cols-2 gap-3">
+          <InfoStat label="가격" value={`${formatPrice(product.price)} ssal`} strong />
+          <InfoStat label="등록일" value={formatDate(product?.createdAt || '')} />
+          <InfoStat
+            label="수정일"
+            value={formatDate(product?.updatedAt || product?.createdAt || '')}
+          />
+        </div>
+      )}
 
       <div className="rounded-2xl border bg-white p-4 shadow">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-emerald-700">구매 희망가</h2>
+          <h2 className="text-lg font-extrabold text-emerald-700">
+            {product.type === ProductType.MANITO ? '교류 희망가' : '구매 희망가'}
+          </h2>
           <div className="text-xs text-neutral-500">
             {depositStats.count > 0 ? (
               <>
@@ -134,9 +155,16 @@ export default function ProductTab({
           <div className="mb-4">
             <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center">
               <div className="text-sm font-medium text-red-800">
-                🔴 이 상품은 판매가 완료되었습니다
+                🔴 이{' '}
+                {product.type === ProductType.MANITO
+                  ? '교류는 성사 완료되었습니다'
+                  : '구매는 성사 완료되었습니다'}
               </div>
-              <div className="mt-1 text-xs text-red-600">더 이상 희망가를 제시할 수 없습니다</div>
+              <div className="mt-1 text-xs text-red-600">
+                {product.type === ProductType.MANITO
+                  ? '더 이상 교류 희망가를 제시할 수 없습니다'
+                  : '더 이상 구매 희망가를 제시할 수 없습니다'}
+              </div>
             </div>
           </div>
         )}
@@ -189,6 +217,7 @@ export default function ProductTab({
           currentUserId={currentUserId}
           isOwner={isOwner}
           isSoldOut={product.boolSold}
+          productType={product.type as 'ITEM' | 'MANITO'}
         />
 
         <Pagination
@@ -207,7 +236,9 @@ export default function ProductTab({
 
       <div className="rounded-2xl border bg-white p-4 shadow">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-emerald-700">유사 상품 조회</h2>
+          <h2 className="text-lg font-extrabold text-emerald-700">
+            유사 {product.type === ProductType.MANITO ? '교류' : '상품'} 조회
+          </h2>
           {similarProducts.length > 0 && (
             <div className="text-xs text-neutral-500">
               이 카테고리 평균가&nbsp;

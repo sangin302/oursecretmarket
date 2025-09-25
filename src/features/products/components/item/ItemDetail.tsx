@@ -37,7 +37,7 @@ function convertDepositItemToDeposit(item: DepositItem): Deposit & { userId?: nu
     id: String(item.depositId),
     nickname: item.nickname,
     amount: item.price,
-    processed: false,
+    processed: (item as any).boolProcessed || false, // API에서 boolProcessed 필드 사용
     createdAt: item.createdAt,
     userId: item.userId,
   };
@@ -270,6 +270,7 @@ export default function ItemDetail() {
         // 사용자 정보 갱신
         await refreshUserInfo();
 
+        // 상품 정보 갱신 (일반 상품은 판매 완료 시 boolSold가 true로 변경됨)
         const response = await getProductDetail(String(product.productId));
         const normalizedProduct = normalizeProductDetail(response.data);
         setProduct(normalizedProduct);
