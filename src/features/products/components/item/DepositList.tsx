@@ -10,6 +10,7 @@ type DepositListProps = {
   currentUserId?: string;
   isOwner?: boolean;
   isSoldOut?: boolean;
+  productType?: 'ITEM' | 'MANITO';
   onSellTo?: (depositId: string) => void;
   onCancelDeposit?: (depositId: string) => void;
 };
@@ -20,6 +21,7 @@ export default function DepositList({
   currentUserId,
   isOwner,
   isSoldOut = false,
+  productType = 'ITEM',
   onSellTo,
   onCancelDeposit,
 }: DepositListProps) {
@@ -51,7 +53,10 @@ export default function DepositList({
             </div>
 
             <div className="flex w-20 justify-end">
-              {!isSoldOut && isOwner && d.userId !== Number(currentUserId) ? (
+              {/* 마니또는 여러 명과 거래 가능, 일반 상품은 품절 시 거래 불가 */}
+              {(productType === 'MANITO' || !isSoldOut) &&
+              isOwner &&
+              d.userId !== Number(currentUserId) ? (
                 <Button
                   onClick={() => {
                     if (onSellTo) {
@@ -61,9 +66,11 @@ export default function DepositList({
                   size="xs"
                   variant="primary"
                 >
-                  판매하기
+                  {productType === 'MANITO' ? '교류하기' : '판매하기'}
                 </Button>
-              ) : !isSoldOut && !isOwner && d.userId === Number(currentUserId) ? (
+              ) : (productType === 'MANITO' || !isSoldOut) &&
+                !isOwner &&
+                d.userId === Number(currentUserId) ? (
                 <Button
                   onClick={() => {
                     if (onCancelDeposit) {
@@ -76,7 +83,13 @@ export default function DepositList({
                   취소
                 </Button>
               ) : isSoldOut && d.userId === Number(currentUserId) ? (
-                <div className="text-xs text-gray-500">판매 완료</div>
+                <div className="text-xs text-gray-500">
+                  {productType === 'MANITO' ? '교류 완료' : '판매 완료'}
+                </div>
+              ) : d.processed ? (
+                <div className="text-xs text-emerald-600">
+                  {productType === 'MANITO' ? '교류됨' : '판매됨'}
+                </div>
               ) : (
                 <div className="w-16" />
               )}

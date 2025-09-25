@@ -5,12 +5,14 @@ import { ProductType } from '../../types/enum/product.type.enum';
 import { ProductCategory } from '../../types/enum/product.category.enum';
 import type { UpdateProductRequest } from '../../types/products.model';
 import { updateProduct } from '../../services/products.service';
+import { updateManito } from '../../services/manito.service';
 import { uploadToS3, toPngFile, safeSegment } from '../../../../shared/utils/s3';
 import InputText from '../../../../components/atoms/InputText';
 import { DropdownSelect } from '../../../../components/blocks/DropdownSelect';
 import { ConfirmModal } from '../../../../components/blocks/ConfirmModal';
 import { Button } from '../../../../components/atoms/Button';
 import { X } from 'lucide-react';
+import ManitoDatePicker from './ManitoDatePicker';
 
 type Props = {
   product: UpdateProductRequest; // 페이지 상위에서 주입되는 초기 데이터
@@ -46,6 +48,11 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
         return ProductCategory.OTHERS;
     }
   });
+
+  // ── 마니또 전용 날짜 상태
+  const today = new Date().toISOString().split('T')[0]; // yyyy-MM-dd
+  const [fromDate, setFromDate] = useState((product as any).fromDate ?? today);
+  const [toDate, setToDate] = useState((product as any).toDate ?? today);
 
   // ── 이미지 관리 (imageUrl를 우선, 없으면 구형(images)도 허용)
   const initialImages = (product as any).imageUrl ?? (product as any).images ?? [];
@@ -161,22 +168,39 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
       // 최종 이미지 배열
       const finalImageUrls = [...imageUrls, ...uploadedImageUrls];
 
-      // UpdateProductRequest 타입에 맞춰 imageUrl 사용
-      const payload: UpdateProductRequest = {
-        name: name.trim(),
-        text: text.trim(),
-        images: finalImageUrls,
-        category: category,
-        price: priceNum,
-        type: product.type, // 유지
-      };
+      if (fixedType === ProductType.MANITO) {
+        // 마니또 전용 API 사용
+        const manitoPayload = {
+          name: name.trim(),
+          text: text.trim(),
+          images: finalImageUrls,
+          price: priceNum,
+          fromDate,
+          toDate,
+        };
 
-      await updateProduct(String(productIdParam), payload);
+        await updateManito(String(productIdParam), manitoPayload);
 
-      // 성공 시 이동
-      navigate(
-        '/products/item?success=updated&message=' + encodeURIComponent('상품이 수정되었습니다.'),
-      );
+        // 성공 시 마니또 상세 페이지로 이동
+        navigate(`/products/manito/${productIdParam}`);
+      } else {
+        // 일반 상품 수정
+        const payload: UpdateProductRequest = {
+          name: name.trim(),
+          text: text.trim(),
+          images: finalImageUrls,
+          category: category,
+          price: priceNum,
+          type: product.type,
+        };
+
+        await updateProduct(String(productIdParam), payload);
+
+        // 성공 시 이동
+        navigate(
+          '/products/item?success=updated&message=' + encodeURIComponent('상품이 수정되었습니다.'),
+        );
+      }
     } catch (e: any) {
       const err = e?.response?.data ?? e ?? {};
       const code = err?.code;
@@ -218,6 +242,8 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
     navigate,
     noun,
     productIdParam,
+    fromDate,
+    toDate,
   ]);
 
   return (
@@ -306,7 +332,7 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
 
           {/* 오른쪽: 폼 */}
           <section className="h-full">
-            <div className="flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-5 shadow">
+            <div className="flex h-full flex-col rounded-2xl border bg-white p-5 shadow">
               <h2 className="mb-3 text-xl font-semibold">{noun} 수정</h2>
 
               <div className="grid grid-cols-1 gap-4">
@@ -325,22 +351,24 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="mb-1 block text-sm font-medium">카테고리</label>
-                    <DropdownSelect
-                      options={[
-                        { label: '학용품', value: ProductCategory.STATIONERY },
-                        { label: '의류', value: ProductCategory.CLOTHING },
-                        { label: '취미', value: ProductCategory.HOBBIES },
-                        { label: '미용', value: ProductCategory.BEAUTY },
-                        { label: '도서', value: ProductCategory.BOOKS },
-                        { label: '기타', value: ProductCategory.OTHERS },
-                      ]}
-                      value={category}
-                      onChange={(v) => setCategory(v as ProductCategory)}
-                    />
-                  </div>
+                <div className={`grid ${showCategory ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
+                  {showCategory && (
+                    <div>
+                      <label className="mb-1 block text-sm font-medium">카테고리</label>
+                      <DropdownSelect
+                        options={[
+                          { label: '학용품', value: ProductCategory.STATIONERY },
+                          { label: '의류', value: ProductCategory.CLOTHING },
+                          { label: '취미', value: ProductCategory.HOBBIES },
+                          { label: '미용', value: ProductCategory.BEAUTY },
+                          { label: '도서', value: ProductCategory.BOOKS },
+                          { label: '기타', value: ProductCategory.OTHERS },
+                        ]}
+                        value={category}
+                        onChange={(v) => setCategory(v as ProductCategory)}
+                      />
+                    </div>
+                  )}
 
                   <div>
                     <label className="mb-1 block text-sm font-medium">가격(쌀)</label>
@@ -371,6 +399,23 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
                     }
                   />
                 </div>
+
+                {/* 마니또 전용: 날짜 선택 */}
+                {fixedType === ProductType.MANITO && (
+                  <div className="mb-6 mt-4">
+                    <label className="mb-3 block text-sm font-medium">마니또 기간</label>
+                    <div className="relative z-10">
+                      <ManitoDatePicker
+                        startDate={fromDate}
+                        endDate={toDate}
+                        onRangeChange={(start, end) => {
+                          setFromDate(start);
+                          setToDate(end);
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="mt-auto flex justify-end gap-3 pt-6">

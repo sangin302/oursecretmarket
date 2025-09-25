@@ -26,11 +26,6 @@ export async function createNotificationStream(
   const url = `${baseUrl}/api/notifications/stream`;
   const token = localStorage.getItem('accessToken');
 
-  console.log('🌐 SSE 연결 정보:');
-  console.log('  - URL:', url);
-  console.log('  - 토큰 존재:', !!token);
-  console.log('  - 토큰 길이:', token?.length || 0);
-
   const headers: HeadersInit = {
     Accept: 'text/event-stream',
     'Cache-Control': 'no-cache',
@@ -41,22 +36,16 @@ export async function createNotificationStream(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  console.log('📋 요청 헤더:', headers);
-
   let aborted = false;
   const abortController = new AbortController();
 
   try {
-    console.log('🚀 SSE 연결 요청 시작...');
     const response = await fetch(url, {
       method: 'GET',
       headers,
       credentials: 'include',
       signal: abortController.signal,
     });
-
-    console.log('📡 SSE 응답 상태:', response.status, response.statusText);
-    console.log('📋 응답 헤더:', Object.fromEntries(response.headers.entries()));
 
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -79,7 +68,6 @@ export async function createNotificationStream(
           const { done, value } = await reader.read();
 
           if (done) {
-            console.log('SSE 스트림이 서버에 의해 종료되었습니다.');
             // 정상적인 스트림 종료도 재연결을 위해 오류로 처리
             if (!aborted) {
               onError(new Error('서버에서 연결을 종료했습니다. 재연결을 시도합니다.'));
@@ -95,63 +83,32 @@ export async function createNotificationStream(
           buffer = lines.pop() || ''; // 마지막 불완전한 라인은 버퍼에 유지
 
           for (const line of lines) {
-            console.log('🔍 SSE Raw Line:', JSON.stringify(line)); // 모든 라인 로깅
-
             if (!line.trim()) {
-              console.log('⚪ Empty line skipped');
               continue;
             }
 
             if (line.startsWith('data:')) {
-              console.log('📨 SSE Data line detected:', line);
-
-              // "data:" 또는 "data: " 모두 처리 가능하도록 수정
               const jsonData = line.startsWith('data: ')
-                ? line.slice(6).trim() // "data: " 형태
-                : line.slice(5).trim(); // "data:" 형태
-
-              console.log('📝 Raw data to parse:', jsonData);
+                ? line.slice(6).trim()
+                : line.slice(5).trim();
 
               if (!jsonData) {
-                console.log('⚠️ Empty data');
                 continue;
               }
 
-              // JSON 형태인지 확인 ('{' 로 시작하는지 체크)
               if (!jsonData.startsWith('{')) {
-                console.log('📄 Non-JSON message (connection status):', jsonData);
-                continue; // JSON이 아닌 일반 텍스트 메시지는 무시
+                continue;
               }
 
               try {
                 const data = JSON.parse(jsonData);
-                console.log('✅ Parsed SSE JSON data successfully:', data);
                 onMessage(data);
               } catch (parseError) {
-                console.error('❌ JSON 파싱 실패:', parseError);
-                console.error('❌ Failed data:', jsonData);
-                // 파싱 실패해도 연결은 유지하고 계속 진행
+                console.error('JSON 파싱 실패:', parseError);
+                console.error('Failed data:', jsonData);
               }
-            } else if (line.startsWith('event:')) {
-              // "event:" 또는 "event: " 모두 처리
-              const eventType = line.startsWith('event: ')
-                ? line.slice(7) // "event: " 형태
-                : line.slice(6); // "event:" 형태
-              console.log('🎯 SSE event type:', eventType);
-            } else if (line.startsWith('retry:')) {
-              // "retry:" 또는 "retry: " 모두 처리
-              const retryTime = line.startsWith('retry: ')
-                ? line.slice(7) // "retry: " 형태
-                : line.slice(6); // "retry:" 형태
-              console.log('🔄 SSE retry time:', retryTime);
-            } else if (line.startsWith('id:')) {
-              // "id:" 또는 "id: " 모두 처리
-              const eventId = line.startsWith('id: ')
-                ? line.slice(4) // "id: " 형태
-                : line.slice(3); // "id:" 형태
-              console.log('🆔 SSE event ID:', eventId);
             } else {
-              console.log('❓ Unknown SSE line format:', line);
+              console.error('Unknown SSE line format:', line);
             }
           }
         }

@@ -11,9 +11,11 @@ import type {
   ProductSortBy,
   Product,
   AdvertisementProduct,
+  ProductsListResponse,
 } from '../../types/products.model';
 import {
   listProductsByType,
+  searchProducts,
   ProductsNormalizer,
   getAdvertisementProducts,
 } from '../../services/products.service';
@@ -82,14 +84,24 @@ export function ManitoList() {
       setLoading(true);
       setErr(null);
 
-      const res = await listProductsByType(ProductType.MANITO, {
-        page: page,
-        size: PAGE_SIZE,
-        category: category || undefined,
-        boolSold,
-        sortBy: sortByParam,
-        order: orderParam,
-      });
+      // 검색어가 있으면 검색 API 사용, 없으면 목록 API 사용
+      const res: ProductsListResponse = query.trim()
+        ? await searchProducts({
+            keyword: query,
+            type: ProductType.MANITO, // 마니또는 카테고리 없이 type만 필수
+            page: page,
+            size: PAGE_SIZE,
+            sortBy: sortByParam,
+            order: orderParam,
+          })
+        : await listProductsByType(ProductType.MANITO, {
+            page: page,
+            size: PAGE_SIZE,
+            category: category || undefined,
+            boolSold,
+            sortBy: sortByParam,
+            order: orderParam,
+          });
 
       const normalized = res.data.products.map(ProductsNormalizer.fromList);
       setItems(normalized);
@@ -108,7 +120,7 @@ export function ManitoList() {
   useEffect(() => {
     setCurrentPage(1);
     void loadPage(1);
-  }, [category, boolSold, sortByParam, orderParam]);
+  }, [query, category, boolSold, sortByParam, orderParam]);
 
   // 광고 상품 로드 (모든 페이지에서)
   useEffect(() => {
@@ -193,7 +205,7 @@ export function ManitoList() {
               name={product.name}
               text={product.text}
               price={product.price}
-              imageUrl={product.imageUrl}
+              images={product.images}
               onClick={() => navigate(`/products/manito/${product.productId}`)}
               boolSold={product.boolSold}
               type="MANITO"

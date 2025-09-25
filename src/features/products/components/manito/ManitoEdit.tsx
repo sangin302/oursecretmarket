@@ -76,6 +76,9 @@ export default function ManitoEdit() {
                 profileImage: rawProduct.seller.profileImage,
               }
             : undefined,
+          // 마니또 전용 날짜 필드 추가
+          fromDate: (rawProduct as any).fromDate,
+          toDate: (rawProduct as any).toDate,
         };
 
         setProduct(productForEdit);
