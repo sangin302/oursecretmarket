@@ -24,6 +24,7 @@ import jakarta.validation.constraints.Email;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -170,6 +171,9 @@ public class User extends BaseEntity {
 
     public void increaseAccumulatedTax(final int amount) {
         this.accumulatedTax += amount;
+        if (!Objects.isNull(this.school)) {
+            this.school.increaseTotalTax(amount);
+        }
     }
 
     public boolean hasSufficientSsal(final int amount) {
