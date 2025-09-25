@@ -1,2 +1,22 @@
-# 필터링 관련 Pydantic 스키마
-# 필터링 요청, 결과 응답, 규칙 설정 등을 위한 Pydantic 모델
+from pydantic import BaseModel
+from typing import Optional
+
+
+class ContentFilterRequest(BaseModel):
+    """콘텐츠 필터링 요청 스키마"""
+    title: str
+    content: str
+
+
+class ContentFilterResponse(BaseModel):
+    """콘텐츠 필터링 응답 스키마"""
+    content: str
+    # processed_content: str
+    processedContent: str
+
+
+class ProfanityFilterResponse(BaseModel):
+    """욕설 필터링 응답 스키마 (향후 구현용)"""
+    isProfane: bool
+    profaneReason: Optional[str] = None
+    profaneCategory: Optional[str] = None
