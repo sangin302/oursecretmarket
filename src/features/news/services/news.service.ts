@@ -30,7 +30,6 @@ export async function getNewsList(
       endDate,
     });
     const response = await GET<NewsListApiResponse>(`/api/news?${params.toString()}`);
-    console.log(`getNewsList API 호출 성공:`, response);
     return response;
   } catch (error: any) {
     console.warn(`getNewsList API 호출 실패:`, {

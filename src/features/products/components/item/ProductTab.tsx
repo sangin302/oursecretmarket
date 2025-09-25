@@ -83,9 +83,6 @@ export default function ProductTab({
     },
     [navigate],
   );
-
-  console.log('ProductTab similarProducts:', similarProducts);
-
   return (
     <div className="flex flex-1 flex-col gap-6">
       <div className="rounded-2xl border bg-white p-4 shadow">

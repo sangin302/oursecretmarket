@@ -46,7 +46,7 @@ function convertDepositItemToDeposit(item: DepositItem): Deposit & { userId?: nu
 export default function ItemDetail() {
   const navigate = useNavigate();
   const { productId } = useParams<{ productId: string }>();
-  const { userInfo, hasChecked, checkLogin } = useLoginInfoStore();
+  const { userInfo, hasChecked, checkLogin, refreshUserInfo } = useLoginInfoStore();
 
   // 상품 상태
   const [product, setProduct] = useState<ProductDetailResponse['data'] | null>(null);
@@ -267,6 +267,9 @@ export default function ItemDetail() {
           message: '성공적으로 판매되었습니다.',
         });
 
+        // 사용자 정보 갱신
+        await refreshUserInfo();
+
         const response = await getProductDetail(String(product.productId));
         const normalizedProduct = normalizeProductDetail(response.data);
         setProduct(normalizedProduct);
@@ -442,6 +445,8 @@ export default function ItemDetail() {
           message: '구매 희망가가 성공적으로 제출되었습니다.',
         });
 
+        // 사용자 정보 갱신
+        await refreshUserInfo();
         fetchDeposits(currentPage);
       } catch (err: any) {
         console.error('예치금 제출 실패:', err);
@@ -467,6 +472,10 @@ export default function ItemDetail() {
     async (depositId: string) => {
       if (!product?.productId) return;
 
+      // 취소할 예치금의 금액을 찾기
+      const depositToCancel = deposits?.find((d) => d.id === depositId);
+      const depositAmount = depositToCancel?.amount || 0;
+
       try {
         await cancelDeposit({ depositId });
 
@@ -476,6 +485,8 @@ export default function ItemDetail() {
           message: '제시한 희망가가 성공적으로 취소되었습니다.',
         });
 
+        // 사용자 정보 갱신
+        await refreshUserInfo();
         fetchDeposits(currentPage);
       } catch (err: any) {
         console.error('예치금 취소 실패:', err);
@@ -493,7 +504,7 @@ export default function ItemDetail() {
         });
       }
     },
-    [product, currentPage, fetchDeposits],
+    [product, currentPage, fetchDeposits, deposits, refreshUserInfo],
   );
 
   if (loading) {

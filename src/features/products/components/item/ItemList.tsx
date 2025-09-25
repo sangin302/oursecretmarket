@@ -242,12 +242,6 @@ export function ItemList() {
         {/* 광고 섹션 - 모든 페이지에서 표시 */}
         {(() => {
           const shouldShowAds = adProducts.length > 0 || adLoading;
-          console.log('ITEM 광고 표시 조건:', {
-            currentPage,
-            adProductsLength: adProducts.length,
-            adLoading,
-            shouldShowAds,
-          });
           return shouldShowAds ? (
             <AdProductGrid products={adProducts} loading={adLoading} type="ITEM" />
           ) : null;

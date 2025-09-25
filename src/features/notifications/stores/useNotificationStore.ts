@@ -48,7 +48,6 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       }
 
       const response = await fetchNotifications();
-      console.log(`useNotificationStore loadInitial response: ${JSON.stringify(response)}`);
       const { notifications, hasNext, lastNotificationId } = response.data;
 
       const unreadCount = notifications.filter((item) => !item.boolRead).length;

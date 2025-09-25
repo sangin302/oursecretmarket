@@ -22,6 +22,7 @@ interface AuthState {
   logout: () => void;
 
   checkLogin: () => Promise<void>;
+  refreshUserInfo: () => Promise<void>;
 }
 
 /** API 응답을 UserSummary로 정규화 */
@@ -81,5 +82,19 @@ export const useLoginInfoStore = create<AuthState>((set) => ({
   logout: () => {
     localStorage.removeItem('accessToken');
     set({ isLoggedIn: false, userInfo: null, hasChecked: true });
+  },
+
+  refreshUserInfo: async () => {
+    try {
+      const token = localStorage.getItem('accessToken');
+      if (!token) return;
+
+      const resp = await GET<ApiResponse<UserSummaryApi>>('/api/users/me/summary');
+      const user = normalizeUserMe(resp.data);
+
+      set((state) => ({ ...state, userInfo: user }));
+    } catch (err) {
+      console.error('refreshUserInfo 실패:', err);
+    }
   },
 }));

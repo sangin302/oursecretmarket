@@ -96,13 +96,9 @@ export default function ManitoDetail() {
       return;
     }
 
-    console.log('🚀 ManitoDetail 데이터 로드 시작:', { productId });
-
     try {
       setIsLoading(true);
       setError(null);
-
-      console.log('📡 API 호출 시작 - 상품 상세 및 예치금 조회');
       const [productData, depositsData] = await Promise.all([
         getProductDetail(productId),
         getProductDeposits(productId).catch(() => ({ data: { deposits: [] } })),

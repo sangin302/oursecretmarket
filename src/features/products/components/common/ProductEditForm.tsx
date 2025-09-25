@@ -319,7 +319,7 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
                     onChange={(e) => setName(e.target.value)}
                     placeholder={`예) ${
                       fixedType === ProductType.MANITO
-                        ? '코딩 공부 좀 알려주세요~~!!!'
+                        ? '금융 용어 좀 알려주세요~~!!!'
                         : '갤럭시 S23'
                     }`}
                   />

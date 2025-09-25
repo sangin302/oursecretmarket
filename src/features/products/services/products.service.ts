@@ -161,23 +161,9 @@ export async function listProductsByType(
 // 상세 조회
 export async function getProductDetail(productId: string): Promise<ProductDetailResponse> {
   const url = `/api/products/${productId}`;
-  console.log('🔍 마니또 상세 조회 요청:', { productId, url });
 
   try {
     const res = await GET<ProductDetailResponse>(url);
-    console.log('✅ 마니또 상세 조회 응답 성공:', {
-      productId,
-      fullResponse: res, // 전체 응답 구조 확인
-    });
-
-    console.log('🔍 응답 데이터 상세 분석:', {
-      hasData: !!res,
-      dataKeys: res ? Object.keys(res) : [],
-      productName: res?.data?.name || 'N/A',
-      sellerInfo: res?.data?.seller || null,
-      sellerUserId: res?.data?.seller?.userId || 'MISSING',
-    });
-
     if (!res) {
       console.error('❌ 마니또 상세 조회 실패: 빈 응답', { productId });
       throw new Error('상품 상세 조회 실패: 빈 응답');
@@ -316,9 +302,7 @@ export async function getAdvertisementProducts(
   type: ProductType,
 ): Promise<AdvertisementProductsResponse> {
   try {
-    console.log(`getAdvertisementProducts type: ${type}`);
     const res = await GET<AdvertisementProductsResponse>(`/api/advertisements/products/${type}`);
-    console.log(`getAdvertisementProducts : ${JSON.stringify(res)}`);
     if (!res) throw new Error('광고 상품 조회 실패: 빈 응답');
     return res;
   } catch (apiError: any) {
@@ -333,9 +317,7 @@ export async function createComment(
   request: CreateCommentRequest,
 ): Promise<any> {
   try {
-    console.log(`createComment request: ${JSON.stringify(request)}`);
     const res = await POST(`/api/comments/${productId}`, request);
-    console.log(`createComment : ${JSON.stringify(res)}`);
     if (!res) throw new Error('댓글 작성 실패: 빈 응답');
     return res;
   } catch (apiError: any) {
@@ -369,7 +351,6 @@ export async function getCommentsList(
       throw new Error('페이지 크기는 1-100 사이여야 합니다');
     }
     const res = await GET<any>(`/api/comments/${numericProductId}`, { params: qp });
-    console.log(`댓글 목록 조회 응답: ${JSON.stringify(res)}`);
     if (!res) throw new Error('댓글 목록 조회 실패: 빈 응답');
     return res;
   } catch (apiError: any) {

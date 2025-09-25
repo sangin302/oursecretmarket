@@ -68,10 +68,7 @@ export const ImageWithFallback = React.forwardRef<HTMLImageElement, ImageWithFal
       setRetryKey((prev) => prev + 1);
 
       // 약간의 지연 후 fallback 표시 (UX 개선)
-      const timer = setTimeout(() => {
-        console.log('이미지 로딩 시작:', sources[0]);
-      }, 50);
-
+      const timer = setTimeout(() => {}, 50);
       return () => clearTimeout(timer);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [src, fallbacks.join('|')]);
@@ -92,7 +89,6 @@ export const ImageWithFallback = React.forwardRef<HTMLImageElement, ImageWithFal
         // 다음 fallback 시도
         setCurrentSrcIndex((i) => i + 1);
         setStatus('loading');
-        console.log(`다음 이미지 시도: ${sources[currentSrcIndex + 1]}`);
       } else {
         setStatus('error');
         console.error('모든 이미지 소스 로딩 실패');

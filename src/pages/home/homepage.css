@@ -1,4 +1,52 @@
-/* homepage.css */
+/* homepage.css - Vue 스타일 transition 기반 */
+
+/* 기본 fade 애니메이션 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 1s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-to,
+.fade-leave-from {
+  opacity: 1;
+}
+
+/* slide-fade-down: 위에서 아래로 내려오며 페이드인 */
+.slide-fade-down-enter-active {
+  transition: all 1s ease;
+}
+
+.slide-fade-down-enter-from {
+  opacity: 0;
+  transform: translateY(-30px);
+}
+
+.slide-fade-down-enter-to {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* fade-slide: 아래에서 위로 슬라이드하며 페이드인 */
+.fade-slide-enter-active {
+  transition: all 0.8s ease;
+}
+
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+.fade-slide-enter-to {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* React용 간단한 클래스들 (기존 호환성 유지) */
 .rf-fade-init {
   opacity: 0;
 }
@@ -41,6 +89,81 @@
   }
   100% {
     transform: translateY(-100%);
+  }
+}
+
+/* 초기 하얀색 배경 */
+.intro-white-bg {
+  animation: white-bg-fade 2.2s ease forwards;
+}
+
+@keyframes white-bg-fade {
+  0% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Splash screen 애니메이션 */
+.intro-full-screen {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+  animation: intro-slide-up 2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation-delay: 0.1s;
+}
+
+@keyframes intro-slide-up {
+  0% {
+    transform: translateY(100%);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(-20%);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+/* 브랜드 로고나 텍스트용 중앙 페이드 애니메이션 */
+.intro-center-fade {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  animation: center-fade-in-out 2s ease-in-out;
+}
+
+@keyframes center-fade-in-out {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
   }
 }
 

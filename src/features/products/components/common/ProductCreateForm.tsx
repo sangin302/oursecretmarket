@@ -10,6 +10,7 @@ import InputText from '../../../../components/atoms/InputText';
 import { DropdownSelect } from '../../../../components/blocks/DropdownSelect';
 import { ConfirmModal } from '../../../../components/blocks/ConfirmModal';
 import { AD_TIER_PRESETS, formatMoney } from '../../types/adtier.model';
+import { useLoginInfoStore } from '../../../auth/stores/useLoginInfoStore';
 
 type BaseFormState = {
   name: string;
@@ -28,6 +29,7 @@ type Props = {
 
 export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: Props) {
   const navigate = useNavigate();
+  const { refreshUserInfo } = useLoginInfoStore();
 
   const noun = fixedType === ProductType.MANITO ? '마니또' : '상품';
   const showCategory = fixedType === ProductType.ITEM;
@@ -138,7 +140,10 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
       const result = await createProduct(payload);
       const res = result as CreateProductResponse;
 
-      console.log('ProductCreateForm - createProduct result:', result);
+      // 광고 등록 성공 시 사용자 정보 갱신
+      if (adEnabled && adTierId) {
+        await refreshUserInfo();
+      }
 
       // CreateProductResponse 구조에 따라 productId 추출
       const id = String(res?.productId ?? '');
@@ -280,7 +285,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                   size="lg"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={`예) ${fixedType === ProductType.MANITO ? '코딩 공부 좀 알려주세요~~!!!' : '갤럭시 S23'}`}
+                  placeholder={`예) ${fixedType === ProductType.MANITO ? '금융 용어 좀 알려주세요~~!!!' : '갤럭시 S23'}`}
                 />
               </div>
 
