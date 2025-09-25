@@ -68,6 +68,7 @@ public enum ErrorCode {
     QUIZ_ALREADY_SUBMITTED("QUIZ_ALREADY_SUBMITTED", "이미 제출된 퀴즈입니다.", HttpStatus.CONFLICT.value()),
     QUIZ_RESULTS_SIZE_INVALID("QUIZ_RESULTS_SIZE_INVALID", "퀴즈 결과는 반드시 10개여야 합니다.", HttpStatus.BAD_REQUEST.value()),
     QUIZ_EARNED_SSAL_INVALID("QUIZ_EARNED_SSAL_INVALID", "획득한 쌀 점수가 올바르지 않습니다.", HttpStatus.BAD_REQUEST.value()),
+    QUIZ_INSUFFICIENT_AVAILABLE("QUIZ_INSUFFICIENT_AVAILABLE", "풀 수 있는 퀴즈가 10개 미만입니다.", HttpStatus.BAD_REQUEST.value()),
 
     // 파일 처리 관련
     FILE_NOT_FOUND("FILE_NOT_FOUND", "해당 파일이 존재하지 않습니다.", HttpStatus.NOT_FOUND.value()),
