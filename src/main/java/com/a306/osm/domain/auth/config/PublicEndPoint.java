@@ -35,7 +35,12 @@ public enum PublicEndPoint {
     // USERS_PROFILE_IMAGE_UPLOAD_URL("/api/users/profile-image/upload-url")
 
     // ACUTUATOR
-    ACTUATOR_HEALTH("/actuator/prometheus");
+    PROMETHEUS("/actuator/prometheus"),
+    ACTUATOR_HEALTH("/actuator/health"),
+    ACTUATOR_INFO("/actuator/info"),
+    ACTUATOR_METRICS("/actuator/metrics"),
+    ACTUATOR_METRICS_ANY("/actuator/metrics/**");
+
 
     private final String path;
 
