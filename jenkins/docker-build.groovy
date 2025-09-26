@@ -69,9 +69,9 @@ pipeline {
                             echo "ℹ️ No existing AI service image found, skipping backup"
                         fi
 
-                        # AI 서비스 Docker 이미지 빌드 (캐시 무효화)
-                        echo "🐳 Building AI service image without cache: ${IMAGE_NAME}"
-                        docker build --no-cache -t ${IMAGE_NAME} .
+                        # AI 서비스 Docker 이미지 빌드
+                        echo "🐳 Building AI service image: ${IMAGE_NAME}"
+                        docker build -t ${IMAGE_NAME} .
                         echo "✅ AI service Docker image built successfully: ${IMAGE_NAME}"
 
                         # 이미지 확인
