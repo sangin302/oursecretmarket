@@ -291,52 +291,76 @@ const SignUpForm: React.FC = () => {
       // HTTP URL을 HTTPS로 변경
       const httpsImageUrl = imageUrl.replace(/^http:\/\//, 'https://');
 
-      // 직접 이미지 다운로드 (CORS 문제를 해결하기 위해 여러 방법 시도)
-      let imageBlob: Blob | null = null;
+      console.log('카카오 이미지 업로드 시도:', httpsImageUrl);
 
-      try {
-        // 1. 직접 fetch 시도
-        const response = await fetch(httpsImageUrl, {
-          mode: 'cors',
-          headers: {
-            'Accept': 'image/*'
-          }
-        });
-
-        if (response.ok) {
-          imageBlob = await response.blob();
-        }
-      } catch (directError) {
-        console.log('Direct fetch failed, trying proxy:', directError);
-
-        try {
-          // 2. CORS 프록시를 통한 다운로드
-          const proxyUrl = `https://cors-anywhere.herokuapp.com/${httpsImageUrl}`;
-          const proxyResponse = await fetch(proxyUrl);
-
-          if (proxyResponse.ok) {
-            imageBlob = await proxyResponse.blob();
-          }
-        } catch (proxyError) {
-          console.log('Proxy fetch also failed:', proxyError);
-
-          try {
-            // 3. allorigins 프록시 시도
-            const allOriginsUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(httpsImageUrl)}`;
-            const allOriginsResponse = await fetch(allOriginsUrl);
-
-            if (allOriginsResponse.ok) {
-              imageBlob = await allOriginsResponse.blob();
+      // 여러 방법으로 이미지 다운로드 시도
+      const downloadMethods = [
+        // 1. 직접 fetch (CORS 허용시)
+        async () => {
+          const response = await fetch(httpsImageUrl, {
+            mode: 'cors',
+            headers: {
+              'Accept': 'image/*',
+              'Origin': window.location.origin
             }
-          } catch (allOriginsError) {
-            console.error('All proxy methods failed:', allOriginsError);
-            throw new Error('Failed to download image from all proxy methods');
+          });
+          if (response.ok) return await response.blob();
+          throw new Error(`HTTP ${response.status}`);
+        },
+
+        // 2. corsproxy.io
+        async () => {
+          const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(httpsImageUrl)}`;
+          const response = await fetch(proxyUrl);
+          if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
+            return await response.blob();
           }
+          throw new Error('Non-image response');
+        },
+
+        // 3. thingproxy
+        async () => {
+          const proxyUrl = `https://thingproxy.freeboard.io/fetch/${httpsImageUrl}`;
+          const response = await fetch(proxyUrl);
+          if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
+            return await response.blob();
+          }
+          throw new Error('Non-image response');
+        },
+
+        // 4. cors.sh
+        async () => {
+          const proxyUrl = `https://cors.sh/${httpsImageUrl}`;
+          const response = await fetch(proxyUrl);
+          if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
+            return await response.blob();
+          }
+          throw new Error('Non-image response');
+        }
+      ];
+
+      let imageBlob: Blob | null = null;
+      let lastError: Error | null = null;
+
+      // 각 방법을 순차적으로 시도
+      for (let i = 0; i < downloadMethods.length; i++) {
+        try {
+          console.log(`방법 ${i + 1} 시도 중...`);
+          imageBlob = await downloadMethods[i]();
+          if (imageBlob && imageBlob.size > 0) {
+            console.log(`방법 ${i + 1} 성공! 이미지 크기: ${imageBlob.size} bytes`);
+            break;
+          }
+        } catch (error) {
+          console.log(`방법 ${i + 1} 실패:`, error);
+          lastError = error as Error;
+          continue;
         }
       }
 
-      if (!imageBlob) {
-        throw new Error('Failed to download image');
+      if (!imageBlob || imageBlob.size === 0) {
+        console.warn('모든 이미지 다운로드 방법이 실패했습니다.');
+        return null;
       }
 
       // Blob을 File로 변환
@@ -344,9 +368,13 @@ const SignUpForm: React.FC = () => {
         type: imageBlob.type || 'image/jpeg'
       });
 
+      console.log('S3 업로드 시작:', file.name, file.size, 'bytes');
+
       // S3에 업로드
       const s3Key = `profile/${Date.now()}-kakao-profile.jpg`;
       const s3Url = await uploadToS3(file, s3Key);
+
+      console.log('S3 업로드 완료:', s3Url);
       return s3Url;
 
     } catch (error) {
