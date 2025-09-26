@@ -27,6 +27,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -176,15 +177,19 @@ public interface ProductApi {
             description = "내가 작성한 상품 목록을 조회합니다.",
             security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
-                    @ApiResponse(responseCode = "200", description = "내 상품 목록 조회 성공", content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = ProductListResponse.class)))
+                    @ApiResponse(responseCode = "200", description = "내 상품 목록 조회 성공",
+                            content = @Content(mediaType = "application/json",
+                                    schema = @Schema(implementation = ProductListResponse.class)))
             }
     )
+    @GetMapping("/my-list")
     ResponseEntity<? extends BaseResponse> getMyProductList(
+            @RequestParam(value = "type", required = false) final String type, // ✅ optional
             @Parameter(description = "상품 목록 조회 조건")
             @Valid ProductListRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails
     );
+
 
     @Operation(
             summary = "상품 검색",

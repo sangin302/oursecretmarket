@@ -97,6 +97,7 @@ public class SecurityConfig {
                         .authenticationEntryPoint(customAuthenticationEntryPoint)
                         .accessDeniedHandler(customAccessDeniedHandler))
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/actuator/**").permitAll()
                         // 공개 엔드포인트 허용
                         .requestMatchers(PublicEndPoint.getPublicEndpoints()).permitAll()
                         // 그 외 모든 요청은 인증 필요
