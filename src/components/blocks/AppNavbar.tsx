@@ -1,5 +1,5 @@
 // src/components/blocks/AppNavbar.tsx
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useLoginInfoStore } from '../../features/auth/stores/useLoginInfoStore';
 import { useLayoutEffect, useRef, useEffect, useState } from 'react';
 import { useNotificationStore } from '../../features/notifications/stores/useNotificationStore';
@@ -13,6 +13,7 @@ function formatNumber(n: number) {
 }
 
 export const AppNavbar: React.FC = () => {
+  const navigate = useNavigate();
   const { userInfo, logout, checkLogin } = useLoginInfoStore();
   const unreadCount = useNotificationStore((state) => state.unreadCount);
   const notifications = useNotificationStore((state) => state.notifications);
@@ -27,6 +28,7 @@ export const AppNavbar: React.FC = () => {
   const tradeBadgeText = unreadCount > 99 ? '99+' : String(unreadCount);
   const markAsRead = useNotificationStore((state) => state.markAsRead);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null);
 
   // HomePage인지 확인
   const isHomePage = location.pathname === '/';
@@ -77,10 +79,36 @@ export const AppNavbar: React.FC = () => {
     resetNotifications,
   ]);
 
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (hoverTimeout) {
+        clearTimeout(hoverTimeout);
+      }
+    };
+  }, [hoverTimeout]);
+
   const isProductsRoute = location.pathname.startsWith('/products');
 
   const handleAvatarClick = () => {
-    setShowNotifications(!showNotifications);
+    navigate('/mypage');
+  };
+
+  const handleNotificationHover = (show: boolean) => {
+    if (hoverTimeout) {
+      clearTimeout(hoverTimeout);
+      setHoverTimeout(null);
+    }
+
+    if (show) {
+      setShowNotifications(true);
+    } else {
+      // 마우스가 벗어날 때 약간의 지연시간을 둠
+      const timeout = setTimeout(() => {
+        setShowNotifications(false);
+      }, 100);
+      setHoverTimeout(timeout);
+    }
   };
 
   const handleNotificationClick = (notification: any) => {
@@ -107,19 +135,6 @@ export const AppNavbar: React.FC = () => {
     setShowNotifications(false);
   };
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (showNotifications && event.target instanceof Element) {
-        const notificationDropdown = event.target.closest('.notification-dropdown');
-        if (!notificationDropdown) {
-          setShowNotifications(false);
-        }
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showNotifications]);
 
   // Handle notification dropdown scroll events
   const handleDropdownScroll = (e: React.WheelEvent) => {
@@ -239,7 +254,11 @@ export const AppNavbar: React.FC = () => {
           <div className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-main-400/40 px-2 shadow-sm md:h-14 md:gap-4 md:px-3">
             {/* 아바타 + 환영 */}
             <div className="flex h-full items-center gap-2 md:gap-3">
-              <div className="notification-dropdown relative">
+              <div
+                className="notification-dropdown relative"
+                onMouseEnter={() => handleNotificationHover(true)}
+                onMouseLeave={() => handleNotificationHover(false)}
+              >
                 <button
                   onClick={handleAvatarClick}
                   className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow transition-transform hover:scale-105 md:h-10 md:w-10"
@@ -247,12 +266,9 @@ export const AppNavbar: React.FC = () => {
                   <img className="h-8 w-auto" src={userInfo?.imageUrl ?? mascotImage} />
                 </button>
                 {unreadCount > 0 && (
-                  <button
-                    onClick={handleAvatarClick}
-                    className="absolute -right-1 -top-1 z-10 min-h-[18px] min-w-[18px] cursor-pointer rounded-full bg-red-500 px-1 text-center text-[11px] font-bold leading-[18px] text-white shadow-md transition-colors hover:bg-red-600"
-                  >
+                  <div className="absolute -right-1 -top-1 z-10 min-h-[18px] min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[11px] font-bold leading-[18px] text-white shadow-md">
                     {tradeBadgeText}
-                  </button>
+                  </div>
                 )}
 
                 {/* Notification Dropdown */}
@@ -260,6 +276,8 @@ export const AppNavbar: React.FC = () => {
                   <div
                     className="absolute right-0 top-full z-50 mt-2 w-80 rounded-lg border bg-white shadow-xl"
                     onWheel={handleDropdownScroll}
+                    onMouseEnter={() => handleNotificationHover(true)}
+                    onMouseLeave={() => handleNotificationHover(false)}
                   >
                     <div className="border-b p-3">
                       <h3 className="font-bold text-gray-800">알림</h3>
