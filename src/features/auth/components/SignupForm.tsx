@@ -290,9 +290,6 @@ const SignUpForm: React.FC = () => {
     try {
       // HTTP URL을 HTTPS로 변경
       const httpsImageUrl = imageUrl.replace(/^http:\/\//, 'https://');
-
-      console.log('카카오 이미지 업로드 시도:', httpsImageUrl);
-
       // 여러 방법으로 이미지 다운로드 시도
       const downloadMethods = [
         // 1. 직접 fetch (CORS 허용시)
@@ -344,14 +341,12 @@ const SignUpForm: React.FC = () => {
       // 각 방법을 순차적으로 시도
       for (let i = 0; i < downloadMethods.length; i++) {
         try {
-          console.log(`방법 ${i + 1} 시도 중...`);
           imageBlob = await downloadMethods[i]();
           if (imageBlob && imageBlob.size > 0) {
-            console.log(`방법 ${i + 1} 성공! 이미지 크기: ${imageBlob.size} bytes`);
             break;
           }
         } catch (error) {
-          console.log(`방법 ${i + 1} 실패:`, error);
+          console.error(`방법 ${i + 1} 실패:`, error);
           continue;
         }
       }
@@ -366,13 +361,10 @@ const SignUpForm: React.FC = () => {
         type: imageBlob.type || 'image/jpeg',
       });
 
-      console.log('S3 업로드 시작:', file.name, file.size, 'bytes');
-
       // S3에 업로드
       const s3Key = `profile/${Date.now()}-kakao-profile.jpg`;
       const s3Url = await uploadToS3(file, s3Key);
 
-      console.log('S3 업로드 완료:', s3Url);
       return s3Url;
     } catch (error) {
       console.error('카카오 이미지 S3 업로드 실패:', error);
@@ -463,9 +455,8 @@ const SignUpForm: React.FC = () => {
       }
 
       // JWT signupToken이 있으면 OAuth 회원가입, 없으면 일반 회원가입
-      const endpoint = signupToken ? '/api/auth/signup' : '/api/users';
-      const requestBody = signupToken ? { ...finalFormData, signupToken } : finalFormData;
-      const response = await axios.post(`${BACK_URL}${endpoint}`, requestBody);
+      const requestBody = finalFormData;
+      const response = await axios.post(`${BACK_URL}/api/users`, requestBody);
 
       // OAuth 회원가입 시 토큰 처리
       if (signupToken && response.data?.accessToken) {
@@ -818,22 +809,27 @@ const SignUpForm: React.FC = () => {
           회원가입
         </Button>
 
-        {/* 구분선 */}
-        <div className="flex items-center">
-          <div className="flex-grow border-t border-gray-200" />
-          <span className="mx-2 text-sm text-gray-400">또는</span>
-          <div className="flex-grow border-t border-gray-200" />
-        </div>
+        {/* 카카오 OAuth가 성공하지 않은 경우에만 구분선과 카카오 버튼 표시 */}
+        {!signupToken && (
+          <>
+            {/* 구분선 */}
+            <div className="flex items-center">
+              <div className="flex-grow border-t border-gray-200" />
+              <span className="mx-2 text-sm text-gray-400">또는</span>
+              <div className="flex-grow border-t border-gray-200" />
+            </div>
 
-        {/* 소셜 로그인 (카카오) */}
-        <button
-          type="button"
-          className="mt-2 flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-yellow-300 py-3 text-lg font-bold text-gray-800 shadow-sm transition hover:bg-yellow-400"
-          onClick={handleKakaoSignup}
-        >
-          <img src={kakaoLogo} alt="카카오" className="h-6 w-6" />
-          카카오로 회원가입
-        </button>
+            {/* 소셜 로그인 (카카오) */}
+            <button
+              type="button"
+              className="mt-2 flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-yellow-300 py-3 text-lg font-bold text-gray-800 shadow-sm transition hover:bg-yellow-400"
+              onClick={handleKakaoSignup}
+            >
+              <img src={kakaoLogo} alt="카카오" className="h-6 w-6" />
+              카카오로 회원가입
+            </button>
+          </>
+        )}
       </form>
 
       <style>

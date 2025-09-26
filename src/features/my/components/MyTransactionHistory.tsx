@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fetchTrades } from '../service/api/myApi';
 import { fetchMyPosts } from '../service/api/myApi'; // 새 API import
 import type {
@@ -72,12 +72,9 @@ export function MyTransactionHistory() {
           page,
           pageSize: PAGE_SIZE,
         };
-        console.log('내 글 목록 API 호출 중...', { subTab, params });
         const res: ApiResponse<ProductListResponse> = await fetchMyPosts(subTab, params);
-        console.log('내 글 목록 응답:', res);
         setPosts(res.data.products);
         setTotalPostPages(res.data.pagination.totalPages);
-        console.log('상태에 저장된 내 글 목록:', res.data.products);
       } catch (err: any) {
         console.error('내 글 목록 로드 실패', err);
         if (err.response) {

@@ -15,7 +15,7 @@ export async function fetchDailyQuizzes(): Promise<DailyQuizResponse> {
   } catch (error) {
     throw new Error(
       '퀴즈 데이터를 가져오는 데 실패했습니다: ' +
-        (error instanceof Error ? error.message : String(error)),
+      (error instanceof Error ? error.message : String(error)),
     );
   }
 }
@@ -23,7 +23,6 @@ export async function fetchDailyQuizzes(): Promise<DailyQuizResponse> {
 export async function submitQuizAnswers(body: QuizSubmitRequestBody): Promise<QuizSubmitResponse> {
   try {
     const data = await POST<QuizSubmitRequestBody, QuizSubmitResponse>('/api/quizzes/submit', body);
-    console.log('submitQuizAnswers response data:', data);
 
     if (
       !data ||
@@ -67,7 +66,7 @@ export async function fetchQuizHistories(params?: {
   } catch (error) {
     throw new Error(
       '퀴즈 히스토리 데이터를 가져오는 데 실패했습니다: ' +
-        (error instanceof Error ? error.message : String(error)),
+      (error instanceof Error ? error.message : String(error)),
     );
   }
 }

@@ -119,7 +119,6 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
 
   // 정답 여부 계산 함수 추가
   const calculateCorrectness = (): boolean[] => {
-    console.log(`calculateCorrectness : ${JSON.stringify(questions)}`);
     return questions.map((q, idx) => {
       const userAnswer = selectedAnswers[idx];
       if (userAnswer === undefined) return false;
@@ -156,7 +155,6 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
   // 완료시 정답여부 계산 후 QuizEnd에 전달
   if (isFinished) {
     const correctness = calculateCorrectness();
-    console.log(`correctness : ${JSON.stringify(correctness)}`);
 
     return (
       <QuizEnd
