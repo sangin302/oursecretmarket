@@ -199,17 +199,18 @@ export const HomePage: React.FC = () => {
         <div className={showMainContent ? 'rf-slide-fade-down-in' : 'rf-slide-fade-down-init'}>
           <div className="mb-12">
             <h1 className="text-4xl font-bold leading-snug md:text-5xl">
-              <span className="font-bmjua text-brand-main-500">우비장</span>{' '}
-              <span className="font-bmjua">QUIZ로</span>
+              <span className="font-bmjua text-brand-main-500">AI 퀴즈</span>로 배우고
               <br />
+              <span className="font-bmjua text-brand-main-700">쌀로 거래하는</span>
               <br />
-              <span className="font-bmjua text-brand-main-700">금융 지식을 쌓아보세요</span>
+              <span className="font-bmjua text-brand-point-500">스마트한 캠퍼스 라이프</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-base text-gray-700 md:text-lg">
-              <strong>우비장(우리들의 비밀장터)</strong> —{' '}
-              <span className="font-medium">AI가 최신 경제 뉴스를 요약</span>하고{' '}
-              <span className="font-medium">그 내용으로 퀴즈를 자동 출제</span>해요. 배운 만큼
-              <span className="font-medium"> 쌀(SSAL)</span>을 모아 장터·마니또에서 활용하세요.
+            <p className="mx-auto mt-6 max-w-2xl text-base text-gray-700 md:text-lg">
+              <strong className="text-brand-main-600">우비장(우리들의 비밀장터)</strong>에서{' '}
+              <span className="font-medium">AI가 만든 경제 퀴즈</span>를 풀고 쌀을 모아보세요.{' '}
+              <br />
+              모은 쌀로 <span className="font-medium text-blue-600">교내 장터</span>에서 거래하거나{' '}
+              <span className="font-medium text-purple-600">마니또 미션</span>에 참여할 수 있어요!
             </p>
           </div>
         </div>
@@ -232,7 +233,7 @@ export const HomePage: React.FC = () => {
               className="inline-flex cursor-pointer items-center justify-center text-center text-xl font-bold leading-none text-brand-main-700/70 transition-colors hover:text-brand-main-700"
               onClick={() => scrollToSection(1)}
             >
-              우비장의 기능들을 함께 둘러보세요
+              우비장의 모든 기능을 알아볼까요?
             </button>
           </div>
           <NextArrow index={0} />
@@ -262,7 +263,7 @@ export const HomePage: React.FC = () => {
               className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-8 py-3 text-center text-lg font-medium leading-none text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-600"
               onClick={() => (window.location.href = '/quiz')}
             >
-              퀴즈 시작하기 →
+              퀴즈 시작하기
             </button>
           </div>
         </div>
@@ -335,7 +336,7 @@ export const HomePage: React.FC = () => {
               className="inline-flex cursor-pointer items-center justify-center rounded-full bg-blue-500 px-8 py-3 text-center text-lg font-medium leading-none text-white transition-all duration-200 hover:scale-105 hover:bg-blue-600"
               onClick={() => (window.location.href = '/products')}
             >
-              장터 둘러보기 →
+              장터 둘러보기
             </button>
           </div>
         </div>
@@ -375,7 +376,7 @@ export const HomePage: React.FC = () => {
               className="inline-flex cursor-pointer items-center justify-center rounded-full bg-purple-500 px-8 py-3 text-center text-lg font-medium leading-none text-white transition-all duration-200 hover:scale-105 hover:bg-purple-600"
               onClick={() => (window.location.href = '/products/manito')}
             >
-              마니또 참여하기 →
+              마니또 참여하기
             </button>
           </div>
         </div>
@@ -454,7 +455,7 @@ export const HomePage: React.FC = () => {
               className="inline-flex cursor-pointer items-center justify-center rounded-full bg-orange-500 px-8 py-3 text-center text-lg font-medium leading-none text-white transition-all duration-200 hover:scale-105 hover:bg-orange-600"
               onClick={() => (window.location.href = '/news')}
             >
-              경제 뉴스 보러가기 →
+              경제 뉴스 보러가기
             </button>
           </div>
         </div>
