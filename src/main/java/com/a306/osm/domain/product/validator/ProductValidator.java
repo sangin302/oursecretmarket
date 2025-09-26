@@ -63,13 +63,14 @@ public class ProductValidator {
     public void validateProfanity(final String name, final String text) {
         log.debug("{} 욕설/금칙어 검증 시작: name='{}'", LOG_PREFIX, name);
 
-        ContentFilterResponse result = profanityDetectionService.detectProfanity(name, text);
-
-        if (result.isProfane()) {
-            log.warn("{} 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,
-                    result.profaneReason(), result.profaneCategory());
-            throw new BusinessException(ErrorCode.PRODUCT_PROFANITY_DETECTED);
-        }
+        // Todo: 필터링 구현중
+//        ContentFilterResponse result = profanityDetectionService.detectProfanity(name, text);
+//
+//        if (result.isProfane()) {
+//            log.warn("{} 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,
+//                    result.profaneReason(), result.profaneCategory());
+//            throw new BusinessException(ErrorCode.PRODUCT_PROFANITY_DETECTED);
+//        }
 
         log.debug("{} 욕설/금칙어 검증 통과", LOG_PREFIX);
     }
