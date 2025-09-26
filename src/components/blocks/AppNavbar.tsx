@@ -135,7 +135,6 @@ export const AppNavbar: React.FC = () => {
     setShowNotifications(false);
   };
 
-
   // Handle notification dropdown scroll events
   const handleDropdownScroll = (e: React.WheelEvent) => {
     e.stopPropagation();

@@ -91,9 +91,17 @@ const SignUpForm: React.FC = () => {
           // 이미지는 일단 기본값 유지, 회원가입 시 S3에 업로드
         }));
 
-        // 카카오 이미지 URL 저장 (나중에 S3에 업로드용)
+        // 카카오 이미지가 있으면 즉시 S3에 업로드
         if (userInfo.imageUrl) {
-          setKakaoImageUrl(userInfo.imageUrl);
+          uploadKakaoImageToS3(userInfo.imageUrl)
+            .then((s3Url) => {
+              if (s3Url) {
+                setKakaoImageUrl(s3Url); // S3 URL로 설정
+              }
+            })
+            .catch((error) => {
+              console.error('카카오 이미지 업로드 실패:', error);
+            });
         }
 
         setSignupToken(token);
@@ -277,30 +285,70 @@ const SignUpForm: React.FC = () => {
     }
   };
 
-  // 카카오 이미지를 S3에 업로드하는 함수
+  // 카카오 이미지를 프론트에서 직접 S3에 업로드하는 함수
   const uploadKakaoImageToS3 = async (imageUrl: string): Promise<string | null> => {
     try {
       // HTTP URL을 HTTPS로 변경
       const httpsImageUrl = imageUrl.replace(/^http:\/\//, 'https://');
 
-      // 카카오 이미지 다운로드
-      const response = await fetch(httpsImageUrl);
-      if (!response.ok) {
-        throw new Error('이미지 다운로드 실패');
+      // 직접 이미지 다운로드 (CORS 문제를 해결하기 위해 여러 방법 시도)
+      let imageBlob: Blob | null = null;
+
+      try {
+        // 1. 직접 fetch 시도
+        const response = await fetch(httpsImageUrl, {
+          mode: 'cors',
+          headers: {
+            'Accept': 'image/*'
+          }
+        });
+
+        if (response.ok) {
+          imageBlob = await response.blob();
+        }
+      } catch (directError) {
+        console.log('Direct fetch failed, trying proxy:', directError);
+
+        try {
+          // 2. CORS 프록시를 통한 다운로드
+          const proxyUrl = `https://cors-anywhere.herokuapp.com/${httpsImageUrl}`;
+          const proxyResponse = await fetch(proxyUrl);
+
+          if (proxyResponse.ok) {
+            imageBlob = await proxyResponse.blob();
+          }
+        } catch (proxyError) {
+          console.log('Proxy fetch also failed:', proxyError);
+
+          try {
+            // 3. allorigins 프록시 시도
+            const allOriginsUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(httpsImageUrl)}`;
+            const allOriginsResponse = await fetch(allOriginsUrl);
+
+            if (allOriginsResponse.ok) {
+              imageBlob = await allOriginsResponse.blob();
+            }
+          } catch (allOriginsError) {
+            console.error('All proxy methods failed:', allOriginsError);
+            throw new Error('Failed to download image from all proxy methods');
+          }
+        }
       }
 
-      const blob = await response.blob();
+      if (!imageBlob) {
+        throw new Error('Failed to download image');
+      }
 
-      // 이미지 파일 확장자 확인
-      const contentType = response.headers.get('content-type') || 'image/jpeg';
-      const extension = contentType.includes('png') ? 'png' : 'jpg';
-
-      const file = new File([blob], `kakao-profile.${extension}`, { type: contentType });
+      // Blob을 File로 변환
+      const file = new File([imageBlob], `kakao-profile-${Date.now()}.jpg`, {
+        type: imageBlob.type || 'image/jpeg'
+      });
 
       // S3에 업로드
-      const s3Key = `profile/${Date.now()}-kakao-profile.${extension}`;
+      const s3Key = `profile/${Date.now()}-kakao-profile.jpg`;
       const s3Url = await uploadToS3(file, s3Key);
       return s3Url;
+
     } catch (error) {
       console.error('카카오 이미지 S3 업로드 실패:', error);
       return null;
@@ -384,12 +432,9 @@ const SignUpForm: React.FC = () => {
           finalFormData.imageUrl = uploadedImageUrl;
         }
       }
-      // 사용자 이미지가 없고 카카오 이미지가 있으면 카카오 이미지 업로드
+      // 사용자 이미지가 없고 카카오 이미지가 있으면 사용 (이미 S3에 업로드됨)
       else if (kakaoImageUrl) {
-        const uploadedImageUrl = await uploadKakaoImageToS3(kakaoImageUrl);
-        if (uploadedImageUrl) {
-          finalFormData.imageUrl = uploadedImageUrl;
-        }
+        finalFormData.imageUrl = kakaoImageUrl;
       }
 
       // JWT signupToken이 있으면 OAuth 회원가입, 없으면 일반 회원가입
