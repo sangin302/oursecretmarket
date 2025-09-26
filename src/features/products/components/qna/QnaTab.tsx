@@ -62,6 +62,7 @@ export default function QnaTab(props: {
       setNewContent('');
       showToast('success', '댓글이 등록되었습니다.');
     } catch (error) {
+      console.error('댓글 등록 실패:', error);
       showToast('error', '댓글 등록에 실패했습니다.');
     }
   };
@@ -74,6 +75,7 @@ export default function QnaTab(props: {
       setReplyContent('');
       showToast('success', '답글이 등록되었습니다.');
     } catch (error) {
+      console.error('답글 등록 실패:', error);
       showToast('error', '답글 등록에 실패했습니다.');
     }
   };
@@ -86,6 +88,7 @@ export default function QnaTab(props: {
       setEditContent('');
       showToast('success', '댓글이 수정되었습니다.');
     } catch (error) {
+      console.error('댓글 수정 실패:', error);
       showToast('error', '댓글 수정에 실패했습니다.');
     }
   };
