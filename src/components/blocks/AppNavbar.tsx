@@ -159,8 +159,8 @@ export const AppNavbar: React.FC = () => {
                     isActive
                       ? 'bg-brand-main-500 text-white shadow-md'
                       : isHomePage
-                      ? 'text-gray-800 hover:bg-brand-main-500/60 hover:text-white'
-                      : 'text-gray-600 hover:bg-brand-main-500/60 hover:text-white',
+                        ? 'text-gray-800 hover:bg-brand-main-500/60 hover:text-white'
+                        : 'text-gray-600 hover:bg-brand-main-500/60 hover:text-white',
                   )
                 }
               >
@@ -178,8 +178,8 @@ export const AppNavbar: React.FC = () => {
                   isProductsRoute
                     ? 'bg-brand-main-500/15 text-brand-main-700 shadow-sm'
                     : isHomePage
-                    ? 'text-gray-800 hover:bg-brand-main-500/10'
-                    : 'text-gray-600 hover:bg-brand-main-500/10',
+                      ? 'text-gray-800 hover:bg-brand-main-500/10'
+                      : 'text-gray-600 hover:bg-brand-main-500/10',
                 )}
               >
                 <NavLink
