@@ -300,9 +300,9 @@ const SignUpForm: React.FC = () => {
           const response = await fetch(httpsImageUrl, {
             mode: 'cors',
             headers: {
-              'Accept': 'image/*',
-              'Origin': window.location.origin
-            }
+              Accept: 'image/*',
+              Origin: window.location.origin,
+            },
           });
           if (response.ok) return await response.blob();
           throw new Error(`HTTP ${response.status}`);
@@ -336,11 +336,10 @@ const SignUpForm: React.FC = () => {
             return await response.blob();
           }
           throw new Error('Non-image response');
-        }
+        },
       ];
 
       let imageBlob: Blob | null = null;
-      let lastError: Error | null = null;
 
       // 각 방법을 순차적으로 시도
       for (let i = 0; i < downloadMethods.length; i++) {
@@ -353,7 +352,6 @@ const SignUpForm: React.FC = () => {
           }
         } catch (error) {
           console.log(`방법 ${i + 1} 실패:`, error);
-          lastError = error as Error;
           continue;
         }
       }
@@ -365,7 +363,7 @@ const SignUpForm: React.FC = () => {
 
       // Blob을 File로 변환
       const file = new File([imageBlob], `kakao-profile-${Date.now()}.jpg`, {
-        type: imageBlob.type || 'image/jpeg'
+        type: imageBlob.type || 'image/jpeg',
       });
 
       console.log('S3 업로드 시작:', file.name, file.size, 'bytes');
@@ -376,7 +374,6 @@ const SignUpForm: React.FC = () => {
 
       console.log('S3 업로드 완료:', s3Url);
       return s3Url;
-
     } catch (error) {
       console.error('카카오 이미지 S3 업로드 실패:', error);
       return null;
