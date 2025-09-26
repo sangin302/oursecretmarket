@@ -330,26 +330,6 @@ class NotificationIntegrationTest {
         );
     }
 
-    @Test
-    void 중복_알림_방지_플로우_테스트() {
-        // Given
-        String title = "중복 방지 테스트 알림";
-
-        // When - 5분 내에 동일한 알림 여러 번 생성 시도
-        notificationService.createCommentNotification(testPublisher, testSubscriber, testProduct, title);
-        notificationService.createCommentNotification(testPublisher, testSubscriber, testProduct, title);
-        notificationService.createCommentNotification(testPublisher, testSubscriber, testProduct, title);
-
-        // Then - 알림이 하나만 생성되었는지 확인
-        NotificationListRequest request = new NotificationListRequest(1, 10, false);
-        NotificationListResponse response = notificationService.getNotifications(request, testSubscriber);
-
-        assertAll(
-                () -> assertThat(response.notifications()).hasSize(1),
-                () -> assertThat(response.notifications().get(0).title()).isEqualTo(title),
-                () -> assertThat(response.unreadCount()).isEqualTo(1)
-        );
-    }
 
     @Test
     void 시스템_알림_전체_전송_플로우_테스트() {

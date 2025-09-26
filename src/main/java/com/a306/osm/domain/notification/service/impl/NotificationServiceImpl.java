@@ -99,11 +99,6 @@ public class NotificationServiceImpl implements NotificationService {
         log.info("{} 댓글 알림 생성 시작: publisherId={}, subscriberId={}, productId={}",
                 LOG_PREFIX, publisher.getId(), subscriber.getId(), product.getId());
 
-        // 중복 알림 방지 체크
-        if (isDuplicateNotification(publisher, subscriber, NotificationType.COMMENT, product)) {
-            log.debug("{} 중복 댓글 알림 방지: productId={}", LOG_PREFIX, product.getId());
-            return;
-        }
 
         notificationValidator.validateNotificationCreation(
                 title, publisher, subscriber, NotificationType.COMMENT, null);
@@ -166,11 +161,6 @@ public class NotificationServiceImpl implements NotificationService {
         log.info("{} 멘션 알림 생성 시작: publisherId={}, subscriberId={}, productId={}",
                 LOG_PREFIX, publisher.getId(), subscriber.getId(), product.getId());
 
-        // 중복 알림 방지 체크
-        if (isDuplicateNotification(publisher, subscriber, NotificationType.MENTION, product)) {
-            log.debug("{} 중복 멘션 알림 방지: productId={}", LOG_PREFIX, product.getId());
-            return;
-        }
 
         notificationValidator.validateNotificationCreation(
                 title, publisher, subscriber, NotificationType.MENTION, null);
@@ -186,12 +176,4 @@ public class NotificationServiceImpl implements NotificationService {
         log.info("{} 멘션 알림 생성 완료: notificationId={}", LOG_PREFIX, savedNotification.getId());
     }
 
-    private boolean isDuplicateNotification(final User publisher, final User subscriber,
-                                            final NotificationType type, final Product product) {
-        LocalDateTime recentTime = LocalDateTime.now().minusMinutes(5); // 5분 내 중복 방지
-
-        return notificationRepository.existsSimilarRecentNotification(
-                publisher.getId(), subscriber.getId(), type,
-                Objects.nonNull(product) ? product.getId() : null, recentTime);
-    }
 }

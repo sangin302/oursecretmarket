@@ -117,17 +117,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
 
     boolean existsByIdAndSubscriber_Id(Integer notificationId, Integer subscriberId);
 
-    @Query("SELECT COUNT(n) > 0 FROM Notification n " +
-            "WHERE n.publisher.id = :publisherId " +
-            "AND n.subscriber.id = :subscriberId " +
-            "AND n.type = :type " +
-            "AND (:productId IS NULL OR n.product.id = :productId) " +
-            "AND n.createdAt > :afterDate")
-    boolean existsSimilarRecentNotification(@Param("publisherId") Integer publisherId,
-                                            @Param("subscriberId") Integer subscriberId,
-                                            @Param("type") NotificationType type,
-                                            @Param("productId") Integer productId,
-                                            @Param("afterDate") LocalDateTime afterDate);
 
     @Query("SELECT COUNT(n) FROM Notification n " +
             "WHERE n.publisher.id = :publisherId " +

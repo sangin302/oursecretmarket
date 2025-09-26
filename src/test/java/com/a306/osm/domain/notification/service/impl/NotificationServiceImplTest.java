@@ -191,10 +191,6 @@ class NotificationServiceImplTest {
         Notification savedNotification = mock(Notification.class);
         when(savedNotification.getId()).thenReturn(1);
 
-        when(notificationRepository.existsSimilarRecentNotification(
-                eq(testPublisher.getId()), eq(testUser.getId()),
-                eq(NotificationType.COMMENT), eq(testProduct.getId()), any(LocalDateTime.class)))
-                .thenReturn(false);
         when(notificationRepository.save(any(Notification.class)))
                 .thenReturn(savedNotification);
 
@@ -208,23 +204,6 @@ class NotificationServiceImplTest {
         verify(sseNotificationService).sendNotification(savedNotification);
     }
 
-    @Test
-    void 댓글_알림_생성_중복_방지() {
-        // Given
-        String title = "새로운 댓글이 달렸습니다";
-
-        when(notificationRepository.existsSimilarRecentNotification(
-                eq(testPublisher.getId()), eq(testUser.getId()),
-                eq(NotificationType.COMMENT), eq(testProduct.getId()), any(LocalDateTime.class)))
-                .thenReturn(true);
-
-        // When
-        notificationService.createCommentNotification(testPublisher, testUser, testProduct, title);
-
-        // Then
-        verify(notificationRepository, times(0)).save(any(Notification.class));
-        verify(sseNotificationService, times(0)).sendNotification(any(Notification.class));
-    }
 
     @Test
     void 거래_알림_생성_성공() {
