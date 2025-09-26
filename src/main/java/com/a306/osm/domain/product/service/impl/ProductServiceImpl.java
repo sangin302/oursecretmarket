@@ -23,6 +23,7 @@ import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.service.ProductService;
 import com.a306.osm.domain.product.validator.ProductValidator;
+import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.AdTier;
@@ -59,6 +60,7 @@ public class ProductServiceImpl implements ProductService {
     private final ProductValidator productValidator;
     private final ProductMapper productMapper;
     private final AdvertisementRepository advertisementRepository;
+    private final TradeService tradeService;
 
     @Override
     @Transactional
@@ -376,29 +378,30 @@ public class ProductServiceImpl implements ProductService {
     private void processAdvertisement(final User user, final int adTierId, final Product product) {
         final AdTier adTier = AdTier.fromId(adTierId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_AD_TIER_INVALID));
-        final int requiredSsal = adTier.getRequiredSsal();
 
-        // 쌀 차감
+        Optional<Advertisement> existingAdOpt = advertisementRepository.findByProduct(product);
+        if (existingAdOpt.isPresent()) {
+            Advertisement advertisement = existingAdOpt.get();
+            // 7일 쿨다운 체크
+            if (DAYS.between(advertisement.getUpdatedAt(), LocalDateTime.now()) <= SEVEN_DAYS) {
+                throw new BusinessException(ErrorCode.ADVERTISEMENT_UPDATE_COOLDOWN);
+            }
+        }
+
+        final int requiredSsal = adTier.getRequiredSsal();
         if (requiredSsal > 0) {
             log.info(LOG_PREFIX + "사용자 {}의 쌀 {}개 차감 (광고 티어 {})", user.getId(), requiredSsal, adTierId);
             user.deductSsal(requiredSsal);
             userRepository.save(user);
+            tradeService.createTradeHistory(user.getId(), TradeType.ADVERTISEMENT.getDescription(), -requiredSsal,
+                    TradeType.ADVERTISEMENT);
         }
 
-        // 광고 생성 또는 업데이트
-        Optional<Advertisement> existingAdOpt = advertisementRepository.findByProduct(product);
-
+        // --- Ad Creation/Update ---
         if (existingAdOpt.isPresent()) {
             // Update existing ad
             Advertisement advertisement = existingAdOpt.get();
             log.info(LOG_PREFIX + "기존 광고 업데이트 시도: adId={}", advertisement.getId());
-
-            // 7일 쿨다운 체크
-            if (DAYS.between(advertisement.getUpdatedAt(), LocalDateTime.now())
-                    <= SEVEN_DAYS) {
-                throw new BusinessException(ErrorCode.ADVERTISEMENT_UPDATE_COOLDOWN);
-            }
-
             advertisement.updateAd(adTier);
             advertisementRepository.save(advertisement);
             log.info(LOG_PREFIX + "기존 광고 업데이트 완료: adId={}, newTier={}", advertisement.getId(), adTier);
