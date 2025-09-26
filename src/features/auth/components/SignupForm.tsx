@@ -280,8 +280,11 @@ const SignUpForm: React.FC = () => {
   // 카카오 이미지를 S3에 업로드하는 함수
   const uploadKakaoImageToS3 = async (imageUrl: string): Promise<string | null> => {
     try {
+      // HTTP URL을 HTTPS로 변경
+      const httpsImageUrl = imageUrl.replace(/^http:\/\//, 'https://');
+
       // 카카오 이미지 다운로드
-      const response = await fetch(imageUrl);
+      const response = await fetch(httpsImageUrl);
       if (!response.ok) {
         throw new Error('이미지 다운로드 실패');
       }
