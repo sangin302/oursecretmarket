@@ -91,9 +91,17 @@ const SignUpForm: React.FC = () => {
           // 이미지는 일단 기본값 유지, 회원가입 시 S3에 업로드
         }));
 
-        // 카카오 이미지 URL 저장 (나중에 S3에 업로드용)
+        // 카카오 이미지가 있으면 즉시 S3에 업로드
         if (userInfo.imageUrl) {
-          setKakaoImageUrl(userInfo.imageUrl);
+          uploadKakaoImageToS3(userInfo.imageUrl)
+            .then((s3Url) => {
+              if (s3Url) {
+                setKakaoImageUrl(s3Url); // S3 URL로 설정
+              }
+            })
+            .catch((error) => {
+              console.error('카카오 이미지 업로드 실패:', error);
+            });
         }
 
         setSignupToken(token);
@@ -277,26 +285,86 @@ const SignUpForm: React.FC = () => {
     }
   };
 
-  // 카카오 이미지를 S3에 업로드하는 함수
+  // 카카오 이미지를 프론트에서 직접 S3에 업로드하는 함수
   const uploadKakaoImageToS3 = async (imageUrl: string): Promise<string | null> => {
     try {
-      // 카카오 이미지 다운로드
-      const response = await fetch(imageUrl);
-      if (!response.ok) {
-        throw new Error('이미지 다운로드 실패');
+      // HTTP URL을 HTTPS로 변경
+      const httpsImageUrl = imageUrl.replace(/^http:\/\//, 'https://');
+      // 여러 방법으로 이미지 다운로드 시도
+      const downloadMethods = [
+        // 1. 직접 fetch (CORS 허용시)
+        async () => {
+          const response = await fetch(httpsImageUrl, {
+            mode: 'cors',
+            headers: {
+              Accept: 'image/*',
+              Origin: window.location.origin,
+            },
+          });
+          if (response.ok) return await response.blob();
+          throw new Error(`HTTP ${response.status}`);
+        },
+
+        // 2. corsproxy.io
+        async () => {
+          const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(httpsImageUrl)}`;
+          const response = await fetch(proxyUrl);
+          if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
+            return await response.blob();
+          }
+          throw new Error('Non-image response');
+        },
+
+        // 3. thingproxy
+        async () => {
+          const proxyUrl = `https://thingproxy.freeboard.io/fetch/${httpsImageUrl}`;
+          const response = await fetch(proxyUrl);
+          if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
+            return await response.blob();
+          }
+          throw new Error('Non-image response');
+        },
+
+        // 4. cors.sh
+        async () => {
+          const proxyUrl = `https://cors.sh/${httpsImageUrl}`;
+          const response = await fetch(proxyUrl);
+          if (response.ok && response.headers.get('content-type')?.startsWith('image/')) {
+            return await response.blob();
+          }
+          throw new Error('Non-image response');
+        },
+      ];
+
+      let imageBlob: Blob | null = null;
+
+      // 각 방법을 순차적으로 시도
+      for (let i = 0; i < downloadMethods.length; i++) {
+        try {
+          imageBlob = await downloadMethods[i]();
+          if (imageBlob && imageBlob.size > 0) {
+            break;
+          }
+        } catch (error) {
+          console.error(`방법 ${i + 1} 실패:`, error);
+          continue;
+        }
       }
 
-      const blob = await response.blob();
+      if (!imageBlob || imageBlob.size === 0) {
+        console.warn('모든 이미지 다운로드 방법이 실패했습니다.');
+        return null;
+      }
 
-      // 이미지 파일 확장자 확인
-      const contentType = response.headers.get('content-type') || 'image/jpeg';
-      const extension = contentType.includes('png') ? 'png' : 'jpg';
-
-      const file = new File([blob], `kakao-profile.${extension}`, { type: contentType });
+      // Blob을 File로 변환
+      const file = new File([imageBlob], `kakao-profile-${Date.now()}.jpg`, {
+        type: imageBlob.type || 'image/jpeg',
+      });
 
       // S3에 업로드
-      const s3Key = `profile/${Date.now()}-kakao-profile.${extension}`;
+      const s3Key = `profile/${Date.now()}-kakao-profile.jpg`;
       const s3Url = await uploadToS3(file, s3Key);
+
       return s3Url;
     } catch (error) {
       console.error('카카오 이미지 S3 업로드 실패:', error);
@@ -381,18 +449,14 @@ const SignUpForm: React.FC = () => {
           finalFormData.imageUrl = uploadedImageUrl;
         }
       }
-      // 사용자 이미지가 없고 카카오 이미지가 있으면 카카오 이미지 업로드
+      // 사용자 이미지가 없고 카카오 이미지가 있으면 사용 (이미 S3에 업로드됨)
       else if (kakaoImageUrl) {
-        const uploadedImageUrl = await uploadKakaoImageToS3(kakaoImageUrl);
-        if (uploadedImageUrl) {
-          finalFormData.imageUrl = uploadedImageUrl;
-        }
+        finalFormData.imageUrl = kakaoImageUrl;
       }
 
       // JWT signupToken이 있으면 OAuth 회원가입, 없으면 일반 회원가입
-      const endpoint = signupToken ? '/api/auth/signup' : '/api/users';
-      const requestBody = signupToken ? { ...finalFormData, signupToken } : finalFormData;
-      const response = await axios.post(`${BACK_URL}${endpoint}`, requestBody);
+      const requestBody = finalFormData;
+      const response = await axios.post(`${BACK_URL}/api/users`, requestBody);
 
       // OAuth 회원가입 시 토큰 처리
       if (signupToken && response.data?.accessToken) {
@@ -745,22 +809,27 @@ const SignUpForm: React.FC = () => {
           회원가입
         </Button>
 
-        {/* 구분선 */}
-        <div className="flex items-center">
-          <div className="flex-grow border-t border-gray-200" />
-          <span className="mx-2 text-sm text-gray-400">또는</span>
-          <div className="flex-grow border-t border-gray-200" />
-        </div>
+        {/* 카카오 OAuth가 성공하지 않은 경우에만 구분선과 카카오 버튼 표시 */}
+        {!signupToken && (
+          <>
+            {/* 구분선 */}
+            <div className="flex items-center">
+              <div className="flex-grow border-t border-gray-200" />
+              <span className="mx-2 text-sm text-gray-400">또는</span>
+              <div className="flex-grow border-t border-gray-200" />
+            </div>
 
-        {/* 소셜 로그인 (카카오) */}
-        <button
-          type="button"
-          className="mt-2 flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-yellow-300 py-3 text-lg font-bold text-gray-800 shadow-sm transition hover:bg-yellow-400"
-          onClick={handleKakaoSignup}
-        >
-          <img src={kakaoLogo} alt="카카오" className="h-6 w-6" />
-          카카오로 회원가입
-        </button>
+            {/* 소셜 로그인 (카카오) */}
+            <button
+              type="button"
+              className="mt-2 flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-yellow-300 py-3 text-lg font-bold text-gray-800 shadow-sm transition hover:bg-yellow-400"
+              onClick={handleKakaoSignup}
+            >
+              <img src={kakaoLogo} alt="카카오" className="h-6 w-6" />
+              카카오로 회원가입
+            </button>
+          </>
+        )}
       </form>
 
       <style>

@@ -1,7 +1,10 @@
 // src/features/products/utils/formatters.ts
 import { ProductCategory } from '../types/enum/product.category.enum';
 
-export const formatPrice = (n: number) => n.toLocaleString('ko-KR');
+export const formatPrice = (n: number | undefined | null) => {
+  if (n == null) return '0';
+  return n.toLocaleString('ko-KR');
+};
 export const formatDate = (dateString: string) => new Date(dateString).toLocaleDateString();
 
 /**

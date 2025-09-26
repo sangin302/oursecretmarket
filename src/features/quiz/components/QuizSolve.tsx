@@ -119,7 +119,6 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
 
   // 정답 여부 계산 함수 추가
   const calculateCorrectness = (): boolean[] => {
-    console.log(`calculateCorrectness : ${JSON.stringify(questions)}`);
     return questions.map((q, idx) => {
       const userAnswer = selectedAnswers[idx];
       if (userAnswer === undefined) return false;
@@ -156,7 +155,6 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
   // 완료시 정답여부 계산 후 QuizEnd에 전달
   if (isFinished) {
     const correctness = calculateCorrectness();
-    console.log(`correctness : ${JSON.stringify(correctness)}`);
 
     return (
       <QuizEnd
@@ -185,13 +183,13 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
       className="relative flex min-h-screen w-full flex-col items-center bg-gradient-to-br from-brand-point-500/10 via-brand-main-400/5 to-brand-main-500/10"
       style={{ paddingTop: 'var(--navbar-h, 64px)' }}
     >
-      <div className="flex w-full max-w-6xl flex-row items-start justify-start gap-8">
-        <div className="flex w-[280px] min-w-[260px] max-w-[300px] flex-col gap-4">
-          <div className="rounded-xl border border-brand-point-500 bg-gradient-to-br from-brand-point-500/20 to-brand-main-400/10 p-6 shadow-lg">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="rounded-lg bg-brand-main-500 p-2">
+      <div className="flex w-full max-w-7xl flex-row items-start justify-start gap-10">
+        <div className="flex w-[350px] min-w-[330px] max-w-[370px] flex-col gap-6">
+          <div className="rounded-xl border border-brand-point-500 bg-gradient-to-br from-brand-point-500/20 to-brand-main-400/10 p-8 shadow-lg">
+            <div className="mb-6 flex items-center gap-4">
+              <div className="rounded-lg bg-brand-main-500 p-3">
                 <svg
-                  className="h-5 w-5 text-white"
+                  className="h-6 w-6 text-white"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -204,11 +202,11 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                   />
                 </svg>
               </div>
-              <h3 className="text-lg font-bold text-brand-main-500">📊 학습 현황</h3>
+              <h3 className="text-xl font-bold text-brand-main-500">📊 학습 현황</h3>
             </div>
-            <div className="mb-6 flex items-center justify-center">
-              <div className="relative h-24 w-24">
-                <svg className="h-24 w-24 -rotate-90 transform" viewBox="0 0 100 100">
+            <div className="mb-8 flex items-center justify-center">
+              <div className="relative h-32 w-32">
+                <svg className="h-32 w-32 -rotate-90 transform" viewBox="0 0 100 100">
                   <circle
                     cx="50"
                     cy="50"
@@ -230,28 +228,28 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                   />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-lg font-bold text-brand-main-500">
+                  <span className="text-xl font-bold text-brand-main-500">
                     {Math.round((answeredCount / questions.length) * 100)}%
                   </span>
                 </div>
               </div>
             </div>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between rounded-lg bg-white/80 p-3 shadow-sm">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between rounded-lg bg-white/80 p-4 shadow-sm">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-brand-main-500"></div>
-                  <span className="text-sm font-medium text-brand-main-500">✅ 완료 문제</span>
+                  <span className="text-base font-medium text-brand-main-500">✅ 완료 문제</span>
                 </div>
-                <span className="text-sm font-bold text-brand-main-500">
+                <span className="text-base font-bold text-brand-main-500">
                   {answeredCount} / {questions.length}
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-white/80 p-3 shadow-sm">
+              <div className="flex items-center justify-between rounded-lg bg-white/80 p-4 shadow-sm">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-blue-500"></div>
-                  <span className="text-sm font-medium text-brand-main-500">⏱️ 학습 시간</span>
+                  <span className="text-base font-medium text-brand-main-500">⏱️ 학습 시간</span>
                 </div>
-                <span className="text-sm font-bold text-brand-main-500">
+                <span className="text-base font-bold text-brand-main-500">
                   {formatTime(elapsedSeconds)}
                 </span>
               </div>
@@ -286,22 +284,22 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
           </div>
         )}
 
-        <div className="flex flex-1 flex-col gap-6">
-          <div className="rounded-2xl border-2 border-brand-point-500 bg-white p-6 shadow-lg">
-            <div className="mb-4 flex items-center justify-between">
-              <div className="text-lg font-bold text-brand-main-500">
+        <div className="flex flex-1 flex-col gap-8">
+          <div className="rounded-2xl border-2 border-brand-point-500 bg-white p-10 shadow-lg">
+            <div className="mb-8 flex items-center justify-between">
+              <div className="text-2xl font-bold text-brand-main-500">
                 🧩 문제 {currentIndex + 1}
               </div>
               <button
-                className="rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 font-semibold text-white transition-all hover:from-amber-600 hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                className="rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-lg font-semibold text-white transition-all hover:from-amber-600 hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
                 onClick={openHintModal}
               >
                 💡 힌트 보기
               </button>
             </div>
-            <div className="mb-6 font-bold">{currentQuestion.question}</div>
+            <div className="mb-8 text-xl font-bold leading-relaxed">{currentQuestion.question}</div>
             {isMultipleChoice(currentQuestion) ? (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-4">
                 {getChoiceList(currentQuestion).map((choice: string, idx: number) => {
                   const choices = getChoiceList(currentQuestion);
                   const correctAnswerIndex =
@@ -309,7 +307,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                   return (
                     <button
                       key={idx}
-                      className={`w-full rounded-lg border-2 py-3 text-center font-semibold transition-all ${
+                      className={`w-full rounded-lg border-2 py-4 text-center text-lg font-semibold transition-all ${
                         isAnswered
                           ? selectedAnswers[currentIndex] === idx
                             ? idx === correctAnswerIndex
@@ -327,17 +325,17 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                 })}
               </div>
             ) : (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-4">
                 <input
                   type="text"
-                  className="rounded-lg border border-brand-point-500 px-3 py-2 focus:border-brand-main-500 focus:outline-none focus:ring-2 focus:ring-brand-main-500"
+                  className="rounded-lg border border-brand-point-500 px-4 py-3 text-lg focus:border-brand-main-500 focus:outline-none focus:ring-2 focus:ring-brand-main-500"
                   value={shortAnswer}
                   onChange={(e) => setShortAnswer(e.target.value)}
                   disabled={showModal || isAnswered}
                   placeholder="답안을 입력하세요"
                 />
                 <button
-                  className="rounded-lg bg-brand-main-500 py-2 font-semibold text-white transition-colors hover:bg-brand-main-400 disabled:opacity-50"
+                  className="rounded-lg bg-brand-main-500 py-3 text-lg font-semibold text-white transition-colors hover:bg-brand-main-400 disabled:opacity-50"
                   onClick={handleShortAnswerSubmit}
                   disabled={showModal || shortAnswer.trim() === '' || isAnswered}
                 >
@@ -351,16 +349,18 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="max-w-md rounded-lg bg-white p-6 shadow-lg">
+          <div className="max-w-lg rounded-lg bg-white p-8 shadow-lg">
             <h3
-              className={`mb-4 text-xl font-bold ${isCorrect() ? 'text-brand-main-500' : 'text-red-600'}`}
+              className={`mb-6 text-2xl font-bold ${isCorrect() ? 'text-brand-main-500' : 'text-red-600'}`}
             >
               {isCorrect() ? '정답입니다! 🎉' : '오답입니다. ❌'}
             </h3>
-            <p className="mb-6 whitespace-pre-line text-gray-700">{currentQuestion.explanation}</p>
+            <p className="mb-8 whitespace-pre-line text-lg leading-relaxed text-gray-700">
+              {currentQuestion.explanation}
+            </p>
             <button
               onClick={closeModal}
-              className="w-full rounded-lg bg-brand-main-500 px-4 py-2 font-semibold text-white transition-colors hover:bg-brand-main-400"
+              className="w-full rounded-lg bg-brand-main-500 px-6 py-3 text-lg font-semibold text-white transition-colors hover:bg-brand-main-400"
             >
               닫기
             </button>

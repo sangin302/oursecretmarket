@@ -76,7 +76,7 @@ const QuizMain: React.FC = () => {
         ></div>
 
         {/* 본문 */}
-        <div className="relative z-10 mx-auto max-w-4xl">
+        <div className="relative z-10 mx-auto mt-40 max-w-4xl">
           <div className="text-center">
             <div
               className={`mb-6 inline-flex items-center rounded-full border px-6 py-2 text-sm font-semibold shadow-md ${
@@ -128,7 +128,7 @@ const QuizMain: React.FC = () => {
               )}
             </div>
 
-            {/* ⬇️ 더 넓어진 카드 */}
+            {/* 더 넓어진 카드 */}
             <div className="relative mx-auto w-full max-w-lg overflow-hidden rounded-3xl border-2 border-brand-point-500 bg-white p-6 shadow-2xl sm:max-w-xl sm:p-8 md:max-w-2xl md:p-10 lg:max-w-3xl">
               <div className="absolute right-0 top-0 -mr-16 -mt-16 h-32 w-32 rounded-full bg-gradient-to-br from-brand-point-500/30 to-transparent opacity-50"></div>
 

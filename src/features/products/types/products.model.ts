@@ -175,6 +175,7 @@ export interface DepositItem {
   depositId: number;
   userId?: number;
   nickname: string;
+  imageUrl?: string;
   price: number;
   createdAt: string;
 }
@@ -412,6 +413,7 @@ export type DepositsPaginationResponse = {
 
 export type RawDepositItem = {
   id: number;
+  imageUrl?: string;
   nickName: string;
   depositAmount: number;
   boolProcessed: boolean;

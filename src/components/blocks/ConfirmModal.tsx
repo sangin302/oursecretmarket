@@ -150,19 +150,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <div className="h-px bg-gray-100" />
 
           {/* Footer */}
-          <div className="flex items-center justify-end gap-2 bg-gray-50 px-5 py-4">
-            <Button
-              type="button"
-              onClick={onCancel}
-              className={[
-                'h-10 rounded-full px-5 text-sm font-semibold',
-                'bg-gray-200 text-gray-700 hover:bg-gray-300',
-                'focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2',
-              ].join(' ')}
-            >
-              {cancelText}
-            </Button>
-
+          <div className="flex items-center justify-center gap-2 bg-gray-50 px-5 py-4">
             <Button
               autoFocus
               type="button"
@@ -176,6 +164,18 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               ].join(' ')}
             >
               {confirmText}
+            </Button>
+
+            <Button
+              type="button"
+              onClick={onCancel}
+              className={[
+                'h-10 rounded-full px-5 text-sm font-semibold',
+                'bg-gray-200 text-gray-700 hover:bg-gray-300',
+                'focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2',
+              ].join(' ')}
+            >
+              {cancelText}
             </Button>
           </div>
         </div>

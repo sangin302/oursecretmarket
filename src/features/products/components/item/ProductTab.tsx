@@ -1,10 +1,9 @@
 // src/features/products/components/item-detail/ProductTab.tsx
-import type { ProductDetailResponse } from '../../types/products.model';
+import type { DepositItem, ProductDetailResponse } from '../../types/products.model';
 import DepositList from './DepositList';
 import InfoStat from './InfoStat';
 import { ProductCard } from '../ProductCard';
 import Pagination from '../../../../components/blocks/Pagination';
-import type { Deposit } from '../../types/products.model';
 import { formatDate, formatPrice, formatCategory } from '../../utils/formatters';
 import type { ProductCategory } from '../../types/enum/product.category.enum';
 import { ProductType } from '../../types/enum/product.type.enum';
@@ -36,7 +35,7 @@ export default function ProductTab({
   currentUserId,
 }: {
   product: ProductDetailResponse['data'];
-  deposits: Deposit[];
+  deposits: DepositItem[];
   depositStats: { min: number; max: number; avg: number; count: number };
   similarProducts: ProductDetailResponse['data'][];
   onSellTo: (depositId: string) => void;
