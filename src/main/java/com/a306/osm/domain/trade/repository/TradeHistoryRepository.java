@@ -13,11 +13,12 @@ import org.springframework.stereotype.Repository;
 public interface TradeHistoryRepository extends JpaRepository<TradeHistory, Integer> {
 
     @Query("""
-                   SELECT t FROM TradeHistory t JOIN FETCH t.user
+                   SELECT t FROM TradeHistory t
                    WHERE t.user.id = :userId
                    AND (:tradeType IS NULL OR t.tradeType = :tradeType)
                    AND (:fromDate IS NULL OR t.createdAt >= :fromDate)
                    AND (:toDate IS NULL OR t.createdAt <= :toDate)
+                   ORDER BY t.createdAt DESC
             """)
     Page<TradeHistory> findTrades(
             Integer userId,

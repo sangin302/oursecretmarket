@@ -82,6 +82,7 @@ public class TradeServiceImpl implements TradeService {
                 .user(user)
                 .title(title)
                 .price(price)
+                .totalSsal(user.getSsal())
                 .tradeType(tradeType)
                 .build();
 
