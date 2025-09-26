@@ -100,19 +100,19 @@ def run_scheduled_crawl():
 @app.on_event("startup")
 async def startup_event():
     log.info("AI 통합 서비스 시작")
-
+    
     try:
         # 스케줄러 시작
         hour = int(os.getenv("SCHED_HOUR"))
         minute = int(os.getenv("SCHED_MINUTE"))
-
+        
         scheduler.add_job(
             run_scheduled_crawl,
             CronTrigger(hour=hour, minute=minute, timezone=pytz.timezone("Asia/Seoul")),
             id="daily_news_crawl",
             replace_existing=True
         )
-
+        
         # 개발/테스트 모드 옵션들
         if os.getenv("RUN_CRAWL_ON_STARTUP", "false").lower() == "true":
             log.info("개발 모드: 시작 시 즉시 크롤링 실행")
@@ -122,7 +122,7 @@ async def startup_event():
                 id="startup_crawl",
                 replace_existing=True
             )
-
+        
         # 테스트 모드: 1분 후 실행
         if os.getenv("TEST_CRAWL_1MIN", "false").lower() == "true":
             from datetime import datetime, timedelta
@@ -135,51 +135,27 @@ async def startup_event():
                 id="test_crawl",
                 replace_existing=True
             )
-
+        
         scheduler.start()
         log.info(f"뉴스 크롤링 스케줄러 시작: 매일 {hour:02d}:{minute:02d} (KST)")
-
-        # ChromaDB 콘텐츠 필터링 서비스 초기화
-        try:
-            log.info("ChromaDB 콘텐츠 필터링 서비스 초기화 시작")
-            from app.modules.content_filter.router import get_filter_service
-            filter_service = get_filter_service()
-
-            if filter_service is not None:
-                log.info("ChromaDB 콘텐츠 필터링 서비스 초기화 성공")
-                # 통계 정보 출력
-                if filter_service.vector_store is not None:
-                    stats = filter_service.vector_store.get_collection_stats()
-                    log.info(f"ChromaDB 데이터: 욕설 {stats['profanity_count']}개, 정책 {stats['policy_count']}개 청크")
-                else:
-                    log.warning("VectorStore는 초기화되지 않았지만 서비스는 사용 가능")
-            else:
-                log.warning("ChromaDB 콘텐츠 필터링 서비스 초기화 실패 - 필터링 기능 비활성화")
-                log.warning("다른 AI 서비스(뉴스, 퀴즈)는 정상 작동합니다")
-
-        except Exception as filter_err:
-            log.error(f"ChromaDB 콘텐츠 필터링 서비스 초기화 실패: {filter_err}")
-            log.warning("ChromaDB 관련 에러 - 필터링 기능만 비활성화되며 다른 서비스는 정상 작동합니다")
-            import traceback
-            log.error(f"ChromaDB 에러 상세: {traceback.format_exc()}")
-
+        
         # 퀴즈 생성 스케줄러 시작
         try:
             start_quiz_scheduler()
             log.info("퀴즈 생성 스케줄러 시작: 매일 오전 9시")
-
+            
             # 자동 파인튜닝 시스템 초기화
             initialize_quiz_system()
             log.info("자동 파인튜닝 시스템 초기화 완료")
         except Exception as quiz_err:
             log.error(f"퀴즈 스케줄러 시작 실패: {quiz_err}")
-
+        
         # 현재 등록된 작업 목록 출력
         jobs = scheduler.get_jobs()
         log.info(f"등록된 APScheduler 작업: {len(jobs)}개")
         for job in jobs:
             log.info(f"  - {job.id}: {job.next_run_time}")
-
+            
     except Exception as e:
         log.error(f"스케줄러 초기화 실패: {e}")
 

@@ -16,9 +16,6 @@ COPY requirements.txt .
 
 # onnxruntime 보안 문제 해결을 위한 설정
 ENV ONNXRUNTIME_DISABLE_EXECSTACK=1
-ENV PYTHONPATH=/app
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
 
 RUN pip install --no-cache-dir -r requirements.txt
 
