@@ -4,7 +4,6 @@ services:
   ai-service-green:
     image: ai-service:latest
     container_name: ai-service-green
-    privileged: true
     ports:
       - "8001:8000"
     env_file:
