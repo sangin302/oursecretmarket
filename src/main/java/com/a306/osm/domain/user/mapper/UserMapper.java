@@ -38,5 +38,6 @@ public interface UserMapper {
     @Mapping(source = "school.city", target = "schoolCity")
     @Mapping(source = "school.studentsNum", target = "schoolStudentsNum")
     @Mapping(source = "school.totalTax", target = "schoolTotalTax")
+    @Mapping(source = "taxBracket.displayName", target = "taxBracketName")
     UserSummaryResponse toUserSummaryResponse(User user);
 }
