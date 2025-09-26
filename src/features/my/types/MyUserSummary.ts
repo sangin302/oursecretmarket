@@ -7,7 +7,7 @@ export interface UserSummaryResponse {
   data: UserSummaryData;
   timestamp: string;
 }
-
+ 
 export interface UserSummaryData {
   name: string;
   email: string;
@@ -17,6 +17,7 @@ export interface UserSummaryData {
   className: string;
   imageUrl: string;
   accumulatedSsal: number;
+  accumulatedTax: number;
   quizStreak: number;
   schoolName: string;
   schoolCity: string;

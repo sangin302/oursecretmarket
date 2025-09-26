@@ -10,15 +10,6 @@ export interface TradeItem {
   createdAt: string;
 }
 
-export interface Pagination {
-  currentPage: number;
-  pageSize: number;
-  totalElements: number;
-  totalPages: number;
-  hasNext: boolean;
-  hasPrevious: boolean;
-}
-
 export interface TradeListData {
   trades: TradeItem[];
   pagination: Pagination;
@@ -40,6 +31,8 @@ export interface TradeListRequestParams {
 }
 
 export interface PostListRequestParams {
+  fromDate?: string;
+  toDate?: string;
   userId: number;
   page?: number;
   pageSize?: number;
@@ -80,4 +73,23 @@ export interface ApiResponse<T> {
   status: number;
   data: T;
   timestamp: string;
+}
+
+export interface Tax {
+  amount: number;
+  bracket: string;
+  createdAt: string;
+}
+
+export interface TaxHistoryData {
+  taxes: Tax[];
+  pagination: Pagination;
+}
+
+export interface TaxHistoryResponse {
+  code: string; // "TAX_HISTORY_SUCCESS"
+  message: string; // "세금 내역 조회를 성공했습니다."
+  status: number; // 200
+  data: TaxHistoryData;
+  timestamp: string; // ISO 날짜 문자열
 }

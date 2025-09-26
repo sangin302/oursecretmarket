@@ -6,6 +6,7 @@ import type {
   ProductListResponse,
   PostListRequestParams,
   ApiResponse,
+  TaxHistoryResponse,
 } from '../../types/Trade';
 import { GET } from '../../../../shared/api/api';
 
@@ -25,13 +26,15 @@ export async function fetchTrades(params: TradeListRequestParams): Promise<Trade
 }
 
 export async function fetchMyPosts(
-  type: string,
   params: PostListRequestParams,
 ): Promise<ApiResponse<ProductListResponse>> {
-  console.log('API 호출 엔드포인트:', `/api/products/list/${type}`);
-  const endpoint = `/api/products/list/${encodeURIComponent(type)}`;
-  console.log('encodeURIComponent 후 엔드포인트:', endpoint);
+  const endpoint = `/api/products/my-list/`;
   const response = await GET<ApiResponse<ProductListResponse>>(endpoint, { params });
-  console.log(`fetchMyPosts response: ${JSON.stringify(response)}`);
+  return response;
+}
+
+export async function fetchTaxHistory(params: PostListRequestParams): Promise<TaxHistoryResponse> {
+  const endpoint = '/api/taxes';
+  const response = await GET<TaxHistoryResponse>(endpoint, { params });
   return response;
 }

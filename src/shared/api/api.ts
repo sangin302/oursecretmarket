@@ -14,7 +14,7 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
 // 1. Axios 인스턴스 설정
 const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_BACK_URL,
-  timeout: 5000,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },

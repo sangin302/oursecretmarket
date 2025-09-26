@@ -20,7 +20,7 @@ const QuizMain: React.FC = () => {
       try {
         // 한국 시간(KST, UTC+9) 기준으로 오늘 날짜 계산
         const today = new Intl.DateTimeFormat('en-CA', {
-          timeZone: 'Asia/Seoul'
+          timeZone: 'Asia/Seoul',
         }).format(new Date()); // YYYY-MM-DD 형식으로 반환
         const response = await fetchQuizHistories({
           fromDate: today,
