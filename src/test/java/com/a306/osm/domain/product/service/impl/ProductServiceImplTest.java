@@ -6,7 +6,6 @@ import static com.a306.osm.global.constants.ErrorCode.PRODUCT_CANNOT_DELETE;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_CANNOT_MODIFY;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_INVALID_LIMIT;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_NOT_FOUND;
-import static java.time.temporal.ChronoUnit.DAYS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -15,7 +14,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.times;
 import static org.mockito.BDDMockito.verify;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -38,6 +36,8 @@ import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.validator.ProductValidator;
 import com.a306.osm.domain.school.entity.School;
+import com.a306.osm.domain.trade.service.TradeService;
+import com.a306.osm.domain.trade.service.impl.TradeServiceImpl;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.AdTier;
@@ -71,6 +71,8 @@ class ProductServiceImplTest {
     @InjectMocks
     private ProductServiceImpl productService;
 
+    @Mock
+    private TradeService tradeService;
     @Mock
     private ProductRepository productRepository;
     @Mock
@@ -218,7 +220,8 @@ class ProductServiceImplTest {
 
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
             given(user.getSchool()).willReturn(school);
-            lenient().doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
+            lenient().doNothing().when(productValidator)
+                    .validateSellerAndBuyerSchool(any(User.class), any(School.class));
             given(productMapper.toProductDetailResponse(product, seller)).willReturn(response);
 
             // when
@@ -425,7 +428,8 @@ class ProductServiceImplTest {
             given(productRepository.save(any(Product.class))).willReturn(testProduct);
             given(advertisementRepository.findByProduct(testProduct)).willReturn(Optional.of(existingAd));
             lenient().doNothing().when(existingAd).updateAd(any(AdTier.class));
-            given(productMapper.toProductDetailResponse(any(Product.class), any(User.class))).willReturn(mock(ProductDetailResponse.class));
+            given(productMapper.toProductDetailResponse(any(Product.class), any(User.class))).willReturn(
+                    mock(ProductDetailResponse.class));
 
             // when
             productService.updateProduct(1, createProductUpdateRequestWithAd(adTierId), testUser);
@@ -449,7 +453,8 @@ class ProductServiceImplTest {
             given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(testProduct));
             given(advertisementRepository.findByProduct(testProduct)).willReturn(Optional.of(existingAd));
             // when & then
-            assertThatThrownBy(() -> productService.updateProduct(1, createProductUpdateRequestWithAd(adTierId), testUser))
+            assertThatThrownBy(
+                    () -> productService.updateProduct(1, createProductUpdateRequestWithAd(adTierId), testUser))
                     .isInstanceOf(BusinessException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ADVERTISEMENT_UPDATE_COOLDOWN);
         }
@@ -468,7 +473,8 @@ class ProductServiceImplTest {
             given(advertisementRepository.findByProduct(testProduct)).willReturn(Optional.of(existingAd));
 
             // when & then
-            assertThatThrownBy(() -> productService.updateProduct(1, createProductUpdateRequestWithAd(adTierId), testUser))
+            assertThatThrownBy(
+                    () -> productService.updateProduct(1, createProductUpdateRequestWithAd(adTierId), testUser))
                     .isInstanceOf(BusinessException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ADVERTISEMENT_UPDATE_COOLDOWN);
         }
@@ -515,8 +521,10 @@ class ProductServiceImplTest {
             given(school.getId()).willReturn(1);
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
             given(baseProduct.getUser()).willReturn(seller);
-            lenient().doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
-            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), eq(TradeType.ITEM), any(PageRequest.class)))
+            lenient().doNothing().when(productValidator)
+                    .validateSellerAndBuyerSchool(any(User.class), any(School.class));
+            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), eq(TradeType.ITEM),
+                    any(PageRequest.class)))
                     .willReturn(candidateProducts);
             given(productMapper.toSimilarProductsResponse(any(Product.class), any(List.class), any(School.class)))
                     .willReturn(expectedResponse);
@@ -543,8 +551,10 @@ class ProductServiceImplTest {
             given(user.getSchool()).willReturn(school);
             given(school.getId()).willReturn(1);
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
-            lenient().doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
-            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), eq(TradeType.ITEM), any(PageRequest.class)))
+            lenient().doNothing().when(productValidator)
+                    .validateSellerAndBuyerSchool(any(User.class), any(School.class));
+            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), eq(TradeType.ITEM),
+                    any(PageRequest.class)))
                     .willReturn(candidateProducts);
             given(productMapper.toSimilarProductsResponse(any(Product.class), any(List.class), any(School.class)))
                     .willReturn(createSimilarProductsResponse());
