@@ -146,7 +146,7 @@ export const AppNavbar: React.FC = () => {
       role="navigation"
       aria-label="Global"
       className={clsx(
-        'fixed top-0 z-50 w-full pb-2 pt-4 transition-all duration-300',
+        'fixed top-0 z-[1000] w-full pb-2 pt-4 transition-all duration-300',
         isScrolled ? 'bg-white/95 shadow-lg backdrop-blur-md' : 'bg-transparent',
       )}
     >

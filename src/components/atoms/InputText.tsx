@@ -10,6 +10,7 @@ type InputTextProps = {
   size?: InputSize;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   placeholder?: string;
   disabled?: boolean;
   inputMode?: string;
@@ -43,6 +44,7 @@ const InputText: React.FC<InputTextProps> = ({
   size = 'md',
   value,
   onChange,
+  onKeyDown,
   placeholder = '',
   disabled = false,
   inputMode = '',
@@ -93,6 +95,7 @@ const InputText: React.FC<InputTextProps> = ({
           className={`${baseInputStyles} ${getInputBorderColor(hasError, hasSuccess)} ${inputBorderRadius} ${inputSizes[size]} ${className} ${
             type === 'password' ? 'password-input' : ''
           }`}
+          onKeyDown={onKeyDown}
         />
       )}
 

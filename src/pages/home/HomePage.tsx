@@ -199,11 +199,11 @@ export const HomePage: React.FC = () => {
         <div className={showMainContent ? 'rf-slide-fade-down-in' : 'rf-slide-fade-down-init'}>
           <div className="mb-16">
             <h1 className="text-4xl font-bold leading-snug md:text-5xl">
-              <span className="font-bmjua text-brand-main-500">AI 퀴즈</span>로 배우고
+              <span className="font-bmjua text-brand-main-500">우리 학교</span>에서만 쓰는
               <br />
-              <span className="font-bmjua text-brand-main-700">쌀로 거래하는</span>
+              <span className="font-bmjua text-brand-main-400">쉿! </span>
+              <span className="font-bmjua text-brand-main-700">비밀 장터야!</span>
               <br />
-              <span className="font-bmjua text-brand-point-500">스마트한 캠퍼스 라이프</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base text-gray-700 md:text-lg">
               <strong className="text-brand-main-600">우비장(우리들의 비밀장터)</strong>에서{' '}
@@ -308,7 +308,6 @@ export const HomePage: React.FC = () => {
                 <div className="mb-4 text-6xl">🛍️</div>
                 <div className="text-center">
                   <div className="mb-2 text-2xl font-bold text-blue-800">장터</div>
-                  <div className="text-blue-600">중고 거래</div>
                   <div className="text-blue-600">안전한 거래 보장</div>
                 </div>
               </div>
@@ -330,7 +329,7 @@ export const HomePage: React.FC = () => {
               </h2>
             </div>
             <p className="mb-6 text-lg text-blue-700 md:text-xl">
-              필요 없는 물건은 쌀로 바꾸고, 필요한 건 쌀로 가져가요. 친구들끼리 안전하게 교환해요.
+              퀴즈를 통해 얻은 쌀로, 교내에서 친구들끼리 안전하게 거래해요!
             </p>
             <button
               className="inline-flex cursor-pointer items-center justify-center rounded-full bg-blue-500 px-8 py-3 text-center text-lg font-medium leading-none text-white transition-all duration-200 hover:scale-105 hover:bg-blue-600"
@@ -361,15 +360,15 @@ export const HomePage: React.FC = () => {
               <h2 className="text-3xl font-bold text-purple-800 md:text-4xl">마니또 미션</h2>
             </div>
             <p className="mb-6 text-lg text-purple-700 md:text-xl">
-              필요한 <span className="font-semibold">짧은 도움</span>이나{' '}
-              <span className="font-semibold">한 번의 일</span>을 올리면, 익명의 ‘마니또’가 도와주고
+              어려운 일은 마니또와 함께하고, 나의 재능도 나누어 보세요!
+              {/* <span className="font-semibold">한 번의 일</span>을 올리면, 익명의 ‘마니또’가 도와주고
               보상은 <span className="font-semibold">쌀(SSAL)</span>로 주고받아요. 교내 커뮤니티
-              안에서 안전하게 연결됩니다.
+              안에서 안전하게 연결됩니다. */}
             </p>
             <p className="mb-6 text-sm text-purple-600/80">
-              * ‘마니또’는 본래 <span className="font-medium">숨은 도우미</span>라는 뜻에서 착안해,
-              우리 서비스에서는{' '}
-              <span className="font-medium">익명으로 작은 도움을 주고받는 파트너</span>를 의미해요.
+              ✨마니또는 본래 숨은 도우미라는 뜻에서 착안해,
+              <br /> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;우리 서비스에서는 익명으로 작은 도움을
+              주고받는 파트너를 의미해요.
             </p>
 
             <button
@@ -424,7 +423,7 @@ export const HomePage: React.FC = () => {
                 <div className="mb-4 text-6xl">📰</div>
                 <div className="text-center">
                   <div className="mb-2 text-2xl font-bold text-orange-800">AI 요약 뉴스</div>
-                  <div className="text-orange-600">핵심만 3줄 카드뉴스</div>
+                  <div className="text-orange-600">핵심만 담긴 카드 뉴스</div>
                   <div className="text-orange-600">빠르게 트렌드 파악</div>
                 </div>
               </div>
@@ -448,8 +447,9 @@ export const HomePage: React.FC = () => {
             </div>
             <p className="mb-6 text-lg text-orange-700 md:text-xl">
               <span className="font-semibold">AI가 수많은 경제 기사를 요약</span>해 핵심만
-              카드뉴스로 보여줍니다.{' '}
-              <span className="font-semibold">빠르게 읽고, 바로 퀴즈로 복습</span>하세요.
+              카드뉴스로 보여줍니다.
+              <br />
+              빠르게 읽고, 바로 퀴즈로 복습하세요.
             </p>
             <button
               className="inline-flex cursor-pointer items-center justify-center rounded-full bg-orange-500 px-8 py-3 text-center text-lg font-medium leading-none text-white transition-all duration-200 hover:scale-105 hover:bg-orange-600"
@@ -471,7 +471,7 @@ export const HomePage: React.FC = () => {
 // BrandIntro 컴포넌트
 function BrandIntro({ colors }: { colors: string[] }) {
   return (
-    <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
+    <div className="pointer-events-none fixed inset-0 z-[1000000] overflow-hidden">
       {/* 초기 하얀색 배경 */}
       <div className="intro-white-bg absolute inset-0 bg-white" />
 

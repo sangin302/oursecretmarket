@@ -10,6 +10,8 @@ import { useLoginInfoStore } from '../features/auth/stores/useLoginInfoStore';
 import ItemCreatePage from '../pages/products/ItemCreatePage';
 import ManitoCreatePage from '../pages/products/ManitoCreatePage';
 import { OAuthCallbackPage } from '../pages/auth/OAuthCallbackPage';
+import DynamicBackgroundLayout from '../components/layout/DynamicBackgroundLayout';
+import FaqMount from '../features/faq/components/FaqMount';
 
 const HomePage = lazy(() => import('../pages/home/HomePage'));
 const QuizMainPage = lazy(() => import('../../src/pages/quizpage/QuizMainPage'));
@@ -45,139 +47,156 @@ function GuestOnly({ children }: { children: JSX.Element }) {
 
 export function AppRoutes() {
   const element = useRoutes([
-    // 홈 (Navbar "홈" 버튼 - 현재 제거됨)
-    { path: '/', element: <HomePage /> },
-
-    // 퀴즈 (Navbar "퀴즈" 버튼)
-    {
-      path: '/quiz',
-      element: (
-        <Protected>
-          <QuizMainPage />
-        </Protected>
-      ),
-      children: [
-        // { path: 'solve', element: <QuizSolvePage /> },
-        //   { path: 'finance', element: lazy(() => import('../pages/quiz/FinanceQuizPage')) },
-      ],
-    },
-    {
-      path: '/quiz/solve',
-      element: (
-        <Protected>
-          <QuizSolvePage />
-        </Protected>
-      ),
-    },
+    // Auth routes (no background layout)
     { path: '/login', element: <LoginPage /> },
     { path: '/signup', element: <SignupPage /> },
     { path: '/oauth/redirect', element: <OAuthCallbackPage /> },
 
-    // 상품 (Navbar "상품" 버튼)
+    // All other routes with DynamicBackgroundLayout
     {
-      path: '/products',
-      element: (
-        <Protected>
-          <ProductsLayout />
-        </Protected>
-      ), // 검색창과 탭이 있는 레이아웃
+      path: '/',
       children: [
-        { index: true, element: <Navigate to="item" replace /> }, // /products -> /products/item 리다이렉트
-        { path: 'item', element: <ItemListPage /> },
-        { path: 'manito', element: <ManitoListPage /> },
+        // 홈 (Navbar "홈" 버튼 - 현재 제거됨)
+        { index: true, element: <HomePage /> },
+
+        // 퀴즈 (Navbar "퀴즈" 버튼)
+        {
+          path: 'quiz',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <QuizMainPage />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ),
+        },
+        {
+          path: 'quiz/solve',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <QuizSolvePage />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ),
+        },
+
+        // 상품 (Navbar "상품" 버튼)
+        {
+          path: 'products',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <ProductsLayout />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ), // 검색창과 탭이 있는 레이아웃
+          children: [
+            { index: true, element: <Navigate to="item" replace /> }, // /products -> /products/item 리다이렉트
+            { path: 'item', element: <ItemListPage /> },
+            { path: 'manito', element: <ManitoListPage /> },
+          ],
+        },
+        {
+          path: 'products/item/:productId',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <ItemDetailPage />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ),
+        },
+        {
+          path: 'products/manito/:productId',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <ManitoDetailPage />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ),
+        },
+        {
+          path: 'products/item/create',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <ItemCreatePage />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ),
+        },
+        {
+          path: 'products/manito/create',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <ManitoCreatePage />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ),
+        },
+        {
+          path: 'products/item/edit/:productId',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <ItemEditPage />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ),
+        },
+        {
+          path: 'products/manito/edit/:productId',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <ManitoEditPage />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ),
+        },
+
+        {
+          path: 'mypage',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <MyPage />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ),
+        },
+
+        // 뉴스 (Navbar "뉴스" 버튼)
+        {
+          path: 'news',
+          element: (
+            <Protected>
+              <DynamicBackgroundLayout>
+                <NewsPage />
+              </DynamicBackgroundLayout>
+            </Protected>
+          ),
+        },
+
+        // 로그인 (Navbar "로그인" 버튼)
+        {
+          path: 'login',
+          element: (
+            <GuestOnly>
+              <DynamicBackgroundLayout>
+                <LoginPage />
+              </DynamicBackgroundLayout>
+            </GuestOnly>
+          ),
+        },
+
+        // 404
+        { path: '*', element: <NotFoundPage /> },
       ],
     },
-    {
-      path: '/products/item/:productId',
-      element: (
-        <Protected>
-          <ItemDetailPage />
-        </Protected>
-      ),
-    },
-    {
-      path: '/products/manito/:productId',
-      element: (
-        <Protected>
-          <ManitoDetailPage />
-        </Protected>
-      ),
-    },
-    {
-      path: '/products/item/create',
-      element: (
-        <Protected>
-          <ItemCreatePage />
-        </Protected>
-      ),
-    },
-    {
-      path: '/products/manito/create',
-      element: (
-        <Protected>
-          <ManitoCreatePage />
-        </Protected>
-      ),
-    },
-    {
-      path: '/products/item/edit/:productId',
-      element: (
-        <Protected>
-          <ItemEditPage />
-        </Protected>
-      ),
-    },
-    {
-      path: '/products/manito/edit/:productId',
-      element: (
-        <Protected>
-          <ManitoEditPage />
-        </Protected>
-      ),
-    },
-    // {
-    //   path: '/api/products/:productId/deposits',
-    //   element: (
-    //     <Protected>
-    //       <ItemDepositPage />
-    //     </Protected>
-    //   ),
-    // },
-
-    {
-      path: '/mypage',
-      element: (
-        <Protected>
-          <MyPage />
-        </Protected>
-      ),
-    },
-
-    // 뉴스 (Navbar "뉴스" 버튼)
-    {
-      path: '/news',
-      element: (
-        <Protected>
-          <NewsPage />
-        </Protected>
-      ),
-    },
-
-    // 회원가입 (Navbar "회원가입" 버튼)
-    // { path: '/signup', element: <SignupPage /> },
-
-    // 로그인 (Navbar "로그인" 버튼)
-    {
-      path: '/login',
-      element: (
-        <GuestOnly>
-          <LoginPage />
-        </GuestOnly>
-      ),
-    },
-
-    // 404
-    { path: '*', element: <NotFoundPage /> },
   ]);
 
   return (
@@ -189,6 +208,7 @@ export function AppRoutes() {
       }
     >
       {element}
+      <FaqMount />
     </Suspense>
   );
 }

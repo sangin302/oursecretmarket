@@ -154,7 +154,10 @@ export function MyTransactionHistory() {
   };
 
   return (
-    <section className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center">
+    <section
+      className="mx-auto mt-12 flex w-full max-w-7xl flex-col items-center"
+      style={{ paddingTop: 'var(--navbar-h, 64px)' }}
+    >
       <div className="w-full rounded-xl border-2 border-green-400 bg-white px-4 pb-8 pt-4 shadow-md">
         {/* 카테고리 탭 */}
         <div className="mb-4 flex gap-3">

@@ -19,6 +19,7 @@ import { ConfirmModal } from '../../../../components/blocks/ConfirmModal';
 import ImageSection from '../common/ImageSection';
 import type { ToastState } from '../../../../components/blocks/ToastMessage';
 import { ToastDock } from '../../../../components/blocks/ToastDock';
+import BackgroundLayout from '../../../../components/layout/BackgroundLayout';
 
 // ---- 유틸리티 함수 ----
 function statDeposits(items: { price: number }[]) {
@@ -512,7 +513,7 @@ export default function ManitoDetail() {
   }
 
   return (
-    <>
+    <BackgroundLayout>
       {toast && (
         <ToastDock
           open={toast.open}
@@ -576,6 +577,6 @@ export default function ManitoDetail() {
           onCancel={cancelDelete}
         />
       </div>
-    </>
+    </BackgroundLayout>
   );
 }

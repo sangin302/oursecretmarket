@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { QuizEnd } from './QuizEnd';
 import { fetchDailyQuizzes } from '../services/api/quizApi';
 import type { ApiQuiz as RawQuiz, News, ApiQuiz } from '../types/QuizQuestion';
@@ -180,7 +181,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
 
   return (
     <div
-      className="relative flex min-h-screen w-full flex-col items-center bg-gradient-to-br from-brand-point-500/10 via-brand-main-400/5 to-brand-main-500/10"
+      className="relative flex min-h-screen w-full flex-col items-center"
       style={{ paddingTop: 'var(--navbar-h, 64px)' }}
     >
       <div className="flex w-full max-w-7xl flex-row items-start justify-start gap-10">
@@ -257,8 +258,8 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
           </div>
         </div>
 
-        {showHintModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+        {showHintModal && createPortal(
+          <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black bg-opacity-40">
             <div className="max-h-[90vh] max-w-3xl overflow-auto rounded-lg bg-white p-8 shadow-lg">
               <div className="mb-6 rounded border border-brand-point-500 bg-brand-point-500/20 p-4">
                 <div className="mb-2 font-semibold text-brand-main-500">💡 핵심 포인트</div>
@@ -281,7 +282,8 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                 📖 힌트 닫기
               </button>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         <div className="flex flex-1 flex-col gap-8">
@@ -328,7 +330,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
               <div className="flex flex-col gap-4">
                 <input
                   type="text"
-                  className="rounded-lg border border-brand-point-500 px-4 py-3 text-lg focus:border-brand-main-500 focus:outline-none focus:ring-2 focus:ring-brand-main-500"
+                  className="rounded-full border border-brand-point-500 px-4 py-3 text-lg focus:border-brand-main-500 focus:outline-none focus:ring-2 focus:ring-brand-main-500"
                   value={shortAnswer}
                   onChange={(e) => setShortAnswer(e.target.value)}
                   disabled={showModal || isAnswered}

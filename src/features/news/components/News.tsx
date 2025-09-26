@@ -246,7 +246,7 @@ export default function News() {
   }, [mainNewsCurrentPage, loadMainNews, filter.category, startDate, endDate]);
 
   return (
-    <div className="bg-gray-50 pt-[var(--navbar-h,64px)]">
+    <div className="pt-[var(--navbar-h,64px)]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* 최신 뉴스 캐러셀 */}
         <div className="mb-8">
@@ -364,11 +364,7 @@ export default function News() {
                         return (
                           <div
                             key={article.id}
-                            className={`overflow-hidden rounded-lg border transition-all duration-200 hover:shadow-md ${
-                              isFavorite
-                                ? 'border-brand-main-300 bg-brand-main-50'
-                                : 'border-gray-200 bg-white'
-                            }`}
+                            className="overflow-hidden rounded-lg border border-gray-200 bg-white transition-all duration-200 hover:shadow-md"
                           >
                             <div className="p-3">
                               <div className="flex items-center gap-3">
@@ -486,85 +482,6 @@ export default function News() {
           </div>
         </div>
       </div>
-
-      {/* ▶ 날짜 클릭 모달 (더 크게) */}
-      {/* {dayModalOpen && (
-        <div
-          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 p-2 sm:p-4"
-          onClick={() => setDayModalOpen(false)}
-        >
-          <div
-            className="max-h-[85vh] w-full max-w-[95vw] overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl sm:w-[720px] md:w-[880px] lg:w-[1040px] xl:w-[1200px]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white/90 p-4 backdrop-blur">
-              <div className="text-base font-semibold text-gray-900">{dayModalDate}의 뉴스</div>
-              <button
-                className="rounded-md p-2 text-gray-500 hover:bg-gray-100"
-                onClick={() => setDayModalOpen(false)}
-                aria-label="닫기"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="p-4">
-              {dayModalLoading ? (
-                <div className="flex h-40 items-center justify-center text-sm text-gray-500">
-                  불러오는 중…
-                </div>
-              ) : dayModalArticles.length === 0 ? (
-                <div className="py-12 text-center text-sm text-gray-500">
-                  해당 날짜의 뉴스가 없습니다.
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {dayModalArticles.map((a) => (
-                    <div
-                      key={a.id}
-                      className="overflow-hidden rounded-lg border border-gray-200 bg-white"
-                    >
-                      <div className="h-36 w-full overflow-hidden bg-gray-100">
-                        {a.imageUrl ? (
-                          <img
-                            src={a.imageUrl}
-                            alt={a.title}
-                            className="h-full w-full object-cover"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-xs text-gray-400">
-                            이미지 없음
-                          </div>
-                        )}
-                      </div>
-                      <div className="p-3">
-                        <h3 className="mb-2 line-clamp-2 text-sm font-semibold text-gray-900">
-                          {a.title}
-                        </h3>
-                        {a.summary && (
-                          <p className="mb-3 line-clamp-2 text-xs text-gray-600">{a.summary}</p>
-                        )}
-                        <div className="flex items-center justify-between text-[11px] text-gray-500">
-                          <span className="truncate">{(a as any).source || '뉴스'}</span>
-                          <span>{a.newsDate}</span>
-                        </div>
-                        <button
-                          onClick={() => handleArticleClick(a)}
-                          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-600"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                          원문 보기
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )} */}
     </div>
   );
 }

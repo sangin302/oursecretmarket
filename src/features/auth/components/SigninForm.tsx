@@ -108,14 +108,7 @@ const SigninForm: React.FC = () => {
             required
           />
         </div>
-
-        {/* 보조 액션 */}
-        <div className="-mb-3 mt-1 flex items-center justify-end">
-          <Link to="/reset-password" className="text-sm font-semibold text-red-400 hover:underline">
-            Forgot password?
-          </Link>
-        </div>
-
+        <div />
         {/* 제출 버튼 */}
         <Button
           type="submit"
