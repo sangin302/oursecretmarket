@@ -27,6 +27,9 @@ public record DepositListResponse(
             @Schema(description = "예치자 닉네임", example = "구매자123")
             String nickname,
 
+            @Schema(description = "예치자 프로필 이미지 URL", example = "http://example.com/profile.jpg")
+            String imageUrl,
+
             @Schema(description = "예치금액", example = "5000")
             int price,
 

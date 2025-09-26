@@ -330,7 +330,7 @@ class ProductServiceImplTest {
             given(depositRepository.findActiveDepositsByProductId(eq(productId), any(PageRequest.class))).willReturn(
                     emptyPage);
             given(depositRepository.getTotalPriceByProductId(productId)).willReturn(0);
-            given(productMapper.toDepositListResponse(eq(emptyPage), eq(0), eq(userRepository))).willReturn(
+            given(productMapper.toDepositListResponse(eq(emptyPage), eq(0))).willReturn(
                     createDepositListResponse());
 
             // when

@@ -271,7 +271,7 @@ public class ProductServiceImpl implements ProductService {
         log.info(LOG_PREFIX + "예치금 목록 조회 완료: productId={}, totalElements={}, totalAmount={}",
                 productId, depositPage.getTotalElements(), totalAmount);
 
-        return productMapper.toDepositListResponse(depositPage, totalAmount, userRepository);
+        return productMapper.toDepositListResponse(depositPage, totalAmount);
     }
 
     @Override

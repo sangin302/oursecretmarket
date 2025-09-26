@@ -115,11 +115,10 @@ public interface ProductMapper {
     @Mapping(target = "toDate", source = "toDate")
     ProductListResponse.ProductSummary toProductSummary(Product product);
 
-    @Mapping(target = "deposits", expression = "java(mapDepositInfos(depositPage.getContent(), userRepository))")
+    @Mapping(target = "deposits", expression = "java(mapDepositInfos(depositPage.getContent()))")
     @Mapping(target = "totalAmount", source = "totalAmount")
     @Mapping(target = "pagination", expression = "java(mapPaginationInfo(depositPage))")
-    DepositListResponse toDepositListResponse(Page<Deposit> depositPage, int totalAmount,
-                                              UserRepository userRepository);
+    DepositListResponse toDepositListResponse(Page<Deposit> depositPage, int totalAmount);
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
     default String getThumbnailImage(List<String> imageUrls) {
@@ -127,17 +126,18 @@ public interface ProductMapper {
     }
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
-    default List<DepositListResponse.DepositInfo> mapDepositInfos(List<Deposit> deposits,
-                                                                  UserRepository userRepository) {
+    default List<DepositListResponse.DepositInfo> mapDepositInfos(List<Deposit> deposits) {
         return deposits.stream()
                 .map(deposit -> {
-                    final User user = userRepository.findById((deposit.getUser().getId())).orElse(null);
+                    final User user = deposit.getUser();
                     final String nickname = user != null ? user.getNickname() : "알 수 없음";
+                    final String imageUrl = user != null ? user.getImageUrl() : null;
 
                     return new DepositListResponse.DepositInfo(
                             deposit.getId(),
                             deposit.getUser().getId(),
                             nickname,
+                            imageUrl,
                             deposit.getPrice(),
                             deposit.getCreatedAt()
                     );
