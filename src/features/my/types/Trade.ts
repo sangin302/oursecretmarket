@@ -25,6 +25,7 @@ export interface TradeListResponse {
 
 export interface TradeListRequestParams {
   page: number;
+  type?: string;
   pageSize: number;
   fromDate?: string;
   toDate?: string;
@@ -33,7 +34,7 @@ export interface TradeListRequestParams {
 export interface PostListRequestParams {
   fromDate?: string;
   toDate?: string;
-  userId: number;
+  type?: string;
   page?: number;
   size?: number;
 }

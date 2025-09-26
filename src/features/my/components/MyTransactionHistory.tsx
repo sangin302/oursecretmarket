@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchTrades, fetchMyPosts, fetchTaxHistory } from '../service/api/myApi';
+import Pagination from '../../../components/blocks/Pagination';
 import type {
   TradeItem,
   Product,
@@ -23,11 +24,7 @@ const SUB_TABS = [
 
 const PAGE_SIZE = 5;
 
-interface Props {
-  userId: number;
-}
-
-export function MyTransactionHistory({ userId }: Props) {
+export function MyTransactionHistory() {
   const [category, setCategory] = useState<'post' | 'trade' | 'tax'>('post');
   const [subTab, setSubTab] = useState<'ITEM' | 'MANITO'>('ITEM');
   const [page, setPage] = useState(1);
@@ -39,17 +36,18 @@ export function MyTransactionHistory({ userId }: Props) {
   const [totalPostPages, setTotalPostPages] = useState(1);
 
   const [taxes, setTaxes] = useState<Tax[]>([]);
-  const [totalTaxPages, setTotalTaxPages] = useState(1);
+  const [, setTotalTaxPages] = useState(1);
 
   useEffect(() => {
     async function loadTrades() {
       try {
-        const res = await fetchTrades({
-          page,
-          pageSize: PAGE_SIZE,
-          fromDate: '2025-01-01',
-          toDate: '2030-12-31',
-        });
+        const res = await fetchTrades(
+          {
+            page,
+            pageSize: PAGE_SIZE,
+          },
+          subTab === 'ITEM' ? 'ITEM' : subTab,
+        );
         setTrades(res.data?.trades ?? []);
         setTotalTradePages(res.data?.pagination?.totalPages ?? 1);
       } catch (error) {
@@ -59,15 +57,15 @@ export function MyTransactionHistory({ userId }: Props) {
     if (category === 'trade') {
       loadTrades();
     }
-  }, [category, page]);
+  }, [category, page, subTab]);
 
   useEffect(() => {
     async function loadPosts() {
       try {
         const params: PostListRequestParams = {
-          userId,
           page,
           size: PAGE_SIZE,
+          type: subTab === 'ITEM' ? 'ITEM' : subTab,
         };
         const res: ApiResponse<ProductListResponse> = await fetchMyPosts(params);
         setPosts(res.data?.products ?? []);
@@ -79,7 +77,7 @@ export function MyTransactionHistory({ userId }: Props) {
     if (category === 'post') {
       loadPosts();
     }
-  }, [category, page, subTab, userId]);
+  }, [category, page, subTab]);
 
   useEffect(() => {
     async function loadTaxes() {
@@ -87,9 +85,6 @@ export function MyTransactionHistory({ userId }: Props) {
         const params: PostListRequestParams = {
           page,
           size: PAGE_SIZE,
-          fromDate: '2025-01-01',
-          toDate: '2030-12-31',
-          userId: 123,
         };
         const res: TaxHistoryResponse = await fetchTaxHistory(params);
         setTaxes(res.data?.taxes ?? []);
@@ -101,35 +96,36 @@ export function MyTransactionHistory({ userId }: Props) {
     if (category === 'tax') {
       loadTaxes();
     }
-  }, [category, page, userId]);
+  }, [category, page]);
 
-  const getFilteredData = () => {
+  const getDisplayData = () => {
     if (category === 'post') {
-      return subTab === 'ITEM' ? posts : posts.filter((p) => p.type.toUpperCase() === subTab);
+      // API에서 이미 type으로 필터되고 페이지네이션된 데이터 사용
+      return posts;
     }
     if (category === 'trade') {
-      return trades.filter((t) =>
-        subTab === 'ITEM' ? true : t.tradeType.toUpperCase() === subTab,
-      );
+      // API에서 이미 type으로 필터되고 페이지네이션된 데이터 사용
+      return trades;
     }
     if (category === 'tax') {
-      return taxes;
+      // 세금 데이터만 클라이언트에서 페이지네이션
+      const start = (page - 1) * PAGE_SIZE;
+      const end = start + PAGE_SIZE;
+      return taxes.slice(start, end);
     }
     return [];
   };
 
-  const filteredData = getFilteredData();
+  const displayData = getDisplayData();
 
   const totalPages =
     category === 'post'
       ? totalPostPages
       : category === 'tax'
-        ? totalTaxPages
+        ? Math.ceil(taxes.length / PAGE_SIZE)
         : category === 'trade'
           ? totalTradePages
           : 1;
-
-  const paginatedData = filteredData.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const onCategoryChange = (key: 'post' | 'trade' | 'tax') => {
     setCategory(key);
@@ -139,6 +135,22 @@ export function MyTransactionHistory({ userId }: Props) {
   const onSubTabChange = (key: 'ITEM' | 'MANITO') => {
     setSubTab(key);
     setPage(1);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+  };
+
+  const handlePrevious = () => {
+    if (page > 1) {
+      setPage(page - 1);
+    }
+  };
+
+  const handleNext = () => {
+    if (page < totalPages) {
+      setPage(page + 1);
+    }
   };
 
   return (
@@ -189,8 +201,8 @@ export function MyTransactionHistory({ userId }: Props) {
         {/* 컨텐츠 박스 */}
         <div className="mb-4 min-h-[240px] w-full rounded-xl">
           {category === 'post' ? (
-            paginatedData.length > 0 ? (
-              (paginatedData as Product[]).map((post) => (
+            displayData.length > 0 ? (
+              (displayData as Product[]).map((post) => (
                 <div
                   key={post.productId}
                   className="relative mb-2 flex cursor-pointer items-center justify-between rounded-md border-2 border-green-400 bg-white px-5 py-2 shadow-md hover:bg-gray-100"
@@ -204,7 +216,7 @@ export function MyTransactionHistory({ userId }: Props) {
                       <span className="ml-1">{new Date(post.createdAt).toLocaleDateString()}</span>
                     </div>
                   </div>
-                  <div className="px-2 text-base font-bold">{post.price.toLocaleString()}쌀</div>
+                  <div className="px-2 text-base font-bold">{post.price.toLocaleString()} 쌀</div>
                 </div>
               ))
             ) : (
@@ -213,8 +225,8 @@ export function MyTransactionHistory({ userId }: Props) {
               </div>
             )
           ) : category === 'trade' ? (
-            paginatedData.length > 0 ? (
-              (paginatedData as TradeItem[]).map((trade) => (
+            displayData.length > 0 ? (
+              (displayData as TradeItem[]).map((trade) => (
                 <div
                   key={trade.tradeId}
                   className="relative mb-2 flex items-center justify-between rounded-md border-2 border-green-400 bg-white px-5 py-2 shadow-md hover:bg-gray-100"
@@ -225,7 +237,7 @@ export function MyTransactionHistory({ userId }: Props) {
                       {new Date(trade.createdAt).toLocaleDateString()}
                     </div>
                   </div>
-                  <div className="px-2 text-base font-bold">{trade.ssal.toLocaleString()}P</div>
+                  <div className="px-2 text-base font-bold">{trade.ssal.toLocaleString()} 쌀</div>
                 </div>
               ))
             ) : (
@@ -234,8 +246,8 @@ export function MyTransactionHistory({ userId }: Props) {
               </div>
             )
           ) : category === 'tax' ? (
-            taxes.length > 0 ? (
-              taxes.map((tax) => (
+            displayData.length > 0 ? (
+              (displayData as Tax[]).map((tax) => (
                 <div
                   key={`${tax.amount}-${tax.createdAt}`}
                   className="relative mb-2 rounded-md border-2 border-green-400 bg-white px-5 py-2 shadow-md hover:bg-gray-100"
@@ -260,22 +272,16 @@ export function MyTransactionHistory({ userId }: Props) {
         </div>
 
         {/* 페이지네이션 */}
-        <div className="mt-2 flex justify-center gap-2">
-          {Array.from({ length: totalPages }, (_, i) => (
-            <button
-              key={i}
-              onClick={() => setPage(i + 1)}
-              className={`h-7 w-7 rounded-md text-base font-bold ${
-                page === i + 1
-                  ? 'bg-green-400 text-white shadow-md'
-                  : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-100'
-              }`}
-              style={{ boxShadow: page === i + 1 ? '0 2px 6px rgba(60,180,99,0.12)' : undefined }}
-            >
-              {i + 1}
-            </button>
-          ))}
-        </div>
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+          onPrevious={handlePrevious}
+          onNext={handleNext}
+          hasNext={page < totalPages}
+          hasPrev={page > 1}
+          className="mt-2"
+        />
       </div>
     </section>
   );

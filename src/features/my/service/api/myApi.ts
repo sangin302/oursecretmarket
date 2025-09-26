@@ -20,8 +20,8 @@ export async function fetchQuizRecords(): Promise<QuizRecordResponse> {
   return response;
 }
 
-export async function fetchTrades(params: TradeListRequestParams): Promise<TradeListResponse> {
-  const response = await GET<TradeListResponse>('/api/trades', { params });
+export async function fetchTrades(params: TradeListRequestParams, type: string): Promise<TradeListResponse> {
+  const response = await GET<TradeListResponse>(`/api/trades/${type}`, { params });
   return response;
 }
 
