@@ -374,7 +374,7 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
                     <label className="mb-1 block text-sm font-medium">가격(쌀)</label>
                     <InputText
                       id="price"
-                      type="number"
+                      type="numeric"
                       size="lg"
                       value={price}
                       onChange={(e) => {

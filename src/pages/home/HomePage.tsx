@@ -197,7 +197,7 @@ export const HomePage: React.FC = () => {
         className="relative flex min-h-[calc(100svh-var(--navbar-h,64px))] scroll-mt-[var(--navbar-h,64px)] flex-col items-center justify-center bg-gradient-to-b from-white to-brand-point-500 px-6 text-center"
       >
         <div className={showMainContent ? 'rf-slide-fade-down-in' : 'rf-slide-fade-down-init'}>
-          <div className="mb-12">
+          <div className="mb-16">
             <h1 className="text-4xl font-bold leading-snug md:text-5xl">
               <span className="font-bmjua text-brand-main-500">AI 퀴즈</span>로 배우고
               <br />
@@ -221,7 +221,7 @@ export const HomePage: React.FC = () => {
               src={quizImage1}
               alt="퀴즈 3D 일러스트"
               loading="lazy"
-              className="w-56 rounded-xl object-cover shadow-sm md:w-72"
+              className="w-80 object-cover"
             />
           </div>
         </div>

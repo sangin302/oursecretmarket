@@ -394,7 +394,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                     <label className="mb-1 block text-sm font-medium">가격(쌀)</label>
                     <InputText
                       id="price"
-                      type="number"
+                      type="numeric"
                       size="lg"
                       value={price}
                       onChange={(e) => {
@@ -439,7 +439,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                     <label className="mb-1 block text-sm font-medium">가격(쌀)</label>
                     <InputText
                       id="price"
-                      type="number"
+                      type="numeric"
                       size="lg"
                       value={price}
                       onChange={(e) => {
