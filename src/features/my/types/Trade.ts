@@ -35,7 +35,7 @@ export interface PostListRequestParams {
   toDate?: string;
   userId: number;
   page?: number;
-  pageSize?: number;
+  size?: number;
 }
 
 export interface Product {

@@ -28,7 +28,7 @@ export async function fetchTrades(params: TradeListRequestParams): Promise<Trade
 export async function fetchMyPosts(
   params: PostListRequestParams,
 ): Promise<ApiResponse<ProductListResponse>> {
-  const endpoint = `/api/products/my-list/`;
+  const endpoint = `/api/products/my-list`;
   const response = await GET<ApiResponse<ProductListResponse>>(endpoint, { params });
   return response;
 }

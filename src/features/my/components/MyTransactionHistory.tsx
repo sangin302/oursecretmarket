@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fetchTrades, fetchMyPosts, fetchTaxHistory } from '../service/api/myApi';
 import type {
   TradeItem,
@@ -67,7 +67,7 @@ export function MyTransactionHistory({ userId }: Props) {
         const params: PostListRequestParams = {
           userId,
           page,
-          pageSize: PAGE_SIZE,
+          size: PAGE_SIZE,
         };
         const res: ApiResponse<ProductListResponse> = await fetchMyPosts(params);
         setPosts(res.data?.products ?? []);
@@ -86,7 +86,7 @@ export function MyTransactionHistory({ userId }: Props) {
       try {
         const params: PostListRequestParams = {
           page,
-          pageSize: PAGE_SIZE,
+          size: PAGE_SIZE,
           fromDate: '2025-01-01',
           toDate: '2030-12-31',
           userId: 123,
@@ -195,7 +195,7 @@ export function MyTransactionHistory({ userId }: Props) {
                   key={post.productId}
                   className="relative mb-2 flex cursor-pointer items-center justify-between rounded-md border-2 border-green-400 bg-white px-5 py-2 shadow-md hover:bg-gray-100"
                   onClick={() => {
-                    window.location.href = `/posts/${post.productId}`;
+                    window.location.href = `/products/${post.type}/${post.productId}`;
                   }}
                 >
                   <div>

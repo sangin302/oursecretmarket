@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { UserSummaryResponse } from '../types/MyUserSummary';
 import type { QuizRecordData } from '../types/QuizRecord';
 import { fetchUserSummary, fetchQuizRecords } from '../service/api/myApi';
@@ -75,7 +75,6 @@ export function MyInfo() {
   const colors = ['bg-gray-100'];
   const activeColors = ['bg-green-200', 'bg-green-400', 'bg-green-600'];
 
-
   const getWeekdayIndex = (date: string): number => {
     const d = parseISO(date);
     const day = getDay(d); // 일:0, 월:1 ...
@@ -110,7 +109,7 @@ export function MyInfo() {
             />
           </div>
 
-          <div className="flex flex-col justify-between gap-1 text-md text-gray-700">
+          <div className="text-md flex flex-col justify-between gap-1 text-gray-700">
             <div>
               <span className="font-bold">학교:</span> {user.schoolName}
             </div>
@@ -132,7 +131,7 @@ export function MyInfo() {
               quizRecords.dailySummaries.map((record) => (
                 <div
                   key={record.solvedAt}
-                  className="flex justify-between rounded py-2 text-md font-semibold"
+                  className="text-md flex justify-between rounded py-2 font-semibold"
                 >
                   <span>{record.solvedAt}</span>
                   <span>{record.totalScore}점</span>
@@ -189,19 +188,19 @@ export function MyInfo() {
           <div className="flex flex-col gap-0.5">
             {daysByWeekday.map((dayArr, rowIdx) => (
               <div key={rowIdx} className="flex">
-              {dayArr.map((day, idx) => {
-                const colorClass =
-                  day.count >= 1
-                    ? activeColors[Math.floor(Math.random() * activeColors.length)]
-                    : colors[0]; // 0회인 경우 회색
-                return (
-                  <div
-                    key={idx}
-                    className={`mr-0.5 h-3 w-3 rounded border border-gray-200 ${colorClass}`}
-                    title={`${day.date} 횟수: ${day.count}`}
-                  />
-                );
-              })}
+                {dayArr.map((day, idx) => {
+                  const colorClass =
+                    day.count >= 1
+                      ? activeColors[Math.floor(Math.random() * activeColors.length)]
+                      : colors[0]; // 0회인 경우 회색
+                  return (
+                    <div
+                      key={idx}
+                      className={`mr-0.5 h-3 w-3 rounded border border-gray-200 ${colorClass}`}
+                      title={`${day.date} 횟수: ${day.count}`}
+                    />
+                  );
+                })}
               </div>
             ))}
           </div>
