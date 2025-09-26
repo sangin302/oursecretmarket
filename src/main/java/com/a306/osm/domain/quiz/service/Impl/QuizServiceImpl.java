@@ -18,9 +18,11 @@ import com.a306.osm.domain.quiz.validator.QuizValidator;
 import com.a306.osm.domain.tax.entity.Tax;
 import com.a306.osm.domain.tax.entity.TaxBracket;
 import com.a306.osm.domain.tax.repository.TaxRepository;
+import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -57,6 +59,7 @@ public class QuizServiceImpl implements QuizService {
     private final QuizValidator quizValidator;
     private final UserRepository userRepository;
     private final TaxRepository taxRepository;
+    private final TradeService tradeService;
 
     @Override
     public DailyQuizResponse getDailyQuizzes(Integer userId) {
@@ -154,6 +157,9 @@ public class QuizServiceImpl implements QuizService {
 
         // 쌀 추가, 누적 쌀 및 세금 업데이트
         user.addSsal(netSsal);
+        if (netSsal != 0) {
+            tradeService.createTradeHistory(user.getId(), TradeType.QUIZ.getDescription(), netSsal, TradeType.QUIZ);
+        }
         user.updateAccumulatedSsal(netSsal); // 누적 쌀은 세후 금액으로
         user.addMonthlyQuizIncome(totalEarnedSsal);
         user.increaseAccumulatedTax(taxAmount);
