@@ -34,6 +34,9 @@ public enum PublicEndPoint {
     // Todo: 추후 CDN 변경
     // USERS_PROFILE_IMAGE_UPLOAD_URL("/api/users/profile-image/upload-url")
 
+    // FAQ
+    FAQ_CHATBOT("/api/faq/chatbot"),
+
     // ACUTUATOR
     PROMETHEUS("/actuator/prometheus"),
     ACTUATOR_HEALTH("/actuator/health"),

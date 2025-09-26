@@ -80,6 +80,9 @@ public enum SuccessCode {
     RECENT_NEWS_SUCCESS("RECENT_NEWS_SUCCESS", "6개의 오늘 경제/금융 뉴스 제공이 완료되었습니다.", HttpStatus.OK.value()),
     FAVORITES_SEARCH_SUCCESS("FAVORITES_SEARCH_SUCCESS", "뉴스 즐겨찾기 목록 조회가 완료되었습니다.", HttpStatus.OK.value()),
 
+    // FAQ
+    CHATBOT_RESPONSE_SUCCESS("CHATBOT_RESPONSE_SUCCESS", "챗봇 응답이 성공적으로 생성되었습니다.", HttpStatus.OK.value()),
+
     // FastAPI 서버 연동 확인용 임시 성공 코드
     REQUEST_SUCCESS("REQUEST_SUCCESS", "요청이 성공적으로 처리되었습니다.", HttpStatus.OK.value());
 
