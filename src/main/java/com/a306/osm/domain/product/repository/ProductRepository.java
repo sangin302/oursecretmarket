@@ -38,6 +38,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     );
 
     @Query("SELECT p FROM Product p WHERE p.boolActive = true AND p.user.id = :userId " +
+            "AND (:type IS NULL OR p.type = :type) " +
             "AND (:category IS NULL OR p.category = :category) " +
             "AND (:boolSold IS NULL OR p.boolSold = :boolSold) " +
             "ORDER BY " +
@@ -48,6 +49,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
             "p.createdAt DESC")
     Page<Product> findMyProductsWithFilters(
             @Param("userId") Integer userId,
+            @Param("type") TradeType type,
             @Param("category") ProductCategory category,
             @Param("boolSold") Boolean boolSold,
             @Param("sortBy") String sortBy,

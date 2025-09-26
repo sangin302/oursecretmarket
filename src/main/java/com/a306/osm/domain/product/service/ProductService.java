@@ -32,7 +32,7 @@ public interface ProductService {
      */
     ProductListResponse getProductList(String type, ProductListRequest request, User user);
 
-    ProductListResponse getMyProductList(ProductListRequest request, User user);
+    ProductListResponse getMyProductList(String type, ProductListRequest request, User user);
 
     /**
      * 상품을 검색합니다.

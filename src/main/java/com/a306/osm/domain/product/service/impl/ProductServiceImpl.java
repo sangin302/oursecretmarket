@@ -120,9 +120,10 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductListResponse getMyProductList(final ProductListRequest request, final User user) {
+    public ProductListResponse getMyProductList(final String type, final ProductListRequest request, final User user) {
         productValidator.validateCategory(request.category());
 
+        final TradeType tradeType = type != null ? TradeType.valueOf(type) : null;
         final ProductCategory category = request.category() != null && !request.category().trim().isEmpty() ?
                 ProductCategory.valueOf(request.category().trim()) : null;
 
@@ -130,13 +131,13 @@ public class ProductServiceImpl implements ProductService {
         final String order = request.order() != null ? request.order() : "DESC";
         final int page = request.page() != null ? request.page() : 1;
         final int size = request.size() != null ? request.size() : 20;
-        log.info(LOG_PREFIX + "내 상품 목록 조회: userId={}, category={}, boolSold={}, sortBy={}, order={}, page={}, size={}",
-                user.getId(), request.category(), request.boolSold(), sortBy, order, page, size);
+        log.info(LOG_PREFIX + "상품 목록 조회: type={}, category={}, boolSold={}, sortBy={}, order={}, page={}, size={}",
+                type, request.category(), request.boolSold(), sortBy, order, page, size);
 
         final PageRequest pageRequest = PageRequest.of(page - 1, size);
 
         final Page<Product> productPage = productRepository.findMyProductsWithFilters(
-                user.getId(), category, request.boolSold(), sortBy, order, pageRequest);
+                user.getId(), tradeType, category, request.boolSold(), sortBy, order, pageRequest);
         log.info(LOG_PREFIX + "내 상품 목록 조회 완료: totalElements={}", productPage.getTotalElements());
 
         return productMapper.toProductListResponse(productPage);
