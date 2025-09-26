@@ -293,7 +293,7 @@ public class ProductServiceImpl implements ProductService {
         productValidator.validateSellerAndBuyerSchool(baseProduct.getUser(), user.getSchool());
 
         List<Product> candidateProducts = productRepository.findSimilarProductsBySchool(
-                productId, user.getSchool().getId(), PageRequest.of(0, limit * 3));
+                productId, user.getSchool().getId(), baseProduct.getType(), PageRequest.of(0, limit * 3));
 
         List<SimilarProductInfo> similarProducts = candidateProducts.stream()
                 .map(product -> calculateSimilarity(baseProduct, product))
@@ -308,10 +308,9 @@ public class ProductServiceImpl implements ProductService {
 
     SimilarProductInfo calculateSimilarity(Product baseProduct, Product candidateProduct) {
         double categoryScore = calculateCategoryScore(baseProduct, candidateProduct);
-        double typeScore = calculateTypeScore(baseProduct, candidateProduct);
         double nameScore = calculateNameScore(baseProduct, candidateProduct);
 
-        double totalScore = (categoryScore * 0.4) + (typeScore * 0.3) + (nameScore * 0.3);
+        double totalScore = (categoryScore * 0.6) + (nameScore * 0.4);
 
         return new SimilarProductInfo(
                 candidateProduct.getId(),
@@ -338,9 +337,6 @@ public class ProductServiceImpl implements ProductService {
         return baseProduct.getCategory().equals(candidateProduct.getCategory()) ? 1.0 : 0.0;
     }
 
-    double calculateTypeScore(Product baseProduct, Product candidateProduct) {
-        return baseProduct.getType().equals(candidateProduct.getType()) ? 1.0 : 0.0;
-    }
 
     double calculateNameScore(Product baseProduct, Product candidateProduct) {
         List<String> baseKeywords = extractKeywords(baseProduct.getName());

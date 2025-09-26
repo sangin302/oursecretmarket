@@ -87,11 +87,13 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
             AND p.boolActive = true
             AND p.boolSold = false
             AND u.school.id = :schoolId
+            AND p.type = :type
             ORDER BY p.createdAt DESC
             """)
     List<Product> findSimilarProductsBySchool(
             @Param("productId") Integer productId,
             @Param("schoolId") Integer schoolId,
+            @Param("type") TradeType type,
             Pageable pageable
     );
 

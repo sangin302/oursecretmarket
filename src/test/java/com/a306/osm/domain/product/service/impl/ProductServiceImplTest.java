@@ -516,7 +516,7 @@ class ProductServiceImplTest {
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
             given(baseProduct.getUser()).willReturn(seller);
             lenient().doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
-            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class)))
+            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), eq(TradeType.ITEM), any(PageRequest.class)))
                     .willReturn(candidateProducts);
             given(productMapper.toSimilarProductsResponse(any(Product.class), any(List.class), any(School.class)))
                     .willReturn(expectedResponse);
@@ -528,7 +528,7 @@ class ProductServiceImplTest {
             assertThat(result).isNotNull();
             verify(productRepository, times(1)).findActiveProductById(productId);
             verify(productValidator, times(1)).validateSellerAndBuyerSchool(seller, school);
-            verify(productRepository, times(1)).findSimilarProductsBySchool(eq(productId), eq(1),
+            verify(productRepository, times(1)).findSimilarProductsBySchool(eq(productId), eq(1), eq(TradeType.ITEM),
                     any(PageRequest.class));
         }
 
@@ -544,7 +544,7 @@ class ProductServiceImplTest {
             given(school.getId()).willReturn(1);
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
             lenient().doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
-            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class)))
+            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), eq(TradeType.ITEM), any(PageRequest.class)))
                     .willReturn(candidateProducts);
             given(productMapper.toSimilarProductsResponse(any(Product.class), any(List.class), any(School.class)))
                     .willReturn(createSimilarProductsResponse());
@@ -555,7 +555,7 @@ class ProductServiceImplTest {
             // then
             assertThat(result).isNotNull();
             verify(productRepository, times(1)).findSimilarProductsBySchool(
-                    eq(productId), eq(1), eq(PageRequest.of(0, limit * 3))
+                    eq(productId), eq(1), eq(TradeType.ITEM), eq(PageRequest.of(0, limit * 3))
             );
         }
 
@@ -653,18 +653,18 @@ class ProductServiceImplTest {
 
         static Stream<Arguments> provideSimilarityTestCases() {
             return Stream.of(
-                    // 완전 일치 (카테고리, 타입, 이름 모두 일치)
+                    // 완전 일치 (카테고리, 이름 모두 일치)
                     Arguments.of("아이폰 13", "아이폰 13", ProductCategory.OTHERS, ProductCategory.OTHERS,
                             TradeType.ITEM, TradeType.ITEM, 1.0),
-                    // 카테고리와 타입만 일치
+                    // 카테고리만 일치 (이름 불일치)
                     Arguments.of("아이폰 13", "갤럭시 S23", ProductCategory.OTHERS, ProductCategory.OTHERS,
-                            TradeType.ITEM, TradeType.ITEM, 0.7),
-                    // 카테고리만 일치
+                            TradeType.ITEM, TradeType.ITEM, 0.6),
+                    // 이름 유사 (카테고리 일치)
                     Arguments.of("아이폰 13", "아이폰 14", ProductCategory.OTHERS, ProductCategory.OTHERS,
-                            TradeType.ITEM, TradeType.MANITO, 0.4),
+                            TradeType.ITEM, TradeType.ITEM, 0.8),
                     // 아무것도 일치하지 않음
                     Arguments.of("아이폰 13", "연필", ProductCategory.OTHERS, ProductCategory.STATIONERY,
-                            TradeType.ITEM, TradeType.MANITO, 0.0)
+                            TradeType.ITEM, TradeType.ITEM, 0.0)
             );
         }
 
@@ -674,6 +674,7 @@ class ProductServiceImplTest {
 
             // productMapper가 mock이므로 실제로는 getUser()만 사용됨
             given(product.getUser()).willReturn(productUser);
+            lenient().when(product.getType()).thenReturn(type);
 
             return product;
         }
@@ -684,6 +685,7 @@ class ProductServiceImplTest {
 
             // seller를 직접 설정하여 중복 stubbing 방지
             given(product.getUser()).willReturn(seller);
+            given(product.getType()).willReturn(type);
 
             return product;
         }
