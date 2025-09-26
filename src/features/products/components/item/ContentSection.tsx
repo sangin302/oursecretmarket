@@ -222,13 +222,6 @@ export default function ContentSection(props: {
       };
 
       await createComment(String(product.productId), request);
-
-      onShowToast?.({
-        variant: 'success',
-        title: '댓글 작성 완료',
-        message: '댓글이 성공적으로 작성되었습니다.',
-      });
-
       await fetchComments(1);
     } catch (error: any) {
       const { title, message } = handleApiError(
@@ -268,11 +261,6 @@ export default function ContentSection(props: {
 
     try {
       await updateComment(commentId, content.trim());
-      onShowToast?.({
-        variant: 'success',
-        title: '댓글 수정 완료',
-        message: '댓글이 성공적으로 수정되었습니다.',
-      });
       await fetchComments(commentsPagination.currentPage);
     } catch (error: any) {
       const { title, message } = handleApiError(
@@ -287,11 +275,6 @@ export default function ContentSection(props: {
   const handleDeleteComment = async (commentId: number) => {
     try {
       await deleteComment(commentId);
-      onShowToast?.({
-        variant: 'success',
-        title: '댓글 삭제 완료',
-        message: '댓글이 성공적으로 삭제되었습니다.',
-      });
       await fetchComments(commentsPagination.currentPage);
     } catch (error: any) {
       const { title, message } = handleApiError(
