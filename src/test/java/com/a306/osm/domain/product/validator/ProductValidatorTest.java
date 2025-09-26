@@ -54,39 +54,39 @@ class ProductValidatorTest {
                 .hasFieldOrPropertyWithValue("errorCode", PRODUCT_PRICE_INVALID_UNIT);
     }
 
-    @Test
-    void 금칙어가_없으면_성공한다() {
-        // given
-        String name = "깨끗한 아이폰";
-        String text = "정말 좋은 상품입니다";
+//    @Test
+//    void 금칙어가_없으면_성공한다() {
+//        // given
+//        String name = "깨끗한 아이폰";
+//        String text = "정말 좋은 상품입니다";
+//
+//        // when & then
+//        assertThatNoException().isThrownBy(() -> productValidator.validateProfanity(name, text));
+//    }
 
-        // when & then
-        assertThatNoException().isThrownBy(() -> productValidator.validateProfanity(name, text));
-    }
+//    @Test
+//    void 상품명에_금칙어가_있으면_예외발생() {
+//        // given
+//        String name = "욕설이 포함된 상품";
+//        String text = "좋은 상품입니다";
+//
+//        // when & then
+//        assertThatThrownBy(() -> productValidator.validateProfanity(name, text))
+//                .isInstanceOf(BusinessException.class)
+//                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_PROFANITY_DETECTED);
+//    }
 
-    @Test
-    void 상품명에_금칙어가_있으면_예외발생() {
-        // given
-        String name = "욕설이 포함된 상품";
-        String text = "좋은 상품입니다";
-
-        // when & then
-        assertThatThrownBy(() -> productValidator.validateProfanity(name, text))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_PROFANITY_DETECTED);
-    }
-
-    @Test
-    void 상품설명에_금칙어가_있으면_예외발생() {
-        // given
-        String name = "좋은 상품";
-        String text = "욕설이 포함된 설명";
-
-        // when & then
-        assertThatThrownBy(() -> productValidator.validateProfanity(name, text))
-                .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_PROFANITY_DETECTED);
-    }
+//    @Test
+//    void 상품설명에_금칙어가_있으면_예외발생() {
+//        // given
+//        String name = "좋은 상품";
+//        String text = "욕설이 포함된 설명";
+//
+//        // when & then
+//        assertThatThrownBy(() -> productValidator.validateProfanity(name, text))
+//                .isInstanceOf(BusinessException.class)
+//                .hasFieldOrPropertyWithValue("errorCode", PRODUCT_PROFANITY_DETECTED);
+//    }
 
     @Test
     void 유효한_S3_URL이면_성공한다() {

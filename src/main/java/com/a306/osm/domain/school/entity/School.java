@@ -39,7 +39,7 @@ public class School {
     private int studentsNum;
 
     @Column(name = "total_tax", nullable = false)
-    private int totalTax;
+    private long totalTax;
 
     @OneToMany(mappedBy = "school")
     private List<User> users = new ArrayList<>();
@@ -51,6 +51,10 @@ public class School {
         this.city = city;
         this.boolMiddle = boolMiddle;
         this.studentsNum = 0;
-        this.totalTax = 0;
+        this.totalTax = 0L;
+    }
+
+    public void increaseTotalTax(final int amount) {
+        this.totalTax += amount;
     }
 }

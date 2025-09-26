@@ -1,6 +1,6 @@
 package com.a306.osm.domain.manito.service.impl;
 
-import static java.time.LocalDateTime.*;
+import static java.time.LocalDateTime.now;
 import static java.time.temporal.ChronoUnit.DAYS;
 
 import com.a306.osm.domain.advertisement.entity.Advertisement;
@@ -109,7 +109,8 @@ public class ManitoServiceImpl implements ManitoService {
                 request.price(),
                 request.adTierId()
         );
-
+        product.updateDate(request.fromDate(), request.toDate());
+        
         final Product updatedProduct = productRepository.save(product);
         log.info(LOG_PREFIX + "상품 수정 성공: productId={}", updatedProduct.getId());
 

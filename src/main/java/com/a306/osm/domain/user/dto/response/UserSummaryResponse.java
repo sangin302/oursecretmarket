@@ -33,8 +33,14 @@ public record UserSummaryResponse(
         @Schema(description = "누적 쌀", example = "10000")
         int accumulatedSsal,
 
+        @Schema(description = "누적 세금", example = "1000")
+        int accumulatedTax,
+
         @Schema(description = "퀴즈 연속 정답일", example = "5")
         int quizStreak,
+
+        @Schema(description = "세금 등급", example = "소득세구간1")
+        String taxBracketName,
 
         @Schema(description = "학교 이름", example = "싸피중학교")
         String schoolName,
@@ -46,6 +52,6 @@ public record UserSummaryResponse(
         int schoolStudentsNum,
 
         @Schema(description = "학교 총 세금", example = "1000000")
-        int schoolTotalTax
+        long schoolTotalTax
 ) {
 }

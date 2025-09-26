@@ -7,6 +7,8 @@ import com.a306.osm.domain.comment.repository.CommentRepository;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.client.profanity.dto.ContentFilterResponse;
+import com.a306.osm.global.client.profanity.service.ProfanityDetectionService;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ public class CommentValidator {
 
     private final CommentRepository commentRepository;
     private final ProductRepository productRepository;
+    private final ProfanityDetectionService profanityDetectionService;
 
     public void validateCommentContent(final String content) {
         log.debug("{} 댓글 내용 검증 시작: content length={}", LOG_PREFIX,
@@ -40,8 +43,11 @@ public class CommentValidator {
             throw new BusinessException(ErrorCode.COMMENT_CONTENT_REQUIRED);
         }
 
-        if (content.matches(PROFANITY_PATTERN)) {
-            log.warn("{} 댓글에 금칙어 감지됨", LOG_PREFIX);
+        ContentFilterResponse result = profanityDetectionService.detectProfanity("", content);
+
+        if (result.isProfane()) {
+            log.warn("{} 댓글에 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,
+                    result.profaneReason(), result.profaneCategory());
             throw new BusinessException(ErrorCode.COMMENT_PROFANITY_DETECTED);
         }
 

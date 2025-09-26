@@ -74,20 +74,104 @@ public interface QuizApi {
     @Operation(
             summary = "퀴즈 결과 제출",
             description = "풀이한 퀴즈 10문제의 결과를 제출합니다.",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "퀴즈 제출 결과",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = QuizResultsRequest.class),
+                            examples = @ExampleObject(name = "QuizSubmitRequest", summary = "퀴즈 제출 요청 예시", value = """
+                                    {
+                                      "results": [
+                                        {
+                                          "quizId": 61,
+                                          "quizAnswer": "대출 규제",
+                                          "userAnswer": "대출 규제",
+                                          "boolCorrect": true,
+                                          "earnedSsal": 10000
+                                        },
+                                        {
+                                          "quizId": 52,
+                                          "quizAnswer": "투자심리 개선",
+                                          "userAnswer": "투자심리 위축",
+                                          "boolCorrect": false,
+                                          "earnedSsal": 0
+                                        },
+                                        {
+                                          "quizId": 6,
+                                          "quizAnswer": "주택 공급 부족과 집값 급등",
+                                          "userAnswer": "주택 공급 부족과 집값 급등",
+                                          "boolCorrect": true,
+                                          "earnedSsal": 10000
+                                        },
+                                        {
+                                          "quizId": 36,
+                                          "quizAnswer": "1",
+                                          "userAnswer": "1",
+                                          "boolCorrect": true,
+                                          "earnedSsal": 5000
+                                        },
+                                        {
+                                          "quizId": 58,
+                                          "quizAnswer": "1",
+                                          "userAnswer": "3",
+                                          "boolCorrect": false,
+                                          "earnedSsal": 0
+                                        },
+                                        {
+                                          "quizId": 30,
+                                          "quizAnswer": "1",
+                                          "userAnswer": "1",
+                                          "boolCorrect": true,
+                                          "earnedSsal": 5000
+                                        },
+                                        {
+                                          "quizId": 18,
+                                          "quizAnswer": "1",
+                                          "userAnswer": "2",
+                                          "boolCorrect": false,
+                                          "earnedSsal": 0
+                                        },
+                                        {
+                                          "quizId": 43,
+                                          "quizAnswer": "수익성 제고",
+                                          "userAnswer": "수익성 제고",
+                                          "boolCorrect": true,
+                                          "earnedSsal": 10000
+                                        },
+                                        {
+                                          "quizId": 8,
+                                          "quizAnswer": "4",
+                                          "userAnswer": "4",
+                                          "boolCorrect": true,
+                                          "earnedSsal": 5000
+                                        },
+                                        {
+                                          "quizId": 44,
+                                          "quizAnswer": "포괄적 주식교환",
+                                          "userAnswer": "포괄적 주식교환",
+                                          "boolCorrect": true,
+                                          "earnedSsal": 10000
+                                        }
+                                      ]
+                                    }
+                                    """
+                            ))
+            ),
             responses = {
                     @ApiResponse(responseCode = "200", description = "퀴즈 제출 성공", content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = QuizResultsResponse.class),
                             examples = @ExampleObject(name = "QuizSubmitSuccess", summary = "퀴즈 제출 성공 예시", value = """
                                     {
                                       "code": "QUIZ_SUBMIT_SUCCESS",
-                                      "message": "퀴즈 제출이 완료되었습니다.",
+                                      "message": "퀴즈 결과가 제출되었습니다.",
                                       "status": 200,
                                       "data": {
-                                        "totalEarnedSsal": 80000,
-                                        "correctCount": 8,
+                                        "totalEarnedSsal": 70000,
+                                        "taxAmount": 10500,
+                                        "taxBracket": "BRACKET_4",
+                                        "correctCount": 7,
                                         "totalCount": 10
                                       },
-                                      "timestamp": "2025-09-11T12:30:00Z"
+                                      "timestamp": "2025-09-25T15:43:20.344Z"
                                     }
                                     """
                             ))),
