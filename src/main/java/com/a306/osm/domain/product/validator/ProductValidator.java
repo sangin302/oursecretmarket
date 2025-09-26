@@ -1,5 +1,7 @@
 package com.a306.osm.domain.product.validator;
 
+import com.a306.osm.global.client.profanity.service.ProfanityDetectionService;
+import com.a306.osm.global.client.profanity.dto.ContentFilterResponse;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
@@ -9,6 +11,7 @@ import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.exception.BusinessException;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -16,9 +19,12 @@ import org.springframework.util.StringUtils;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class ProductValidator {
 
     private static final String LOG_PREFIX = "[ProductValidator] ";
+
+    private final ProfanityDetectionService profanityDetectionService;
 
     // S3 Direct URL 패턴 (다양한 리전 지원) - 사용 안함
 //    private static final String S3_URL_PATTERN = 
@@ -49,18 +55,22 @@ public class ProductValidator {
     }
 
     /**
-     * 상품명과 설명에 금칙어가 포함되어 있는지 검증합니다.
+     * 상품명과 설명에 금칙어가 포함되어 있는지 FastAPI 서버를 통해 검증합니다.
      *
      * @param name 상품명
      * @param text 상품 설명
      */
     public void validateProfanity(final String name, final String text) {
         log.debug("{} 욕설/금칙어 검증 시작: name='{}'", LOG_PREFIX, name);
-        if (name.matches(PROFANITY_PATTERN) || text.matches(PROFANITY_PATTERN)) {
-            log.warn("{} 욕설/금칙어 감지됨: nameContains={}, textContains={}", LOG_PREFIX,
-                    name.matches(PROFANITY_PATTERN), text.matches(PROFANITY_PATTERN));
+
+        ContentFilterResponse result = profanityDetectionService.detectProfanity(name, text);
+
+        if (result.isProfane()) {
+            log.warn("{} 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,
+                    result.profaneReason(), result.profaneCategory());
             throw new BusinessException(ErrorCode.PRODUCT_PROFANITY_DETECTED);
         }
+
         log.debug("{} 욕설/금칙어 검증 통과", LOG_PREFIX);
     }
 
