@@ -154,7 +154,7 @@ public class QuizServiceImpl implements QuizService {
 
         // 쌀 추가, 누적 쌀 및 세금 업데이트
         user.addSsal(netSsal);
-        user.updateAccumulatedSsal(totalEarnedSsal); // 누적 쌀은 세전 금액으로
+        user.updateAccumulatedSsal(netSsal); // 누적 쌀은 세후 금액으로
         user.addMonthlyQuizIncome(totalEarnedSsal);
         user.increaseAccumulatedTax(taxAmount);
 
