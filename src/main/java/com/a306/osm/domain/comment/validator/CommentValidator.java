@@ -43,13 +43,14 @@ public class CommentValidator {
             throw new BusinessException(ErrorCode.COMMENT_CONTENT_REQUIRED);
         }
 
-        ContentFilterResponse result = profanityDetectionService.detectProfanity("", content);
-
-        if (result.isProfane()) {
-            log.warn("{} 댓글에 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,
-                    result.profaneReason(), result.profaneCategory());
-            throw new BusinessException(ErrorCode.COMMENT_PROFANITY_DETECTED);
-        }
+        // Todo: 필터링 구현중
+//        ContentFilterResponse result = profanityDetectionService.detectProfanity("", content);
+//
+//        if (result.isProfane()) {
+//            log.warn("{} 댓글에 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,
+//                    result.profaneReason(), result.profaneCategory());
+//            throw new BusinessException(ErrorCode.COMMENT_PROFANITY_DETECTED);
+//        }
 
         if (containsHtmlTags(content)) {
             log.warn("{} 댓글에 HTML 태그 포함됨", LOG_PREFIX);
