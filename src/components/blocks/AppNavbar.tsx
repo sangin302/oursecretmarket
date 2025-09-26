@@ -262,7 +262,10 @@ export const AppNavbar: React.FC = () => {
                   onClick={handleAvatarClick}
                   className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow transition-transform hover:scale-105 md:h-10 md:w-10"
                 >
-                  <img className="h-8 w-auto" src={userInfo?.imageUrl ?? mascotImage} />
+                  <img
+                    className="h-full w-full object-cover"
+                    src={userInfo?.imageUrl ?? mascotImage}
+                  />
                 </button>
                 {unreadCount > 0 && (
                   <div className="absolute -right-1 -top-1 z-10 min-h-[18px] min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[11px] font-bold leading-[18px] text-white shadow-md">
@@ -290,7 +293,7 @@ export const AppNavbar: React.FC = () => {
                       ) : (
                         notifications.slice(0, 10).map((notification) => (
                           <div
-                            key={notification.id || notification.notificationId}
+                            key={notification.id}
                             onClick={() => handleNotificationClick(notification)}
                             className={clsx(
                               'cursor-pointer border-b p-3 transition-colors last:border-b-0 hover:bg-gray-50',
