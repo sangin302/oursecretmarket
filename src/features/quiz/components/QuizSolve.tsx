@@ -258,33 +258,34 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
           </div>
         </div>
 
-        {showHintModal && createPortal(
-          <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black bg-opacity-40">
-            <div className="max-h-[90vh] max-w-3xl overflow-auto rounded-lg bg-white p-8 shadow-lg">
-              <div className="mb-6 rounded border border-brand-point-500 bg-brand-point-500/20 p-4">
-                <div className="mb-2 font-semibold text-brand-main-500">💡 핵심 포인트</div>
-                <ul className="list-disc pl-5 text-sm text-brand-main-500">
-                  {article?.summary.split('\n').map((line, i) => (
-                    <li key={i}>{line}</li>
-                  ))}
-                </ul>
+        {showHintModal &&
+          createPortal(
+            <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black bg-opacity-40">
+              <div className="max-h-[90vh] max-w-3xl overflow-auto rounded-lg bg-white p-8 shadow-lg">
+                <div className="mb-6 rounded border border-brand-point-500 bg-brand-point-500/20 p-4">
+                  <div className="mb-2 font-semibold text-brand-main-500">💡 핵심 포인트</div>
+                  <ul className="list-disc pl-5 text-sm text-brand-main-500">
+                    {article?.summary.split('\n').map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded border border-gray-300 bg-gray-50 p-4">
+                  <div className="mb-2 font-semibold text-gray-700">본문</div>
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700">
+                    {article?.body}
+                  </p>
+                </div>
+                <button
+                  onClick={closeHintModal}
+                  className="mt-6 w-full rounded-lg bg-brand-main-500 py-3 font-semibold text-white transition-colors hover:bg-brand-main-400 focus:outline-none focus:ring-2 focus:ring-brand-main-500/50"
+                >
+                  📖 힌트 닫기
+                </button>
               </div>
-              <div className="rounded border border-gray-300 bg-gray-50 p-4">
-                <div className="mb-2 font-semibold text-gray-700">본문</div>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700">
-                  {article?.body}
-                </p>
-              </div>
-              <button
-                onClick={closeHintModal}
-                className="mt-6 w-full rounded-lg bg-brand-main-500 py-3 font-semibold text-white transition-colors hover:bg-brand-main-400 focus:outline-none focus:ring-2 focus:ring-brand-main-500/50"
-              >
-                📖 힌트 닫기
-              </button>
-            </div>
-          </div>,
-          document.body
-        )}
+            </div>,
+            document.body,
+          )}
 
         <div className="flex flex-1 flex-col gap-8">
           <div className="rounded-2xl border-2 border-brand-point-500 bg-white p-10 shadow-lg">

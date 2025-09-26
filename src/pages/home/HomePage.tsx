@@ -256,8 +256,8 @@ export const HomePage: React.FC = () => {
             </div>
             <p className="mb-6 text-lg text-emerald-700 md:text-xl">
               <span className="font-semibold">AI가 뉴스에서 핵심을 추출</span>해{' '}
-              <span className="font-semibold">매일 10문항</span>을 자동 출제합니다. 풀이하면{' '}
-              <span className="font-semibold">최대 80,000쌀</span> 보상!
+              <span className="font-semibold">매일 10문항</span>을 자동 출제합니다. <br />
+              풀이하면 <span className="font-semibold">최대 80,000쌀</span> 보상!
             </p>
             <button
               className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-8 py-3 text-center text-lg font-medium leading-none text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-600"
