@@ -355,7 +355,9 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
             >
               {isCorrect() ? '정답입니다! 🎉' : '오답입니다. ❌'}
             </h3>
-            <p className="mb-8 whitespace-pre-line text-lg leading-relaxed text-gray-700">{currentQuestion.explanation}</p>
+            <p className="mb-8 whitespace-pre-line text-lg leading-relaxed text-gray-700">
+              {currentQuestion.explanation}
+            </p>
             <button
               onClick={closeModal}
               className="w-full rounded-lg bg-brand-main-500 px-6 py-3 text-lg font-semibold text-white transition-colors hover:bg-brand-main-400"

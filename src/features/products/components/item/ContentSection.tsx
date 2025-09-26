@@ -1,9 +1,7 @@
 ﻿// src/features/products/components/item/ContentSection.tsx
 import { useState, useEffect, useCallback } from 'react';
 import SegmentedTabs from '../../../../components/blocks/SegmentedTabs';
-import type { ProductDetailResponse } from '../../types/products.model';
-
-import type { Deposit } from '../../types/products.model';
+import type { DepositItem, ProductDetailResponse } from '../../types/products.model';
 import ProductTab from './ProductTab';
 
 import QnaTab from '../qna/QnaTab';
@@ -53,7 +51,7 @@ export default function ContentSection(props: {
   onDraftChange: (value: string) => void;
   onSendMessage: () => void;
 
-  deposits?: Deposit[] | null;
+  deposits?: DepositItem[] | null;
   depositStats: { min: number; max: number; avg: number; count: number };
   similarProducts: ProductDetailResponse['data'][];
   onSellTo: (depositId: string) => void;

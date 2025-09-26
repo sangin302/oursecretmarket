@@ -2,7 +2,6 @@
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { ProductDetailResponse, DepositItem } from '../../types/products.model';
-import type { Deposit } from '../../types/products.model';
 import {
   getProductDetail,
   normalizeProductDetail,
@@ -22,25 +21,13 @@ import type { ToastState } from '../../../../components/blocks/ToastMessage';
 import { ToastDock } from '../../../../components/blocks/ToastDock';
 
 // ---- 유틸리티 함수 ----
-function statDeposits(items: { amount: number }[]) {
+function statDeposits(items: { price: number }[]) {
   if (!items.length) return { min: 0, max: 0, avg: 0, count: 0 };
-  const amounts = items.map((d) => d.amount);
+  const amounts = items.map((d) => d.price);
   const min = Math.min(...amounts);
   const max = Math.max(...amounts);
   const avg = Math.round(amounts.reduce((a, b) => a + b, 0) / amounts.length);
   return { min, max, avg, count: items.length };
-}
-
-// DepositItem을 Deposit 타입으로 변환 (userId 추가)
-function convertDepositItemToDeposit(item: DepositItem): Deposit & { userId?: number } {
-  return {
-    id: String(item.depositId),
-    nickname: item.nickname,
-    amount: item.price,
-    processed: (item as any).boolProcessed || false, // API에서 boolProcessed 필드 사용
-    createdAt: item.createdAt,
-    userId: item.userId,
-  };
 }
 
 export default function ManitoDetail() {
@@ -59,7 +46,7 @@ export default function ManitoDetail() {
   const [draft, setDraft] = useState('');
 
   // 예치금
-  const [deposits, setDeposits] = useState<(Deposit & { userId?: number })[] | null>(null);
+  const [deposits, setDeposits] = useState<DepositItem[] | null>(null);
   const [, setTotalAmount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -125,8 +112,7 @@ export default function ManitoDetail() {
           (d) => d.userId === Number(userInfo?.userId),
         );
         setHasUserDeposit(userHasDeposit);
-        const convertedDeposits = response.data.deposits.map(convertDepositItemToDeposit);
-        setDeposits(convertedDeposits);
+        setDeposits(response.data.deposits);
         setTotalAmount(response.data.totalAmount);
         setCurrentPage(response.data.pagination.currentPage);
         setTotalPages(response.data.pagination.totalPages);
@@ -231,7 +217,7 @@ export default function ManitoDetail() {
   const activeImg = images[activeIdx];
 
   const depositStats = useMemo(
-    () => statDeposits(deposits?.map((d) => ({ amount: d.amount })) ?? []),
+    () => statDeposits(deposits?.map((d) => ({ price: d.price })) ?? []),
     [deposits],
   );
 

@@ -419,6 +419,7 @@ function normalizeDeposits(resp: DepositsApiResponse): Deposit[] {
   return (resp?.data?.items ?? []).map((it) => ({
     id: String(it.id),
     nickname: it.nickName,
+    imageUrl: it.imageUrl,
     amount: it.depositAmount,
     processed: it.boolProcessed,
     createdAt: it.createdAt,

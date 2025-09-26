@@ -567,20 +567,8 @@ export default function QnaTab(props: {
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
           <div className="flex items-start gap-3">
             <div className="flex-shrink-0">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100">
-                <svg
-                  className="h-5 w-5 text-emerald-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                  />
-                </svg>
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-main-500">
+                <img src={userInfo?.imageUrl} alt="User" className="h-8 w-8 rounded-full" />
               </div>
             </div>
             <div className="flex-1">
