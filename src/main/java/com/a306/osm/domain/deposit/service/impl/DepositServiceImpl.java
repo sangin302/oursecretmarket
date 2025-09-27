@@ -85,6 +85,21 @@ public class DepositServiceImpl implements DepositService {
         final Deposit savedDeposit = depositRepository.save(deposit);
 
         log.info("{} 예치금 등록 완료 - ID: {}", LOG_PREFIX, savedDeposit.getId());
+
+        // 8. 예치금 등록 알림 발송 (판매자에게)
+        if (!Objects.equals(user.getId(), product.getUser().getId())) {
+            String notificationTitle = String.format("%s님이 '%s'에 예치금을 등록하였습니다.",
+                user.getNickname(), product.getName());
+            try {
+                notificationService.createTradeNotification(user, product.getUser(), product, notificationTitle);
+                log.info("{} 예치금 등록 알림 발송 완료 - 판매자: {}", LOG_PREFIX, product.getUser().getId());
+            } catch (Exception e) {
+                log.error("{} 예치금 등록 알림 발송 실패 - 판매자: {}, error: {}",
+                    LOG_PREFIX, product.getUser().getId(), e.getMessage());
+                // 알림 발송 실패해도 예치금 등록은 성공으로 처리
+            }
+        }
+
         return depositMapper.toDepositCreateResponse(savedDeposit, user);
     }
 
