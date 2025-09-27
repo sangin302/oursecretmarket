@@ -67,16 +67,22 @@ export default function QnaTab(props: {
     }
   };
 
-  const handleReplySend = (parentId: number) => {
-    if (!replyContent.trim()) return;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleReplySend = async (parentId: number) => {
+    if (!replyContent.trim() || isSubmitting) return;
+
+    setIsSubmitting(true);
     try {
-      onSubmitComment(replyContent.trim(), parentId);
+      await onSubmitComment(replyContent.trim(), parentId);
       setReplyForId(null);
       setReplyContent('');
       showToast('success', '답글이 등록되었습니다.');
     } catch (error) {
       console.error('답글 등록 실패:', error);
       showToast('error', '답글 등록에 실패했습니다.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -449,7 +455,7 @@ export default function QnaTab(props: {
                           </button>
                           <button
                             onClick={() => handleReplySend(comment.commentId)}
-                            disabled={!replyContent.trim()}
+                            disabled={!replyContent.trim() || isSubmitting}
                             className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             답글 등록
