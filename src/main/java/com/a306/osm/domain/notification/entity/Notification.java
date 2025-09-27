@@ -116,13 +116,21 @@ public class Notification extends BaseEntity {
                                                        final User subscriber, final Product product) {
         validateNotificationCreation(title, publisher, subscriber);
 
+        String url;
+        if (title != null && title.contains("예치금")) {
+            String type = product.getType().toString().toLowerCase();
+            url = "/products/" + type + "/" + product.getId();
+        } else {
+            url = "/trades";
+        }
+
         return Notification.builder()
                 .title(title)
                 .type(NotificationType.TRADE)
                 .publisher(publisher)
                 .subscriber(subscriber)
                 .product(product)
-                .url("/trades")
+                .url(url)
                 .build();
     }
 
