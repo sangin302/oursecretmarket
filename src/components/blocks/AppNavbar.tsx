@@ -124,10 +124,18 @@ export const AppNavbar: React.FC = () => {
     // TRADE 타입 알림 처리
     if (notification.type === 'TRADE') {
       // 예치금 관련 알림인 경우 상품 디테일 페이지로 이동
-      if (notification.title?.includes('예치금') && notification.productId) {
-        setShowNotifications(false);
-        window.location.href = `/products/item/${notification.productId}`;
-        return;
+      if (notification.title?.includes('예치금')) {
+        const productId = notification.productId || notification.product?.productId;
+        if (productId) {
+          setShowNotifications(false);
+          window.location.href = `/products/item/${productId}`;
+          return;
+        } else if (notification.url) {
+          // productId가 없으면 URL 사용
+          setShowNotifications(false);
+          window.location.href = notification.url;
+          return;
+        }
       }
 
       // 기타 TRADE 타입 알림은 읽음 처리만
@@ -137,8 +145,9 @@ export const AppNavbar: React.FC = () => {
 
     if (notification.url) {
       window.location.href = notification.url;
-    } else if (notification.productId) {
-      window.location.href = `/products/item/${notification.productId}`;
+    } else if (notification.productId || notification.product?.productId) {
+      const productId = notification.productId || notification.product?.productId;
+      window.location.href = `/products/item/${productId}`;
     }
     setShowNotifications(false);
   };

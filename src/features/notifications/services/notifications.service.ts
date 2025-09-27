@@ -93,6 +93,11 @@ export async function createNotificationStream(
               continue;
             }
 
+            // SSE ID 처리 (id:notification_36 등)
+            if (line.startsWith('id:')) {
+              continue;
+            }
+
             // SSE 주석 처리 (:SSE connection established 등)
             if (line.startsWith(':')) {
               continue;
