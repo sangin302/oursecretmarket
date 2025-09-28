@@ -34,7 +34,7 @@ const SigninForm: React.FC = () => {
         if (token) {
           await login(token);
           showToastMessage('로그인 성공! 마이 페이지로 이동합니다.', 'success');
-          setTimeout(() => navigate('/my'), 1500);
+          setTimeout(() => navigate('/mypage'), 1500);
         } else {
           showToastMessage('로그인 응답에 토큰이 없습니다. 관리자에게 문의하세요.', 'error');
         }

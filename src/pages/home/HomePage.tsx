@@ -215,7 +215,7 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className={showMainContent ? 'rf-fade-in mt-8 mb-8' : 'rf-fade-init'}>
+        <div className={showMainContent ? 'rf-fade-in mb-8 mt-8' : 'rf-fade-init'}>
           <div className="flex flex-col items-center justify-center">
             <img
               src={quizImage1}
@@ -226,11 +226,11 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-col items-center gap-4 mt-auto mb-8">
+        <div className="mb-8 mt-auto flex flex-col items-center gap-4">
           <div className={showMainContent ? 'rf-fade-in' : 'rf-fade-init'}>
             <button
               type="button"
-              className="inline-flex cursor-pointer items-center justify-center px-4 text-center text-base font-bold leading-tight text-brand-main-700/70 transition-colors hover:text-brand-main-700 sm:text-lg md:text-xl md:px-6"
+              className="inline-flex cursor-pointer items-center justify-center px-4 text-center text-base font-bold leading-tight text-brand-main-700/70 transition-colors hover:text-brand-main-700 sm:text-lg md:px-6 md:text-xl"
               onClick={() => scrollToSection(1)}
             >
               우비장의 모든 기능을 알아볼까요?
