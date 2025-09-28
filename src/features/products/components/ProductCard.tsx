@@ -35,9 +35,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   type = 'ITEM',
   compact = false,
 }) => {
-  const cover = images?.[0];
+  // images가 string | string[] 모두 가능한 경우 안전 처리
+  const cover = typeof images === 'string' ? images : Array.isArray(images) ? images[0] : undefined;
+
   const soldLabel = type === 'ITEM' ? '판매 완료' : '교류 완료';
   const isSoldOut = boolSold && !isAds;
+
+  // 배지 공통 스타일(크기 키움)
+  const badgeBase =
+    'select-none rounded-full px-3 py-1 md:px-3.5 md:py-1.5 text-sm md:text-base font-extrabold tracking-wide shadow ring-1';
+  const badgeAds = 'bg-amber-500 text-white ring-amber-400/60';
+  const badgeSold = 'bg-gray-600 text-white ring-gray-400/60';
 
   return (
     <article
@@ -58,16 +66,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     >
       {/* 이미지 */}
       <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-gray-50">
-        {isAds && (
-          <span className="absolute left-2 top-2 select-none rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow ring-1 ring-amber-400/60">
-            광고22
-          </span>
-        )}
+        {isAds && <span className={clsx('absolute left-2 top-2', badgeBase, badgeAds)}>광고</span>}
 
         {isSoldOut && (
-          <span className="absolute right-2 top-2 select-none rounded-full bg-gray-500 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow ring-1 ring-gray-400/60">
-            {soldLabel}
-          </span>
+          <span className={clsx('absolute right-2 top-2', badgeBase, badgeSold)}>{soldLabel}</span>
         )}
 
         {cover ? (
@@ -78,22 +80,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <img src={logoImage} alt="logoImage" />
+          <img
+            src={logoImage}
+            alt="logo"
+            className="h-full w-full object-contain p-6 opacity-70"
+            loading="lazy"
+          />
         )}
       </div>
 
       {/* 본문 */}
-      <div className={clsx('space-y-1 p-3', isAds && 'bg-orange-100')}>
+      <div className={clsx('space-y-1 p-3', isAds && 'bg-orange-100/60')}>
         <h3
-          className={clsx(
-            'truncate',
-            'font-semibold',
-            isAds ? 'text-neutral-900' : 'text-gray-900',
-          )}
+          className={clsx('truncate font-semibold', isAds ? 'text-neutral-900' : 'text-gray-900')}
           title={name}
         >
           {name}
         </h3>
+
         {text && compact && (
           <p className="line-clamp-1 text-xs text-gray-500" title={text}>
             {text}
@@ -104,10 +108,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {text}
           </p>
         )}
-        <p className={clsx('text-sm font-bold text-neutral-500')}>
+
+        <p className="text-sm font-bold text-neutral-500">
           {formatPrice(price)}
           {currency && (
-            <span className={clsx('ml-1', isAds ? 'text-amber-500' : 'text-emerald-600')}>
+            <span className={clsx('ml-1', isAds ? 'text-amber-600' : 'text-emerald-600')}>
               {currency}
             </span>
           )}

@@ -9,9 +9,9 @@ const QuizMain: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   const handleStartClick = () => {
-    if (!hasCompletedToday) {
-      navigate('/quiz/solve');
-    }
+    // if (!hasCompletedToday) {
+    navigate('/quiz/solve');
+    // }
   };
 
   // 오늘 퀴즈를 풀었는지 확인

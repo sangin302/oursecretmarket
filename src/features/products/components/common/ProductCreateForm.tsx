@@ -379,7 +379,9 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
               <div>
                 <label className="mb-1 flex items-center justify-between text-sm font-medium">
                   <span>{noun}명</span>
-                  <span className={`text-xs ${name.length > 100 ? 'text-red-500' : 'text-gray-500'}`}>
+                  <span
+                    className={`text-xs ${name.length > 100 ? 'text-red-500' : 'text-gray-500'}`}
+                  >
                     {name.length}/100
                   </span>
                 </label>
@@ -389,7 +391,11 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={`예) ${fixedType === ProductType.MANITO ? '금융 용어 좀 알려주세요~~!!!' : '갤럭시 S23'}`}
-                  className={name.length > 100 ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''}
+                  className={
+                    name.length > 100
+                      ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
+                      : ''
+                  }
                 />
                 {name.length > 100 && (
                   <div className="mt-1 text-xs text-red-600">
@@ -527,13 +533,17 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
               <div>
                 <label className="mb-1 flex items-center justify-between text-sm font-medium">
                   <span>설명</span>
-                  <span className={`text-xs ${text.length > 255 ? 'text-red-500' : 'text-gray-500'}`}>
+                  <span
+                    className={`text-xs ${text.length > 255 ? 'text-red-500' : 'text-gray-500'}`}
+                  >
                     {text.length}/255
                   </span>
                 </label>
                 <textarea
                   className={`min-h-[120px] w-full rounded-lg border px-3 py-2 ${
-                    text.length > 255 ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
+                    text.length > 255
+                      ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
+                      : ''
                   }`}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
@@ -544,9 +554,7 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                   }
                 />
                 {text.length > 255 && (
-                  <div className="mt-1 text-xs text-red-600">
-                    설명은 255자 이하로 입력해주세요.
-                  </div>
+                  <div className="mt-1 text-xs text-red-600">설명은 255자 이하로 입력해주세요.</div>
                 )}
               </div>
 

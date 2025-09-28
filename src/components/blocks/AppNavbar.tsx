@@ -152,11 +152,13 @@ export const AppNavbar: React.FC = () => {
     // TRADE 타입 알림 처리
     if (notification.type === 'TRADE') {
       // 거래 체결 알림인 경우 사용자 정보 갱신
-      if (notification.title?.includes('거래가 체결') ||
-          notification.title?.includes('교류가 체결') ||
-          notification.title?.includes('체결') ||
-          notification.title?.includes('성사') ||
-          notification.title?.includes('완료')) {
+      if (
+        notification.title?.includes('거래가 체결') ||
+        notification.title?.includes('교류가 체결') ||
+        notification.title?.includes('체결') ||
+        notification.title?.includes('성사') ||
+        notification.title?.includes('완료')
+      ) {
         console.log('거래 체결 알림 감지, 사용자 정보 갱신:', notification.title);
         refreshUserInfo(); // 사용자 정보 갱신 (쌀 잔액 등)
       }
@@ -196,7 +198,8 @@ export const AppNavbar: React.FC = () => {
   };
 
   // HomePage에서 splash screen 상태 확인
-  const shouldHideNavbar = isHomePage && (sessionStorage.getItem('showingSplash') === 'true' || !showNavbarWithDelay);
+  const shouldHideNavbar =
+    isHomePage && (sessionStorage.getItem('showingSplash') === 'true' || !showNavbarWithDelay);
 
   return (
     <nav
@@ -206,7 +209,7 @@ export const AppNavbar: React.FC = () => {
       className={clsx(
         'fixed top-0 z-[1000] w-full pb-2 pt-4 transition-all duration-300',
         isScrolled ? 'bg-white/95 shadow-lg backdrop-blur-md' : 'bg-transparent',
-        shouldHideNavbar && 'opacity-0 pointer-events-none'
+        shouldHideNavbar && 'pointer-events-none opacity-0',
       )}
     >
       {/* 좌 | 중 | 우 */}

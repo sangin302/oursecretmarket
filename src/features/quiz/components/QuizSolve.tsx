@@ -8,15 +8,137 @@ interface QuizSolveProps {
   onBack: () => void;
 }
 
+/* ----------------------------- Markdown utils ----------------------------- */
+/** 매우 간단한 XSS 방어용 escape */
+function escapeHtml(s: string) {
+  return s
+    .replaceAll(/&/g, '&amp;')
+    .replaceAll(/</g, '&lt;')
+    .replaceAll(/>/g, '&gt;')
+    .replaceAll(/"/g, '&quot;')
+    .replaceAll(/'/g, '&#39;');
+}
+
+/** 간단 Markdown → HTML (제목/목록/링크/볼드/이탤릭/코드/줄바꿈) */
+function markdownToHtml(md: string): string {
+  if (!md) return '';
+
+  // 통일
+  let source = md.replace(/\r\n/g, '\n');
+
+  // 1) 코드블록( ``` ... ``` )을 플레이스홀더로 보관
+  const codeBlocks: string[] = [];
+  source = source.replace(/```([\s\S]*?)```/g, (_, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push(
+      `<pre class="rounded-md bg-gray-100 p-3 overflow-auto"><code>${escapeHtml(code.trim())}</code></pre>`,
+    );
+    return `__CODEBLOCK_${idx}__`;
+  });
+
+  // 2) 나머지 전체 escape
+  source = escapeHtml(source);
+
+  // 3) 인라인 코드 `code`
+  source = source.replace(
+    /`([^`]+?)`/g,
+    (_, code) => `<code class="rounded bg-gray-100 px-1">${code}</code>`,
+  );
+
+  // 4) 링크 [text](https://...)
+  source = source.replace(/\[([^\]]+?)\]\((https?:\/\/[^\s)]+)\)/g, (_m, text, url) => {
+    const t = text; // 이미 escape됨
+    const u = url; // 이미 escape됨
+    return `<a href="${u}" target="_blank" rel="noopener noreferrer" class="underline text-blue-600">${t}</a>`;
+  });
+
+  // 5) 굵게 **bold**
+  source = source.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // 6) 기울임 *italic* (겹별표 제외 대충 처리)
+  source = source.replace(/(^|[^\*])\*([^\*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+
+  // 7) 라인 단위 구조: 제목/목록/문단
+  const lines = source.split('\n');
+
+  const htmlParts: string[] = [];
+  let listBuffer: string[] = [];
+  let paraBuffer: string[] = [];
+
+  const flushList = () => {
+    if (listBuffer.length > 0) {
+      htmlParts.push(
+        `<ul class="list-disc pl-6 my-2">${listBuffer.map((li) => `<li>${li}</li>`).join('')}</ul>`,
+      );
+      listBuffer = [];
+    }
+  };
+  const flushPara = () => {
+    if (paraBuffer.length > 0) {
+      const paragraph = paraBuffer.join('<br/>');
+      htmlParts.push(`<p class="my-2 leading-relaxed">${paragraph}</p>`);
+      paraBuffer = [];
+    }
+  };
+
+  for (const raw of lines) {
+    const line = raw.trimEnd(); // 좌측 공백은 유지
+
+    // 빈 줄 => 문단/목록 종료
+    if (line.trim() === '') {
+      flushList();
+      flushPara();
+      continue;
+    }
+
+    // 제목
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h) {
+      flushList();
+      flushPara();
+      const level = h[1].length;
+      const text = h[2];
+      htmlParts.push(`<h${level} class="font-bold my-3">${text}</h${level}>`);
+      continue;
+    }
+
+    // 목록 (- ) 또는 (* )
+    const ul = line.match(/^[-\*]\s+(.*)$/);
+    if (ul) {
+      flushPara();
+      listBuffer.push(ul[1]);
+      continue;
+    }
+
+    // 일반 문단 -> buffer
+    paraBuffer.push(line);
+  }
+  // 마무리 flush
+  flushList();
+  flushPara();
+
+  // 8) 코드블록 복원
+  let html = htmlParts.join('\n');
+  html = html.replace(/__CODEBLOCK_(\d+)__/g, (_, n) => codeBlocks[Number(n)] ?? '');
+
+  return html;
+}
+
+/** Markdown 뷰 */
+const MarkdownView: React.FC<{ text?: string; className?: string }> = ({ text, className }) => {
+  const html = markdownToHtml(text ?? '');
+  return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+};
+/* ------------------------------------------------------------------------- */
+
 export const QuizSolve: React.FC<QuizSolveProps> = () => {
   const [questions, setQuestions] = useState<RawQuiz[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [shortAnswer, setShortAnswer] = useState('');
   const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: number | string }>({});
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(false); // 정답/오답 모달
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [article, setArticle] = useState<News | null>(null);
-  const [showHintModal, setShowHintModal] = useState(false);
+  const [showHintModal, setShowHintModal] = useState(false); // 힌트 모달
   const [isFinished, setIsFinished] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const currentQuestion = questions[currentIndex];
@@ -24,8 +146,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
   const getChoiceList = (quiz: RawQuiz): string[] => {
     const src =
       (quiz as unknown as { choices?: string[] | string | null }).choices ?? quiz.choiceList;
-
-    if (Array.isArray(src)) return src.filter(Boolean);
+    if (Array.isArray(src)) return src.filter((v): v is string => !!v && v.length > 0);
     if (typeof src === 'string')
       return src
         .split(',')
@@ -33,11 +154,13 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
         .filter(Boolean);
     return [];
   };
+
   useEffect(() => {
     fetchDailyQuizzes()
       .then((data) => {
-        setQuestions(data.data.quizzes);
-        if (data.data.quizzes.length > 0) setArticle(data.data.quizzes[0].news);
+        const arr: RawQuiz[] = data?.data?.quizzes ?? [];
+        setQuestions(arr);
+        if (arr.length > 0) setArticle(arr[0].news ?? null);
       })
       .catch((error) => {
         console.error('퀴즈 불러오기 실패:', error);
@@ -45,7 +168,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
   }, []);
 
   useEffect(() => {
-    if (questions.length > 0) setArticle(questions[currentIndex].news);
+    if (questions.length > 0) setArticle(questions[currentIndex].news ?? null);
   }, [questions, currentIndex]);
 
   useEffect(() => {
@@ -56,6 +179,20 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, []);
+
+  // Esc로 모달 닫기
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showHintModal) setShowHintModal(false);
+        else if (showModal) closeModal();
+      }
+    };
+    if (showHintModal || showModal) {
+      window.addEventListener('keydown', onKeyDown);
+    }
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showHintModal, showModal]);
 
   const answeredCount = Object.keys(selectedAnswers).length;
 
@@ -71,10 +208,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
 
   const handleChoiceClick = (choiceIdx: number) => {
     if (showModal) return;
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [currentIndex]: choiceIdx,
-    }));
+    setSelectedAnswers((prev) => ({ ...prev, [currentIndex]: choiceIdx }));
     setShowModal(true);
   };
 
@@ -91,9 +225,8 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
     setShowModal(false);
     setShortAnswer('');
     if (currentIndex < questions.length - 1) {
-      setCurrentIndex(currentIndex + 1);
+      setCurrentIndex((idx) => idx + 1);
     } else {
-      // 마지막 문제까지 다 풀었으면 종료 상태로 변경 - QuizEnd 화면으로 전환
       setIsFinished(true);
       if (intervalRef.current) clearInterval(intervalRef.current);
     }
@@ -102,25 +235,24 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
   const isCorrect = () => {
     const answer = selectedAnswers[currentIndex];
     if (answer === undefined) return false;
-    const currentQuestion = questions[currentIndex];
+    const q = questions[currentIndex];
 
-    if (isMultipleChoice(currentQuestion)) {
-      const choices = getChoiceList(currentQuestion);
-      if (typeof currentQuestion.answer === 'string' && !isNaN(Number(currentQuestion.answer))) {
-        const correctIndex = Number(currentQuestion.answer) - 1;
+    if (isMultipleChoice(q)) {
+      const choices = getChoiceList(q);
+      if (typeof q.answer === 'string' && !isNaN(Number(q.answer))) {
+        const correctIndex = Number(q.answer) - 1;
         return correctIndex === Number(answer);
       }
-      return choices[answer as number] === currentQuestion.answer;
+      return choices[answer as number] === q.answer;
     }
-    if (typeof answer === 'string' && typeof currentQuestion.answer === 'string') {
-      return answer.toLowerCase() === currentQuestion.answer.toLowerCase();
+    if (typeof answer === 'string' && typeof q.answer === 'string') {
+      return answer.toLowerCase() === q.answer.toLowerCase();
     }
     return false;
   };
 
-  // 정답 여부 계산 함수 추가
-  const calculateCorrectness = (): boolean[] => {
-    return questions.map((q, idx) => {
+  const calculateCorrectness = (): boolean[] =>
+    questions.map((q, idx) => {
       const userAnswer = selectedAnswers[idx];
       if (userAnswer === undefined) return false;
 
@@ -138,7 +270,6 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
       }
       return false;
     });
-  };
 
   const isAnswered = currentIndex in selectedAnswers;
   const openHintModal = () => setShowHintModal(true);
@@ -153,10 +284,8 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
   if (questions.length === 0)
     return <div className="p-6 text-center text-gray-600">퀴즈를 불러오는 중입니다...</div>;
 
-  // 완료시 정답여부 계산 후 QuizEnd에 전달
   if (isFinished) {
     const correctness = calculateCorrectness();
-
     return (
       <QuizEnd
         questions={questions}
@@ -185,6 +314,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
       style={{ paddingTop: 'var(--navbar-h, 64px)' }}
     >
       <div className="flex w-full max-w-7xl flex-row items-start justify-start gap-10">
+        {/* 좌측 진행 현황 */}
         <div className="flex w-[350px] min-w-[330px] max-w-[370px] flex-col gap-6">
           <div className="rounded-xl border border-brand-point-500 bg-gradient-to-br from-brand-point-500/20 to-brand-main-400/10 p-8 shadow-lg">
             <div className="mb-6 flex items-center gap-4">
@@ -205,6 +335,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
               </div>
               <h3 className="text-xl font-bold text-brand-main-500">📊 학습 현황</h3>
             </div>
+
             <div className="mb-8 flex items-center justify-center">
               <div className="relative h-32 w-32">
                 <svg className="h-32 w-32 -rotate-90 transform" viewBox="0 0 100 100">
@@ -235,6 +366,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                 </div>
               </div>
             </div>
+
             <div className="space-y-4">
               <div className="flex items-center justify-between rounded-lg bg-white/80 p-4 shadow-sm">
                 <div className="flex items-center gap-2">
@@ -245,6 +377,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                   {answeredCount} / {questions.length}
                 </span>
               </div>
+
               <div className="flex items-center justify-between rounded-lg bg-white/80 p-4 shadow-sm">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-blue-500"></div>
@@ -258,24 +391,58 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
           </div>
         </div>
 
+        {/* 힌트 모달 */}
         {showHintModal &&
           createPortal(
-            <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black bg-opacity-40">
-              <div className="max-h-[90vh] max-w-3xl overflow-auto rounded-lg bg-white p-8 shadow-lg">
+            <div
+              className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40"
+              onClick={closeHintModal}
+              aria-modal
+              role="dialog"
+            >
+              <div
+                className="relative max-h-[90vh] max-w-3xl overflow-auto rounded-lg bg-white p-8 shadow-lg"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* 닫기 X 버튼 (모달 내부 기준 고정) */}
+                <button
+                  onClick={closeHintModal}
+                  className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full border border-gray-300 bg-white/90 text-gray-600 shadow backdrop-blur transition hover:bg-white"
+                  aria-label="힌트 닫기"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+
+                {/* 요약 */}
                 <div className="mb-6 rounded border border-brand-point-500 bg-brand-point-500/20 p-4">
                   <div className="mb-2 font-semibold text-brand-main-500">💡 핵심 포인트</div>
-                  <ul className="list-disc pl-5 text-sm text-brand-main-500">
-                    {article?.summary.split('\n').map((line, i) => (
-                      <li key={i}>{line}</li>
-                    ))}
-                  </ul>
+                  {article?.summary ? (
+                    <MarkdownView text={article.summary} className="text-sm text-brand-main-500" />
+                  ) : (
+                    <div className="text-sm text-brand-main-500 opacity-70">요약이 없습니다.</div>
+                  )}
                 </div>
+
+                {/* 본문 */}
                 <div className="rounded border border-gray-300 bg-gray-50 p-4">
                   <div className="mb-2 font-semibold text-gray-700">본문</div>
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700">
-                    {article?.body}
-                  </p>
+                  <MarkdownView
+                    text={article?.body ?? ''}
+                    className="text-sm leading-relaxed text-gray-700"
+                  />
                 </div>
+
                 <button
                   onClick={closeHintModal}
                   className="mt-6 w-full rounded-lg bg-brand-main-500 py-3 font-semibold text-white transition-colors hover:bg-brand-main-400 focus:outline-none focus:ring-2 focus:ring-brand-main-500/50"
@@ -287,6 +454,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
             document.body,
           )}
 
+        {/* 우측 문제 패널 */}
         <div className="flex flex-1 flex-col gap-8">
           <div className="rounded-2xl border-2 border-brand-point-500 bg-white p-10 shadow-lg">
             <div className="mb-8 flex items-center justify-between">
@@ -300,13 +468,19 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                 💡 힌트 보기
               </button>
             </div>
+
             <div className="mb-8 text-xl font-bold leading-relaxed">{currentQuestion.question}</div>
+
             {isMultipleChoice(currentQuestion) ? (
               <div className="flex flex-col gap-4">
                 {getChoiceList(currentQuestion).map((choice: string, idx: number) => {
                   const choices = getChoiceList(currentQuestion);
                   const correctAnswerIndex =
-                    choices.findIndex((c) => c === currentQuestion.answer) ?? -1;
+                    typeof currentQuestion.answer === 'string' &&
+                    !isNaN(Number(currentQuestion.answer))
+                      ? Number(currentQuestion.answer) - 1
+                      : choices.findIndex((c) => c === currentQuestion.answer);
+
                   return (
                     <button
                       key={idx}
@@ -350,17 +524,69 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
         </div>
       </div>
 
+      {/* 정답/오답 모달 */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="max-w-lg rounded-lg bg-white p-8 shadow-lg">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+          role="dialog"
+          aria-modal
+          onClick={closeModal}
+        >
+          <div
+            className="relative max-w-lg rounded-lg bg-white p-8 shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* 닫기 X 버튼 (우상단) */}
+            <button
+              onClick={closeModal}
+              className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-gray-300 text-gray-500 transition hover:bg-gray-100"
+              aria-label="닫기"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+            <button
+              onClick={closeHintModal}
+              className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-gray-300 text-gray-500 transition hover:bg-gray-100"
+              aria-label="힌트 닫기"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
             <h3
-              className={`mb-6 text-2xl font-bold ${isCorrect() ? 'text-brand-main-500' : 'text-red-600'}`}
+              className={`mb-6 text-2xl font-bold ${
+                isCorrect() ? 'text-brand-main-500' : 'text-red-600'
+              }`}
             >
               {isCorrect() ? '정답입니다! 🎉' : '오답입니다. ❌'}
             </h3>
-            <p className="mb-8 whitespace-pre-line text-lg leading-relaxed text-gray-700">
-              {currentQuestion.explanation}
-            </p>
+
+            {/* 해설을 Markdown으로 렌더링 */}
+            <MarkdownView
+              text={currentQuestion.explanation ?? ''}
+              className="mb-8 text-lg leading-relaxed text-gray-700"
+            />
+
             <button
               onClick={closeModal}
               className="w-full rounded-lg bg-brand-main-500 px-6 py-3 text-lg font-semibold text-white transition-colors hover:bg-brand-main-400"

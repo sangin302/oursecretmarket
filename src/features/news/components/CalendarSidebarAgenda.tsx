@@ -149,9 +149,7 @@ function MonthHeader({
         aria-label="이전 달"
         disabled={!canGoPrev}
         className={`rounded-md p-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
-          canGoPrev
-            ? 'text-gray-600 hover:bg-gray-100'
-            : 'text-gray-300 cursor-not-allowed'
+          canGoPrev ? 'text-gray-600 hover:bg-gray-100' : 'cursor-not-allowed text-gray-300'
         }`}
       >
         <svg className="h-5 w-5 md:h-6 md:w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -230,7 +228,7 @@ function MonthHeader({
                             ? 'bg-emerald-500 text-white'
                             : selectable
                               ? 'bg-gray-100 text-gray-700 hover:bg-emerald-100'
-                              : 'bg-gray-50 text-gray-400 cursor-not-allowed'
+                              : 'cursor-not-allowed bg-gray-50 text-gray-400'
                         }`}
                       >
                         {monthLabel}
@@ -270,9 +268,7 @@ function MonthHeader({
         aria-label="다음 달"
         disabled={!canGoNext}
         className={`rounded-md p-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
-          canGoNext
-            ? 'text-gray-600 hover:bg-gray-100'
-            : 'text-gray-300 cursor-not-allowed'
+          canGoNext ? 'text-gray-600 hover:bg-gray-100' : 'cursor-not-allowed text-gray-300'
         }`}
       >
         <svg className="h-5 w-5 md:h-6 md:w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
