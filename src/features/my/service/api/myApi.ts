@@ -10,6 +10,7 @@ import type {
   FavoriteNewsResponse,
   FavoriteNewsRequestParams,
 } from '../../types/Trade';
+import type { SchoolRankingResponse } from '../../types/SchoolRanking';
 import { GET } from '../../../../shared/api/api';
 
 export async function fetchUserSummary(): Promise<UserSummaryResponse> {
@@ -49,5 +50,11 @@ export async function fetchFavoriteNews(
 ): Promise<FavoriteNewsResponse> {
   const endpoint = '/api/news/favorites';
   const response = await GET<FavoriteNewsResponse>(endpoint, { params });
+  return response;
+}
+
+export async function fetchSchoolRanking(): Promise<SchoolRankingResponse> {
+  const endpoint = '/api/users/schools/rank';
+  const response = await GET<SchoolRankingResponse>(endpoint);
   return response;
 }
