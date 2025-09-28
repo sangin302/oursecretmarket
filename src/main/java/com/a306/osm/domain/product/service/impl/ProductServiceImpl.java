@@ -299,6 +299,7 @@ public class ProductServiceImpl implements ProductService {
 
         List<SimilarProductInfo> similarProducts = candidateProducts.stream()
                 .map(product -> calculateSimilarity(baseProduct, product))
+                .filter(similarProduct -> similarProduct.similarityScore() >= 0.7) // 0.7점 이상만 필터링
                 .sorted(Comparator.comparingDouble(SimilarProductInfo::similarityScore).reversed())
                 .limit(limit)
                 .toList();

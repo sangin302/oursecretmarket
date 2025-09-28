@@ -446,7 +446,7 @@ public interface ProductApi {
 
     @Operation(
             summary = "유사 품목 조회",
-            description = "지정된 상품과 유사한 상품들을 조회합니다.",
+            description = "지정된 상품과 유사한 상품들을 조회합니다. 유사도 점수 0.7점 이상인 상품만 반환됩니다.",
             security = @SecurityRequirement(name = "BearerAuthentication"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "유사 품목 조회 성공", content = @Content(mediaType = "application/json",
