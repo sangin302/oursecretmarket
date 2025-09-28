@@ -44,9 +44,10 @@ export async function fetchTaxHistory(params: PostListRequestParams): Promise<Ta
   return response;
 }
 
-export async function fetchFavoriteNews(params: FavoriteNewsRequestParams): Promise<FavoriteNewsResponse> {
+export async function fetchFavoriteNews(
+  params: FavoriteNewsRequestParams,
+): Promise<FavoriteNewsResponse> {
   const endpoint = '/api/news/favorites';
   const response = await GET<FavoriteNewsResponse>(endpoint, { params });
-  console.log(`fetchFavoriteNews response: ${JSON.stringify(response)}`);
   return response;
 }
