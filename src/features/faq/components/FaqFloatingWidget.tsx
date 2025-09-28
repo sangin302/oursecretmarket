@@ -7,6 +7,7 @@ import type { ChatMessage } from '../types/chat';
 import ChatExamples from './ChatExamples';
 import ChatMessageItem from './ChatMessage';
 import FaqIcon from '../../../assets/faq.png';
+import { X } from 'lucide-react';
 
 // 깔끔한 버튼 스타일
 const MAIN_BTN_CLASS =
@@ -86,25 +87,37 @@ const FaqFloatingWidget: React.FC = () => {
   }, []);
 
   return (
-    <div className="fixed bottom-10 right-64 z-[9999]">
-      {/* Floating Button */}
+    // 버튼 위치 고정 (이 컨테이너 자체는 항상 같은 자리에 유지)
+    <div className="fixed bottom-10 right-10 z-[9999]">
+      {/* Floating Button (항상 같은 자리) */}
       <button
         onClick={toggle}
         className={MAIN_BTN_CLASS}
         aria-label={isOpen ? 'FAQ 닫기' : 'FAQ 열기'}
+        title={isOpen ? 'FAQ 닫기' : 'FAQ 열기'}
       >
         <img src={FaqIcon} alt="FAQ Icon" className="h-16 w-16" />
       </button>
 
-      {/* Chat Window */}
+      {/* Chat Window - 버튼 기준 위쪽에 뜨도록 절대 배치 */}
       {isOpen && (
         <div
-          className="mt-4 flex h-[600px] w-96 flex-col rounded-xl border border-gray-200 bg-white shadow-xl"
+          className="absolute bottom-20 right-0 flex h-[600px] w-96 flex-col rounded-xl border border-gray-200 bg-white shadow-xl"
           role="dialog"
           aria-modal
         >
-          <div className="rounded-t-xl bg-brand-main-500 px-4 py-3">
+          {/* 헤더: 가운데 제목 + 우측 닫기(X) 버튼 */}
+          <div className="relative rounded-t-xl bg-brand-main-500 px-4 py-3">
             <h3 className="text-center font-semibold text-white">우비장 FAQ</h3>
+            <button
+              onClick={toggle}
+              aria-label="닫기"
+              title="닫기"
+              className="absolute right-2 top-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/40"
+            >
+              {/* X 아이콘 (SVG) */}
+              <X />
+            </button>
           </div>
 
           <ChatExamples examples={examples} onSelect={handleSelectExample} />
@@ -140,7 +153,7 @@ const FaqFloatingWidget: React.FC = () => {
                 placeholder="질문을 입력하세요"
                 disabled={isLoading}
                 aria-label="질문 입력"
-                className="h-10 flex-1 rounded-lg border border-gray-300 px-3 focus:border-brand-main-500 focus:outline-none focus:ring-2 focus:ring-brand-main-500/20"
+                className="h-10 flex-1 rounded-lg border border-gray-300 px-3 placeholder:text-gray-300 focus:border-brand-main-500 focus:outline-none focus:ring-2 focus:ring-brand-main-500/20"
               />
               <button
                 onClick={() => handleSend()}
