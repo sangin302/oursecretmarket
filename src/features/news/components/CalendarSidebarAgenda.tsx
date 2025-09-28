@@ -56,6 +56,14 @@ function monthMatrix(monthDate: Date, weekStartsOn: 0 | 1 = 0) {
 const isoToDate = (iso?: string) => (iso ? new Date(iso + 'T00:00:00') : undefined);
 const isBetween = (d: Date, s?: Date, e?: Date) => !!s && !!e && d >= s && d <= e;
 
+// 뉴스 조회 가능한 날짜 범위 상수
+const MIN_NEWS_DATE = new Date('2025-09-17T00:00:00');
+const MAX_NEWS_DATE = new Date(); // 오늘 날짜
+
+const isDateSelectable = (date: Date) => {
+  return date >= MIN_NEWS_DATE && date <= MAX_NEWS_DATE;
+};
+
 /** ===== Types ===== */
 export type EventsByDate = Record<string, number>;
 export interface PostItem {
@@ -106,6 +114,12 @@ function MonthHeader({
   const currentYear = new Date().getFullYear();
   const yearOptions = Array.from({ length: 21 }, (_, i) => currentYear - 10 + i);
 
+  // 이전/다음 달 이동 가능 여부 확인
+  const prevMonth = new Date(y, m - 1, 1);
+  const nextMonth = new Date(y, m + 1, 1);
+  const canGoPrev = prevMonth >= new Date(MIN_NEWS_DATE.getFullYear(), MIN_NEWS_DATE.getMonth(), 1);
+  const canGoNext = nextMonth <= new Date(MAX_NEWS_DATE.getFullYear(), MAX_NEWS_DATE.getMonth(), 1);
+
   const handleYearMonthSelect = (selectedYear: number, selectedMonth: number) => {
     onMonthYearChange(selectedYear, selectedMonth);
     setIsDropdownOpen(false);
@@ -115,10 +129,15 @@ function MonthHeader({
     <div className="relative flex items-center justify-between">
       {/* Prev: SVG로 변경 */}
       <button
-        onClick={onPrev}
+        onClick={canGoPrev ? onPrev : undefined}
         type="button"
         aria-label="이전 달"
-        className="rounded-md p-1.5 text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        disabled={!canGoPrev}
+        className={`rounded-md p-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+          canGoPrev
+            ? 'text-gray-600 hover:bg-gray-100'
+            : 'text-gray-300 cursor-not-allowed'
+        }`}
       >
         <svg className="h-5 w-5 md:h-6 md:w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
@@ -225,10 +244,15 @@ function MonthHeader({
 
       {/* Next: SVG로 변경 */}
       <button
-        onClick={onNext}
+        onClick={canGoNext ? onNext : undefined}
         type="button"
         aria-label="다음 달"
-        className="rounded-md p-1.5 text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        disabled={!canGoNext}
+        className={`rounded-md p-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+          canGoNext
+            ? 'text-gray-600 hover:bg-gray-100'
+            : 'text-gray-300 cursor-not-allowed'
+        }`}
       >
         <svg className="h-5 w-5 md:h-6 md:w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
@@ -291,12 +315,14 @@ function DayCell({
 
   const isOther = date.getMonth() !== monthDate.getMonth();
   const isToday = sameDay(date, new Date());
+  const isSelectable = isDateSelectable(date);
 
   const baseBySize =
     size === 'lg' ? 'h-12 text-base' : size === 'md' ? 'h-10 text-sm' : 'h-8 text-[11px]';
 
-  const clsRange =
-    isStart || isEnd
+  const clsRange = !isSelectable
+    ? 'bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed'
+    : isStart || isEnd
       ? 'bg-emerald-500 text-white border-emerald-600'
       : inRange
         ? 'bg-emerald-50 border-emerald-200'
@@ -304,21 +330,28 @@ function DayCell({
           ? 'bg-emerald-50'
           : 'bg-white';
 
+  const handleClick = () => {
+    if (isSelectable) {
+      onSelect?.(date);
+    }
+  };
+
   return (
     <button
-      onClick={() => onSelect?.(date)}
+      onClick={handleClick}
+      disabled={!isSelectable}
       className={[
         'relative w-full rounded-md border transition',
         baseBySize,
         clsRange,
-        isOther ? 'text-gray-400' : 'text-gray-900',
-        'hover:border-emerald-400',
+        isOther ? 'text-gray-400' : isSelectable ? 'text-gray-900' : 'text-gray-300',
+        isSelectable ? 'hover:border-emerald-400' : '',
       ].join(' ')}
-      title={toISODate(date)}
+      title={isSelectable ? toISODate(date) : `${toISODate(date)} (선택 불가)`}
       aria-pressed={Boolean(isStart || isEnd)}
     >
       <span className="absolute left-1 top-1 font-semibold">{date.getDate()}</span>
-      {badgeNumber > 0 && (
+      {badgeNumber > 0 && isSelectable && (
         <span
           className={`absolute bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-emerald-500 px-1 ${size === 'lg' ? 'text-[11px]' : 'text-[10px]'} font-bold text-white`}
         >
@@ -449,6 +482,11 @@ export default function CalendarSidebarAgenda({
 
   // 클릭 로직: 홀수번째=시작일, 짝수번째=종료일, 범위 완성 후 클릭=초기화
   const handleSelect = (d: Date) => {
+    // 선택 불가능한 날짜는 무시
+    if (!isDateSelectable(d)) {
+      return;
+    }
+
     if (selectionState === 'none') {
       // 첫 번째 클릭 (홀수번째) - 시작일 선택
       setStart(d);

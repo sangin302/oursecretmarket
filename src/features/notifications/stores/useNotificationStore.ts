@@ -5,6 +5,7 @@ import {
   fetchNotifications,
   markNotificationAsRead as markNotificationAsReadAPI,
 } from '../services/notifications.service';
+import { useLoginInfoStore } from '../../auth/stores/useLoginInfoStore';
 
 export type NotificationStreamStatus = 'idle' | 'connecting' | 'connected' | 'error';
 
@@ -169,6 +170,22 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
           createdAt: String(notificationData.createdAt ?? new Date().toISOString()),
           readAt: notificationData.readAt || null,
         };
+
+        // 거래 체결 알림인 경우 사용자 정보 갱신
+        if (newNotification.type === 'TRADE' &&
+            (newNotification.title.includes('거래가 체결') ||
+             newNotification.title.includes('교류가 체결') ||
+             newNotification.title.includes('체결') ||
+             newNotification.title.includes('성사') ||
+             newNotification.title.includes('완료'))) {
+          try {
+            console.log('실시간 거래 체결 알림 수신, 사용자 정보 갱신:', newNotification.title);
+            const { refreshUserInfo } = useLoginInfoStore.getState();
+            refreshUserInfo();
+          } catch (error) {
+            console.error('거래 체결 알림 처리 중 사용자 정보 갱신 실패:', error);
+          }
+        }
 
         set((state) => {
           const alreadyExists = state.notifications.some((item) => item.id === newNotification.id);

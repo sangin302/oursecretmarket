@@ -14,7 +14,7 @@ function formatNumber(n: number) {
 
 export const AppNavbar: React.FC = () => {
   const navigate = useNavigate();
-  const { userInfo, logout, checkLogin } = useLoginInfoStore();
+  const { userInfo, logout, checkLogin, refreshUserInfo } = useLoginInfoStore();
   const unreadCount = useNotificationStore((state) => state.unreadCount);
   const notifications = useNotificationStore((state) => state.notifications);
   const connectNotifications = useNotificationStore((state) => state.connect);
@@ -123,6 +123,16 @@ export const AppNavbar: React.FC = () => {
 
     // TRADE 타입 알림 처리
     if (notification.type === 'TRADE') {
+      // 거래 체결 알림인 경우 사용자 정보 갱신
+      if (notification.title?.includes('거래가 체결') ||
+          notification.title?.includes('교류가 체결') ||
+          notification.title?.includes('체결') ||
+          notification.title?.includes('성사') ||
+          notification.title?.includes('완료')) {
+        console.log('거래 체결 알림 감지, 사용자 정보 갱신:', notification.title);
+        refreshUserInfo(); // 사용자 정보 갱신 (쌀 잔액 등)
+      }
+
       // 예치금 관련 알림인 경우 상품 디테일 페이지로 이동
       if (notification.title?.includes('예치금')) {
         const productId = notification.productId || notification.product?.productId;
