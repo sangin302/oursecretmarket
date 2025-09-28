@@ -140,6 +140,9 @@ function normalizeProductDetailData(
       profileImage: data.seller.profileImage,
     },
     boolSold: data.boolSold ?? false,
+    // 마니또 전용 날짜 필드 추가
+    fromDate: data.fromDate,
+    toDate: data.toDate,
   };
 }
 
