@@ -83,18 +83,40 @@ public interface NewsMapper {
      * @param news 뉴스 엔티티
      * @return FavoritesNewsItem
      */
+    @Mapping(target = "newsDate", expression = "java(formatNewsDate(news.getNewsDate()))")
     FavoritesNewsResponse.FavoritesNewsItem toFavoritesNewsItem(News news);
 
     /**
-     * News 엔티티 리스트를 FavoritesNewsResponse로 변환합니다.
+     * News 엔티티 페이지를 FavoritesNewsResponse로 변환합니다.
      *
-     * @param newsList 뉴스 엔티티 리스트
+     * @param newsPage 뉴스 엔티티 페이지
      * @return FavoritesNewsResponse
      */
-    default FavoritesNewsResponse toFavoritesNewsResponse(List<News> newsList) {
-        List<FavoritesNewsResponse.FavoritesNewsItem> items = newsList.stream()
+    default FavoritesNewsResponse toFavoritesNewsResponse(Page<News> newsPage) {
+        List<FavoritesNewsResponse.FavoritesNewsItem> items = newsPage.getContent().stream()
                 .map(this::toFavoritesNewsItem)
                 .toList();
-        return new FavoritesNewsResponse(items);
+        
+        FavoritesNewsResponse.PageInfo pageInfo = new FavoritesNewsResponse.PageInfo(
+                newsPage.getNumber() + 1, // 0-based를 1-based로 변환
+                newsPage.getSize(),
+                newsPage.getTotalElements(),
+                newsPage.getTotalPages()
+        );
+        
+        return new FavoritesNewsResponse(items, pageInfo);
+    }
+    
+    /**
+     * LocalDateTime을 String 형식으로 변환합니다.
+     *
+     * @param newsDate 뉴스 날짜
+     * @return 포맷된 날짜 문자열 (yyyy-MM-dd)
+     */
+    default String formatNewsDate(java.time.LocalDateTime newsDate) {
+        if (newsDate == null) {
+            return null;
+        }
+        return newsDate.toLocalDate().toString();
     }
 }

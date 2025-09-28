@@ -69,9 +69,11 @@ public class NewsController implements NewsApi {
     @GetMapping("/favorites")
     public ResponseEntity<? extends BaseResponse> getFavoriteNews(
             @AuthenticationPrincipal final CustomUserDetails userDetails,
-            @RequestParam(required = false) final List<Integer> ids
+            @RequestParam(required = false) final List<Integer> ids,
+            @RequestParam(defaultValue = "1") final int page,
+            @RequestParam(defaultValue = "4") final int size
     ) {
-        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, userDetails.getUser());
+        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, page, size, userDetails.getUser());
         return ApiResponseFactory.success(SuccessCode.FAVORITES_SEARCH_SUCCESS, response);
     }
 }

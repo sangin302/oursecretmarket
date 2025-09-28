@@ -14,7 +14,6 @@ import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -94,16 +93,20 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public FavoritesNewsResponse getFavoriteNews(final List<Integer> ids, final User user) {
-        log.debug("{} 즐겨찾기 뉴스 조회 요청: ids={}, userId={}", LOG_PREFIX, ids, user.getId());
+    public FavoritesNewsResponse getFavoriteNews(final List<Integer> ids, final int page, final int size, final User user) {
+        log.debug("{} 즐겨찾기 뉴스 조회 요청: ids={}, page={}, size={}, userId={}", LOG_PREFIX, ids, page, size, user.getId());
 
-        List<News> favoriteNewsList = (Objects.isNull(ids) || ids.isEmpty())
-                ? Collections.emptyList()
-                : newsRepository.findByIdIn(ids);
+        if (Objects.isNull(ids) || ids.isEmpty()) {
+            log.debug("{} 즐겨찾기 뉴스 ID 목록이 비어있음: userId={}", LOG_PREFIX, user.getId());
+            return newsMapper.toFavoritesNewsResponse(Page.empty());
+        }
 
-        log.debug("{} 즐겨찾기 뉴스 조회 완료: userId={}, newsCount={}",
-                LOG_PREFIX, user.getId(), favoriteNewsList.size());
+        Pageable pageable = PageRequest.of(page - 1, size); // page는 1부터 시작하므로 -1
+        Page<News> favoriteNewsPage = newsRepository.findByIdInWithPaging(ids, pageable);
 
-        return newsMapper.toFavoritesNewsResponse(favoriteNewsList);
+        log.debug("{} 즐겨찾기 뉴스 조회 완료: userId={}, newsCount={}, totalElements={}",
+                LOG_PREFIX, user.getId(), favoriteNewsPage.getContent().size(), favoriteNewsPage.getTotalElements());
+
+        return newsMapper.toFavoritesNewsResponse(favoriteNewsPage);
     }
 }

@@ -18,6 +18,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDate;
 import java.util.List;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -292,22 +294,30 @@ public interface NewsApi {
                                       "code": "FAVORITES_SEARCH_SUCCESS",
                                       "message": "뉴스 즐겨찾기 목록 조회가 완료되었습니다.",
                                       "status": 200,
-                                      "data": [
-                                        {
-                                          "id": 105,
-                                          "title": "디지털 화폐 도입 논의 본격화",
-                                          "newsDate": "2025-01-01T00:00:00",
-                                          "newsUrl": "https://news.example.com/article/105",
-                                          "imageUrl": "https://news.image.com/as12V5Fza"
-                                        },
-                                        {
-                                          "id": 108,
-                                          "title": "부동산 시장 안정화 정책 발표",
-                                          "newsDate": "2024-12-30T00:00:00",
-                                          "newsUrl": "https://news.example.com/article/108",
-                                          "imageUrl": "https://news.image.com/as12V5Fza"
+                                      "data": {
+                                        "content": [
+                                          {
+                                            "id": 105,
+                                            "title": "디지털 화폐 도입 논의 본격화",
+                                            "newsDate": "2025-01-01",
+                                            "newsUrl": "https://news.example.com/article/105",
+                                            "imageUrl": "https://news.image.com/as12V5Fza"
+                                          },
+                                          {
+                                            "id": 108,
+                                            "title": "부동산 시장 안정화 정책 발표",
+                                            "newsDate": "2024-12-30",
+                                            "newsUrl": "https://news.example.com/article/108",
+                                            "imageUrl": "https://news.image.com/as12V5Fza"
+                                          }
+                                        ],
+                                        "pageInfo": {
+                                          "page": 1,
+                                          "size": 4,
+                                          "totalElements": 12,
+                                          "totalPages": 3
                                         }
-                                      ],
+                                      },
                                       "timestamp": "2025-01-01T00:00:00Z"
                                     }
                                     """)
@@ -317,6 +327,10 @@ public interface NewsApi {
     ResponseEntity<? extends BaseResponse> getFavoriteNews(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Parameter(description = "조회할 뉴스 ID 목록 (선택사항)", required = false)
-            @RequestParam(required = false) List<Integer> ids
+            @RequestParam(required = false) List<Integer> ids,
+            @Parameter(description = "조회할 페이지 번호 (기본값: 1)", required = false)
+            @RequestParam(defaultValue = "1") @Min(value = 1, message = "페이지 번호는 1 이상이어야 합니다.") int page,
+            @Parameter(description = "한 페이지당 데이터 개수 (기본값: 4)", required = false)
+            @RequestParam(defaultValue = "4") @Min(value = 1, message = "페이지 크기는 1 이상이어야 합니다.") @Max(value = 10, message = "페이지 크기는 10 이하여야 합니다.") int size
     );
 }
