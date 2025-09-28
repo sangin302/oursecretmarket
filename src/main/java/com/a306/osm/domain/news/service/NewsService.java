@@ -30,8 +30,10 @@ public interface NewsService {
      * 즐겨찾기 뉴스 목록을 조회합니다.
      *
      * @param ids  조회할 뉴스 ID 목록 (optional)
+     * @param page 페이지 번호 (1부터 시작)
+     * @param size 페이지 크기
      * @param user 현재 로그인한 사용자 정보
      * @return 즐겨찾기 뉴스 응답 DTO
      */
-    FavoritesNewsResponse getFavoriteNews(List<Integer> ids, User user);
+    FavoritesNewsResponse getFavoriteNews(List<Integer> ids, int page, int size, User user);
 }

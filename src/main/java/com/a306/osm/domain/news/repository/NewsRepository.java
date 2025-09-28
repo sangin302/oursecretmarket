@@ -31,5 +31,8 @@ public interface NewsRepository extends JpaRepository<News, Integer> {
     List<News> findNewsByLatestDate(@Param("latestDate") LocalDate latestDate);
 
     List<News> findByIdIn(List<Integer> ids);
+    
+    @Query("SELECT n FROM News n WHERE n.id IN :ids ORDER BY n.newsDate DESC, n.id DESC")
+    Page<News> findByIdInWithPaging(@Param("ids") List<Integer> ids, Pageable pageable);
 
 }

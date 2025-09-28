@@ -70,7 +70,10 @@ class NewsServiceImplTest {
         testNews = News.builder().title("Test News").build();
         expectedResponse = new NewsListResponse(Collections.emptyList(), null, true, 1, 1, true, 10, 0, null, 0, true);
         expectedRecentResponse = new RecentNewsResponse(Collections.emptyList());
-        expectedFavoritesResponse = new FavoritesNewsResponse(Collections.emptyList());
+        expectedFavoritesResponse = new FavoritesNewsResponse(
+                Collections.emptyList(), 
+                new FavoritesNewsResponse.PageInfo(1, 4, 0, 0)
+        );
     }
 
     @Test
@@ -210,65 +213,68 @@ class NewsServiceImplTest {
                 News.builder().title("Favorite News 2").build(),
                 News.builder().title("Favorite News 3").build()
         );
-        given(newsRepository.findByIdIn(ids)).willReturn(mockNews);
-        given(newsMapper.toFavoritesNewsResponse(mockNews)).willReturn(expectedFavoritesResponse);
+        Page<News> mockPage = new PageImpl<>(mockNews);
+        given(newsRepository.findByIdInWithPaging(eq(ids), any(Pageable.class))).willReturn(mockPage);
+        given(newsMapper.toFavoritesNewsResponse(mockPage)).willReturn(expectedFavoritesResponse);
 
         // when
-        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, testUser);
+        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, 1, 4, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedFavoritesResponse);
-        verify(newsRepository).findByIdIn(ids);
-        verify(newsMapper).toFavoritesNewsResponse(mockNews);
+        verify(newsRepository).findByIdInWithPaging(eq(ids), any(Pageable.class));
+        verify(newsMapper).toFavoritesNewsResponse(mockPage);
     }
 
     @Test
     void ID_목록이_null일_때_빈_목록을_반환한다() {
         // given
         List<Integer> ids = null;
-        given(newsMapper.toFavoritesNewsResponse(Collections.emptyList())).willReturn(expectedFavoritesResponse);
+        Page<News> emptyPage = Page.empty();
+        given(newsMapper.toFavoritesNewsResponse(emptyPage)).willReturn(expectedFavoritesResponse);
 
         // when
-        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, testUser);
+        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, 1, 4, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedFavoritesResponse);
-        verify(newsMapper).toFavoritesNewsResponse(Collections.emptyList());
+        verify(newsMapper).toFavoritesNewsResponse(emptyPage);
         // Repository는 호출되지 않아야 함
-        verify(newsRepository, never()).findByIdIn(any());
+        verify(newsRepository, never()).findByIdInWithPaging(any(), any());
     }
 
     @Test
     void ID_목록이_비어있을_때_빈_목록을_반환한다() {
         // given
         List<Integer> ids = Collections.emptyList();
-        given(newsMapper.toFavoritesNewsResponse(Collections.emptyList())).willReturn(expectedFavoritesResponse);
+        Page<News> emptyPage = Page.empty();
+        given(newsMapper.toFavoritesNewsResponse(emptyPage)).willReturn(expectedFavoritesResponse);
 
         // when
-        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, testUser);
+        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, 1, 4, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedFavoritesResponse);
-        verify(newsMapper).toFavoritesNewsResponse(Collections.emptyList());
+        verify(newsMapper).toFavoritesNewsResponse(emptyPage);
         // Repository는 호출되지 않아야 함
-        verify(newsRepository, never()).findByIdIn(any());
+        verify(newsRepository, never()).findByIdInWithPaging(any(), any());
     }
 
     @Test
     void 존재하지_않는_ID로_조회시_빈_결과를_반환한다() {
         // given
         List<Integer> ids = List.of(999, 1000);
-        List<News> emptyNews = Collections.emptyList();
-        given(newsRepository.findByIdIn(ids)).willReturn(emptyNews);
-        given(newsMapper.toFavoritesNewsResponse(emptyNews)).willReturn(expectedFavoritesResponse);
+        Page<News> emptyPage = new PageImpl<>(Collections.emptyList());
+        given(newsRepository.findByIdInWithPaging(eq(ids), any(Pageable.class))).willReturn(emptyPage);
+        given(newsMapper.toFavoritesNewsResponse(emptyPage)).willReturn(expectedFavoritesResponse);
 
         // when
-        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, testUser);
+        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, 1, 4, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedFavoritesResponse);
-        verify(newsRepository).findByIdIn(ids);
-        verify(newsMapper).toFavoritesNewsResponse(emptyNews);
+        verify(newsRepository).findByIdInWithPaging(eq(ids), any(Pageable.class));
+        verify(newsMapper).toFavoritesNewsResponse(emptyPage);
     }
 
     @Test
@@ -278,16 +284,17 @@ class NewsServiceImplTest {
         List<News> mockNews = List.of(
                 News.builder().title("Single Favorite News").build()
         );
-        given(newsRepository.findByIdIn(ids)).willReturn(mockNews);
-        given(newsMapper.toFavoritesNewsResponse(mockNews)).willReturn(expectedFavoritesResponse);
+        Page<News> mockPage = new PageImpl<>(mockNews);
+        given(newsRepository.findByIdInWithPaging(eq(ids), any(Pageable.class))).willReturn(mockPage);
+        given(newsMapper.toFavoritesNewsResponse(mockPage)).willReturn(expectedFavoritesResponse);
 
         // when
-        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, testUser);
+        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, 1, 4, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedFavoritesResponse);
-        verify(newsRepository).findByIdIn(ids);
-        verify(newsMapper).toFavoritesNewsResponse(mockNews);
+        verify(newsRepository).findByIdInWithPaging(eq(ids), any(Pageable.class));
+        verify(newsMapper).toFavoritesNewsResponse(mockPage);
     }
 
     @ParameterizedTest
@@ -297,16 +304,17 @@ class NewsServiceImplTest {
         List<News> mockNews = ids.stream()
                 .map(id -> News.builder().title("News " + id).build())
                 .collect(Collectors.toList());
-        given(newsRepository.findByIdIn(ids)).willReturn(mockNews);
-        given(newsMapper.toFavoritesNewsResponse(mockNews)).willReturn(expectedFavoritesResponse);
+        Page<News> mockPage = new PageImpl<>(mockNews);
+        given(newsRepository.findByIdInWithPaging(eq(ids), any(Pageable.class))).willReturn(mockPage);
+        given(newsMapper.toFavoritesNewsResponse(mockPage)).willReturn(expectedFavoritesResponse);
 
         // when
-        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, testUser);
+        FavoritesNewsResponse response = newsService.getFavoriteNews(ids, 1, 4, testUser);
 
         // then
         assertThat(response).isEqualTo(expectedFavoritesResponse);
-        verify(newsRepository).findByIdIn(ids);
-        verify(newsMapper).toFavoritesNewsResponse(mockNews);
+        verify(newsRepository).findByIdInWithPaging(eq(ids), any(Pageable.class));
+        verify(newsMapper).toFavoritesNewsResponse(mockPage);
     }
 
     static Stream<Arguments> favoritesIdsArguments() {
