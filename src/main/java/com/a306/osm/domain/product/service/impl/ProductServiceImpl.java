@@ -1,5 +1,7 @@
 package com.a306.osm.domain.product.service.impl;
 
+import static java.time.temporal.ChronoUnit.DAYS;
+
 import com.a306.osm.domain.advertisement.entity.Advertisement;
 import com.a306.osm.domain.advertisement.repository.AdvertisementRepository;
 import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
@@ -21,6 +23,7 @@ import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.service.ProductService;
 import com.a306.osm.domain.product.validator.ProductValidator;
+import com.a306.osm.domain.trade.service.TradeService;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
 import com.a306.osm.global.constants.AdTier;
@@ -28,10 +31,12 @@ import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -47,6 +52,7 @@ import org.springframework.util.CollectionUtils;
 public class ProductServiceImpl implements ProductService {
 
     private static final String LOG_PREFIX = "[ProductService] ";
+    private static final int SEVEN_DAYS = 7;
 
     private final ProductRepository productRepository;
     private final DepositRepository depositRepository;
@@ -54,6 +60,7 @@ public class ProductServiceImpl implements ProductService {
     private final ProductValidator productValidator;
     private final ProductMapper productMapper;
     private final AdvertisementRepository advertisementRepository;
+    private final TradeService tradeService;
 
     @Override
     @Transactional
@@ -120,6 +127,30 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    public ProductListResponse getMyProductList(final String type, final ProductListRequest request, final User user) {
+        productValidator.validateCategory(request.category());
+
+        final TradeType tradeType = type != null ? TradeType.valueOf(type) : null;
+        final ProductCategory category = request.category() != null && !request.category().trim().isEmpty() ?
+                ProductCategory.valueOf(request.category().trim()) : null;
+
+        final String sortBy = request.sortBy() != null ? request.sortBy() : "CREATED_AT";
+        final String order = request.order() != null ? request.order() : "DESC";
+        final int page = request.page() != null ? request.page() : 1;
+        final int size = request.size() != null ? request.size() : 20;
+        log.info(LOG_PREFIX + "상품 목록 조회: type={}, category={}, boolSold={}, sortBy={}, order={}, page={}, size={}",
+                type, request.category(), request.boolSold(), sortBy, order, page, size);
+
+        final PageRequest pageRequest = PageRequest.of(page - 1, size);
+
+        final Page<Product> productPage = productRepository.findMyProductsWithFilters(
+                user.getId(), tradeType, category, request.boolSold(), sortBy, order, pageRequest);
+        log.info(LOG_PREFIX + "내 상품 목록 조회 완료: totalElements={}", productPage.getTotalElements());
+
+        return productMapper.toProductListResponse(productPage);
+    }
+
+    @Override
     public ProductListResponse searchProducts(final ProductSearchRequest request, final User user) {
         // 카테고리 유효성 검증
         productValidator.validateCategory(request.category());
@@ -144,6 +175,7 @@ public class ProductServiceImpl implements ProductService {
         return productMapper.toProductListResponse(productPage);
     }
 
+
     @Override
     public ProductDetailResponse getProductDetail(final Integer productId, final User user) {
         log.info(LOG_PREFIX + "상품 상세 조회 시도: productId={}, userId={}", productId, user.getId());
@@ -166,24 +198,8 @@ public class ProductServiceImpl implements ProductService {
         log.info(LOG_PREFIX + "상품 수정 시도: productId={}, userId={}", productId, managedUser.getId());
         final Product product = getProductById(productId);
 
-        // 권한 검증
-        if (!product.isOwner(managedUser)) {
-            log.warn(LOG_PREFIX + "수정 권한 없음: productId={}, userId={}", productId, user.getId());
-            throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
-        }
-
-        // 수정 가능 여부 검증
-        if (!product.canBeModified()) {
-            log.warn(LOG_PREFIX + "수정 불가 상태: productId={}", productId);
-            throw new BusinessException(ErrorCode.PRODUCT_CANNOT_MODIFY);
-        }
-
-        // 유효성 검증
-        productValidator.validatePrice(request.price());
-        productValidator.validateProfanity(request.name(), request.text());
-        productValidator.validateImageUrls(request.images());
-        productValidator.validateAdTier(request.adTierId(), user.getSsal());
-        log.debug(LOG_PREFIX + "상품 수정 유효성 검증 통과: productId={}", productId);
+        productValidator.validateProductUpdate(product, managedUser, request.name(), request.text(), request.images(),
+                request.price(), request.adTierId());
 
         // 광고 티어 변경 시 쌀 차감 (기존 티어와 다를 때만)
         if (request.adTierId() != null && !request.adTierId().equals(product.getAdTierId())) {
@@ -257,7 +273,7 @@ public class ProductServiceImpl implements ProductService {
         log.info(LOG_PREFIX + "예치금 목록 조회 완료: productId={}, totalElements={}, totalAmount={}",
                 productId, depositPage.getTotalElements(), totalAmount);
 
-        return productMapper.toDepositListResponse(depositPage, totalAmount, userRepository);
+        return productMapper.toDepositListResponse(depositPage, totalAmount);
     }
 
     @Override
@@ -279,7 +295,7 @@ public class ProductServiceImpl implements ProductService {
         productValidator.validateSellerAndBuyerSchool(baseProduct.getUser(), user.getSchool());
 
         List<Product> candidateProducts = productRepository.findSimilarProductsBySchool(
-                productId, user.getSchool().getId(), PageRequest.of(0, limit * 3));
+                productId, user.getSchool().getId(), baseProduct.getType(), PageRequest.of(0, limit * 3));
 
         List<SimilarProductInfo> similarProducts = candidateProducts.stream()
                 .map(product -> calculateSimilarity(baseProduct, product))
@@ -295,17 +311,16 @@ public class ProductServiceImpl implements ProductService {
 
     SimilarProductInfo calculateSimilarity(Product baseProduct, Product candidateProduct) {
         double categoryScore = calculateCategoryScore(baseProduct, candidateProduct);
-        double typeScore = calculateTypeScore(baseProduct, candidateProduct);
         double nameScore = calculateNameScore(baseProduct, candidateProduct);
 
-        double totalScore = (categoryScore * 0.4) + (typeScore * 0.3) + (nameScore * 0.3);
+        double totalScore = (categoryScore * 0.6) + (nameScore * 0.4);
 
         return new SimilarProductInfo(
                 candidateProduct.getId(),
                 candidateProduct.getName(),
                 candidateProduct.getPrice(),
                 candidateProduct.getCategory().getDescription(),
-                candidateProduct.getType().getDescription(),
+                candidateProduct.getType().getName(),
                 CollectionUtils.isEmpty(candidateProduct.getImageUrls()) ? null
                         : candidateProduct.getImageUrls().get(0),
                 new SellerInfo(
@@ -315,6 +330,8 @@ public class ProductServiceImpl implements ProductService {
                         candidateProduct.getUser().getClassName()
                 ),
                 totalScore,
+                candidateProduct.getFromDate(),
+                candidateProduct.getToDate(),
                 candidateProduct.getCreatedAt()
         );
     }
@@ -323,9 +340,6 @@ public class ProductServiceImpl implements ProductService {
         return baseProduct.getCategory().equals(candidateProduct.getCategory()) ? 1.0 : 0.0;
     }
 
-    double calculateTypeScore(Product baseProduct, Product candidateProduct) {
-        return baseProduct.getType().equals(candidateProduct.getType()) ? 1.0 : 0.0;
-    }
 
     double calculateNameScore(Product baseProduct, Product candidateProduct) {
         List<String> baseKeywords = extractKeywords(baseProduct.getName());
@@ -365,22 +379,43 @@ public class ProductServiceImpl implements ProductService {
     private void processAdvertisement(final User user, final int adTierId, final Product product) {
         final AdTier adTier = AdTier.fromId(adTierId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_AD_TIER_INVALID));
-        final int requiredSsal = adTier.getRequiredSsal();
 
+        Optional<Advertisement> existingAdOpt = advertisementRepository.findByProduct(product);
+        if (existingAdOpt.isPresent()) {
+            Advertisement advertisement = existingAdOpt.get();
+            // 7일 쿨다운 체크
+            if (DAYS.between(advertisement.getUpdatedAt(), LocalDateTime.now()) <= SEVEN_DAYS) {
+                throw new BusinessException(ErrorCode.ADVERTISEMENT_UPDATE_COOLDOWN);
+            }
+        }
+
+        final int requiredSsal = adTier.getRequiredSsal();
         if (requiredSsal > 0) {
             log.info(LOG_PREFIX + "사용자 {}의 쌀 {}개 차감 (광고 티어 {})", user.getId(), requiredSsal, adTierId);
-
             user.deductSsal(requiredSsal);
+            userRepository.save(user);
+            tradeService.createTradeHistory(user.getId(), TradeType.ADVERTISEMENT.getDescription(), -requiredSsal,
+                    TradeType.ADVERTISEMENT);
+        }
 
+        // --- Ad Creation/Update ---
+        if (existingAdOpt.isPresent()) {
+            // Update existing ad
+            Advertisement advertisement = existingAdOpt.get();
+            log.info(LOG_PREFIX + "기존 광고 업데이트 시도: adId={}", advertisement.getId());
+            advertisement.updateAd(adTier);
+            advertisementRepository.save(advertisement);
+            log.info(LOG_PREFIX + "기존 광고 업데이트 완료: adId={}, newTier={}", advertisement.getId(), adTier);
+        } else {
+            // Create new ad
+            log.info(LOG_PREFIX + "기존 광고 없음. 새로 생성: productId={}", product.getId());
             Advertisement advertisement = Advertisement.builder()
                     .product(product)
                     .adTier(adTier)
                     .build();
-
             advertisementRepository.save(advertisement);
-            log.info(LOG_PREFIX + "광고 생성 성공: productId={}, adTierId={}", product.getId(), adTierId);
-        } else {
-            log.debug(LOG_PREFIX + "유효하지 않은 광고 티어 또는 미지정: adTierId={}", adTierId);
         }
+
+        log.info(LOG_PREFIX + "광고 생성/수정 성공: productId={}, adTierId={}", product.getId(), adTierId);
     }
 }

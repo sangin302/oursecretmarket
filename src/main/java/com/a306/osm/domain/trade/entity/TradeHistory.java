@@ -29,30 +29,35 @@ public class TradeHistory extends BaseEntity {
     @Column(name = "title", length = 100, nullable = false)
     private String title;
 
-    @Column(name = "ssal", nullable = false)
-    private int ssal;
+    @Column(name = "price", nullable = false)
+    private int price;  // 거래 금액 (+수입 / -지출)
+
+    @Column(name = "total_ssal", nullable = false)
+    private int totalSsal; // 거래 직후 잔액
 
     @Enumerated(EnumType.STRING)
     @Column(name = "trade_type", nullable = false)
     private TradeType tradeType;
 
     @Builder
-    public TradeHistory(final User user, final String title, final int ssal, final TradeType tradeType) {
+    public TradeHistory(final User user, final String title, final int price,
+                        final int totalSsal, final TradeType tradeType) {
         this.user = user;
         this.title = title;
-        this.ssal = ssal;
+        this.price = price;
+        this.totalSsal = totalSsal;
         this.tradeType = tradeType;
     }
 
     public boolean isIncome() {
-        return ssal > 0;
+        return price > 0;
     }
 
     public boolean isExpense() {
-        return ssal < 0;
+        return price < 0;
     }
 
     public int getAbsoluteAmount() {
-        return Math.abs(ssal);
+        return Math.abs(price);
     }
 }

@@ -37,9 +37,39 @@ logging:
     org.hibernate.type.descriptor.sql: OFF # SQL 타입 디스크립터 로그
     org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF # SQL 예외 로그
     org.hibernate.stat: OFF               # Hibernate 통계 로그
+    # SSE 알림 서비스 디버그 로그
+    com.a306.osm.domain.notification.service.impl.SseNotificationServiceImpl: DEBUG
 
 jwt:
   secret: ${JWT_SECRET}
   access-token-validity-in-seconds: 3600   # 1시간
 #  access-token-validity-in-seconds: 180   # 3분
   refresh-token-validity-in-seconds: 604800 # 7일
+
+oauth2:
+  success-redirect-uri: https://fintech-osm.store/oauth/redirect
+
+management: # Spring-Actuator 설정
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus # Spring-Actuator에서 외부로 노출할 엔드포인트
+  prometheus:
+    metrics: # 시스템이나 애플리케이션의 동작 상태를 수치로 표현한 정보
+      export:
+        enabled: true   # prometheus 엔드포인트 활성화 여부 *default = true
+
+# ===================================================================
+# AI 서비스 연동 설정 (AI Service Integration)
+# ===================================================================
+ai:
+  fastapi:
+    base-url: http://localhost:8000  # FastAPI 서버 주소
+    timeout: 30000                   # 타임아웃 (밀리초)
+
+# ===================================================================
+# LLM 설정 (LLM Configuration)
+# ===================================================================
+llm:
+  api:
+    key: ${LLM_API_KEY:}

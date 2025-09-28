@@ -17,9 +17,6 @@ public enum PublicEndPoint {
     // health-check
     HEALTH_CHECK("/health-check"),
 
-    // actuator
-    ACTUATOR_HEALTH("/actuator/prometheus"),
-
     // auth
     AUTH_SIGN_IN("/api/auth/sign-in"),
     AUTH_TOKEN("/api/auth/token"),
@@ -33,9 +30,20 @@ public enum PublicEndPoint {
     USERS_SIGNUP("/api/users"),
     USERS_EMAIL_CHECK("/api/users/emails"),
     USERS_NICKNAME_CHECK("/api/users/nicknames"),
-    USERS_SCHOOLS("/api/users/schools");
+    USERS_SCHOOLS("/api/users/schools"),
     // Todo: 추후 CDN 변경
-    // USERS_PROFILE_IMAGE_UPLOAD_URL("/api/users/profile-image/upload-url"),
+    // USERS_PROFILE_IMAGE_UPLOAD_URL("/api/users/profile-image/upload-url")
+
+    // FAQ
+    FAQ_CHATBOT("/api/faq/chatbot"),
+
+    // ACUTUATOR
+    PROMETHEUS("/actuator/prometheus"),
+    ACTUATOR_HEALTH("/actuator/health"),
+    ACTUATOR_INFO("/actuator/info"),
+    ACTUATOR_METRICS("/actuator/metrics"),
+    ACTUATOR_METRICS_ANY("/actuator/metrics/**");
+
 
     private final String path;
 

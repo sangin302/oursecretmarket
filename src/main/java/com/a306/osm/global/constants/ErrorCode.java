@@ -68,6 +68,7 @@ public enum ErrorCode {
     QUIZ_ALREADY_SUBMITTED("QUIZ_ALREADY_SUBMITTED", "이미 제출된 퀴즈입니다.", HttpStatus.CONFLICT.value()),
     QUIZ_RESULTS_SIZE_INVALID("QUIZ_RESULTS_SIZE_INVALID", "퀴즈 결과는 반드시 10개여야 합니다.", HttpStatus.BAD_REQUEST.value()),
     QUIZ_EARNED_SSAL_INVALID("QUIZ_EARNED_SSAL_INVALID", "획득한 쌀 점수가 올바르지 않습니다.", HttpStatus.BAD_REQUEST.value()),
+    QUIZ_INSUFFICIENT_AVAILABLE("QUIZ_INSUFFICIENT_AVAILABLE", "풀 수 있는 퀴즈가 10개 미만입니다.", HttpStatus.BAD_REQUEST.value()),
 
     // 파일 처리 관련
     FILE_NOT_FOUND("FILE_NOT_FOUND", "해당 파일이 존재하지 않습니다.", HttpStatus.NOT_FOUND.value()),
@@ -108,6 +109,10 @@ public enum ErrorCode {
     PRODUCT_CANNOT_MODIFY("PRODUCT_CANNOT_MODIFY", "판매된 상품은 수정할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
     PRODUCT_CANNOT_DELETE("PRODUCT_CANNOT_DELETE", "예치금이 있는 상품은 삭제할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
     PRODUCT_INVALID_LIMIT("PRODUCT_INVALID_LIMIT", "유효하지 않은 limit 값입니다. (1-20)", HttpStatus.BAD_REQUEST.value()),
+    MANITO_TODATE_REQUIRED("MANITO_TODATE_REQUIRED", "마니또 종료일은 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
+    MANITO_TODATE_IN_PAST("MANITO_TODATE_IN_PAST", "마니또 종료일은 과거 날짜로 설정할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
+    MANITO_PERIOD_EXCEEDED("MANITO_PERIOD_EXCEEDED", "마니또 기간은 최대 7일까지 설정 가능합니다.", HttpStatus.BAD_REQUEST.value()),
+    MANITO_ALREADY_ENDED("MANITO_ALREADY_ENDED", "이미 종료된 마니또는 수정할 수 없습니다.", HttpStatus.BAD_REQUEST.value()),
     SEARCH_KEYWORD_REQUIRED("SEARCH_KEYWORD_REQUIRED", "검색 키워드는 필수 입력입니다.", HttpStatus.BAD_REQUEST.value()),
     SEARCH_KEYWORD_INVALID_LENGTH("SEARCH_KEYWORD_INVALID_LENGTH", "검색 키워드는 1-50자 사이여야 합니다.",
             HttpStatus.BAD_REQUEST.value()),
@@ -182,11 +187,15 @@ public enum ErrorCode {
     // 광고 관련
     ADVERTISEMENT_TYPE_INVALID("ADVERTISEMENT_TYPE_INVALID", "유효하지 않은 상품 타입입니다. ITEM 또는 MANITO만 허용됩니다.",
             HttpStatus.BAD_REQUEST.value()),
+    ADVERTISEMENT_UPDATE_COOLDOWN("ADVERTISEMENT_UPDATE_COOLDOWN", "광고를 수정한 지 7일이 지나지 않았습니다.", HttpStatus.BAD_REQUEST.value()),
 
     // CommentValidator에서 사용하는 페이징 관련 ErrorCode 상수들 - 누락되어 컴파일 에러 발생하여 추가
     INVALID_OFFSET("INVALID_OFFSET", "오프셋 값이 유효하지 않습니다.", HttpStatus.BAD_REQUEST.value()),
     INVALID_LIMIT_MIN("INVALID_LIMIT_MIN", "리미트 값은 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
     INVALID_LIMIT_MAX("INVALID_LIMIT_MAX", "리미트 값은 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_PAGE("INVALID_PAGE", "페이지 번호는 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_SIZE_MIN("INVALID_SIZE_MIN", "페이지 크기는 1 이상이어야 합니다.", HttpStatus.BAD_REQUEST.value()),
+    INVALID_SIZE_MAX("INVALID_SIZE_MAX", "페이지 크기는 100 이하여야 합니다.", HttpStatus.BAD_REQUEST.value()),
 
     // 알림 관련
     NOTIFICATION_NOT_FOUND("NOTIFICATION_NOT_FOUND", "알림을 찾을 수 없습니다.", HttpStatus.NOT_FOUND.value()),

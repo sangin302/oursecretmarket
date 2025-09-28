@@ -60,7 +60,7 @@ class TradeServiceImplTest {
         // given
         Integer userId = 1;
         String title = "테스트 아이템";
-        int ssal = 10000;
+        int price = 10000;
         TradeType tradeType = TradeType.ITEM;
         User user = User.builder().build();
 
@@ -68,7 +68,7 @@ class TradeServiceImplTest {
         when(tradeHistoryRepository.save(any(TradeHistory.class))).thenAnswer(i -> i.getArguments()[0]);
 
         // when
-        tradeService.createTradeHistory(userId, title, ssal, tradeType);
+        tradeService.createTradeHistory(userId, title, price, tradeType);
 
         // then
         ArgumentCaptor<TradeHistory> captor = ArgumentCaptor.forClass(TradeHistory.class);
@@ -77,7 +77,7 @@ class TradeServiceImplTest {
 
         assertThat(savedHistory.getUser()).isEqualTo(user);
         assertThat(savedHistory.getTitle()).isEqualTo(title);
-        assertThat(savedHistory.getSsal()).isEqualTo(ssal);
+        assertThat(savedHistory.getPrice()).isEqualTo(price);
         assertThat(savedHistory.getTradeType()).isEqualTo(tradeType);
     }
 
@@ -86,14 +86,14 @@ class TradeServiceImplTest {
         // given
         Integer userId = 999; // Non-existent user
         String title = "테스트 아이템";
-        int ssal = 10000;
+        int price = 10000;
         TradeType tradeType = TradeType.ITEM;
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         // when & then
         BusinessException exception = assertThrows(BusinessException.class, () ->
-                tradeService.createTradeHistory(userId, title, ssal, tradeType)
+                tradeService.createTradeHistory(userId, title, price, tradeType)
         );
 
         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.USER_NOT_FOUND);
@@ -106,7 +106,7 @@ class TradeServiceImplTest {
         Integer buyerId = 1;
         Integer sellerId = 2;
         String productName = "테스트 상품";
-        int ssal = 5000;
+        int price = 5000;
         TradeType tradeType = TradeType.ITEM;
 
         User buyer = User.builder().build();
@@ -116,7 +116,7 @@ class TradeServiceImplTest {
         when(userRepository.findById(sellerId)).thenReturn(Optional.of(seller));
 
         // when
-        tradeService.createTradeHistories(buyerId, sellerId, productName, ssal, tradeType);
+        tradeService.createTradeHistories(buyerId, sellerId, productName, price, tradeType);
 
         // then
         ArgumentCaptor<TradeHistory> captor = ArgumentCaptor.forClass(TradeHistory.class);
@@ -125,16 +125,16 @@ class TradeServiceImplTest {
         verify(userRepository, times(1)).findById(sellerId);
 
         List<TradeHistory> capturedHistories = captor.getAllValues();
-        TradeHistory buyerHistory = capturedHistories.stream().filter(h -> h.getSsal() < 0).findFirst().orElseThrow();
-        TradeHistory sellerHistory = capturedHistories.stream().filter(h -> h.getSsal() > 0).findFirst().orElseThrow();
+        TradeHistory buyerHistory = capturedHistories.stream().filter(h -> h.getPrice() < 0).findFirst().orElseThrow();
+        TradeHistory sellerHistory = capturedHistories.stream().filter(h -> h.getPrice() > 0).findFirst().orElseThrow();
 
         assertThat(buyerHistory.getUser().getId()).isEqualTo(buyer.getId());
         assertThat(buyerHistory.getTitle()).isEqualTo(productName);
-        assertThat(buyerHistory.getSsal()).isEqualTo(-ssal);
+        assertThat(buyerHistory.getPrice()).isEqualTo(-price);
 
         assertThat(sellerHistory.getUser().getId()).isEqualTo(seller.getId());
         assertThat(sellerHistory.getTitle()).isEqualTo(productName);
-        assertThat(sellerHistory.getSsal()).isEqualTo(ssal);
+        assertThat(sellerHistory.getPrice()).isEqualTo(price);
     }
 
     @Test
@@ -142,7 +142,7 @@ class TradeServiceImplTest {
         // given
         Integer userId = 1;
         String productName = "테스트 상품";
-        int ssal = 5000;
+        int price = 5000;
         TradeType tradeType = TradeType.ITEM;
 
         // when & then
@@ -150,7 +150,7 @@ class TradeServiceImplTest {
                 .when(tradeValidator).validateSameUser(eq(userId), eq(userId));
 
         BusinessException exception = assertThrows(BusinessException.class, () ->
-                tradeService.createTradeHistories(userId, userId, productName, ssal, tradeType)
+                tradeService.createTradeHistories(userId, userId, productName, price, tradeType)
         );
 
         assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.TRADE_SAME_USER);

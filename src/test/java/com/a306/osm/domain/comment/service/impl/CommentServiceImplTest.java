@@ -20,6 +20,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -75,19 +78,18 @@ class CommentServiceImplTest {
         productOwner = createTestUser(2, "productowner");
         testProduct = createTestProduct(1, "테스트 상품");
         testComment = createTestComment(1, "테스트 댓글");
-        listRequest = new CommentListRequest(0, 10);
+        listRequest = new CommentListRequest(1, 10);
     }
 
     @Test
     void 댓글_목록_조회_성공() {
         // given
         List<Comment> comments = Arrays.asList(testComment);
-        long totalCount = 1L;
+        Page<Comment> commentsPage = new PageImpl<>(comments, PageRequest.of(0, 10), 1L);
         CommentListResponse expectedResponse = createCommentListResponse();
 
-        when(commentRepository.findByProductIdWithOffset(1, 0, 10)).thenReturn(comments);
-        when(commentRepository.countByProductId(1)).thenReturn(totalCount);
-        when(commentMapper.toCommentListResponse(comments, testUser, 0, 10, totalCount))
+        when(commentRepository.findByProductId(1, PageRequest.of(0, 10))).thenReturn(commentsPage);
+        when(commentMapper.toCommentListResponse(commentsPage, testUser, 1, 10))
                 .thenReturn(expectedResponse);
 
         // when
@@ -96,24 +98,23 @@ class CommentServiceImplTest {
         // then
         assertAll(
                 () -> assertThat(response).isEqualTo(expectedResponse),
-                () -> verify(commentValidator).validatePaginationParams(0, 10),
+                () -> verify(commentValidator).validatePaginationParams(1, 10),
                 () -> verify(commentValidator).validateProductForComment(1),
-                () -> verify(commentRepository).findByProductIdWithOffset(1, 0, 10),
-                () -> verify(commentRepository).countByProductId(1)
+                () -> verify(commentRepository).findByProductId(1, PageRequest.of(0, 10))
         );
     }
 
     @ParameterizedTest
     @MethodSource("댓글_목록_조회_페이지네이션_데이터")
-    void 댓글_목록_조회_페이지네이션_테스트(int offset, int limit, int expectedCommentsSize) {
+    void 댓글_목록_조회_페이지네이션_테스트(int page, int size, int expectedCommentsSize) {
         // given
         List<Comment> comments = Collections.nCopies(expectedCommentsSize, testComment);
-        CommentListRequest request = new CommentListRequest(offset, limit);
+        Page<Comment> commentsPage = new PageImpl<>(comments, PageRequest.of(page - 1, size), 100L);
+        CommentListRequest request = new CommentListRequest(page, size);
         CommentListResponse expectedResponse = createCommentListResponse();
 
-        when(commentRepository.findByProductIdWithOffset(1, offset, limit)).thenReturn(comments);
-        when(commentRepository.countByProductId(1)).thenReturn(100L);
-        when(commentMapper.toCommentListResponse(any(), any(), anyInt(), anyInt(), anyLong()))
+        when(commentRepository.findByProductId(1, PageRequest.of(page - 1, size))).thenReturn(commentsPage);
+        when(commentMapper.toCommentListResponse(any(), any(), anyInt(), anyInt()))
                 .thenReturn(expectedResponse);
 
         // when
@@ -122,18 +123,17 @@ class CommentServiceImplTest {
         // then
         assertAll(
                 () -> assertThat(response).isEqualTo(expectedResponse),
-                () -> verify(commentRepository).findByProductIdWithOffset(1, offset, limit),
-                () -> verify(commentRepository).countByProductId(1)
+                () -> verify(commentRepository).findByProductId(1, PageRequest.of(page - 1, size))
         );
     }
 
     static Stream<Arguments> 댓글_목록_조회_페이지네이션_데이터() {
         return Stream.of(
-                Arguments.of(0, 10, 10),   // 첫 페이지
-                Arguments.of(10, 10, 10),  // 두 번째 페이지
-                Arguments.of(90, 10, 10),  // 마지막 페이지
-                Arguments.of(0, 5, 5),     // 작은 사이즈
-                Arguments.of(0, 50, 50)    // 큰 사이즈
+                Arguments.of(1, 10, 10),   // 첫 페이지
+                Arguments.of(2, 10, 10),   // 두 번째 페이지
+                Arguments.of(10, 10, 10),  // 마지막 페이지
+                Arguments.of(1, 5, 5),     // 작은 사이즈
+                Arguments.of(1, 50, 50)    // 큰 사이즈
         );
     }
 
@@ -173,8 +173,8 @@ class CommentServiceImplTest {
 
         when(commentValidator.validateProductForComment(1)).thenReturn(testProduct);
         when(commentValidator.validateParentComment(1, testProduct)).thenReturn(parentComment);
-        when(commentRepository.incrementGroupOrderAfter(anyInt(), anyInt())).thenReturn(1);
-        when(commentMapper.fromCreateRequestAsReply(request, testUser, testProduct, parentComment))
+        when(commentRepository.findMaxGroupOrderInGroup(anyInt())).thenReturn(0);
+        when(commentMapper.fromCreateRequestAsReply(eq(request), eq(testUser), eq(testProduct), eq(parentComment), eq(1)))
                 .thenReturn(savedReplyComment);
         when(commentRepository.save(savedReplyComment)).thenReturn(savedReplyComment);
         when(commentMapper.toCommentCreateResponse(savedReplyComment)).thenReturn(expectedResponse);
@@ -186,7 +186,7 @@ class CommentServiceImplTest {
         assertAll(
                 () -> assertThat(response).isEqualTo(expectedResponse),
                 () -> verify(commentValidator, times(2)).validateParentComment(1, testProduct),
-                () -> verify(commentRepository).incrementGroupOrderAfter(anyInt(), anyInt()),
+                () -> verify(commentRepository).findMaxGroupOrderInGroup(anyInt()),
                 () -> verify(commentRepository).save(savedReplyComment)
         );
     }
@@ -327,7 +327,7 @@ class CommentServiceImplTest {
     private CommentListResponse createCommentListResponse() {
         return new CommentListResponse(
                 Collections.emptyList(),
-                new CommentListResponse.PaginationInfo(0, 0, 0L, false)
+                new CommentListResponse.PaginationInfo(1, 0, 0L, false)
         );
     }
 
@@ -382,8 +382,8 @@ class CommentServiceImplTest {
 
         when(commentValidator.validateProductForComment(1)).thenReturn(testProduct);
         when(commentValidator.validateParentComment(1, testProduct)).thenReturn(parentComment);
-        when(commentRepository.incrementGroupOrderAfter(anyInt(), anyInt())).thenReturn(1);
-        when(commentMapper.fromCreateRequestAsReply(request, testUser, testProduct, parentComment))
+        when(commentRepository.findMaxGroupOrderInGroup(anyInt())).thenReturn(0);
+        when(commentMapper.fromCreateRequestAsReply(eq(request), eq(testUser), eq(testProduct), eq(parentComment), eq(1)))
                 .thenReturn(savedReplyComment);
         when(commentRepository.save(savedReplyComment)).thenReturn(savedReplyComment);
         when(savedReplyComment.getUser()).thenReturn(testUser);
@@ -439,8 +439,8 @@ class CommentServiceImplTest {
 
         when(commentValidator.validateProductForComment(1)).thenReturn(testProduct);
         when(commentValidator.validateParentComment(1, testProduct)).thenReturn(parentComment);
-        when(commentRepository.incrementGroupOrderAfter(anyInt(), anyInt())).thenReturn(1);
-        when(commentMapper.fromCreateRequestAsReply(request, testUser, testProduct, parentComment))
+        when(commentRepository.findMaxGroupOrderInGroup(anyInt())).thenReturn(0);
+        when(commentMapper.fromCreateRequestAsReply(eq(request), eq(testUser), eq(testProduct), eq(parentComment), eq(1)))
                 .thenReturn(savedReplyComment);
         when(commentRepository.save(savedReplyComment)).thenReturn(savedReplyComment);
         when(savedReplyComment.getUser()).thenReturn(testUser);
@@ -539,5 +539,71 @@ class CommentServiceImplTest {
         setEntityId(comment, id);
         comment.setGroupNo(id);
         return comment;
+    }
+
+    @Test
+    void 댓글_조회_시_올바른_순서_반환() {
+        // given
+        CommentListRequest request = new CommentListRequest(1, 20); // page=1, size=20
+
+        // Mock 댓글들 - 시간순으로 정렬된 상태
+        Comment root1 = createTestComment(1, "첫 번째 원글");
+        Comment reply1 = createTestReplyComment(2, "첫 번째 원글의 답글", root1);
+        Comment root2 = createTestComment(3, "두 번째 원글");
+        List<Comment> mockComments = Arrays.asList(root1, reply1, root2);
+
+        Page<Comment> commentsPage = new PageImpl<>(mockComments, PageRequest.of(0, 20), 3L);
+
+        when(commentValidator.validateProductForComment(testProduct.getId())).thenReturn(testProduct);
+        when(commentRepository.findByProductId(testProduct.getId(), PageRequest.of(0, 20)))
+                .thenReturn(commentsPage);
+        when(commentMapper.toCommentListResponse(commentsPage, testUser, 1, 20))
+                .thenReturn(createCommentListResponse());
+
+        // when
+        CommentListResponse response = commentService.getCommentsByProduct(testProduct.getId(), request, testUser);
+
+        // then
+        assertAll(
+                () -> verify(commentRepository).findByProductId(testProduct.getId(), PageRequest.of(0, 20)),
+                () -> verify(commentMapper).toCommentListResponse(commentsPage, testUser, 1, 20),
+                () -> assertThat(response).isNotNull()
+        );
+    }
+
+    @Test
+    void 답글_추가_후_올바른_위치_배치() {
+        // given
+        CommentCreateRequest request = new CommentCreateRequest("답글 내용", 1);
+        Comment parentComment = createTestComment(1, "원글");
+        Comment savedReply = createTestReplyComment(2, "답글 내용", parentComment);
+
+        when(commentValidator.validateProductForComment(testProduct.getId())).thenReturn(testProduct);
+        when(commentValidator.validateParentComment(1, testProduct)).thenReturn(parentComment);
+        when(commentRepository.findMaxGroupOrderInGroup(parentComment.getGroupNo()))
+                .thenReturn(1);
+        when(commentMapper.fromCreateRequestAsReply(eq(request), eq(testUser), eq(testProduct), eq(parentComment), eq(2)))
+                .thenReturn(savedReply);
+        when(commentRepository.save(savedReply)).thenReturn(savedReply);
+        when(commentMapper.toCommentCreateResponse(savedReply))
+                .thenReturn(new CommentCreateResponse(2, LocalDateTime.now()));
+
+        // when
+        CommentCreateResponse response = commentService.createComment(testProduct.getId(), request, testUser);
+
+        // then
+        assertAll(
+                () -> verify(commentRepository).findMaxGroupOrderInGroup(
+                        parentComment.getGroupNo()),
+                () -> verify(commentRepository).save(savedReply),
+                () -> assertThat(response).isNotNull(),
+                () -> assertThat(response.commentId()).isEqualTo(2)
+        );
+    }
+
+    private Comment createTestReplyComment(int id, String content, Comment parentComment) {
+        Comment reply = Comment.createReplyComment(content, testUser.getNickname(), testUser, testProduct, parentComment);
+        setEntityId(reply, id);
+        return reply;
     }
 }

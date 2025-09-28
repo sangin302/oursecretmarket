@@ -1,5 +1,6 @@
 package com.a306.osm.domain.product.service.impl;
 
+import static com.a306.osm.global.constants.ErrorCode.ADVERTISEMENT_UPDATE_COOLDOWN;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_ACCESS_DENIED;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_CANNOT_DELETE;
 import static com.a306.osm.global.constants.ErrorCode.PRODUCT_CANNOT_MODIFY;
@@ -13,11 +14,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.times;
 import static org.mockito.BDDMockito.verify;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
+import com.a306.osm.domain.advertisement.entity.Advertisement;
 import com.a306.osm.domain.advertisement.repository.AdvertisementRepository;
 import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.deposit.entity.Deposit;
@@ -35,11 +36,15 @@ import com.a306.osm.domain.product.mapper.ProductMapper;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.product.validator.ProductValidator;
 import com.a306.osm.domain.school.entity.School;
+import com.a306.osm.domain.trade.service.TradeService;
+import com.a306.osm.domain.trade.service.impl.TradeServiceImpl;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.constants.TradeType;
 import com.a306.osm.global.exception.BusinessException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -67,6 +72,8 @@ class ProductServiceImplTest {
     private ProductServiceImpl productService;
 
     @Mock
+    private TradeService tradeService;
+    @Mock
     private ProductRepository productRepository;
     @Mock
     private DepositRepository depositRepository;
@@ -91,10 +98,10 @@ class ProductServiceImplTest {
         ProductCreateRequest request = createProductCreateRequest();
         ProductCreateResponse response = createProductCreateResponse();
 
-        doNothing().when(productValidator).validatePrice(anyInt());
-        doNothing().when(productValidator).validateProfanity(any(), any());
-        doNothing().when(productValidator).validateImageUrls(any());
-        doNothing().when(productValidator).validateAdTier(any(), anyInt());
+        lenient().doNothing().when(productValidator).validatePrice(anyInt());
+        lenient().doNothing().when(productValidator).validateProfanity(any(), any());
+        lenient().doNothing().when(productValidator).validateImageUrls(any());
+        lenient().doNothing().when(productValidator).validateAdTier(any(), anyInt());
         given(user.getId()).willReturn(1);
         given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(user));
         given(productRepository.save(any(Product.class))).willReturn(product);
@@ -124,7 +131,7 @@ class ProductServiceImplTest {
 
             given(user.getSchool()).willReturn(school);
             given(school.getId()).willReturn(1);
-            doNothing().when(productValidator).validateCategory(null);
+            lenient().doNothing().when(productValidator).validateCategory(null);
             given(productRepository.findProductsWithFilters(
                     eq(1), eq(TradeType.ITEM), eq(null), eq(false), eq("CREATED_AT"), eq("DESC"),
                     any(PageRequest.class)))
@@ -152,7 +159,7 @@ class ProductServiceImplTest {
 
             given(user.getSchool()).willReturn(school);
             given(school.getId()).willReturn(1);
-            doNothing().when(productValidator).validateCategory("OTHERS");
+            lenient().doNothing().when(productValidator).validateCategory("OTHERS");
             given(productRepository.findProductsWithFilters(
                     eq(1), eq(TradeType.ITEM), eq(ProductCategory.OTHERS), eq(false), eq("CREATED_AT"), eq("DESC"),
                     any(PageRequest.class)))
@@ -183,7 +190,7 @@ class ProductServiceImplTest {
 
             given(user.getSchool()).willReturn(school);
             given(school.getId()).willReturn(1);
-            doNothing().when(productValidator).validateCategory("OTHERS");
+            lenient().doNothing().when(productValidator).validateCategory("OTHERS");
             given(productRepository.searchProducts(
                     eq(1), eq("아이폰"), eq(TradeType.ITEM), eq(ProductCategory.OTHERS), eq(10000), eq(100000),
                     any(PageRequest.class)))
@@ -213,7 +220,8 @@ class ProductServiceImplTest {
 
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
             given(user.getSchool()).willReturn(school);
-            doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
+            lenient().doNothing().when(productValidator)
+                    .validateSellerAndBuyerSchool(any(User.class), any(School.class));
             given(productMapper.toProductDetailResponse(product, seller)).willReturn(response);
 
             // when
@@ -251,7 +259,8 @@ class ProductServiceImplTest {
             given(user.getId()).willReturn(2);
             given(userRepository.findUserWithSchoolById(2)).willReturn(Optional.of(user));
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
-            given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            doThrow(new BusinessException(PRODUCT_ACCESS_DENIED)).when(productValidator)
+                    .validateProductUpdate(any(), any(), any(), any(), any(), any(), any());
 
             // when & then
             assertThatThrownBy(() -> productService.updateProduct(productId, request, user))
@@ -263,12 +272,13 @@ class ProductServiceImplTest {
         void 판매완료된_상품수정시_예외발생() {
             // given
             Integer productId = 1;
-            product.markAsSold(); // 판매 완료 상태로 변경
             ProductUpdateRequest request = createProductUpdateRequest();
 
             given(seller.getId()).willReturn(1);
             given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(seller));
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
+            doThrow(new BusinessException(PRODUCT_CANNOT_MODIFY)).when(productValidator)
+                    .validateProductUpdate(any(), any(), any(), any(), any(), any(), any());
 
             // when & then
             assertThatThrownBy(() -> productService.updateProduct(productId, request, seller))
@@ -318,12 +328,12 @@ class ProductServiceImplTest {
             int size = 20;
 
             given(productRepository.findByIdAndBoolActiveTrue(productId)).willReturn(Optional.of(product));
-            doNothing().when(productValidator).validateSellerAndUserSchool(any(User.class), any(User.class));
+            lenient().doNothing().when(productValidator).validateSellerAndUserSchool(any(User.class), any(User.class));
             Page<Deposit> emptyPage = Page.empty();
             given(depositRepository.findActiveDepositsByProductId(eq(productId), any(PageRequest.class))).willReturn(
                     emptyPage);
             given(depositRepository.getTotalPriceByProductId(productId)).willReturn(0);
-            given(productMapper.toDepositListResponse(eq(emptyPage), eq(0), eq(userRepository))).willReturn(
+            given(productMapper.toDepositListResponse(eq(emptyPage), eq(0))).willReturn(
                     createDepositListResponse());
 
             // when
@@ -359,7 +369,8 @@ class ProductServiceImplTest {
         ProductDetailResponse.SellerInfo sellerInfo = new ProductDetailResponse.SellerInfo(
                 1, "닉네임", 3, "1반", "profileImage.jpg"
         );
-        return new ProductDetailResponse(1, "name", "text", List.of(), "ITEM", "OTHERS", 1, false, 1, sellerInfo,
+        return new ProductDetailResponse(1, "name", "text", List.of(), "ITEM", "OTHERS", 1, false, 1, LocalDate.now(),
+                LocalDate.now().plusDays(1), sellerInfo,
                 LocalDateTime.now(), LocalDateTime.now());
     }
 
@@ -370,6 +381,124 @@ class ProductServiceImplTest {
 
     private ProductListResponse createProductListResponse() {
         return new ProductListResponse(List.of(), new ProductListResponse.PaginationInfo(1, 20, 0, 0, false, false));
+    }
+
+    @Nested
+    @DisplayName("광고 처리 테스트")
+    class AdvertisementProcessingTests {
+
+        @Test
+        void 기존_광고_없으면_새_광고_생성() {
+            // given
+            User testUser = mock(User.class);
+            Product testProduct = createProduct(testUser);
+            int adTierId = 1;
+
+            given(testUser.getId()).willReturn(1);
+            given(testUser.getSsal()).willReturn(200);
+            given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(testUser));
+            lenient().doNothing().when(productValidator).validatePrice(anyInt());
+            lenient().doNothing().when(productValidator).validateProfanity(any(), any());
+            lenient().doNothing().when(productValidator).validateImageUrls(any());
+            lenient().doNothing().when(productValidator).validateAdTier(eq(adTierId), eq(200));
+            given(productRepository.save(any(Product.class))).willReturn(testProduct);
+            given(advertisementRepository.findByProduct(any(Product.class))).willReturn(Optional.empty());
+            given(productMapper.toProductCreateResponse(any(Product.class))).willReturn(createProductCreateResponse());
+
+            // when
+            productService.createProduct(createProductCreateRequestWithAd(adTierId), testUser);
+
+            // then
+            verify(advertisementRepository).findByProduct(any(Product.class));
+            verify(advertisementRepository).save(any(Advertisement.class));
+        }
+
+        @Test
+        void 기존_광고_있고_7일_후면_업데이트_허용() {
+            // given
+            User testUser = mock(User.class);
+            Product testProduct = createProduct(testUser);
+            Advertisement existingAd = createMockAdvertisement(LocalDateTime.now().minusDays(8));
+            int adTierId = 1;
+
+            given(testUser.getId()).willReturn(1);
+            // given(testUser.getSsal()).willReturn(300);
+            given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(testUser));
+            given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(testProduct));
+            given(productRepository.save(any(Product.class))).willReturn(testProduct);
+            given(advertisementRepository.findByProduct(testProduct)).willReturn(Optional.of(existingAd));
+            lenient().doNothing().when(existingAd).updateAd(any(AdTier.class));
+            given(productMapper.toProductDetailResponse(any(Product.class), any(User.class))).willReturn(
+                    mock(ProductDetailResponse.class));
+
+            // when
+            productService.updateProduct(1, createProductUpdateRequestWithAd(adTierId), testUser);
+
+            // then
+            verify(advertisementRepository).findByProduct(testProduct);
+            verify(existingAd).updateAd(any(AdTier.class));
+            verify(advertisementRepository).save(existingAd);
+        }
+
+        @Test
+        void 기존_광고_있고_7일_이내면_쿨다운_예외() {
+            // given
+            User testUser = mock(User.class);
+            Product testProduct = createProduct(testUser);
+            Advertisement existingAd = createMockAdvertisement(LocalDateTime.now().minusDays(3));
+            int adTierId = 2;
+
+            given(testUser.getId()).willReturn(1);
+            given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(testUser));
+            given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(testProduct));
+            given(advertisementRepository.findByProduct(testProduct)).willReturn(Optional.of(existingAd));
+            // when & then
+            assertThatThrownBy(
+                    () -> productService.updateProduct(1, createProductUpdateRequestWithAd(adTierId), testUser))
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("errorCode", ADVERTISEMENT_UPDATE_COOLDOWN);
+        }
+
+        @Test
+        void 기존_광고_있고_6일이면_쿨다운_예외() {
+            // given
+            User testUser = mock(User.class);
+            Product testProduct = createProduct(testUser);
+            Advertisement existingAd = createMockAdvertisement(LocalDateTime.now().minusDays(6));
+            int adTierId = 2;
+
+            given(testUser.getId()).willReturn(1);
+            given(userRepository.findUserWithSchoolById(1)).willReturn(Optional.of(testUser));
+            given(productRepository.findByIdAndBoolActiveTrue(1)).willReturn(Optional.of(testProduct));
+            given(advertisementRepository.findByProduct(testProduct)).willReturn(Optional.of(existingAd));
+
+            // when & then
+            assertThatThrownBy(
+                    () -> productService.updateProduct(1, createProductUpdateRequestWithAd(adTierId), testUser))
+                    .isInstanceOf(BusinessException.class)
+                    .hasFieldOrPropertyWithValue("errorCode", ADVERTISEMENT_UPDATE_COOLDOWN);
+        }
+
+        private Advertisement createMockAdvertisement(LocalDateTime updatedAt) {
+            Advertisement ad = mock(Advertisement.class);
+            lenient().when(ad.getId()).thenReturn(1);
+            lenient().when(ad.getUpdatedAt()).thenReturn(updatedAt);
+            return ad;
+        }
+
+        private ProductCreateRequest createProductCreateRequestWithAd(int adTierId) {
+            return new ProductCreateRequest(
+                    "테스트상품", "테스트설명", List.of("image.jpg"),
+                    "ITEM", "OTHERS", 10000, adTierId
+            );
+        }
+
+        private ProductUpdateRequest createProductUpdateRequestWithAd(int adTierId) {
+            return new ProductUpdateRequest(
+                    "수정된상품", "수정된설명", List.of("image.jpg"),
+                    "OTHERS", 15000, adTierId
+            );
+        }
     }
 
     @Nested
@@ -392,8 +521,10 @@ class ProductServiceImplTest {
             given(school.getId()).willReturn(1);
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
             given(baseProduct.getUser()).willReturn(seller);
-            doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
-            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class)))
+            lenient().doNothing().when(productValidator)
+                    .validateSellerAndBuyerSchool(any(User.class), any(School.class));
+            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), eq(TradeType.ITEM),
+                    any(PageRequest.class)))
                     .willReturn(candidateProducts);
             given(productMapper.toSimilarProductsResponse(any(Product.class), any(List.class), any(School.class)))
                     .willReturn(expectedResponse);
@@ -405,7 +536,7 @@ class ProductServiceImplTest {
             assertThat(result).isNotNull();
             verify(productRepository, times(1)).findActiveProductById(productId);
             verify(productValidator, times(1)).validateSellerAndBuyerSchool(seller, school);
-            verify(productRepository, times(1)).findSimilarProductsBySchool(eq(productId), eq(1),
+            verify(productRepository, times(1)).findSimilarProductsBySchool(eq(productId), eq(1), eq(TradeType.ITEM),
                     any(PageRequest.class));
         }
 
@@ -420,8 +551,10 @@ class ProductServiceImplTest {
             given(user.getSchool()).willReturn(school);
             given(school.getId()).willReturn(1);
             given(productRepository.findActiveProductById(productId)).willReturn(Optional.of(baseProduct));
-            doNothing().when(productValidator).validateSellerAndBuyerSchool(any(User.class), any(School.class));
-            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), any(PageRequest.class)))
+            lenient().doNothing().when(productValidator)
+                    .validateSellerAndBuyerSchool(any(User.class), any(School.class));
+            given(productRepository.findSimilarProductsBySchool(eq(productId), eq(1), eq(TradeType.ITEM),
+                    any(PageRequest.class)))
                     .willReturn(candidateProducts);
             given(productMapper.toSimilarProductsResponse(any(Product.class), any(List.class), any(School.class)))
                     .willReturn(createSimilarProductsResponse());
@@ -432,7 +565,7 @@ class ProductServiceImplTest {
             // then
             assertThat(result).isNotNull();
             verify(productRepository, times(1)).findSimilarProductsBySchool(
-                    eq(productId), eq(1), eq(PageRequest.of(0, limit * 3))
+                    eq(productId), eq(1), eq(TradeType.ITEM), eq(PageRequest.of(0, limit * 3))
             );
         }
 
@@ -530,18 +663,18 @@ class ProductServiceImplTest {
 
         static Stream<Arguments> provideSimilarityTestCases() {
             return Stream.of(
-                    // 완전 일치 (카테고리, 타입, 이름 모두 일치)
+                    // 완전 일치 (카테고리, 이름 모두 일치)
                     Arguments.of("아이폰 13", "아이폰 13", ProductCategory.OTHERS, ProductCategory.OTHERS,
                             TradeType.ITEM, TradeType.ITEM, 1.0),
-                    // 카테고리와 타입만 일치
+                    // 카테고리만 일치 (이름 불일치)
                     Arguments.of("아이폰 13", "갤럭시 S23", ProductCategory.OTHERS, ProductCategory.OTHERS,
-                            TradeType.ITEM, TradeType.ITEM, 0.7),
-                    // 카테고리만 일치
+                            TradeType.ITEM, TradeType.ITEM, 0.6),
+                    // 이름 유사 (카테고리 일치)
                     Arguments.of("아이폰 13", "아이폰 14", ProductCategory.OTHERS, ProductCategory.OTHERS,
-                            TradeType.ITEM, TradeType.MANITO, 0.4),
+                            TradeType.ITEM, TradeType.ITEM, 0.8),
                     // 아무것도 일치하지 않음
                     Arguments.of("아이폰 13", "연필", ProductCategory.OTHERS, ProductCategory.STATIONERY,
-                            TradeType.ITEM, TradeType.MANITO, 0.0)
+                            TradeType.ITEM, TradeType.ITEM, 0.0)
             );
         }
 
@@ -551,6 +684,7 @@ class ProductServiceImplTest {
 
             // productMapper가 mock이므로 실제로는 getUser()만 사용됨
             given(product.getUser()).willReturn(productUser);
+            lenient().when(product.getType()).thenReturn(type);
 
             return product;
         }
@@ -561,6 +695,7 @@ class ProductServiceImplTest {
 
             // seller를 직접 설정하여 중복 stubbing 방지
             given(product.getUser()).willReturn(seller);
+            given(product.getType()).willReturn(type);
 
             return product;
         }

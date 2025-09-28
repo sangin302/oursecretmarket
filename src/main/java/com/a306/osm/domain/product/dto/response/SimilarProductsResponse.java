@@ -1,6 +1,7 @@
 package com.a306.osm.domain.product.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -57,6 +58,12 @@ public record SimilarProductsResponse(
 
             @Schema(description = "유사도 점수", example = "0.95")
             double similarityScore,
+
+            @Schema(description = "마니또 시작일", example = "2025-09-25")
+            LocalDate fromDate,
+
+            @Schema(description = "마니또 종료일", example = "2025-10-01")
+            LocalDate toDate,
 
             @Schema(description = "등록일시", example = "2025-01-01T00:00:00Z")
             LocalDateTime createdAt

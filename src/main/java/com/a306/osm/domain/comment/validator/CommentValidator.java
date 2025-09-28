@@ -7,6 +7,8 @@ import com.a306.osm.domain.comment.repository.CommentRepository;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.product.repository.ProductRepository;
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.client.profanity.dto.ContentFilterResponse;
+import com.a306.osm.global.client.profanity.service.ProfanityDetectionService;
 import com.a306.osm.global.constants.ErrorCode;
 import com.a306.osm.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
@@ -25,11 +27,12 @@ public class CommentValidator {
     private static final String PROFANITY_PATTERN = ".*[욕설|금칙어].*";
     private static final int MAX_DEPTH = 20;
     private static final int MAX_GROUP_ORDER = 20;
-    private static final int MAX_CONSECUTIVE_COMMENTS = 5;
+    private static final int MAX_CONSECUTIVE_COMMENTS = 30;
     private static final int SPAM_CHECK_MINUTES = 1;
 
     private final CommentRepository commentRepository;
     private final ProductRepository productRepository;
+    private final ProfanityDetectionService profanityDetectionService;
 
     public void validateCommentContent(final String content) {
         log.debug("{} 댓글 내용 검증 시작: content length={}", LOG_PREFIX,
@@ -40,10 +43,14 @@ public class CommentValidator {
             throw new BusinessException(ErrorCode.COMMENT_CONTENT_REQUIRED);
         }
 
-        if (content.matches(PROFANITY_PATTERN)) {
-            log.warn("{} 댓글에 금칙어 감지됨", LOG_PREFIX);
-            throw new BusinessException(ErrorCode.COMMENT_PROFANITY_DETECTED);
-        }
+        // Todo: 필터링 구현중
+//        ContentFilterResponse result = profanityDetectionService.detectProfanity("", content);
+//
+//        if (result.isProfane()) {
+//            log.warn("{} 댓글에 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,
+//                    result.profaneReason(), result.profaneCategory());
+//            throw new BusinessException(ErrorCode.COMMENT_PROFANITY_DETECTED);
+//        }
 
         if (containsHtmlTags(content)) {
             log.warn("{} 댓글에 HTML 태그 포함됨", LOG_PREFIX);
@@ -164,22 +171,22 @@ public class CommentValidator {
         log.debug("{} 그룹 순서 제한 검증 완료", LOG_PREFIX);
     }
 
-    public void validatePaginationParams(final Integer offset, final Integer limit) {
-        log.debug("{} 페이지네이션 파라미터 검증: offset={}, limit={}", LOG_PREFIX, offset, limit);
+    public void validatePaginationParams(final Integer page, final Integer size) {
+        log.debug("{} 페이지네이션 파라미터 검증: page={}, size={}", LOG_PREFIX, page, size);
 
-        if (offset < 0) {
-            log.warn("{} 잘못된 오프셋 값: offset={}", LOG_PREFIX, offset);
-            throw new BusinessException(ErrorCode.INVALID_OFFSET);
+        if (page < 1) {
+            log.warn("{} 잘못된 페이지 값: page={}", LOG_PREFIX, page);
+            throw new BusinessException(ErrorCode.INVALID_PAGE);
         }
 
-        if (limit <= 0) {
-            log.warn("{} 잘못된 제한 값: limit={}", LOG_PREFIX, limit);
-            throw new BusinessException(ErrorCode.INVALID_LIMIT_MIN);
+        if (size <= 0) {
+            log.warn("{} 잘못된 크기 값: size={}", LOG_PREFIX, size);
+            throw new BusinessException(ErrorCode.INVALID_SIZE_MIN);
         }
 
-        if (limit > 100) {
-            log.warn("{} 잘못된 제한 값: limit={}", LOG_PREFIX, limit);
-            throw new BusinessException(ErrorCode.INVALID_LIMIT_MAX);
+        if (size > 100) {
+            log.warn("{} 잘못된 크기 값: size={}", LOG_PREFIX, size);
+            throw new BusinessException(ErrorCode.INVALID_SIZE_MAX);
         }
         log.debug("{} 페이지네이션 파라미터 검증 완료", LOG_PREFIX);
     }

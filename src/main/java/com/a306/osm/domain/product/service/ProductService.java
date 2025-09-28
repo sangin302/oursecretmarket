@@ -1,15 +1,15 @@
 package com.a306.osm.domain.product.service;
 
+import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.product.dto.request.ProductCreateRequest;
 import com.a306.osm.domain.product.dto.request.ProductListRequest;
 import com.a306.osm.domain.product.dto.request.ProductSearchRequest;
 import com.a306.osm.domain.product.dto.request.ProductUpdateRequest;
+import com.a306.osm.domain.product.dto.response.CategoryListResponse;
 import com.a306.osm.domain.product.dto.response.ProductCreateResponse;
 import com.a306.osm.domain.product.dto.response.ProductDetailResponse;
 import com.a306.osm.domain.product.dto.response.ProductListResponse;
-import com.a306.osm.domain.product.dto.response.CategoryListResponse;
 import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
-import com.a306.osm.domain.deposit.dto.response.DepositListResponse;
 import com.a306.osm.domain.user.entity.User;
 
 public interface ProductService {
@@ -18,7 +18,7 @@ public interface ProductService {
      * 상품을 등록합니다.
      *
      * @param request 상품 등록 요청 DTO
-     * @param user  등록하는 사용자
+     * @param user    등록하는 사용자
      * @return 등록된 상품 정보가 담긴 응답 DTO
      */
     ProductCreateResponse createProduct(ProductCreateRequest request, User user);
@@ -31,6 +31,8 @@ public interface ProductService {
      * @return 조회된 상품 목록 응답 DTO
      */
     ProductListResponse getProductList(String type, ProductListRequest request, User user);
+
+    ProductListResponse getMyProductList(String type, ProductListRequest request, User user);
 
     /**
      * 상품을 검색합니다.
@@ -53,7 +55,7 @@ public interface ProductService {
      *
      * @param productId 수정할 상품 ID
      * @param request   상품 수정 요청 DTO
-     * @param user    수정하는 사용자
+     * @param user      수정하는 사용자
      * @return 수정된 상품 정보가 담긴 응답 DTO
      */
     ProductDetailResponse updateProduct(Integer productId, ProductUpdateRequest request, User user);
@@ -62,7 +64,7 @@ public interface ProductService {
      * 상품을 삭제합니다.
      *
      * @param productId 삭제할 상품 ID
-     * @param user    삭제하는 사용자 ID
+     * @param user      삭제하는 사용자 ID
      */
     void deleteProduct(Integer productId, User user);
 

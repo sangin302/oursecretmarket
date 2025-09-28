@@ -16,6 +16,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,6 +67,12 @@ public class Product extends BaseEntity {
     @Column(name = "ad_tier_id", columnDefinition = "MEDIUMINT")
     private Integer adTierId;
 
+    @Column(name = "from_date")
+    private LocalDate fromDate;
+
+    @Column(name = "to_date")
+    private LocalDate toDate;
+
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
@@ -78,7 +85,8 @@ public class Product extends BaseEntity {
 
     @Builder
     public Product(final String name, final String text, final List<String> imageUrls, final TradeType type,
-                   final ProductCategory category, final int price, final User user, final Integer adTierId) {
+                   final ProductCategory category, final int price, final User user, final Integer adTierId,
+                   final LocalDate fromDate, final LocalDate toDate) {
         this.name = name;
         this.text = text;
         this.imageUrls = imageUrls;
@@ -89,6 +97,8 @@ public class Product extends BaseEntity {
         this.adTierId = adTierId;
         this.boolSold = false;
         this.boolActive = true;
+        this.fromDate = fromDate;
+        this.toDate = toDate;
     }
 
     public void updateProduct(final String name, final String text, final List<String> imageUrls,
@@ -99,6 +109,11 @@ public class Product extends BaseEntity {
         this.category = category;
         this.price = price;
         this.adTierId = adTierId;
+    }
+
+    public void updateDate(final LocalDate fromDate, final LocalDate toDate) {
+        this.fromDate = fromDate;
+        this.toDate = toDate;
     }
 
     public void markAsSold() {

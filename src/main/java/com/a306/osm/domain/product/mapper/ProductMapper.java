@@ -9,9 +9,9 @@ import com.a306.osm.domain.product.dto.response.ProductListResponse;
 import com.a306.osm.domain.product.dto.response.SimilarProductsResponse;
 import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
-import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.domain.user.entity.User;
 import com.a306.osm.domain.user.repository.UserRepository;
+import com.a306.osm.global.constants.ProductCategory;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,7 +33,7 @@ import org.springframework.data.domain.Page;
 )
 public interface ProductMapper {
 
-    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "type", expression = "java(product.getType().name())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "productId", source = "id")
     @Mapping(target = "images", source = "imageUrls")
@@ -43,7 +43,7 @@ public interface ProductMapper {
     @Mapping(target = "name", source = "product.name")
     @Mapping(target = "text", source = "product.text")
     @Mapping(target = "images", source = "product.imageUrls")
-    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "type", expression = "java(product.getType().name())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "price", source = "product.price")
     @Mapping(target = "boolSold", source = "product.boolSold")
@@ -51,6 +51,8 @@ public interface ProductMapper {
     @Mapping(target = "seller", expression = "java(mapSellerInfo(seller))")
     @Mapping(target = "createdAt", source = "product.createdAt")
     @Mapping(target = "updatedAt", source = "product.updatedAt")
+    @Mapping(target = "fromDate", source = "product.fromDate")
+    @Mapping(target = "toDate", source = "product.toDate")
     ProductDetailResponse toProductDetailResponse(Product product, User seller);
 
 
@@ -72,7 +74,7 @@ public interface ProductMapper {
     default List<ProductListResponse.ProductSummary> mapProductSummaries(List<Product> products) {
         return products.stream()
                 .map(this::toProductSummary)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
@@ -100,21 +102,23 @@ public interface ProductMapper {
 
 
     @Mapping(target = "productId", source = "id")
+    @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "name", source = "name")
     @Mapping(target = "thumbnailImage", expression = "java(getThumbnailImage(product.getImageUrls()))")
-    @Mapping(target = "type", expression = "java(product.getType().getDescription())")
+    @Mapping(target = "type", expression = "java(product.getType().name())")
     @Mapping(target = "category", expression = "java(product.getCategory().getDescription())")
     @Mapping(target = "price", source = "price")
     @Mapping(target = "boolSold", source = "boolSold")
     @Mapping(target = "adTierId", source = "adTierId")
     @Mapping(target = "createdAt", source = "createdAt")
+    @Mapping(target = "fromDate", source = "fromDate")
+    @Mapping(target = "toDate", source = "toDate")
     ProductListResponse.ProductSummary toProductSummary(Product product);
 
-    @Mapping(target = "deposits", expression = "java(mapDepositInfos(depositPage.getContent(), userRepository))")
+    @Mapping(target = "deposits", expression = "java(mapDepositInfos(depositPage.getContent()))")
     @Mapping(target = "totalAmount", source = "totalAmount")
     @Mapping(target = "pagination", expression = "java(mapPaginationInfo(depositPage))")
-    DepositListResponse toDepositListResponse(Page<Deposit> depositPage, int totalAmount,
-                                              UserRepository userRepository);
+    DepositListResponse toDepositListResponse(Page<Deposit> depositPage, int totalAmount);
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
     default String getThumbnailImage(List<String> imageUrls) {
@@ -122,22 +126,23 @@ public interface ProductMapper {
     }
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
-    default List<DepositListResponse.DepositInfo> mapDepositInfos(List<Deposit> deposits,
-                                                                  UserRepository userRepository) {
+    default List<DepositListResponse.DepositInfo> mapDepositInfos(List<Deposit> deposits) {
         return deposits.stream()
                 .map(deposit -> {
-                    final User user = userRepository.findById((deposit.getUser().getId())).orElse(null);
+                    final User user = deposit.getUser();
                     final String nickname = user != null ? user.getNickname() : "알 수 없음";
+                    final String imageUrl = user != null ? user.getImageUrl() : null;
 
                     return new DepositListResponse.DepositInfo(
                             deposit.getId(),
                             deposit.getUser().getId(),
                             nickname,
+                            imageUrl,
                             deposit.getPrice(),
                             deposit.getCreatedAt()
                     );
                 })
-                .collect(Collectors.toList());
+                .toList();
     }
 
     // setter 못쓰는 record를 위한 expression에서의 헬퍼메서드
@@ -159,7 +164,7 @@ public interface ProductMapper {
                 baseProduct.getId(),
                 baseProduct.getName(),
                 baseProduct.getCategory().getDescription(),
-                baseProduct.getType().getDescription()
+                baseProduct.getType().name()
         );
 
         List<String> nameKeywords = extractKeywords(baseProduct.getName());
@@ -182,6 +187,6 @@ public interface ProductMapper {
                 .filter(keyword -> keyword.length() > 1)
                 .map(String::toLowerCase)
                 .distinct()
-                .collect(Collectors.toList());
+                .toList();
     }
 }

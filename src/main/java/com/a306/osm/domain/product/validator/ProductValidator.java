@@ -1,13 +1,17 @@
 package com.a306.osm.domain.product.validator;
 
-import com.a306.osm.global.constants.AdTier;
-import com.a306.osm.global.constants.ProductCategory;
+import com.a306.osm.global.client.profanity.service.ProfanityDetectionService;
+import com.a306.osm.global.client.profanity.dto.ContentFilterResponse;
+import com.a306.osm.domain.product.entity.Product;
 import com.a306.osm.domain.school.entity.School;
 import com.a306.osm.domain.user.entity.User;
+import com.a306.osm.global.constants.AdTier;
 import com.a306.osm.global.constants.ErrorCode;
+import com.a306.osm.global.constants.ProductCategory;
 import com.a306.osm.global.exception.BusinessException;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -15,9 +19,12 @@ import org.springframework.util.StringUtils;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class ProductValidator {
 
     private static final String LOG_PREFIX = "[ProductValidator] ";
+
+    private final ProfanityDetectionService profanityDetectionService;
 
     // S3 Direct URL 패턴 (다양한 리전 지원) - 사용 안함
 //    private static final String S3_URL_PATTERN = 
@@ -48,18 +55,23 @@ public class ProductValidator {
     }
 
     /**
-     * 상품명과 설명에 금칙어가 포함되어 있는지 검증합니다.
+     * 상품명과 설명에 금칙어가 포함되어 있는지 FastAPI 서버를 통해 검증합니다.
      *
      * @param name 상품명
      * @param text 상품 설명
      */
     public void validateProfanity(final String name, final String text) {
         log.debug("{} 욕설/금칙어 검증 시작: name='{}'", LOG_PREFIX, name);
-        if (name.matches(PROFANITY_PATTERN) || text.matches(PROFANITY_PATTERN)) {
-            log.warn("{} 욕설/금칙어 감지됨: nameContains={}, textContains={}", LOG_PREFIX,
-                    name.matches(PROFANITY_PATTERN), text.matches(PROFANITY_PATTERN));
-            throw new BusinessException(ErrorCode.PRODUCT_PROFANITY_DETECTED);
-        }
+
+        // Todo: 필터링 구현중
+//        ContentFilterResponse result = profanityDetectionService.detectProfanity(name, text);
+//
+//        if (result.isProfane()) {
+//            log.warn("{} 욕설/금칙어 감지됨: reason={}, category={}", LOG_PREFIX,
+//                    result.profaneReason(), result.profaneCategory());
+//            throw new BusinessException(ErrorCode.PRODUCT_PROFANITY_DETECTED);
+//        }
+
         log.debug("{} 욕설/금칙어 검증 통과", LOG_PREFIX);
     }
 
@@ -183,4 +195,26 @@ public class ProductValidator {
 //        // S3 Direct URL 또는 CloudFront CDN URL 패턴 검증
 //        return url.matches(S3_URL_PATTERN) || url.matches(CLOUDFRONT_URL_PATTERN);
 //    }
+    public void validateProductUpdate(Product product, User user, String name, String text, List<String> images,
+                                      Integer price, Integer adTierId) {
+        log.info(LOG_PREFIX + "상품 수정 전체 유효성 검증 시작: productId={}", product.getId());
+        // 권한 검증
+        if (!product.isOwner(user)) {
+            log.warn(LOG_PREFIX + "수정 권한 없음: productId={}, userId={}", product.getId(), user.getId());
+            throw new BusinessException(ErrorCode.PRODUCT_ACCESS_DENIED);
+        }
+
+        // 수정 가능 여부 검증
+        if (!product.canBeModified()) {
+            log.warn(LOG_PREFIX + "수정 불가 상태: productId={}", product.getId());
+            throw new BusinessException(ErrorCode.PRODUCT_CANNOT_MODIFY);
+        }
+
+        // 유효성 검증
+        validatePrice(price);
+        validateProfanity(name, text);
+        validateImageUrls(images);
+        validateAdTier(adTierId, user.getSsal());
+        log.debug(LOG_PREFIX + "상품 수정 유효성 검증 통과: productId={}", product.getId());
+    }
 }

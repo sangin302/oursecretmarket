@@ -92,6 +92,25 @@ public class Comment extends BaseEntity {
                 .build();
     }
 
+    public static Comment createReplyCommentWithGroupOrder(final String content, final String nickname,
+                                                           final User user, final Product product,
+                                                           final Comment parentComment, final Integer groupOrder) {
+        validateContent(content);
+        validateUser(user);
+        validateProduct(product);
+        validateParentComment(parentComment);
+
+        return Comment.builder()
+                .content(content.trim())
+                .groupNo(parentComment.getGroupNo())
+                .groupOrder(groupOrder)
+                .depth(parentComment.getDepth() + 1)
+                .nickname(nickname)
+                .user(user)
+                .product(product)
+                .build();
+    }
+
     private static void validateContent(final String content) {
         if (Objects.isNull(content) || content.trim().isEmpty()) {
             throw new IllegalArgumentException("댓글 내용은 필수입니다.");

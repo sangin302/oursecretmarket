@@ -33,6 +33,7 @@ public enum SuccessCode {
 
     // 상품
     PRODUCT_CREATE_SUCCESS("PRODUCT_CREATE_SUCCESS", "상품이 성공적으로 등록되었습니다.", HttpStatus.CREATED.value()),
+    MANITO_CREATE_SUCCESS("MANITO_CREATE_SUCCESS", "마니또가 성공적으로 등록되었습니다.", HttpStatus.CREATED.value()),
     PRODUCT_LIST_SUCCESS("PRODUCT_LIST_SUCCESS", "상품 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
     PRODUCT_SEARCH_SUCCESS("PRODUCT_SEARCH_SUCCESS", "상품 검색을 성공적으로 완료했습니다.", HttpStatus.OK.value()),
     PRODUCT_DETAIL_SUCCESS("PRODUCT_DETAIL_SUCCESS", "상품 상세 정보를 성공적으로 조회했습니다.", HttpStatus.OK.value()),
@@ -50,6 +51,7 @@ public enum SuccessCode {
 
     // 거래 API
     TRADE_LIST_SUCCESS("TRADE_LIST_SUCCESS", "거래 내역을 성공적으로 조회했습니다.", HttpStatus.OK.value()),
+    TAX_HISTORY_SUCCESS("TAX_HISTORY_SUCCESS", "세금 내역 조회를 성공했습니다.", HttpStatus.OK.value()),
 
     // 댓글
     COMMENT_LIST_SUCCESS("COMMENT_LIST_SUCCESS", "댓글 목록을 성공적으로 조회했습니다.", HttpStatus.OK.value()),

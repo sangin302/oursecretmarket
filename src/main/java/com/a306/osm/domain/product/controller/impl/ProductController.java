@@ -49,6 +49,19 @@ public class ProductController implements ProductApi {
     }
 
     @Override
+    @GetMapping("/my-list")
+    public ResponseEntity<? extends BaseResponse> getMyProductList(
+            @RequestParam(value = "type", required = false) final String type,
+            @Valid final ProductListRequest request,
+            @AuthenticationPrincipal final CustomUserDetails userDetails) {
+
+        final ProductListResponse response =
+                productService.getMyProductList(type, request, userDetails.getUser());
+
+        return ApiResponseFactory.success(SuccessCode.PRODUCT_LIST_SUCCESS, response);
+    }
+
+    @Override
     @GetMapping("/list/{type}")
     public ResponseEntity<? extends BaseResponse> getProductList(
             @PathVariable final String type,
