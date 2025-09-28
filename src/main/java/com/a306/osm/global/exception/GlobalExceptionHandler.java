@@ -12,8 +12,11 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.util.StringUtils;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -25,6 +28,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final String LOG_PREFIX = "[Prometheus(GlobalExceptionHandler)]";
 
     /**
      * 전역 비즈니스 예외 처리
@@ -79,8 +85,23 @@ public class GlobalExceptionHandler {
      * 정의되지 않은 모든 예외 처리
      */
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<BaseResponse> handleUncaughtException(final Exception e) {
+    public ResponseEntity<BaseResponse> handleUncaughtException(final Exception e, final HttpServletRequest request) {
+        // Actuator 엔드포인트인 경우 깔끔한 로그 처리
+        if (isActuatorEndpoint(request.getRequestURI())) {
+            log.info("{} Actuator 엔드포인트 오류 처리: uri={}, error={}", LOG_PREFIX, request.getRequestURI(), e.getMessage());
+            return buildErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
+
+        // 일반 예외는 기존 로직 사용
+        log.error("{} 예상하지 못한 오류 발생: uri={}, error={}", LOG_PREFIX, request.getRequestURI(), e.getMessage());
         return buildErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR);
+    }
+
+    /**
+     * Actuator 엔드포인트 여부 확인
+     */
+    private boolean isActuatorEndpoint(String requestUri) {
+        return StringUtils.hasText(requestUri) && requestUri.startsWith("/actuator/");
     }
 
     /**

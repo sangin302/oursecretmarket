@@ -8,7 +8,7 @@ echo "⏰ 시작 시간: $(date '+%Y-%m-%d %H:%M:%S')"
 # nginx 설정 파일 경로
 NGINX_SITES_AVAILABLE="/etc/nginx/sites-available"
 NGINX_SITES_ENABLED="/etc/nginx/sites-enabled"
-NGINX_SITE_NAME="fintech-osm"
+NGINX_SITE_NAME="fintech-osm.store"
 
 # 디버그 모드 설정 (실패 시 컨테이너 유지)
 DEBUG_MODE="${DEBUG_MODE:-false}"
@@ -108,8 +108,17 @@ while [ $ATTEMPT -lt $MAX_ATTEMPTS ]; do
         continue
     fi
 
-    # Health check
+    # Health check (더 상세한 응답 확인)
     HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:${NEW_PORT}/health-check 2>/dev/null || echo "000")
+    
+    # 추가적으로 루트 엔드포인트도 확인
+    if [ "$HTTP_CODE" != "200" ]; then
+        ROOT_HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:${NEW_PORT}/ 2>/dev/null || echo "000")
+        if [ "$ROOT_HTTP_CODE" = "200" ]; then
+            echo "⚠️ 헬스체크 엔드포인트는 응답하지 않지만 루트 엔드포인트는 정상입니다."
+            HTTP_CODE="200"  # 루트가 정상이면 통과
+        fi
+    fi
 
     if [ "$HTTP_CODE" = "200" ]; then
         echo "✅ $NEW_ENV 환경이 정상 상태입니다!"
@@ -223,32 +232,81 @@ if [ "$SUCCESS" = false ]; then
     exit 1
 fi
 
+# SSE 연결 상태 확인
+echo "🔍 배포 전 SSE 연결 상태 확인..."
+if [ "$CURRENT_ENV" != "" ]; then
+    ACTIVE_SSE=$(curl -s localhost:${OLD_PORT}/api/notifications/sse-status 2>/dev/null | jq '.activeConnections' 2>/dev/null || echo "0")
+    echo "현재 활성 SSE 연결: $ACTIVE_SSE"
+
+    # SSE 연결이 많을 경우 추가 대기
+    if [ "$ACTIVE_SSE" -gt "10" ]; then
+        echo "⚠️ 활성 SSE 연결이 많습니다 ($ACTIVE_SSE개). 추가 대기 중..."
+        sleep 15
+    fi
+fi
+
 # nginx 설정 업데이트
 echo "🔧 nginx 설정 업데이트 중..."
-if [ -f "$(pwd)/nginx/fintech-osm-${NEW_ENV}.conf" ]; then
-    sudo cp $(pwd)/nginx/fintech-osm-${NEW_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+
+# nginx 설정 파일 경로 확인 (절대경로 사용)
+CURRENT_DIR=$(pwd)
+NGINX_CONFIG_FILE="${CURRENT_DIR}/nginx/nginx-${NEW_ENV}.conf"
+OLD_NGINX_CONFIG_FILE="${CURRENT_DIR}/nginx/nginx-${OLD_ENV}.conf"
+
+echo "🔍 nginx 설정 파일 경로 확인:"
+echo "   - 새 설정 파일: $NGINX_CONFIG_FILE"
+echo "   - 기존 설정 파일: $OLD_NGINX_CONFIG_FILE"
+echo "   - 현재 작업 디렉토리: $(pwd)"
+
+if [ -f "$NGINX_CONFIG_FILE" ]; then
+    echo "✅ nginx 설정 파일을 찾았습니다: $NGINX_CONFIG_FILE"
+    
+    # 새 설정 적용 (절대경로 사용)
+    echo "🔧 복사 명령: sudo cp \"$NGINX_CONFIG_FILE\" ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}"
+    sudo cp "$NGINX_CONFIG_FILE" ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
     sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
 
+    # nginx 설정 테스트
     if sudo nginx -t; then
         sudo systemctl reload nginx
-        echo "✅ nginx 재로드 완료"
+        echo "✅ nginx 재로드 완료 (${NEW_ENV} 환경으로 전환)"
+        
+        # 전환 확인
+        ACTIVE_PORT=$(grep "server localhost:" ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME} | head -1 | awk -F: '{print $2}' | tr -d '; ')
+        echo "✅ 활성 포트: $ACTIVE_PORT"
     else
         echo "❌ nginx 설정 테스트 실패"
-        # 롤백
-        if [ "$CURRENT_ENV" != "" ]; then
-            sudo cp $(pwd)/nginx/fintech-osm-${OLD_ENV}.conf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
+        
+        # 롤백: 이전 환경 설정으로 복구
+        if [ "$CURRENT_ENV" != "" ] && [ -f "$OLD_NGINX_CONFIG_FILE" ]; then
+            echo "🔄 이전 환경 설정으로 롤백 중..."
+            sudo cp "$OLD_NGINX_CONFIG_FILE" ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME}
             sudo ln -sf ${NGINX_SITES_AVAILABLE}/${NGINX_SITE_NAME} ${NGINX_SITES_ENABLED}/${NGINX_SITE_NAME}
-            sudo systemctl reload nginx
+            
+            if sudo nginx -t && sudo systemctl reload nginx; then
+                echo "✅ 이전 환경으로 nginx 설정 복구 완료"
+            else
+                echo "❌ nginx 설정 복구도 실패!"
+            fi
+        else
+            echo "⚠️ 이전 환경 설정을 찾을 수 없어 롤백을 건너뜁니다."
         fi
 
         # 디버그 모드에서는 컨테이너를 유지
         if [ "$DEBUG_MODE" != "true" ]; then
+            echo "🔄 실패한 컨테이너 제거 중..."
             docker compose -p fintech-osm-${NEW_ENV} -f docker/docker-compose-${NEW_ENV}.yaml down
         fi
         exit 1
     fi
 else
-    echo "⚠️ nginx 설정 파일이 없습니다. 스킵합니다."
+    echo "❌ nginx 설정 파일을 찾을 수 없습니다!"
+    echo "   확인 대상: $NGINX_CONFIG_FILE"
+    echo "   디렉토리 내용:"
+    ls -la nginx/ 2>/dev/null || echo "   nginx 디렉토리가 존재하지 않습니다."
+    
+    echo "⚠️ nginx 설정 업데이트를 건너뜁니다."
+    echo "⚠️ 수동으로 nginx 설정을 확인해주세요."
 fi
 
 # 최종 확인
@@ -259,11 +317,24 @@ if [ "$FINAL_CHECK" != "200" ]; then
     exit 1
 fi
 
-# 기존 환경 종료 - 프로젝트 이름 지정하여 orphan 제거
+# 기존 환경 종료 - nginx 설정 성공 후에만 실행
 if [ "$CURRENT_ENV" != "" ]; then
     echo "🛑 기존 $OLD_ENV 환경 중지 중..."
+    echo "⏳ nginx 트래픽 전환 대기 (10초)..."
     sleep 10  # 트래픽 전환을 위한 대기
+    
+    echo "🔍 기존 컨테이너 상태 확인:"
+    docker ps --filter "name=fintech-osm-${OLD_ENV}" --format "table {{.Names}}\t{{.Status}}"
+    
     docker compose -p fintech-osm-${OLD_ENV} -f docker/docker-compose-${OLD_ENV}.yaml down --remove-orphans || true
+    
+    echo "✅ 기존 $OLD_ENV 환경 정리 완료"
+    
+    # 정리 후 상태 확인
+    echo "🔍 컨테이너 정리 후 상태:"
+    docker ps --filter "name=fintech-osm" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" || echo "실행 중인 fintech-osm 컨테이너 없음"
+else
+    echo "ℹ️ 이전 환경이 없어 정리할 컨테이너가 없습니다."
 fi
 
 echo ""

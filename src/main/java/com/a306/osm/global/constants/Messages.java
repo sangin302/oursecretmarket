@@ -14,8 +14,7 @@ public enum Messages {
 
     // 서버 URL 정보
     LOCAL_SERVER_URL("http://localhost:8080"),
-    PROD_SERVER_URL("https://i13a306.p.ssafy.io/prod"),
-    TEST_SERVER_URL("https://i13a306.p.ssafy.io/test"),
+    PROD_SERVER_URL("https://api.fintech-osm.store"),
 
     // 보안 인증 관련
     SECURITY_SCHEME_NAME("BearerAuthentication"),
@@ -35,6 +34,12 @@ public enum Messages {
     LOG_MASKED_VALUE("****"),
     LOG_ERROR_VALUE("<error>"),
     LOG_EXCLUDED_VALUE("<excluded>"),
+
+    // OAuth 관련 메시지
+    PROVIDER_ID_KEY("providerId"),
+    PROVIDER_KEY("provider"),
+    NAME_KEY("name"),
+    IMAGE_URL_KEY("imageUrl"),
 
     // Utility 클래스 관련 메시지
     UTILITY_CLASS_ERROR("Utility class");

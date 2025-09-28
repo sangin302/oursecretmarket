@@ -32,6 +32,13 @@ spring:
       path: /h2-console # H2 콘솔 접속 경로
 
 # ===================================================================
+# OAuth2 Redirect URI (dev)
+# ===================================================================
+oauth2:
+  signup-redirect-uri: ${OAUTH2_KAKAO_REDIRECT_URI_DEV}
+  error-redirect-uri: ${OAUTH2_KAKAO_ERROR_REDIRECT_URI_DEV}
+
+# ===================================================================
 # 로깅 설정 (개발 환경에 맞게 상세 설정)
 # ===================================================================
 logging:
@@ -39,3 +46,4 @@ logging:
     com.a306.osm: TRACE
     org.hibernate.SQL: DEBUG # Hibernate가 실행하는 SQL 로그 출력
     org.hibernate.type.descriptor.sql: TRACE # SQL 바인딩 파라미터 로그 출력
+    org.springframework.security: DEBUG

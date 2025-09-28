@@ -70,6 +70,22 @@ management:
     port: -1
 
 # ===================================================================
+# JWT 설정 (JWT Configuration for Test)
+# ===================================================================
+jwt:
+  # 테스트용 Base64 인코딩된 256비트 시크릿 키
+  secret: dGVzdGp3dHNlY3JldGtleWZvcnRlc3RpbmcyNTZiaXRzdHJpbmdmb3JobWFjc2hhNTEyYWRkZWRtb3JlY2hhcmFjdGVycw==
+  access-token-validity-in-seconds: 3600    # 1시간
+  refresh-token-validity-in-seconds: 604800 # 7일
+
+# ===================================================================
+# OAuth2 설정 (OAuth2 Configuration for Test)
+# ===================================================================
+oauth2:
+  signup-redirect-uri: http://localhost:3000/signup
+  error-redirect-uri: http://localhost:3000/error
+
+# ===================================================================
 # 로깅 설정 (Logging Configuration)
 # ===================================================================
 logging:

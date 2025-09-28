@@ -1,8 +1,8 @@
 package com.a306.osm.domain.user.validator;
 
-import static com.a306.osm.global.constants.ErrorCode.CONFIRM_PASSWORD_MISMATCH;
 import static com.a306.osm.global.constants.ErrorCode.EMAIL_DUPLICATED;
 import static com.a306.osm.global.constants.ErrorCode.NICKNAME_DUPLICATED;
+import static com.a306.osm.global.constants.ErrorCode.PASSWORD_CONFIRMATION_MISMATCH;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
@@ -86,7 +86,7 @@ class UserValidatorTest {
     }
 
     @Test
-    void 비밀번호와_비밀번호_확인이_일치하지_않으면_BusinessException_CONFIRM_PASSWORD_MISMATCH_을_발생시킨다() {
+    void 비밀번호와_비밀번호_확인이_일치하지_않으면_BusinessException_CPASSWORD_CONFIRMATION_MISMATCH_을_발생시킨다() {
         // given
         String password = "password123!";
         String passwordConfirm = "password1234!";
@@ -94,6 +94,6 @@ class UserValidatorTest {
         // when & then
         assertThatThrownBy(() -> userValidator.validatePasswordConfirmation(password, passwordConfirm))
                 .isInstanceOf(BusinessException.class)
-                .hasFieldOrPropertyWithValue("errorCode", CONFIRM_PASSWORD_MISMATCH);
+                .hasFieldOrPropertyWithValue("errorCode", PASSWORD_CONFIRMATION_MISMATCH);
     }
 }

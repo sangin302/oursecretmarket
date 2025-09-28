@@ -1,5 +1,6 @@
 package com.a306.osm.domain.user.dto.request;
 
+import com.a306.osm.global.annotation.ExcludeFromLogging;
 import com.a306.osm.global.annotation.Sensitive;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
@@ -35,13 +36,13 @@ public record UserSignupRequest(
         String password,
 
         @Sensitive
-        @NotBlank(message = "CONFIRM_PASSWORD_REQUIRED")
+        @NotBlank(message = "PASSWORD_CONFIRMED_REQUIRED")
         @Schema(description = "비밀번호 확인", example = "Abcdefg1!")
         String passwordConfirm,
 
-        @NotBlank(message = "SCHOOL_NAME_REQUIRED")
-        @Schema(description = "학교 이름", example = "영일고등학교")
-        String schoolName,
+        @NotNull(message = "SCHOOL_ID_REQUIRED")
+        @Schema(description = "학교 ID", example = "1")
+        Integer schoolId,
 
         @NotNull(message = "GRADE_REQUIRED")
         @Min(value = 1, message = "GRADE_OUT_OF_RANGE")
@@ -63,6 +64,7 @@ public record UserSignupRequest(
 
         // Todo: CDN 적용 후 정규표현식 업데이트
         // @Pattern(regexp = "^https://cdn/yourdomain\.com/.*$", message = "IMAGE_URL_INVALID")
+        @ExcludeFromLogging
         @Schema(description = "프로필 이미지 URL", example = "https://cdn.yourdomain.com/profile.jpg")
         String imageUrl
 ) {

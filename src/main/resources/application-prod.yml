@@ -16,6 +16,10 @@ spring:
       maximum-pool-size: 10 # 최대 커넥션 수
       minimum-idle: 5      # 최소 유휴 커넥션 수
 
+  data:
+    redis: # Redis 설정
+      host: host.docker.internal
+
   # ===================================================================
   # JPA 및 Hibernate 설정
   # ===================================================================
@@ -32,13 +36,20 @@ spring:
         format_sql: true                             # SQL을 보기 좋게 포맷팅
 
 # ===================================================================
+# OAuth2 Redirect URI (prod)
+# ===================================================================
+oauth2:
+  signup-redirect-uri: ${OAUTH2_KAKAO_REDIRECT_URI_PROD}
+  error-redirect-uri: ${OAUTH2_KAKAO_ERROR_REDIRECT_URI_PROD}
+
+# ===================================================================
 # Spring Boot Actuator 설정
 # ===================================================================
 management:
   # Actuator 엔드포인트 관리 서버 설정
-  server:
-    port: ${MANAGEMENT_SERVER_PORT:18080} # 관리용 포트 분리
-    address: 127.0.0.1                    # 로컬 호스트에서만 접근 허용
+  #  server:
+  #    port: 8080 # 관리용 포트 분리
+  # address: 127.0.0.1                    # 로컬 호스트에서만 접근 허용
   # Actuator 엔드포인트 설정
   endpoints:
     web:
@@ -50,17 +61,16 @@ management:
   metrics:
     export:
       prometheus:
-        enabled: true # Prometheus 형식으로 메트릭 노출 활성화
-    # 기본으로 활성화되는 일부 바인더 비활성화 (성능 최적화)
-    binders:
-      processor:
-        enabled: false
-      system:
-        enabled: false
+        enabled: true
+#    binders:
+#      processor:
+#        enabled: false
+#      system:
+#        enabled: false
 
 # ===================================================================
 # 로깅 설정 (Logging Configuration)
 # ===================================================================
 logging:
   level:
-    com.a306.osm: INFO
+    com.a306.osm: DEBUG
