@@ -316,7 +316,7 @@ class NewsQuizGeneratorService:
             distractor_score = self._evaluate_distractors(quiz)
             
             # 총점 계산 (가중평균)
-            total_score = (bloom_score * 0.4) + (coverage_score * 0.35) + (distractor_score * 0.25)
+            total_score = (bloom_score * 0.5) + (coverage_score * 0.2) + (distractor_score * 0.3)
             is_qualified = total_score >= 70.0
             
             return QualityScore(
