@@ -166,17 +166,19 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               {confirmText}
             </Button>
 
-            <Button
-              type="button"
-              onClick={onCancel}
-              className={[
-                'h-10 rounded-full px-5 text-sm font-semibold',
-                'bg-gray-200 text-gray-700 hover:bg-gray-300',
-                'focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2',
-              ].join(' ')}
-            >
-              {cancelText}
-            </Button>
+            {onCancel && (
+              <Button
+                type="button"
+                onClick={onCancel}
+                className={[
+                  'h-10 rounded-full px-5 text-sm font-semibold',
+                  'bg-gray-200 text-gray-700 hover:bg-gray-300',
+                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2',
+                ].join(' ')}
+              >
+                {cancelText}
+              </Button>
+            )}
           </div>
         </div>
       </div>

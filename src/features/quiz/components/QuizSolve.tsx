@@ -331,7 +331,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
               <div className="flex flex-col gap-4">
                 <input
                   type="text"
-                  className="rounded-full border border-brand-point-500 px-4 py-3 text-lg focus:border-brand-main-500 focus:outline-none focus:ring-2 focus:ring-brand-main-500"
+                  className="rounded-full border border-brand-point-500 px-4 py-3 text-lg placeholder:text-gray-400 focus:border-brand-main-500 focus:outline-none focus:ring-2 focus:ring-brand-main-500"
                   value={shortAnswer}
                   onChange={(e) => setShortAnswer(e.target.value)}
                   disabled={showModal || isAnswered}

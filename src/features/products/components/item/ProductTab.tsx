@@ -12,6 +12,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import InputText from '../../../../components/atoms/InputText';
 import ManitoDateDisplay from '../common/ManitoDateDisplay';
+import { useLoginInfoStore } from '../../../auth/stores/useLoginInfoStore';
 
 export default function ProductTab({
   product,
@@ -57,11 +58,43 @@ export default function ProductTab({
   const navigate = useNavigate();
   const [depositPrice, setDepositPrice] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [priceError, setPriceError] = useState('');
+  const { userInfo } = useLoginInfoStore();
+
+  // 희망가 제한 설정
+  const MIN_DEPOSIT_AMOUNT = 1000;
+  const MAX_DEPOSIT_AMOUNT = 10000000;
 
   const isValidPrice = useMemo(() => {
     const n = Number(depositPrice);
-    return Number.isFinite(n) && n > 0;
-  }, [depositPrice]);
+    setPriceError('');
+
+    if (!depositPrice.trim()) {
+      return false;
+    }
+
+    if (!Number.isFinite(n) || n <= 0) {
+      setPriceError('올바른 금액을 입력해주세요.');
+      return false;
+    }
+
+    if (n < MIN_DEPOSIT_AMOUNT) {
+      setPriceError(`최소 희망가는 ${MIN_DEPOSIT_AMOUNT.toLocaleString()}쌀입니다.`);
+      return false;
+    }
+
+    if (n > MAX_DEPOSIT_AMOUNT) {
+      setPriceError(`최대 희망가는 ${MAX_DEPOSIT_AMOUNT.toLocaleString()}쌀입니다.`);
+      return false;
+    }
+
+    if (userInfo && n > userInfo.ssal) {
+      setPriceError(`보유 쌀(${userInfo.ssal.toLocaleString()})이 부족합니다.`);
+      return false;
+    }
+
+    return true;
+  }, [depositPrice, userInfo]);
 
   const handlePageChange = (page: number) => {
     if (!loading) goTo(page);
@@ -171,27 +204,35 @@ export default function ProductTab({
         {/*희망가 입력 + 버튼 UI 개선 */}
         {!isOwner && onSubmitDeposit && !product.boolSold && (
           <div className="mb-4">
+            <div className="mb-2 text-xs text-gray-600">
+              희망가 범위: {MIN_DEPOSIT_AMOUNT.toLocaleString()}쌀 ~{' '}
+              {MAX_DEPOSIT_AMOUNT.toLocaleString()}쌀
+              {userInfo && <span className="ml-2">(보유: {userInfo.ssal.toLocaleString()}쌀)</span>}
+            </div>
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
               {/* 입력 + 단위 배지 */}
-              <div className="flex items-stretch gap-2">
-                <InputText
-                  id="price"
-                  type="number"
-                  size="lg"
-                  placeholder="예: 500"
-                  value={depositPrice}
-                  inputMode="numeric"
-                  // 숫자만 유지 (소수/음수 제거)
-                  onChange={(e) => {
-                    const v = e.target.value.replace(/[^\d]/g, '');
-                    setDepositPrice(v);
-                  }}
-                  disabled={submitting}
-                  className="w-full"
-                />
-                <div className="text-base font-extrabold text-emerald-700">
-                  <span className="font-bold">ssal</span>
+              <div className="flex flex-col gap-1">
+                <div className="flex items-stretch gap-2">
+                  <InputText
+                    id="price"
+                    type="number"
+                    size="lg"
+                    placeholder={`${MIN_DEPOSIT_AMOUNT} ~ ${MAX_DEPOSIT_AMOUNT}`}
+                    value={depositPrice}
+                    inputMode="numeric"
+                    // 숫자만 유지 (소수/음수 제거)
+                    onChange={(e) => {
+                      const v = e.target.value.replace(/[^\d]/g, '');
+                      setDepositPrice(v);
+                    }}
+                    disabled={submitting}
+                    className={`w-full ${priceError ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''}`}
+                  />
+                  <div className="text-base font-extrabold text-emerald-700">
+                    <span className="font-bold">ssal</span>
+                  </div>
                 </div>
+                {priceError && <div className="text-xs font-medium text-red-600">{priceError}</div>}
               </div>
 
               {/* 버튼 */}

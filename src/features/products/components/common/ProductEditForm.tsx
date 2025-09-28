@@ -145,6 +145,24 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
       return;
     }
 
+    if (name.trim().length > 100) {
+      setErrorHeading('입력 오류');
+      setErrorMessage(`${noun}명은 100자 이하로 입력해주세요. (현재: ${name.trim().length}자)`);
+      setErrorConfirmText('확인');
+      setErrorOnConfirm(() => null);
+      setShowErrorModal(true);
+      return;
+    }
+
+    if (text.trim().length > 255) {
+      setErrorHeading('입력 오류');
+      setErrorMessage(`${noun} 설명은 255자 이하로 입력해주세요. (현재: ${text.trim().length}자)`);
+      setErrorConfirmText('확인');
+      setErrorOnConfirm(() => null);
+      setShowErrorModal(true);
+      return;
+    }
+
     const priceNum = parseInt(price.replace(/,/g, ''), 10);
     if (!Number.isFinite(priceNum) || priceNum < 100 || priceNum % 10 !== 0) {
       setErrorHeading('입력 오류');
@@ -337,7 +355,14 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
 
               <div className="grid grid-cols-1 gap-4">
                 <div>
-                  <label className="mb-1 block text-sm font-medium">{noun}명</label>
+                  <label className="mb-1 flex items-center justify-between text-sm font-medium">
+                    <span>{noun}명</span>
+                    <span
+                      className={`text-xs ${name.length > 100 ? 'text-red-500' : 'text-gray-500'}`}
+                    >
+                      {name.length}/100
+                    </span>
+                  </label>
                   <InputText
                     id="name"
                     size="lg"
@@ -348,7 +373,17 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
                         ? '금융 용어 좀 알려주세요~~!!!'
                         : '갤럭시 S23'
                     }`}
+                    className={
+                      name.length > 100
+                        ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
+                        : ''
+                    }
                   />
+                  {name.length > 100 && (
+                    <div className="mt-1 text-xs text-red-600">
+                      상품명은 100자 이하로 입력해주세요.
+                    </div>
+                  )}
                 </div>
 
                 <div className={`grid ${showCategory ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
@@ -387,9 +422,20 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
                   </div>
                 </div>
                 <div className="flex-1">
-                  <label className="mb-1 block text-sm font-medium">설명</label>
+                  <label className="mb-1 flex items-center justify-between text-sm font-medium">
+                    <span>설명</span>
+                    <span
+                      className={`text-xs ${text.length > 255 ? 'text-red-500' : 'text-gray-500'}`}
+                    >
+                      {text.length}/255
+                    </span>
+                  </label>
                   <textarea
-                    className="h-full min-h-[200px] w-full resize-none rounded-lg border px-3 py-2"
+                    className={`h-full min-h-[200px] w-full resize-none rounded-lg border px-3 py-2 ${
+                      text.length > 255
+                        ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
+                        : ''
+                    }`}
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     placeholder={
@@ -398,11 +444,16 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
                         : `예) 깨끗한 상태의 ${noun}입니다`
                     }
                   />
+                  {text.length > 255 && (
+                    <div className="mt-1 text-xs text-red-600">
+                      설명은 255자 이하로 입력해주세요.
+                    </div>
+                  )}
                 </div>
 
                 {/* 마니또 전용: 날짜 선택 */}
                 {fixedType === ProductType.MANITO && (
-                  <div className="mb-6 mt-4">
+                  <div className="mb-6 mt-12">
                     <label className="mb-3 block text-sm font-medium">마니또 기간</label>
                     <div className="relative z-10">
                       <ManitoDatePicker
@@ -418,7 +469,7 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
                 )}
               </div>
 
-              <div className="mt-auto flex justify-end gap-3 pt-6">
+              <div className="mt-auto flex justify-end gap-3 pt-8">
                 <Button
                   type="button"
                   disabled={submitting}
@@ -448,17 +499,12 @@ export default function ProductEditForm({ product, maxFiles = 3 }: Props) {
       {/* 에러 모달 */}
       <ConfirmModal
         open={showErrorModal}
-        title="알림"
-        heading={errorHeading}
-        description={errorMessage}
+        title={errorHeading}
+        heading={errorMessage}
         confirmText={errorConfirmText}
         onConfirm={() => {
           setShowErrorModal(false);
           errorOnConfirm?.();
-          setErrorOnConfirm(null);
-        }}
-        onCancel={() => {
-          setShowErrorModal(false);
           setErrorOnConfirm(null);
         }}
         variant="warning"

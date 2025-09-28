@@ -111,7 +111,7 @@ const CommentItem: React.FC<CommentItemProps> = ({
 
         {/* Reply Input */}
         {replyOpen && (
-          <div className="mt-3">
+          <div className="mt-3 placeholder:text-gray-400">
             <CommentInput onSubmit={handleSubmitReply} placeholder="답글을 입력하세요" size="sm" />
           </div>
         )}

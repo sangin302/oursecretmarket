@@ -55,15 +55,22 @@ export const HomePage: React.FC = () => {
 
   // 인트로 타이밍
   useEffect(() => {
+    // 초기에 splash 상태 설정
+    sessionStorage.setItem('showingSplash', 'true');
+
     const t1 = setTimeout(
       () => {
         setShowIntro(false);
+        sessionStorage.setItem('showingSplash', 'false');
         const t2 = setTimeout(() => setShowMainContent(true), 400);
         return () => clearTimeout(t2);
       },
       BRAND_INTRO_COLORS.length * 300 + 700,
     );
-    return () => clearTimeout(t1);
+    return () => {
+      clearTimeout(t1);
+      sessionStorage.removeItem('showingSplash');
+    };
   }, []);
 
   // 섹션 스크롤 - navbarHeight state 사용
@@ -190,7 +197,12 @@ export const HomePage: React.FC = () => {
     <div className="w-full pt-[var(--navbar-h,64px)]">
       {showIntro && <BrandIntro colors={BRAND_INTRO_COLORS} />}
 
-      {/* Section 1 - navbar 높이 고려한 컨테이너 */}
+      {/* 메인 콘텐츠 - splash screen이 보일 때는 숨김 */}
+      <div className={showIntro ? 'opacity-0 pointer-events-none' : 'opacity-100'} style={{
+        transition: 'opacity 0.5s ease',
+        visibility: showIntro ? 'hidden' : 'visible'
+      }}>
+        {/* Section 1 - navbar 높이 고려한 컨테이너 */}
       <section
         ref={section1}
         data-section="0"
@@ -464,6 +476,7 @@ export const HomePage: React.FC = () => {
           <NextArrow index={4} />
         </div>
       </section>
+      </div>
     </div>
   );
 };
@@ -471,12 +484,26 @@ export const HomePage: React.FC = () => {
 // BrandIntro 컴포넌트
 function BrandIntro({ colors }: { colors: string[] }) {
   return (
-    <div className="pointer-events-none fixed inset-0 z-[1000000] overflow-hidden">
-      {/* 초기 하얀색 배경 */}
-      <div className="intro-white-bg absolute inset-0 bg-white" />
+    <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
+      {/* 강제로 전체 화면을 덮는 하얀색 배경 */}
+      <div className="intro-white-bg absolute inset-0 bg-white" style={{
+        width: '100vw',
+        height: '100vh',
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        zIndex: 9999
+      }} />
 
       {/* 색상 스트라이프들 */}
-      <div className="intro-full-screen flex flex-col">
+      <div className="intro-full-screen flex flex-col" style={{
+        width: '100vw',
+        height: '100vh',
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        zIndex: 10000
+      }}>
         {colors.map((c, i) => (
           <div
             key={i}

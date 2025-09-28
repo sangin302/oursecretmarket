@@ -315,16 +315,25 @@ export default function QnaTab(props: {
                         title="답글"
                       >
                         <svg
-                          className="h-4 w-4"
-                          fill="none"
+                          className="h-5 w-5 transform transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
                           viewBox="0 0 24 24"
+                          fill="none"
                           stroke="currentColor"
+                          aria-hidden="true"
                         >
+                          {/* ㄴ자 몸통: 세로 → 가로 */}
                           <path
+                            d="M6 4 V18 H20"
+                            strokeWidth={2}
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            strokeWidth={1.5}
-                            d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+                          />
+                          {/* 화살촉: → 방향 (끝점 20,18 기준) */}
+                          <path
+                            d="M20 18 L16.5 15.5 M20 18 L16.5 20.5"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                           />
                         </svg>
                       </button>
@@ -396,13 +405,39 @@ export default function QnaTab(props: {
                   <div className="mt-3">
                     {editForId === comment.commentId ? (
                       <div className="space-y-3">
-                        <textarea
-                          value={editContent}
-                          onChange={(e) => setEditContent(e.target.value)}
-                          className="min-h-[100px] w-full resize-y rounded-lg border border-gray-300 p-3 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                          maxLength={500}
-                          placeholder="댓글을 수정하세요..."
-                        />
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <label className="text-sm font-medium text-gray-700">댓글 수정</label>
+                            <span
+                              className={`text-xs ${
+                                editContent.length > 255
+                                  ? 'text-red-500'
+                                  : editContent.length > 230
+                                    ? 'text-orange-600'
+                                    : 'text-gray-500'
+                              }`}
+                            >
+                              {editContent.length}/255
+                            </span>
+                          </div>
+                          <textarea
+                            value={editContent}
+                            onChange={(e) => setEditContent(e.target.value)}
+                            className={`min-h-[100px] w-full resize-y rounded-lg border p-3 placeholder:text-gray-400 focus:outline-none focus:ring-2 ${
+                              editContent.length > 255
+                                ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
+                                : 'border-gray-300 focus:border-emerald-500 focus:ring-emerald-500'
+                            }`}
+                            maxLength={255}
+                            placeholder="댓글을 수정하세요..."
+                          />
+                          {editContent.length > 255 && (
+                            <div className="mt-1 text-xs text-red-600">
+                              댓글은 255자 이하로 입력해주세요.
+                            </div>
+                          )}
+                        </div>
+
                         <div className="flex justify-end gap-2">
                           <button
                             onClick={() => {
@@ -415,7 +450,7 @@ export default function QnaTab(props: {
                           </button>
                           <button
                             onClick={() => handleEditSend(comment.commentId)}
-                            disabled={!editContent.trim()}
+                            disabled={!editContent.trim() || editContent.length > 255}
                             className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             저장
@@ -432,18 +467,42 @@ export default function QnaTab(props: {
                   {/* 답글 폼 - 디버깅용 간소화 */}
                   {replyForId !== null && replyForId === comment.commentId && (
                     <div className="mt-4 border-t border-gray-100 pt-4">
-                      <div className="mb-2 text-xs text-gray-500">
-                        {comment.author?.nickname ?? '익명'}님에게 답글 작성 중
-                      </div>
                       <div className="space-y-3">
-                        <textarea
-                          value={replyContent}
-                          onChange={(e) => setReplyContent(e.target.value)}
-                          placeholder={`${comment.author?.nickname ?? '익명'}님에게 답글을 입력하세요...`}
-                          className="min-h-[80px] w-full resize-y rounded-lg border border-gray-300 p-3 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                          maxLength={500}
-                        />
-                        <div className="flex justify-end gap-2">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <label className="text-sm font-medium text-gray-700">
+                              {comment.author?.nickname ?? '익명'}님에게 답글
+                            </label>
+                            <span
+                              className={`text-xs ${
+                                replyContent.length > 255
+                                  ? 'text-red-500'
+                                  : replyContent.length > 230
+                                    ? 'text-orange-600'
+                                    : 'text-gray-500'
+                              }`}
+                            >
+                              {replyContent.length}/255
+                            </span>
+                          </div>
+                          <textarea
+                            value={replyContent}
+                            onChange={(e) => setReplyContent(e.target.value)}
+                            placeholder={`${comment.author?.nickname ?? '익명'}님에게 답글을 입력하세요...`}
+                            className={`min-h-[80px] w-full resize-y rounded-lg border p-3 placeholder:text-gray-400 focus:outline-none focus:ring-2 ${
+                              replyContent.length > 255
+                                ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
+                                : 'border-gray-300 focus:border-emerald-500 focus:ring-emerald-500'
+                            }`}
+                            maxLength={255}
+                          />
+                          {replyContent.length > 255 && (
+                            <div className="mt-1 text-xs text-red-600">
+                              답글은 255자 이하로 입력해주세요.
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex justify-end gap-2 pt-1">
                           <button
                             onClick={() => {
                               setReplyForId(null);
@@ -455,7 +514,9 @@ export default function QnaTab(props: {
                           </button>
                           <button
                             onClick={() => handleReplySend(comment.commentId)}
-                            disabled={!replyContent.trim() || isSubmitting}
+                            disabled={
+                              !replyContent.trim() || isSubmitting || replyContent.length > 255
+                            }
                             className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             답글 등록
@@ -569,7 +630,7 @@ export default function QnaTab(props: {
       )}
 
       {/* 댓글 작성 폼 - 맨 아래로 이동 */}
-      <div className="mt-6 border-t border-gray-200 pt-6">
+      <div className="mt-8 border-t border-gray-200 pt-6">
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
           <div className="flex items-start gap-3">
             <div className="flex-shrink-0">
@@ -577,7 +638,21 @@ export default function QnaTab(props: {
                 <img src={userInfo?.imageUrl} alt="User" className="h-8 w-8 rounded-full" />
               </div>
             </div>
-            <div className="flex-1">
+            <div className="flex-1 space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium text-gray-700">댓글 작성</label>
+                <span
+                  className={`text-xs ${
+                    newContent.length > 255
+                      ? 'text-red-500'
+                      : newContent.length > 230
+                        ? 'text-orange-600'
+                        : 'text-gray-500'
+                  }`}
+                >
+                  {newContent.length}/255
+                </span>
+              </div>
               <textarea
                 value={newContent}
                 onChange={(e) => setNewContent(e.target.value)}
@@ -586,33 +661,23 @@ export default function QnaTab(props: {
                     ? '이 상품에는 댓글을 작성할 수 없습니다.'
                     : '궁금한 점이 있다면 댓글로 문의해보세요!'
                 }
-                className="min-h-[100px] w-full resize-none rounded-lg border border-gray-200 p-3 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500"
+                className={`min-h-[100px] w-full resize-none rounded-lg border p-3 placeholder:text-gray-400 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 ${
+                  newContent.length > 255
+                    ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
+                    : 'border-gray-200 focus:border-emerald-500 focus:ring-emerald-500'
+                }`}
                 disabled={disabled || loading}
-                maxLength={500}
+                maxLength={255}
               />
-              <div className="mt-3 flex items-center justify-between">
-                <div className="flex items-center text-xs text-gray-500">
-                  <span
-                    className={`${newContent.length > 400 ? 'text-orange-600' : newContent.length > 450 ? 'text-red-600' : ''}`}
-                  >
-                    {newContent.length}
-                  </span>
-                  <span className="mx-1">/</span>
-                  <span>500자</span>
-                </div>
+              {newContent.length > 255 && (
+                <div className="mt-1 text-xs text-red-600">댓글은 255자 이하로 입력해주세요.</div>
+              )}
+              <div className="mt-4 flex items-center justify-between">
                 <div className="flex gap-2">
-                  {newContent.trim() && (
-                    <button
-                      onClick={() => setNewContent('')}
-                      className="rounded-lg bg-gray-100 px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200"
-                    >
-                      취소
-                    </button>
-                  )}
                   <button
                     onClick={handleSend}
-                    disabled={disabled || loading || !newContent.trim()}
-                    className="flex items-center gap-2 rounded-lg bg-emerald-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={disabled || loading || !newContent.trim() || newContent.length > 255}
+                    className="flex items-center gap-2 rounded-lg bg-brand-main-500 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {loading ? (
                       <>
@@ -638,6 +703,14 @@ export default function QnaTab(props: {
                       </>
                     )}
                   </button>
+                  {newContent.trim() && (
+                    <button
+                      onClick={() => setNewContent('')}
+                      className="rounded-lg bg-gray-100 px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200"
+                    >
+                      취소
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

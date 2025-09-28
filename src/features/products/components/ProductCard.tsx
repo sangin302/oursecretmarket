@@ -60,7 +60,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-gray-50">
         {isAds && (
           <span className="absolute left-2 top-2 select-none rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow ring-1 ring-amber-400/60">
-            광고
+            광고22
           </span>
         )}
 

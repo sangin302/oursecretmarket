@@ -29,6 +29,7 @@ export const AppNavbar: React.FC = () => {
   const markAsRead = useNotificationStore((state) => state.markAsRead);
   const [showNotifications, setShowNotifications] = useState(false);
   const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [showNavbarWithDelay, setShowNavbarWithDelay] = useState(true);
 
   // HomePage인지 확인
   const isHomePage = location.pathname === '/';
@@ -36,6 +37,20 @@ export const AppNavbar: React.FC = () => {
   useEffect(() => {
     checkLogin();
   }, []);
+
+  // HomePage 접근 시 navbar 딜레이 처리
+  useEffect(() => {
+    if (isHomePage) {
+      setShowNavbarWithDelay(false);
+      const timer = setTimeout(() => {
+        setShowNavbarWithDelay(true);
+      }, 2500); // 2.5초 딜레이
+
+      return () => clearTimeout(timer);
+    } else {
+      setShowNavbarWithDelay(true);
+    }
+  }, [isHomePage]);
 
   // 스크롤 이벤트 리스너
   useEffect(() => {
@@ -121,6 +136,19 @@ export const AppNavbar: React.FC = () => {
 
     markAsRead(notificationId);
 
+    // 댓글 알림 처리 - QnA 탭으로 이동
+    if (notification.title?.includes('댓글을 남겼습니다')) {
+      const productId = notification.productId || notification.product?.productId;
+      if (productId) {
+        setShowNotifications(false);
+        // 상품 타입에 따라 적절한 URL 생성
+        const productType = notification.product?.type || 'ITEM';
+        const basePath = productType === 'MANITO' ? '/products/manito' : '/products/item';
+        window.location.href = `${basePath}/${productId}?tab=qna`;
+        return;
+      }
+    }
+
     // TRADE 타입 알림 처리
     if (notification.type === 'TRADE') {
       // 거래 체결 알림인 경우 사용자 정보 갱신
@@ -167,6 +195,9 @@ export const AppNavbar: React.FC = () => {
     e.stopPropagation();
   };
 
+  // HomePage에서 splash screen 상태 확인
+  const shouldHideNavbar = isHomePage && (sessionStorage.getItem('showingSplash') === 'true' || !showNavbarWithDelay);
+
   return (
     <nav
       ref={ref}
@@ -175,6 +206,7 @@ export const AppNavbar: React.FC = () => {
       className={clsx(
         'fixed top-0 z-[1000] w-full pb-2 pt-4 transition-all duration-300',
         isScrolled ? 'bg-white/95 shadow-lg backdrop-blur-md' : 'bg-transparent',
+        shouldHideNavbar && 'opacity-0 pointer-events-none'
       )}
     >
       {/* 좌 | 중 | 우 */}

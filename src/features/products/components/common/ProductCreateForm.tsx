@@ -105,6 +105,24 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
       return;
     }
 
+    if (name.trim().length > 100) {
+      setErrorHeading('입력 오류');
+      setErrorMessage(`${noun}명은 100자 이하로 입력해주세요. (현재: ${name.trim().length}자)`);
+      setErrorConfirmText('확인');
+      setErrorOnConfirm(() => null);
+      setShowErrorModal(true);
+      return;
+    }
+
+    if (text.trim().length > 255) {
+      setErrorHeading('입력 오류');
+      setErrorMessage(`${noun} 설명은 255자 이하로 입력해주세요. (현재: ${text.trim().length}자)`);
+      setErrorConfirmText('확인');
+      setErrorOnConfirm(() => null);
+      setShowErrorModal(true);
+      return;
+    }
+
     const priceNum = parseInt(price.replace(/,/g, ''), 10);
     if (!Number.isFinite(priceNum)) {
       setErrorHeading('입력 오류');
@@ -359,14 +377,25 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
 
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <label className="mb-1 block text-sm font-medium">{noun}명</label>
+                <label className="mb-1 flex items-center justify-between text-sm font-medium">
+                  <span>{noun}명</span>
+                  <span className={`text-xs ${name.length > 100 ? 'text-red-500' : 'text-gray-500'}`}>
+                    {name.length}/100
+                  </span>
+                </label>
                 <InputText
                   id="name"
                   size="lg"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={`예) ${fixedType === ProductType.MANITO ? '금융 용어 좀 알려주세요~~!!!' : '갤럭시 S23'}`}
+                  className={name.length > 100 ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''}
                 />
+                {name.length > 100 && (
+                  <div className="mt-1 text-xs text-red-600">
+                    상품명은 100자 이하로 입력해주세요.
+                  </div>
+                )}
               </div>
 
               <div className={showCategory ? 'grid grid-cols-2 gap-4' : 'grid grid-cols-1 gap-4'}>
@@ -496,9 +525,16 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
               )}
 
               <div>
-                <label className="mb-1 block text-sm font-medium">설명</label>
+                <label className="mb-1 flex items-center justify-between text-sm font-medium">
+                  <span>설명</span>
+                  <span className={`text-xs ${text.length > 255 ? 'text-red-500' : 'text-gray-500'}`}>
+                    {text.length}/255
+                  </span>
+                </label>
                 <textarea
-                  className="min-h-[120px] w-full rounded-lg border px-3 py-2"
+                  className={`min-h-[120px] w-full rounded-lg border px-3 py-2 ${
+                    text.length > 255 ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''
+                  }`}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={
@@ -507,6 +543,11 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
                       : `예) 깨끗한 상태의 ${noun}입니다`
                   }
                 />
+                {text.length > 255 && (
+                  <div className="mt-1 text-xs text-red-600">
+                    설명은 255자 이하로 입력해주세요.
+                  </div>
+                )}
               </div>
 
               {/* 마니또 전용: 날짜 선택 */}
@@ -548,17 +589,12 @@ export default function ProductCreateForm({ fixedType, initial, maxFiles = 3 }: 
 
       <ConfirmModal
         open={showErrorModal}
-        title="알림"
-        heading={errorHeading}
-        description={errorMessage}
+        title={errorHeading}
+        heading={errorMessage}
         confirmText={errorConfirmText}
         onConfirm={() => {
           setShowErrorModal(false);
           errorOnConfirm?.();
-          setErrorOnConfirm(null);
-        }}
-        onCancel={() => {
-          setShowErrorModal(false);
           setErrorOnConfirm(null);
         }}
         variant="warning"

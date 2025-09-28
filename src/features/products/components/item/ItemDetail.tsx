@@ -35,13 +35,17 @@ export default function ItemDetail() {
   const { productId } = useParams<{ productId: string }>();
   const { userInfo, hasChecked, checkLogin, refreshUserInfo } = useLoginInfoStore();
 
+  // URL 파라미터에서 탭 정보 읽기
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialTab = urlParams.get('tab') === 'qna' ? 'qna' : 'product';
+
   // 상품 상태
   const [product, setProduct] = useState<ProductDetailResponse['data'] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // 탭/채팅
-  const [tab, setTab] = useState<'product' | 'qna'>('product');
+  const [tab, setTab] = useState<'product' | 'qna'>(initialTab);
   const [messages, setMessages] = useState<string[]>([]);
   const [draft, setDraft] = useState('');
 

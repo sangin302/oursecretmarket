@@ -1,7 +1,7 @@
 import * as React from 'react';
 import type { NewsArticle, NewsFilter } from '../types/news.models';
 import { NewsFilters } from './NewsFilters';
-import { Star, ExternalLink, Clock, TrendingUp } from 'lucide-react';
+import { Star, Clock, TrendingUp } from 'lucide-react';
 import { getNewsList, getCategoryNews, getRecentNews } from '../services/news.service';
 import { NewsCategory } from '../types/enum/news.category.enum';
 import Pagination from '../../../components/blocks/Pagination';
@@ -364,7 +364,8 @@ export default function News() {
                         return (
                           <div
                             key={article.id}
-                            className="overflow-hidden rounded-lg border border-gray-200 bg-white transition-all duration-200 hover:shadow-md"
+                            className="cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white transition-all duration-200 hover:shadow-md"
+                            onClick={() => handleArticleClick(article)}
                           >
                             <div className="p-3">
                               <div className="flex items-center gap-3">
@@ -434,21 +435,6 @@ export default function News() {
                                       </span>
                                     </div>
                                   </div>
-                                </div>
-
-                                {/* 본문 보기 버튼 */}
-                                <div className="flex items-center">
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleArticleClick(article);
-                                    }}
-                                    className="group flex items-center gap-1.5 rounded-full bg-brand-main-500 px-3 py-2 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:scale-105 hover:bg-brand-main-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-brand-main-500 focus:ring-offset-2"
-                                    title="뉴스 원문 보기"
-                                  >
-                                    <ExternalLink className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-                                    본문 보기
-                                  </button>
                                 </div>
                               </div>
                             </div>
