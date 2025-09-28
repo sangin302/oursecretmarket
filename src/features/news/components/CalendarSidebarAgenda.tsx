@@ -121,8 +121,23 @@ function MonthHeader({
   const canGoNext = nextMonth <= new Date(MAX_NEWS_DATE.getFullYear(), MAX_NEWS_DATE.getMonth(), 1);
 
   const handleYearMonthSelect = (selectedYear: number, selectedMonth: number) => {
-    onMonthYearChange(selectedYear, selectedMonth);
+    // 선택하려는 월이 유효한 범위인지 확인
+    const selectedDate = new Date(selectedYear, selectedMonth, 1);
+    const minMonth = new Date(MIN_NEWS_DATE.getFullYear(), MIN_NEWS_DATE.getMonth(), 1);
+    const maxMonth = new Date(MAX_NEWS_DATE.getFullYear(), MAX_NEWS_DATE.getMonth(), 1);
+
+    if (selectedDate >= minMonth && selectedDate <= maxMonth) {
+      onMonthYearChange(selectedYear, selectedMonth);
+    }
     setIsDropdownOpen(false);
+  };
+
+  // 월별 선택 가능 여부 확인
+  const isMonthSelectable = (year: number, month: number) => {
+    const targetDate = new Date(year, month, 1);
+    const minMonth = new Date(MIN_NEWS_DATE.getFullYear(), MIN_NEWS_DATE.getMonth(), 1);
+    const maxMonth = new Date(MAX_NEWS_DATE.getFullYear(), MAX_NEWS_DATE.getMonth(), 1);
+    return targetDate >= minMonth && targetDate <= maxMonth;
   };
 
   return (
@@ -203,19 +218,25 @@ function MonthHeader({
               <div className="mb-4">
                 <div className="mb-2 text-xs font-medium text-gray-600">빠른 선택</div>
                 <div className="grid grid-cols-4 gap-2">
-                  {MONTH_LABEL.map((monthLabel, index) => (
-                    <button
-                      key={index}
-                      onClick={() => handleYearMonthSelect(y, index)}
-                      className={`rounded px-2 py-1.5 text-xs transition-colors ${
-                        index === m
-                          ? 'bg-emerald-500 text-white'
-                          : 'bg-gray-100 text-gray-700 hover:bg-emerald-100'
-                      }`}
-                    >
-                      {monthLabel}
-                    </button>
-                  ))}
+                  {MONTH_LABEL.map((monthLabel, index) => {
+                    const selectable = isMonthSelectable(y, index);
+                    return (
+                      <button
+                        key={index}
+                        onClick={() => selectable && handleYearMonthSelect(y, index)}
+                        disabled={!selectable}
+                        className={`rounded px-2 py-1.5 text-xs transition-colors ${
+                          index === m
+                            ? 'bg-emerald-500 text-white'
+                            : selectable
+                              ? 'bg-gray-100 text-gray-700 hover:bg-emerald-100'
+                              : 'bg-gray-50 text-gray-400 cursor-not-allowed'
+                        }`}
+                      >
+                        {monthLabel}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -520,8 +541,20 @@ export default function CalendarSidebarAgenda({
       <aside className="rounded-2xl border bg-white p-3 shadow-sm">
         <MonthHeader
           monthDate={month}
-          onPrev={() => setMonth(addMonths(month, -1))}
-          onNext={() => setMonth(addMonths(month, 1))}
+          onPrev={() => {
+            const newMonth = addMonths(month, -1);
+            const minMonth = new Date(MIN_NEWS_DATE.getFullYear(), MIN_NEWS_DATE.getMonth(), 1);
+            if (newMonth >= minMonth) {
+              setMonth(newMonth);
+            }
+          }}
+          onNext={() => {
+            const newMonth = addMonths(month, 1);
+            const maxMonth = new Date(MAX_NEWS_DATE.getFullYear(), MAX_NEWS_DATE.getMonth(), 1);
+            if (newMonth <= maxMonth) {
+              setMonth(newMonth);
+            }
+          }}
           onMonthYearChange={handleMonthYearChange}
           compact
         />
