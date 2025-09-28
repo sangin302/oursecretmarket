@@ -235,15 +235,6 @@ export function SchoolRankingPanel() {
           box-shadow: 0 4px 16px rgba(0,0,0,.06);
           transition: transform .25s cubic-bezier(.25,.46,.45,.94), box-shadow .25s, background .25s, border-color .25s;
         }
-        /* 접힌 상태에서만 hover 살짝 강조 (펼친 상태도 자연스럽게 동작) */
-        .ranking-item:hover .card-base {
-          transform: translateX(8px) scale(1.02);
-          box-shadow: 0 8px 25px rgba(59,130,246,.15);
-        }
-        .ranking-item:active .card-base {
-          transform: translateX(6px) scale(.98);
-          transition: transform .1s ease;
-        }
 
         /* 리플 */
         .ranking-item::before {
