@@ -194,18 +194,18 @@ export const HomePage: React.FC = () => {
       <section
         ref={section1}
         data-section="0"
-        className="relative flex min-h-[calc(100svh-var(--navbar-h,64px))] scroll-mt-[var(--navbar-h,64px)] flex-col items-center justify-center bg-gradient-to-b from-white to-brand-point-500 px-6 text-center"
+        className="relative flex min-h-[calc(100svh-var(--navbar-h,64px))] scroll-mt-[var(--navbar-h,64px)] flex-col items-center justify-between bg-gradient-to-b from-white to-brand-point-500 px-6 py-8 text-center"
       >
         <div className={showMainContent ? 'rf-slide-fade-down-in' : 'rf-slide-fade-down-init'}>
-          <div className="mb-16">
-            <h1 className="text-4xl font-bold leading-snug md:text-5xl">
+          <div className="mb-8 mt-4 sm:mb-12 md:mb-16">
+            <h1 className="text-3xl font-bold leading-snug sm:text-4xl md:text-5xl">
               <span className="font-bmjua text-brand-main-500">우리 학교</span>에서만 쓰는
               <br />
               <span className="font-bmjua text-brand-main-400">쉿! </span>
               <span className="font-bmjua text-brand-main-700">비밀 장터야!</span>
               <br />
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base text-gray-700 md:text-lg">
+            <p className="mx-auto mt-4 max-w-2xl text-sm text-gray-700 sm:mt-6 sm:text-base md:text-lg">
               <strong className="text-brand-main-600">우비장(우리들의 비밀장터)</strong>에서{' '}
               <span className="font-medium">AI가 만든 경제 퀴즈</span>를 풀고 쌀을 모아보세요.{' '}
               <br />
@@ -215,22 +215,22 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className={showMainContent ? 'rf-fade-in mt-10' : 'rf-fade-init'}>
-          <div className="flex flex-col items-center justify-center gap-12 md:flex-row">
+        <div className={showMainContent ? 'rf-fade-in mt-8 mb-8' : 'rf-fade-init'}>
+          <div className="flex flex-col items-center justify-center">
             <img
               src={quizImage1}
               alt="퀴즈 3D 일러스트"
               loading="lazy"
-              className="w-80 object-cover"
+              className="w-64 object-cover sm:w-72 md:w-80 lg:w-96"
             />
           </div>
         </div>
 
-        <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-4">
+        <div className="flex flex-col items-center gap-4 mt-auto mb-8">
           <div className={showMainContent ? 'rf-fade-in' : 'rf-fade-init'}>
             <button
               type="button"
-              className="inline-flex cursor-pointer items-center justify-center text-center text-xl font-bold leading-none text-brand-main-700/70 transition-colors hover:text-brand-main-700"
+              className="inline-flex cursor-pointer items-center justify-center px-4 text-center text-base font-bold leading-tight text-brand-main-700/70 transition-colors hover:text-brand-main-700 sm:text-lg md:text-xl md:px-6"
               onClick={() => scrollToSection(1)}
             >
               우비장의 모든 기능을 알아볼까요?
