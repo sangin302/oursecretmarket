@@ -3,7 +3,7 @@ import os
 from typing import Dict, Any, Optional
 from openai import OpenAI
 from .schemas import ContentFilterRequest, ContentFilterResponse, ProfanityFilterResponse
-from .vector_store import VectorStore
+# from .vector_store import VectorStore  # Commented out - no longer using vector DB
 
 # 중앙화된 로거 사용
 from app.core.logging import log as logger
@@ -15,15 +15,15 @@ class ContentFilterService:
     """콘텐츠 필터링 서비스"""
 
     def __init__(self):
-        self.vector_store = VectorStore()
+        # self.vector_store = VectorStore()  # Commented out - no longer using vector DB
         self.openai_client = None
-        self.first_stage_threshold = 0.95  # 1차 필터링 임계값
+        # self.first_stage_threshold = 0.95  # 1차 필터링 임계값 - no longer needed
 
         # OpenAI 클라이언트 초기화
         self._initialize_openai()
 
-        # 데이터 로드
-        self._load_data()
+        # 데이터 로드 - commented out as we're not using vector DB
+        # self._load_data()
 
         logger.info("[ContentFilterService] 콘텐츠 필터링 서비스 초기화")
 
@@ -48,37 +48,37 @@ class ContentFilterService:
             logger.error(f"[ContentFilterService] GMS 클라이언트 초기화 실패: {e}")
             self.openai_client = None
 
-    def _load_data(self):
-        """욕설 및 정책 데이터 로드"""
-        try:
-            # 욕설 데이터 로드
-            profanity_file = os.path.join(
-                os.path.dirname(__file__), '..', '..', 'shared', 'data', 'Korean_profane_words.json'
-            )
-            profanity_file = os.path.abspath(profanity_file)
-
-            if os.path.exists(profanity_file):
-                self.vector_store.load_profanity_data(profanity_file)
-            else:
-                logger.warning(f"[ContentFilterService] 욕설 데이터 파일을 찾을 수 없음: {profanity_file}")
-
-            # 정책 문서 로드
-            policy_file = os.path.join(
-                os.path.dirname(__file__), '..', '..', 'shared', 'data', 'service_policy.txt'
-            )
-            policy_file = os.path.abspath(policy_file)
-
-            if os.path.exists(policy_file):
-                self.vector_store.load_policy_documents(policy_file)
-            else:
-                logger.warning(f"[ContentFilterService] 정책 문서 파일을 찾을 수 없음: {policy_file}")
-
-            # 통계 로그
-            stats = self.vector_store.get_collection_stats()
-            logger.info(f"[ContentFilterService] 데이터 로드 완료 - 욕설: {stats['profanity_count']}, 정책: {stats['policy_count']}")
-
-        except Exception as e:
-            logger.error(f"[ContentFilterService] 데이터 로드 실패: {e}")
+    # def _load_data(self):
+    #     """욕설 및 정책 데이터 로드 - Commented out as we're not using vector DB"""
+    #     try:
+    #         # 욕설 데이터 로드
+    #         profanity_file = os.path.join(
+    #             os.path.dirname(__file__), '..', '..', 'shared', 'data', 'Korean_profane_words.json'
+    #         )
+    #         profanity_file = os.path.abspath(profanity_file)
+    #
+    #         if os.path.exists(profanity_file):
+    #             self.vector_store.load_profanity_data(profanity_file)
+    #         else:
+    #             logger.warning(f"[ContentFilterService] 욕설 데이터 파일을 찾을 수 없음: {profanity_file}")
+    #
+    #         # 정책 문서 로드
+    #         policy_file = os.path.join(
+    #             os.path.dirname(__file__), '..', '..', 'shared', 'data', 'service_policy.txt'
+    #         )
+    #         policy_file = os.path.abspath(policy_file)
+    #
+    #         if os.path.exists(policy_file):
+    #             self.vector_store.load_policy_documents(policy_file)
+    #         else:
+    #             logger.warning(f"[ContentFilterService] 정책 문서 파일을 찾을 수 없음: {policy_file}")
+    #
+    #         # 통계 로그
+    #         stats = self.vector_store.get_collection_stats()
+    #         logger.info(f"[ContentFilterService] 데이터 로드 완료 - 욕설: {stats['profanity_count']}, 정책: {stats['policy_count']}")
+    #
+    #     except Exception as e:
+    #         logger.error(f"[ContentFilterService] 데이터 로드 실패: {e}")
 
     async def process_content(self, request: ContentFilterRequest) -> ContentFilterResponse:
         """
@@ -99,34 +99,33 @@ class ContentFilterService:
 
     async def detect_profanity(self, content: str) -> ProfanityFilterResponse:
         """
-        2단계 욕설/비속어 탐지 로직
-        1차: 유사도 기반 필터링
-        2차: RAG + LLM 기반 맥락 분석
+        LLM 기반 욕설/비속어 탐지 로직
+        기존 2단계 구조를 단순화하여 LLM으로 직접 판단
         """
         logger.info(f"[ContentFilterService] 욕설 탐지 시작: '{content[:50]}{'...' if len(content) > 50 else ''}'")
 
         try:
-            # 1차 필터링: 유사도 검색
-            first_stage_result = await self._first_stage_filtering(content)
+            # # 1차 필터링: 유사도 검색 - COMMENTED OUT
+            # first_stage_result = await self._first_stage_filtering(content)
+            #
+            # if first_stage_result['isProfane']:
+            #     logger.info(f"[ContentFilterService] 1차 필터링에서 욕설 탐지: {first_stage_result['reason']}")
+            #     return ProfanityFilterResponse(
+            #         isProfane=True,
+            #         profaneReason=first_stage_result['reason'],
+            #         profaneCategory="direct_profanity"
+            #     )
 
-            if first_stage_result['isProfane']:
-                logger.info(f"[ContentFilterService] 1차 필터링에서 욕설 탐지: {first_stage_result['reason']}")
-                return ProfanityFilterResponse(
-                    isProfane=True,
-                    profaneReason=first_stage_result['reason'],
-                    profaneCategory="direct_profanity"
-                )
-
-            # 2차 필터링: RAG + LLM 기반 맥락 분석
+            # LLM 기반 필터링 (기존 2차 필터링을 수정)
             if self.openai_client:
-                second_stage_result = await self._second_stage_filtering(content)
+                llm_result = await self._llm_profanity_filtering(content)
 
-                if second_stage_result['isProfane']:
-                    logger.info(f"[ContentFilterService] 2차 필터링에서 욕설 탐지: {second_stage_result['reason']}")
+                if llm_result['isProfane']:
+                    logger.info(f"[ContentFilterService] LLM 필터링에서 욕설 탐지: {llm_result['reason']}")
                     return ProfanityFilterResponse(
                         isProfane=True,
-                        profaneReason=second_stage_result['reason'],
-                        profaneCategory=second_stage_result.get('category', 'contextual_profanity')
+                        profaneReason=llm_result['reason'],
+                        profaneCategory=llm_result.get('category', 'contextual_profanity')
                     )
 
             logger.info("[ContentFilterService] 욕설이 탐지되지 않음")
@@ -145,65 +144,72 @@ class ContentFilterService:
                 profaneCategory=None
             )
 
-    async def _first_stage_filtering(self, content: str) -> Dict[str, Any]:
-        """1차 필터링: 고속 유사도 검색"""
+    # async def _first_stage_filtering(self, content: str) -> Dict[str, Any]:
+    #     """1차 필터링: 고속 유사도 검색 - COMMENTED OUT"""
+    #     try:
+    #         # 임계값을 낮춰서 더 많은 결과 확인
+    #         similar_words = self.vector_store.search_similar_profanity(
+    #             content,
+    #             threshold=0.7,  # 임시로 낮춤 (디버깅용)
+    #             n_results=10
+    #         )
+    #
+    #         # 디버깅: 상위 결과들 로그 출력
+    #         logger.info(f"[ContentFilterService] 1차 필터링 디버깅 - 입력: '{content}'")
+    #
+    #         if not similar_words:
+    #             logger.info(f"[ContentFilterService] 유사도 검색 결과 없음")
+    #             return {'isProfane': False}
+    #
+    #         # 상위 5개 결과 로그 출력
+    #         for i, word in enumerate(similar_words[:5]):
+    #             logger.info(f"[ContentFilterService] 유사도 {i+1}: {word['similarity']:.3f} - '{word['word']}'")
+    #
+    #         # 실제 임계값으로 필터링
+    #         high_similarity_words = [w for w in similar_words if w['similarity'] >= self.first_stage_threshold]
+    #
+    #         if high_similarity_words:
+    #             best_match = high_similarity_words[0]
+    #             logger.info(f"[ContentFilterService] 1차 필터링 탐지 - 유사도: {best_match['similarity']:.3f}, 단어: {best_match['word']}")
+    #
+    #             return {
+    #                 'isProfane': True,
+    #                 'reason': f"직접적인 욕설/비속어 탐지 (유사도: {best_match['similarity']:.3f})",
+    #                 'matched_word': best_match['word'],
+    #                 'similarity': best_match['similarity']
+    #             }
+    #
+    #         # 최고 유사도 확인
+    #         max_similarity = similar_words[0]['similarity'] if similar_words else 0
+    #         logger.info(f"[ContentFilterService] 1차 필터링 통과 - 최고 유사도: {max_similarity:.3f} (임계값: {self.first_stage_threshold})")
+    #         return {'isProfane': False}
+    #
+    #     except Exception as e:
+    #         logger.error(f"[ContentFilterService] 1차 필터링 오류: {e}")
+    #         return {'isProfane': False}
+
+    async def _llm_profanity_filtering(self, content: str) -> Dict[str, Any]:
+        """LLM 기반 욕설/비속어 필터링 (기존 2차 필터링 수정)"""
         try:
-            # 임계값을 낮춰서 더 많은 결과 확인
-            similar_words = self.vector_store.search_similar_profanity(
-                content,
-                threshold=0.7,  # 임시로 낮춤 (디버깅용)
-                n_results=10
-            )
+            # # 관련 정책 문서 검색 - COMMENTED OUT (no longer using RAG)
+            # relevant_policies = self.vector_store.search_relevant_policy(content, n_results=3)
+            #
+            # if not relevant_policies:
+            #     logger.warning("[ContentFilterService] 관련 정책 문서를 찾을 수 없음")
+            #     return {'isProfane': False}
+            #
+            # # 정책 컨텍스트 구성
+            # policy_context = "\n\n".join([
+            #     f"정책 {i+1}: {policy['content']}"
+            #     for i, policy in enumerate(relevant_policies)
+            # ])
 
-            # 디버깅: 상위 결과들 로그 출력
-            logger.info(f"[ContentFilterService] 1차 필터링 디버깅 - 입력: '{content}'")
-
-            if not similar_words:
-                logger.info(f"[ContentFilterService] 유사도 검색 결과 없음")
-                return {'isProfane': False}
-
-            # 상위 5개 결과 로그 출력
-            for i, word in enumerate(similar_words[:5]):
-                logger.info(f"[ContentFilterService] 유사도 {i+1}: {word['similarity']:.3f} - '{word['word']}'")
-
-            # 실제 임계값으로 필터링
-            high_similarity_words = [w for w in similar_words if w['similarity'] >= self.first_stage_threshold]
-
-            if high_similarity_words:
-                best_match = high_similarity_words[0]
-                logger.info(f"[ContentFilterService] 1차 필터링 탐지 - 유사도: {best_match['similarity']:.3f}, 단어: {best_match['word']}")
-
-                return {
-                    'isProfane': True,
-                    'reason': f"직접적인 욕설/비속어 탐지 (유사도: {best_match['similarity']:.3f})",
-                    'matched_word': best_match['word'],
-                    'similarity': best_match['similarity']
-                }
-
-            # 최고 유사도 확인
-            max_similarity = similar_words[0]['similarity'] if similar_words else 0
-            logger.info(f"[ContentFilterService] 1차 필터링 통과 - 최고 유사도: {max_similarity:.3f} (임계값: {self.first_stage_threshold})")
-            return {'isProfane': False}
-
-        except Exception as e:
-            logger.error(f"[ContentFilterService] 1차 필터링 오류: {e}")
-            return {'isProfane': False}
-
-    async def _second_stage_filtering(self, content: str) -> Dict[str, Any]:
-        """2차 필터링: RAG + LLM 기반 맥락 분석"""
-        try:
-            # 관련 정책 문서 검색
-            relevant_policies = self.vector_store.search_relevant_policy(content, n_results=3)
-
-            if not relevant_policies:
-                logger.warning("[ContentFilterService] 관련 정책 문서를 찾을 수 없음")
-                return {'isProfane': False}
-
-            # 정책 컨텍스트 구성
-            policy_context = "\n\n".join([
-                f"정책 {i+1}: {policy['content']}"
-                for i, policy in enumerate(relevant_policies)
-            ])
+            # 정책 컨텍스트를 직접 정의
+            policy_context = """정책 1: 13-18세 청소년이 주 이용 대상인 서비스입니다.
+정책 2: 명백한 욕설, 비속어, 성적 표현은 금지됩니다.
+정책 3: 특정 집단을 향한 차별이나 혐오 표현은 금지됩니다.
+정책 4: 폭력이나 위협을 나타내는 표현은 금지됩니다.
+정책 5: 초성이나 특수문자로 우회한 욕설도 금지됩니다."""
 
             # LLM 프롬프트 구성
             prompt = f"""다음 서비스 정책을 참고하여 사용자 입력이 명백한 욕설/비속어에 해당하는지 판단해주세요.
@@ -272,7 +278,7 @@ class ContentFilterService:
             return self._parse_llm_response(llm_response)
 
         except Exception as e:
-            logger.error(f"[ContentFilterService] 2차 필터링 오류: {e}")
+            logger.error(f"[ContentFilterService] LLM 필터링 오류: {e}")
             return {'isProfane': False}
 
     def _parse_llm_response(self, response: str) -> Dict[str, Any]:
