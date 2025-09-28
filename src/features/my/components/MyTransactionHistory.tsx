@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { fetchTrades, fetchMyPosts, fetchTaxHistory } from '../service/api/myApi';
+import {
+  fetchTrades,
+  fetchMyPosts,
+  fetchTaxHistory,
+  fetchFavoriteNews,
+} from '../service/api/myApi';
 import Pagination from '../../../components/blocks/Pagination';
 import type {
   TradeItem,
@@ -9,6 +14,8 @@ import type {
   ProductListResponse,
   Tax,
   TaxHistoryResponse,
+  FavoriteNews,
+  FavoriteNewsRequestParams,
 } from '../types/Trade';
 
 const CATEGORY_TABS = [
@@ -38,6 +45,9 @@ export function MyTransactionHistory() {
 
   const [taxes, setTaxes] = useState<Tax[]>([]);
   const [, setTotalTaxPages] = useState(1);
+
+  const [favoriteNews, setFavoriteNews] = useState<FavoriteNews[]>([]);
+  const [totalFavoriteNewsPages, setTotalFavoriteNewsPages] = useState(1);
 
   useEffect(() => {
     async function loadTrades() {
@@ -99,6 +109,38 @@ export function MyTransactionHistory() {
     }
   }, [category, page]);
 
+  useEffect(() => {
+    async function loadFavoriteNews() {
+      try {
+        // localStorage에서 즐겨찾기 ids 가져오기
+        const favoriteIds = JSON.parse(localStorage.getItem('news-favorites') || '[]') as number[];
+
+        if (favoriteIds.length === 0) {
+          setFavoriteNews([]);
+          setTotalFavoriteNewsPages(1);
+          return;
+        }
+
+        const params: FavoriteNewsRequestParams = {
+          ids: favoriteIds,
+          page,
+          size: PAGE_SIZE,
+        };
+
+        const res = await fetchFavoriteNews(params);
+        setFavoriteNews(res.data?.content ?? []);
+        setTotalFavoriteNewsPages(res.data?.pageInfo?.totalPages ?? 1);
+      } catch (error) {
+        console.error('Failed to load favorite news:', error);
+        setFavoriteNews([]);
+        setTotalFavoriteNewsPages(1);
+      }
+    }
+    if (category === 'favorite-news') {
+      loadFavoriteNews();
+    }
+  }, [category, page]);
+
   const getDisplayData = () => {
     if (category === 'post') {
       // API에서 이미 type으로 필터되고 페이지네이션된 데이터 사용
@@ -114,6 +156,9 @@ export function MyTransactionHistory() {
       const end = start + PAGE_SIZE;
       return taxes.slice(start, end);
     }
+    if (category === 'favorite-news') {
+      return favoriteNews;
+    }
     return [];
   };
 
@@ -126,9 +171,11 @@ export function MyTransactionHistory() {
         ? Math.ceil(taxes.length / PAGE_SIZE)
         : category === 'trade'
           ? totalTradePages
-          : 1;
+          : category === 'favorite-news'
+            ? totalFavoriteNewsPages
+            : 1;
 
-  const onCategoryChange = (key: 'post' | 'trade' | 'tax') => {
+  const onCategoryChange = (key: 'post' | 'trade' | 'tax' | 'favorite-news') => {
     setCategory(key);
     setPage(1);
   };
@@ -165,7 +212,9 @@ export function MyTransactionHistory() {
           {CATEGORY_TABS.map((tab) => (
             <button
               key={tab.key}
-              onClick={() => onCategoryChange(tab.key as 'post' | 'trade' | 'tax')}
+              onClick={() =>
+                onCategoryChange(tab.key as 'post' | 'trade' | 'tax' | 'favorite-news')
+              }
               className={`w-48 rounded-lg border py-2 text-base font-semibold drop-shadow-sm transition ${
                 category === tab.key
                   ? 'border-green-400 bg-green-100 text-green-700'
@@ -181,7 +230,7 @@ export function MyTransactionHistory() {
         </div>
 
         {/* 서브 탭 */}
-        {category !== 'tax' && (
+        {category !== 'tax' && category !== 'favorite-news' && (
           <div className="mb-3 flex gap-3">
             {SUB_TABS.map((sub) => (
               <button
@@ -271,6 +320,57 @@ export function MyTransactionHistory() {
               ))
             ) : (
               <div className="pt-8 text-gray-400">🐰 세금내역이 없습니다.</div>
+            )
+          ) : category === 'favorite-news' ? (
+            displayData.length > 0 ? (
+              (displayData as FavoriteNews[]).map((news) => (
+                <div
+                  key={news.id}
+                  className="relative mb-2 flex cursor-pointer items-center justify-between rounded-md border-2 border-green-400 bg-white px-5 py-3 shadow-md hover:bg-gray-100"
+                  onClick={() => {
+                    window.open(news.newsUrl, '_blank');
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    {news.imageUrl && (
+                      <img
+                        src={news.imageUrl}
+                        alt={news.title}
+                        className="h-12 w-12 rounded-lg object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    )}
+                    <div>
+                      <div className="line-clamp-2 text-sm font-semibold">{news.title}</div>
+                      <div className="mt-1 text-xs text-gray-400">
+                        {new Date(news.newsDate).toLocaleDateString('ko-KR')}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-gray-500">뉴스 보기</span>
+                    <svg
+                      className="h-4 w-4 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center py-20 text-3xl font-semibold text-black">
+                📰 즐겨찾기한 뉴스가 없습니다.
+              </div>
             )
           ) : null}
         </div>

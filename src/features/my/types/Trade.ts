@@ -94,3 +94,35 @@ export interface TaxHistoryResponse {
   data: TaxHistoryData;
   timestamp: string; // ISO 날짜 문자열
 }
+
+export interface FavoriteNews {
+  id: number;
+  title: string;
+  newsDate: string;
+  newsUrl: string;
+  imageUrl: string;
+}
+
+export interface FavoriteNewsData {
+  content: FavoriteNews[];
+  pageInfo: {
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+  };
+}
+
+export interface FavoriteNewsResponse {
+  code: string; // "FAVORITES_SEARCH_SUCCESS"
+  message: string; // "뉴스 즐겨찾기 목록 조회가 완료되었습니다."
+  status: number; // 200
+  data: FavoriteNewsData;
+  timestamp: string; // ISO 날짜 문자열
+}
+
+export interface FavoriteNewsRequestParams {
+  ids?: number[];
+  page?: number;
+  size?: number;
+}

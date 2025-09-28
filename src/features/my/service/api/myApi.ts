@@ -7,6 +7,8 @@ import type {
   PostListRequestParams,
   ApiResponse,
   TaxHistoryResponse,
+  FavoriteNewsResponse,
+  FavoriteNewsRequestParams,
 } from '../../types/Trade';
 import { GET } from '../../../../shared/api/api';
 
@@ -39,5 +41,12 @@ export async function fetchMyPosts(
 export async function fetchTaxHistory(params: PostListRequestParams): Promise<TaxHistoryResponse> {
   const endpoint = '/api/taxes';
   const response = await GET<TaxHistoryResponse>(endpoint, { params });
+  return response;
+}
+
+export async function fetchFavoriteNews(params: FavoriteNewsRequestParams): Promise<FavoriteNewsResponse> {
+  const endpoint = '/api/news/favorites';
+  const response = await GET<FavoriteNewsResponse>(endpoint, { params });
+  console.log(`fetchFavoriteNews response: ${JSON.stringify(response)}`);
   return response;
 }
