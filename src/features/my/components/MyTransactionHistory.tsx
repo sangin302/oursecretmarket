@@ -15,6 +15,7 @@ const CATEGORY_TABS = [
   { key: 'post', label: '내가 쓴 글' },
   { key: 'trade', label: '거래내역 조회' },
   { key: 'tax', label: '세금내역 조회' },
+  { key: 'favorite-news', label: '뉴스 즐겨찾기 조회' },
 ];
 
 const SUB_TABS = [
@@ -25,7 +26,7 @@ const SUB_TABS = [
 const PAGE_SIZE = 5;
 
 export function MyTransactionHistory() {
-  const [category, setCategory] = useState<'post' | 'trade' | 'tax'>('post');
+  const [category, setCategory] = useState<'post' | 'trade' | 'tax' | 'favorite-news'>('post');
   const [subTab, setSubTab] = useState<'ITEM' | 'MANITO'>('ITEM');
   const [page, setPage] = useState(1);
 

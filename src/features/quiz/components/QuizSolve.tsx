@@ -55,7 +55,7 @@ function markdownToHtml(md: string): string {
   // 5) 굵게 **bold**
   source = source.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   // 6) 기울임 *italic* (겹별표 제외 대충 처리)
-  source = source.replace(/(^|[^\*])\*([^\*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+  source = source.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
 
   // 7) 라인 단위 구조: 제목/목록/문단
   const lines = source.split('\n');
@@ -102,7 +102,7 @@ function markdownToHtml(md: string): string {
     }
 
     // 목록 (- ) 또는 (* )
-    const ul = line.match(/^[-\*]\s+(.*)$/);
+    const ul = line.match(/^[-*]\s+(.*)$/);
     if (ul) {
       flushPara();
       listBuffer.push(ul[1]);

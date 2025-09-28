@@ -5,6 +5,7 @@ import { submitQuizAnswers } from '../services/api/quizApi';
 import type { QuizSubmitResultItem } from '../types/QuizQuestion';
 import { useLoginInfoStore } from '../../auth/stores/useLoginInfoStore';
 import { Button } from '../../../components/atoms/Button';
+import { createPortal } from 'react-dom';
 
 const quizStats = (correctCount: number, totalRice: number, timeText: string) => [
   {
@@ -58,21 +59,23 @@ const TAX_BRACKETS = [
 const calculateTax = (income: number) => {
   for (const bracket of TAX_BRACKETS) {
     if (income >= bracket.min && income <= bracket.max) {
+      const tax = Math.floor(income * bracket.rate);
       return {
-        tax: Math.floor(income * bracket.rate),
-        afterTax: income - Math.floor(income * bracket.rate),
+        tax,
+        afterTax: income - tax,
         bracket: bracket.name,
         rate: bracket.rate * 100,
       };
     }
   }
   // 최고 구간을 벗어나면 최고 세율 적용
-  const highestBracket = TAX_BRACKETS[TAX_BRACKETS.length - 1];
+  const highest = TAX_BRACKETS[TAX_BRACKETS.length - 1];
+  const tax = Math.floor(income * highest.rate);
   return {
-    tax: Math.floor(income * highestBracket.rate),
-    afterTax: income - Math.floor(income * highestBracket.rate),
-    bracket: highestBracket.name,
-    rate: highestBracket.rate * 100,
+    tax,
+    afterTax: income - tax,
+    bracket: highest.name,
+    rate: highest.rate * 100,
   };
 };
 
@@ -97,7 +100,6 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
 
   const handleSubmit = async () => {
     if (isSubmitted) {
-      // 이미 제출된 경우 세금 모달 표시
       setShowTaxModal(true);
       return;
     }
@@ -111,7 +113,7 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
         return;
       }
 
-      // 사전검증: id 누락 검사 (여러 키 지원)
+      // 사전검증: id 누락 검사
       const missing: number[] = [];
       questions.forEach((q, i) => {
         const id = q?.id ?? q?.quizId ?? q?.questionId ?? q?._id;
@@ -136,7 +138,7 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
             : RICE_PER_CORRECT_SHORT
           : 0;
         return {
-          quizId: Number(normalizeQuizId(q, idx)),
+          quizId: Number(normalizeQuizId(q, idx)), // 서버가 숫자만 받는 경우를 가정
           quizAnswer: String(q.answer ?? ''),
           userAnswer,
           boolCorrect,
@@ -162,7 +164,7 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
-    return `${m}분${s < 10 ? '0' + s : s}초`;
+    return `${m}분 ${s < 10 ? '0' + s : s}초`;
   };
 
   const correctCount = correctness.filter(Boolean).length;
@@ -277,101 +279,133 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
               onClick={handleSubmit}
               disabled={isSubmitting}
             >
-              {isSubmitting ? '제출 중...' : isSubmitted ? '완료' : '완료'}
+              {isSubmitting ? '제출 중...' : '완료'}
             </button>
           </div>
         </div>
       </div>
-
       {/* 세금 정보 모달 */}
-      {showTaxModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="relative w-full max-w-2xl rounded-3xl bg-white p-8 shadow-2xl md:max-w-3xl md:p-10">
-            {/* 모달 헤더 */}
-            <div className="mb-8 text-center">
-              <div className="mb-3 text-4xl">💰</div>
-              <h3 className="text-2xl font-extrabold text-gray-900 md:text-3xl">세금 정보</h3>
-              <p className="mt-3 text-base text-gray-600 md:text-lg">
-                획득한 쌀에서 세금이 차감됩니다
-              </p>
-            </div>
+      {showTaxModal &&
+        createPortal(
+          <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40">
+            <div className="relative w-full max-w-3xl rounded-3xl bg-white p-8 shadow-2xl md:p-10">
+              {/* 모달 헤더 */}
+              <div className="mb-8 text-center">
+                <div className="mb-3 text-4xl">💰</div>
+                <h3 className="text-2xl font-extrabold text-gray-900 md:text-3xl">세금 정보</h3>
+                <p className="mt-3 text-base text-gray-600 md:text-lg">
+                  획득한 쌀에서 세금이 차감됩니다.
+                </p>
+              </div>
 
-            {/* 세금 계산 결과 */}
-            <div className="space-y-6">
-              {(() => {
-                const taxInfo = calculateTax(totalRice);
-                return (
-                  <>
-                    <div className="rounded-xl bg-gray-50 p-5 md:p-6">
-                      <div className="mb-3 flex justify-between text-base md:text-lg">
-                        <span className="text-gray-700">총 획득 쌀</span>
-                        <span className="font-extrabold text-gray-900">
-                          {totalRice.toLocaleString('ko-KR')} 쌀
-                        </span>
-                      </div>
-                      <div className="mb-3 flex justify-between text-base md:text-lg">
-                        <span className="text-gray-700">세금 구간</span>
-                        <span className="font-bold text-orange-600">
-                          {taxInfo.bracket} ({taxInfo.rate}%)
-                        </span>
-                      </div>
-                      <div className="mb-3 flex justify-between text-base md:text-lg">
-                        <span className="text-gray-700">납부 세금</span>
-                        <span className="font-bold text-red-600">
-                          -{taxInfo.tax.toLocaleString('ko-KR')} 쌀
-                        </span>
-                      </div>
-                      <div className="border-t border-gray-200 pt-3">
-                        <div className="flex items-center justify-between">
-                          <span className="text-lg font-bold text-gray-900 md:text-xl">
-                            실제 획득
+              {/* 세금 구간 & 설명 (2열 레이아웃) */}
+              <div className="grid gap-4 md:grid-cols-2">
+                {/* 세금 구간 표 */}
+                <div className="rounded-xl bg-blue-50 p-5 md:p-6">
+                  <h4 className="mb-4 text-base font-semibold text-blue-900 md:text-xl">
+                    💡 세금 구간표
+                  </h4>
+                  <div className="space-y-2 text-sm md:text-base">
+                    {(() => {
+                      const taxInfo = calculateTax(totalRice);
+                      return TAX_BRACKETS.map((bracket, index) => (
+                        <div
+                          key={index}
+                          className={`flex items-center justify-between rounded-lg px-3 py-2 ${
+                            bracket.name === taxInfo.bracket
+                              ? 'bg-white font-extrabold text-orange-600 shadow-sm'
+                              : 'text-gray-700'
+                          }`}
+                        >
+                          <span>
+                            {bracket.min.toLocaleString('ko-KR')} ~{' '}
+                            {bracket.max.toLocaleString('ko-KR')} 쌀
                           </span>
-                          <span className="text-2xl font-extrabold text-green-600 md:text-3xl">
-                            {taxInfo.afterTax.toLocaleString('ko-KR')} 쌀
+                          <span>{Math.round(bracket.rate * 100)}%</span>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                </div>
+
+                {/* 소득세란? 설명 패널 */}
+                <div className="rounded-xl border bg-blue-50 p-5 text-neutral-900 md:p-6">
+                  <div className="mb-3 text-base font-semibold text-blue-900 md:text-xl">
+                    💸 소득세란?
+                  </div>
+                  <div className="rounded-md border border-blue-200 p-4 text-sm leading-7 md:text-base">
+                    <p className="mb-3">
+                      <span className="opacity-90">
+                        “벌어들인 돈(쌀)에 대해 나라에 내는 돈이에요.”
+                      </span>
+                    </p>
+                    <p className="mb-3">
+                      돈을 더 많이 벌수록 조금 더 많이 내는
+                      <b className="text-neutral-900">공평한 규칙</b>
+                      이에요.
+                    </p>
+                    <p className="opacity-90">
+                      우비장에서는 퀴즈를 풀어 얻은 <b className="text-neutral-900">"쌀"</b>을
+                      <br />
+                      <b className="text-neutral-900">"소득"</b>으로 여깁니다!
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* 세금 계산 결과 */}
+              <div className="mt-6 space-y-6">
+                {(() => {
+                  const taxInfo = calculateTax(totalRice);
+                  return (
+                    <>
+                      <div className="rounded-xl bg-gray-50 p-5 md:p-6">
+                        <div className="mb-3 flex justify-between text-base md:text-lg">
+                          <span className="text-gray-700">총 획득 쌀</span>
+                          <span className="font-extrabold text-gray-900">
+                            {totalRice.toLocaleString('ko-KR')} 쌀
                           </span>
                         </div>
-                      </div>
-                    </div>
-
-                    {/* 세금 구간 표 */}
-                    <div className="rounded-xl bg-blue-50 p-5 md:p-6">
-                      <h4 className="mb-4 text-base font-semibold text-blue-900 md:text-xl">
-                        💡 세금 구간표
-                      </h4>
-                      <div className="space-y-2 text-sm md:text-base">
-                        {TAX_BRACKETS.map((bracket, index) => (
-                          <div
-                            key={index}
-                            className={`flex justify-between ${
-                              bracket.name === taxInfo.bracket
-                                ? 'font-extrabold text-orange-600'
-                                : 'text-gray-700'
-                            }`}
-                          >
-                            <span>
-                              {bracket.min.toLocaleString('ko-KR')} ~{' '}
-                              {bracket.max.toLocaleString('ko-KR')} 쌀
+                        <div className="mb-3 flex justify-between text-base md:text-lg">
+                          <span className="text-gray-700">세금 구간</span>
+                          <span className="font-bold text-orange-600">
+                            {taxInfo.bracket} ({taxInfo.rate}%)
+                          </span>
+                        </div>
+                        <div className="mb-3 flex justify-between text-base md:text-lg">
+                          <span className="text-gray-700">납부 세금</span>
+                          <span className="font-bold text-red-600">
+                            -{taxInfo.tax.toLocaleString('ko-KR')} 쌀
+                          </span>
+                        </div>
+                        <div className="border-t border-gray-200 pt-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-lg font-bold text-gray-900 md:text-xl">
+                              실제 획득
                             </span>
-                            <span>{bracket.rate * 100}%</span>
+                            <span className="text-2xl font-extrabold text-green-600 md:text-3xl">
+                              {taxInfo.afterTax.toLocaleString('ko-KR')} 쌀
+                            </span>
                           </div>
-                        ))}
+                        </div>
                       </div>
-                    </div>
-                    <div className="mt-8 flex justify-center">
-                      <Button
-                        className="focus:ring-brand-main-300 rounded-lg bg-brand-main-500 px-6 py-3 text-white hover:bg-brand-main-400 focus:outline-none focus:ring-2"
-                        onClick={goQuiz}
-                      >
-                        확인
-                      </Button>
-                    </div>
-                  </>
-                );
-              })()}
+
+                      <div className="mt-8 flex justify-center">
+                        <Button
+                          className="focus:ring-brand-main-300 rounded-lg bg-brand-main-500 px-6 py-3 text-white hover:bg-brand-main-400 focus:outline-none focus:ring-2"
+                          onClick={goQuiz}
+                        >
+                          확인
+                        </Button>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };
