@@ -176,211 +176,214 @@ export const AppNavbar: React.FC = () => {
           </NavLink>
         </div>
 
-        {/* Center: 네비게이션 (퀴즈 · 장터/마니또 · 경제 뉴스) */}
-        <div className="flex justify-center">
-          <ul className="flex items-center gap-2 md:gap-4">
-            {/* 퀴즈 */}
-            <li>
-              <NavLink
-                to="/quiz"
-                className={({ isActive }) =>
-                  clsx(
-                    'inline-flex h-9 items-center rounded-full px-3.5 text-sm md:h-10 md:px-4 md:text-base',
-                    'font-extrabold transition-all duration-200 hover:scale-105 active:scale-95',
-                    isActive
-                      ? 'bg-brand-main-500 text-white shadow-md'
+        {/* Center: 네비게이션 (퀴즈 · 장터/마니또 · 경제 뉴스) - 로그인한 사용자만 표시 */}
+        {userInfo && (
+          <div className="flex justify-center">
+            <ul className="flex items-center gap-2 md:gap-4">
+              {/* 퀴즈 */}
+              <li>
+                <NavLink
+                  to="/quiz"
+                  className={({ isActive }) =>
+                    clsx(
+                      'inline-flex h-9 items-center rounded-full px-3.5 text-sm md:h-10 md:px-4 md:text-base',
+                      'font-extrabold transition-all duration-200 hover:scale-105 active:scale-95',
+                      isActive
+                        ? 'bg-brand-main-500 text-white shadow-md'
+                        : isHomePage
+                          ? 'text-gray-800 hover:bg-brand-main-500/60 hover:text-white'
+                          : 'text-gray-600 hover:bg-brand-main-500/60 hover:text-white',
+                    )
+                  }
+                >
+                  퀴즈
+                </NavLink>
+              </li>
+
+              {/* 장터 / 마니또 */}
+              <li aria-label="장터 및 마니또">
+                <div
+                  className={clsx(
+                    'inline-flex h-9 items-center rounded-full md:h-10',
+                    'text-base font-extrabold transition-all duration-200 md:text-lg',
+                    'hover:scale-105 active:scale-95',
+                    isProductsRoute
+                      ? 'bg-brand-main-500/15 text-brand-main-700 shadow-sm'
                       : isHomePage
-                        ? 'text-gray-800 hover:bg-brand-main-500/60 hover:text-white'
+                        ? 'text-gray-800 hover:bg-brand-main-500/10'
+                        : 'text-gray-600 hover:bg-brand-main-500/10',
+                  )}
+                >
+                  <NavLink
+                    to="/products/item"
+                    end={false}
+                    className={({ isActive }) =>
+                      clsx(
+                        'rounded-full px-3.5 py-1.5 md:px-5',
+                        isActive
+                          ? 'bg-brand-main-500 text-white shadow-md'
+                          : 'hover:bg-brand-main-500/60 hover:text-white',
+                      )
+                    }
+                  >
+                    장터
+                  </NavLink>
+                  <span className="px-1.5 text-gray-400">/</span>
+                  <NavLink
+                    to="/products/manito"
+                    end={false}
+                    className={({ isActive }) =>
+                      clsx(
+                        'rounded-full px-3.5 py-1.5 md:px-5',
+                        isActive
+                          ? 'bg-brand-main-500 text-white shadow-md'
+                          : 'hover:bg-brand-main-500/60 hover:text-white',
+                      )
+                    }
+                  >
+                    마니또
+                  </NavLink>
+                </div>
+              </li>
+
+              {/* 경제 뉴스 */}
+              <li>
+                <NavLink
+                  to="/news"
+                  className={({ isActive }) =>
+                    clsx(
+                      'inline-flex h-9 items-center rounded-full px-3.5 text-sm md:h-10 md:px-4 md:text-base',
+                      'font-extrabold transition-all duration-200 hover:scale-105 active:scale-95',
+                      isActive
+                        ? 'bg-brand-main-500 text-white shadow-md'
                         : 'text-gray-600 hover:bg-brand-main-500/60 hover:text-white',
-                  )
-                }
-              >
-                퀴즈
-              </NavLink>
-            </li>
-
-            {/* 장터 / 마니또 */}
-            <li aria-label="장터 및 마니또">
-              <div
-                className={clsx(
-                  'inline-flex h-9 items-center rounded-full md:h-10',
-                  'text-base font-extrabold transition-all duration-200 md:text-lg',
-                  'hover:scale-105 active:scale-95',
-                  isProductsRoute
-                    ? 'bg-brand-main-500/15 text-brand-main-700 shadow-sm'
-                    : isHomePage
-                      ? 'text-gray-800 hover:bg-brand-main-500/10'
-                      : 'text-gray-600 hover:bg-brand-main-500/10',
-                )}
-              >
-                <NavLink
-                  to="/products/item"
-                  end={false}
-                  className={({ isActive }) =>
-                    clsx(
-                      'rounded-full px-3.5 py-1.5 md:px-5',
-                      isActive
-                        ? 'bg-brand-main-500 text-white shadow-md'
-                        : 'hover:bg-brand-main-500/60 hover:text-white',
                     )
                   }
                 >
-                  장터
+                  경제 뉴스
                 </NavLink>
-                <span className="px-1.5 text-gray-400">/</span>
-                <NavLink
-                  to="/products/manito"
-                  end={false}
-                  className={({ isActive }) =>
-                    clsx(
-                      'rounded-full px-3.5 py-1.5 md:px-5',
-                      isActive
-                        ? 'bg-brand-main-500 text-white shadow-md'
-                        : 'hover:bg-brand-main-500/60 hover:text-white',
-                    )
-                  }
-                >
-                  마니또
-                </NavLink>
-              </div>
-            </li>
-
-            {/* 경제 뉴스 */}
-            <li>
-              <NavLink
-                to="/news"
-                className={({ isActive }) =>
-                  clsx(
-                    'inline-flex h-9 items-center rounded-full px-3.5 text-sm md:h-10 md:px-4 md:text-base',
-                    'font-extrabold transition-all duration-200 hover:scale-105 active:scale-95',
-                    isActive
-                      ? 'bg-brand-main-500 text-white shadow-md'
-                      : 'text-gray-600 hover:bg-brand-main-500/60 hover:text-white',
-                  )
-                }
-              >
-                경제 뉴스
-              </NavLink>
-            </li>
-          </ul>
-        </div>
+              </li>
+            </ul>
+          </div>
+        )}
 
         {/* Right: User Profile */}
         <div className="flex justify-end">
-          <div className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-main-400/40 px-2 shadow-sm md:h-14 md:gap-4 md:px-3">
-            {/* 아바타 + 환영 */}
-            <div className="flex h-full items-center gap-2 md:gap-3">
-              <div
-                className="notification-dropdown relative"
-                onMouseEnter={() => handleNotificationHover(true)}
-                onMouseLeave={() => handleNotificationHover(false)}
-              >
-                <button
-                  onClick={handleAvatarClick}
-                  className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow transition-transform hover:scale-105 md:h-10 md:w-10"
+          {userInfo ? (
+            <div className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-main-400/40 px-2 shadow-sm md:h-14 md:gap-4 md:px-3">
+              {/* 아바타 + 환영 */}
+              <div className="flex h-full items-center gap-2 md:gap-3">
+                <div
+                  className="notification-dropdown relative"
+                  onMouseEnter={() => handleNotificationHover(true)}
+                  onMouseLeave={() => handleNotificationHover(false)}
                 >
-                  <img
-                    className="h-full w-full object-cover"
-                    src={userInfo?.imageUrl ?? mascotImage}
-                  />
-                </button>
-                {unreadCount > 0 && (
-                  <div className="absolute -right-1 -top-1 z-10 min-h-[18px] min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[11px] font-bold leading-[18px] text-white shadow-md">
-                    {tradeBadgeText}
-                  </div>
-                )}
-
-                {/* Notification Dropdown */}
-                {showNotifications && (
-                  <div
-                    className="absolute right-0 top-full z-50 mt-2 w-80 rounded-lg border bg-white shadow-xl"
-                    onWheel={handleDropdownScroll}
-                    onMouseEnter={() => handleNotificationHover(true)}
-                    onMouseLeave={() => handleNotificationHover(false)}
+                  <button
+                    onClick={handleAvatarClick}
+                    className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/80 shadow transition-transform hover:scale-105 md:h-10 md:w-10"
                   >
-                    <div className="border-b p-3">
-                      <h3 className="font-bold text-gray-800">알림</h3>
+                    <img
+                      className="h-full w-full object-cover"
+                      src={userInfo?.imageUrl ?? mascotImage}
+                    />
+                  </button>
+                  {unreadCount > 0 && (
+                    <div className="absolute -right-1 -top-1 z-10 min-h-[18px] min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[11px] font-bold leading-[18px] text-white shadow-md">
+                      {tradeBadgeText}
                     </div>
+                  )}
+
+                  {/* Notification Dropdown */}
+                  {showNotifications && (
                     <div
-                      className="max-h-96 overflow-y-auto overscroll-contain"
+                      className="absolute right-0 top-full z-50 mt-2 w-80 rounded-lg border bg-white shadow-xl"
                       onWheel={handleDropdownScroll}
+                      onMouseEnter={() => handleNotificationHover(true)}
+                      onMouseLeave={() => handleNotificationHover(false)}
                     >
-                      {notifications.length === 0 ? (
-                        <div className="p-4 text-center text-gray-500">알림이 없습니다</div>
-                      ) : (
-                        notifications.slice(0, 10).map((notification) => (
-                          <div
-                            key={notification.id}
-                            onClick={() => handleNotificationClick(notification)}
-                            className={clsx(
-                              'cursor-pointer border-b p-3 transition-colors last:border-b-0 hover:bg-gray-50',
-                              !notification.boolRead && 'bg-blue-50',
-                            )}
-                          >
-                            <div className="flex items-start gap-3">
-                              <div className="flex-1">
-                                <p className="text-sm font-medium text-gray-800">
-                                  {notification.title}
-                                </p>
-                                <p className="mt-1 text-xs text-gray-500">
-                                  {notification.publisher.nickname}
-                                </p>
-                                <p className="mt-1 text-xs text-gray-400">
-                                  {new Date(notification.createdAt).toLocaleDateString('ko-KR', {
-                                    month: 'short',
-                                    day: 'numeric',
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                  })}
-                                </p>
-                              </div>
-                              {!notification.boolRead && (
-                                <div className="mt-1 h-2 w-2 rounded-full bg-blue-500"></div>
+                      <div className="border-b p-3">
+                        <h3 className="font-bold text-gray-800">알림</h3>
+                      </div>
+                      <div
+                        className="max-h-96 overflow-y-auto overscroll-contain"
+                        onWheel={handleDropdownScroll}
+                      >
+                        {notifications.length === 0 ? (
+                          <div className="p-4 text-center text-gray-500">알림이 없습니다</div>
+                        ) : (
+                          notifications.slice(0, 10).map((notification) => (
+                            <div
+                              key={notification.id}
+                              onClick={() => handleNotificationClick(notification)}
+                              className={clsx(
+                                'cursor-pointer border-b p-3 transition-colors last:border-b-0 hover:bg-gray-50',
+                                !notification.boolRead && 'bg-blue-50',
                               )}
+                            >
+                              <div className="flex items-start gap-3">
+                                <div className="flex-1">
+                                  <p className="text-sm font-medium text-gray-800">
+                                    {notification.title}
+                                  </p>
+                                  <p className="mt-1 text-xs text-gray-500">
+                                    {notification.publisher.nickname}
+                                  </p>
+                                  <p className="mt-1 text-xs text-gray-400">
+                                    {new Date(notification.createdAt).toLocaleDateString('ko-KR', {
+                                      month: 'short',
+                                      day: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    })}
+                                  </p>
+                                </div>
+                                {!notification.boolRead && (
+                                  <div className="mt-1 h-2 w-2 rounded-full bg-blue-500"></div>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        ))
-                      )}
+                          ))
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
+                <div className="hidden leading-tight lg:block">
+                  <p className="text-xs font-extrabold text-brand-main-500 md:text-sm">
+                    {userInfo.nickname} 님
+                  </p>
+                  <p className="-mt-0.5 text-[11px] font-extrabold text-brand-main-500/55 md:text-xs">
+                    환영합니다
+                  </p>
+                </div>
               </div>
-              <div className="hidden leading-tight lg:block">
-                <p className="text-xs font-extrabold text-brand-main-500 md:text-sm">
-                  {userInfo ? `${userInfo.nickname} 님` : '게스트 님'}
-                </p>
-                <p className="-mt-0.5 text-[11px] font-extrabold text-brand-main-500/55 md:text-xs">
-                  환영합니다
-                </p>
+
+              {/* 잔액 */}
+              <div className="hidden h-10 items-center justify-center rounded-full bg-white/90 px-4 shadow-inner lg:inline-flex">
+                <span className="text-lg font-extrabold text-brand-main-700 md:text-xl">
+                  {formatNumber(userInfo?.ssal ?? 0)} <span className="font-bold">쌀</span>
+                </span>
               </div>
-            </div>
 
-            {/* 잔액 */}
-            <div className="hidden h-10 items-center justify-center rounded-full bg-white/90 px-4 shadow-inner lg:inline-flex">
-              <span className="text-lg font-extrabold text-brand-main-700 md:text-xl">
-                {formatNumber(userInfo?.ssal ?? 0)} <span className="font-bold">쌀</span>
-              </span>
-            </div>
-
-            {/* 인증 버튼 */}
-            {userInfo ? (
+              {/* 로그아웃 버튼 */}
               <Button
                 onClick={logout}
                 className="h-9 rounded-full bg-brand-main-500 px-4 text-xs font-extrabold text-white shadow-md hover:brightness-95 md:h-10 md:px-5 md:text-sm"
               >
                 로그아웃
               </Button>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Button
-                  onClick={() => (window.location.href = '/login')}
-                  className="h-9 rounded-full bg-brand-main-500 px-4 text-xs font-extrabold text-white shadow-md hover:brightness-95 md:h-10 md:px-5 md:text-sm"
-                >
-                  로그인
-                </Button>
-              </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            /* 게스트 상태 - 로그인 버튼만 표시 */
+            <div className="flex items-center">
+              <Button
+                onClick={() => (window.location.href = '/login')}
+                className="h-9 rounded-full bg-brand-main-500 px-4 text-xs font-extrabold text-white shadow-md hover:brightness-95 md:h-10 md:px-5 md:text-sm"
+              >
+                로그인
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </nav>
