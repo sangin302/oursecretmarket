@@ -57,10 +57,10 @@ management:
       exposure:
         # 노출할 엔드포인트 목록
         include: health,info,metrics,prometheus
-  # Micrometer Metrics 설정
-  metrics:
-    export:
-      prometheus:
+  # Prometheus 설정
+  prometheus:
+    metrics:
+      export:
         enabled: true
 #    binders:
 #      processor:
