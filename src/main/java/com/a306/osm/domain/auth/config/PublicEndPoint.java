@@ -42,7 +42,17 @@ public enum PublicEndPoint {
     ACTUATOR_HEALTH("/actuator/health"),
     ACTUATOR_INFO("/actuator/info"),
     ACTUATOR_METRICS("/actuator/metrics"),
-    ACTUATOR_METRICS_ANY("/actuator/metrics/**");
+    ACTUATOR_METRICS_ANY("/actuator/metrics/**"),
+
+    // DEBUG (프로덕션 디버깅용 - 배포 후 제거 예정)
+    DEBUG_SYSTEM("/debug/system"),
+    DEBUG_ACTUATOR("/debug/actuator-test"),
+    DEBUG_ROUTING("/debug/routing-test"),
+    DEBUG_ENV("/debug/env"),
+    DEBUG_ALL("/debug/**"),
+
+    // 루트 경로
+    ROOT("/");
 
 
     private final String path;
