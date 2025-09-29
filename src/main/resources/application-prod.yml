@@ -78,3 +78,10 @@ management:
 logging:
   level:
     com.a306.osm: DEBUG
+    # Actuator 문제 진단을 위한 상세 로깅
+    org.springframework.web: DEBUG
+    org.springframework.boot.actuate: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web.servlet.DispatcherServlet: DEBUG
+    org.springframework.web.servlet.mvc.method.annotation: DEBUG
+    org.springframework.web.servlet.resource: DEBUG

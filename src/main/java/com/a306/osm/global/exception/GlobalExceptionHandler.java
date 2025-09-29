@@ -86,9 +86,18 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<BaseResponse> handleUncaughtException(final Exception e, final HttpServletRequest request) {
-        // Actuator 엔드포인트인 경우 깔끔한 로그 처리
+        // Actuator 엔드포인트인 경우 상세한 로그 처리
         if (isActuatorEndpoint(request.getRequestURI())) {
-            log.info("{} Actuator 엔드포인트 오류 처리: uri={}, error={}", LOG_PREFIX, request.getRequestURI(), e.getMessage());
+            log.error("{} Actuator 엔드포인트 상세 오류 분석:", LOG_PREFIX);
+            log.error("  - URI: {}", request.getRequestURI());
+            log.error("  - Method: {}", request.getMethod());
+            log.error("  - Exception Type: {}", e.getClass().getName());
+            log.error("  - Exception Message: {}", e.getMessage());
+            log.error("  - Root Cause: {}", getRootCause(e).getClass().getName());
+            log.error("  - Root Cause Message: {}", getRootCause(e).getMessage());
+            if (log.isDebugEnabled()) {
+                log.error("  - Full Stack Trace:", e);
+            }
             return buildErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR);
         }
 
@@ -102,6 +111,17 @@ public class GlobalExceptionHandler {
      */
     private boolean isActuatorEndpoint(String requestUri) {
         return StringUtils.hasText(requestUri) && requestUri.startsWith("/actuator/");
+    }
+
+    /**
+     * 예외의 근본 원인을 찾는다
+     */
+    private Throwable getRootCause(Throwable throwable) {
+        Throwable rootCause = throwable;
+        while (rootCause.getCause() != null && rootCause.getCause() != rootCause) {
+            rootCause = rootCause.getCause();
+        }
+        return rootCause;
     }
 
     /**
