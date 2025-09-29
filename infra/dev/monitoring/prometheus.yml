@@ -6,7 +6,7 @@ scrape_configs:
   - job_name: 'fintech-osm-app'
     metrics_path: /actuator/prometheus
     static_configs:
-      - targets: [ 'host.docker.internal:18080' ]
+      - targets: [ 'localhost:18080' ]
         labels:
           app: 'fintech-osm'
 
