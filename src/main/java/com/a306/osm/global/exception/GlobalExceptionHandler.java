@@ -82,28 +82,73 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * NoResourceFoundException 처리 - 정적 리소스를 찾을 수 없을 때
+     */
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<BaseResponse> handleNoResourceFoundException(
+            final org.springframework.web.servlet.resource.NoResourceFoundException e,
+            final HttpServletRequest request) {
+
+        String errorMessage = String.format("리소스를 찾을 수 없습니다: %s", request.getRequestURI());
+        log.error("{} NoResourceFoundException 발생:", LOG_PREFIX);
+        log.error("  - 요청 URI: {}", request.getRequestURI());
+        log.error("  - 리소스 경로: {}", e.getResourcePath());
+        log.error("  - HTTP 메서드: {}", e.getHttpMethod());
+
+        // Actuator 경로인 경우 더 상세한 정보 제공
+        if (request.getRequestURI().contains("/actuator/")) {
+            errorMessage = String.format(
+                "Actuator 엔드포인트 오류: %s - Management 포트가 분리되어 있거나 엔드포인트가 비활성화되었을 수 있습니다.",
+                request.getRequestURI()
+            );
+            log.error("  - 가능한 원인: MANAGEMENT_SERVER_PORT 환경변수로 인한 포트 분리");
+            log.error("  - 해결방법: MANAGEMENT_SERVER_PORT 환경변수 제거 또는 management.server.port 설정 확인");
+        }
+
+        return buildErrorResponse(ErrorCode.RESOURCE_NOT_FOUND, errorMessage);
+    }
+
+    /**
      * 정의되지 않은 모든 예외 처리
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<BaseResponse> handleUncaughtException(final Exception e, final HttpServletRequest request) {
-        // Actuator 엔드포인트인 경우 상세한 로그 처리
+        // 상세한 오류 정보 로깅
+        Throwable rootCause = getRootCause(e);
+        String detailMessage = String.format(
+            "예외 타입: %s, 원인: %s",
+            e.getClass().getSimpleName(),
+            rootCause.getMessage() != null ? rootCause.getMessage() : "알 수 없음"
+        );
+
+        log.error("{} 처리되지 않은 예외 발생:", LOG_PREFIX);
+        log.error("  - URI: {}", request.getRequestURI());
+        log.error("  - Method: {}", request.getMethod());
+        log.error("  - Exception Type: {}", e.getClass().getName());
+        log.error("  - Exception Message: {}", e.getMessage());
+        log.error("  - Root Cause Type: {}", rootCause.getClass().getName());
+        log.error("  - Root Cause Message: {}", rootCause.getMessage());
+
+        // Actuator 엔드포인트인 경우 추가 정보
         if (isActuatorEndpoint(request.getRequestURI())) {
-            log.error("{} Actuator 엔드포인트 상세 오류 분석:", LOG_PREFIX);
-            log.error("  - URI: {}", request.getRequestURI());
-            log.error("  - Method: {}", request.getMethod());
-            log.error("  - Exception Type: {}", e.getClass().getName());
-            log.error("  - Exception Message: {}", e.getMessage());
-            log.error("  - Root Cause: {}", getRootCause(e).getClass().getName());
-            log.error("  - Root Cause Message: {}", getRootCause(e).getMessage());
-            if (log.isDebugEnabled()) {
-                log.error("  - Full Stack Trace:", e);
-            }
-            return buildErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR);
+            log.error("  - Actuator 엔드포인트 오류입니다.");
+            log.error("  - 환경변수 MANAGEMENT_SERVER_PORT 확인이 필요합니다.");
+            detailMessage = "Actuator 엔드포인트 접근 오류: " + detailMessage;
         }
 
-        // 일반 예외는 기존 로직 사용
-        log.error("{} 예상하지 못한 오류 발생: uri={}, error={}", LOG_PREFIX, request.getRequestURI(), e.getMessage());
-        return buildErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR);
+        // 디버그 모드에서는 스택 트레이스 출력
+        if (log.isDebugEnabled()) {
+            log.error("  - Full Stack Trace:", e);
+        } else {
+            // 프로덕션에서도 중요한 스택 트레이스 일부 출력
+            StackTraceElement[] stackTrace = e.getStackTrace();
+            if (stackTrace.length > 0) {
+                log.error("  - 오류 발생 위치: {}", stackTrace[0]);
+            }
+        }
+
+        // 프로덕션 환경에서도 더 상세한 오류 메시지 제공
+        return buildErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR, detailMessage);
     }
 
     /**
