@@ -50,6 +50,10 @@ management:
   #  server:
   #    port: 8080 # 관리용 포트 분리
   # address: 127.0.0.1                    # 로컬 호스트에서만 접근 허용
+  # 개별 엔드포인트 활성화 설정
+  endpoint:
+    prometheus:
+      enabled: true  # prometheus 엔드포인트 활성화
   # Actuator 엔드포인트 설정
   endpoints:
     web:
@@ -57,11 +61,11 @@ management:
       exposure:
         # 노출할 엔드포인트 목록
         include: health,info,metrics,prometheus
-  # Prometheus 설정
+  # Prometheus 메트릭 설정
   prometheus:
     metrics:
       export:
-        enabled: true
+        enabled: true  # prometheus 메트릭 export 활성화
 #    binders:
 #      processor:
 #        enabled: false
