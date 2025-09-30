@@ -93,7 +93,7 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
   const goQuiz = () => navigate('/quiz', { replace: true });
   const { refreshUserInfo } = useLoginInfoStore();
 
-  const RICE_PER_CORRECT_MULTIPLE = 5000;
+  const RICE_PER_CORRECT_MULTIPLE = 8000;
   const RICE_PER_CORRECT_SHORT = 10000;
 
   const isMultipleChoice = (quiz: any) => normalizeQuizType(quiz?.type) === 'OBJECTIVE';
