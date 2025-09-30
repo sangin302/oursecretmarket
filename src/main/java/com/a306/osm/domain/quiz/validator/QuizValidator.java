@@ -62,7 +62,7 @@ public class QuizValidator {
 
         return switch (quizType) {
             case SUBJECTIVE -> 10000;
-            case OBJECTIVE -> 5000;
+            case OBJECTIVE -> 8000;
         };
     }
 
