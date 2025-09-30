@@ -59,19 +59,19 @@ class QuizScheduler:
             return
         
         # 매일 오전 9시에 퀴즈 생성 작업 실행
-        schedule.every().day.at("09:00").do(self.daily_quiz_job)
+        # schedule.every().day.at("09:00").do(self.daily_quiz_job)
         
         # 3일마다 파인튜닝 작업 실행 (월/목)
-        schedule.every().monday.at("10:00").do(self.manual_finetuning_job)
-        schedule.every().thursday.at("10:00").do(self.manual_finetuning_job)
+        # schedule.every().monday.at("10:00").do(self.manual_finetuning_job)
+        # schedule.every().thursday.at("10:00").do(self.manual_finetuning_job)
         
         # 테스트용: 매 1분마다 실행 (운영에서는 제거)
         # schedule.every(1).minutes.do(self.daily_quiz_job)
         
         self.is_running = True
         logger.info("퀴즈 생성 스케줄러가 시작되었습니다.")
-        logger.info("매일 오전 9시에 퀴즈 생성 작업이 실행됩니다.")
-        logger.info("매주 (월/목) 오전 10시에 파인튜닝 작업이 실행됩니다.")
+        # logger.info("매일 오전 9시에 퀴즈 생성 작업이 실행됩니다.")
+        # logger.info("매주 (월/목) 오전 10시에 파인튜닝 작업이 실행됩니다.")
         
         # 별도 스레드에서 스케줄러 실행
         self.scheduler_thread = threading.Thread(target=self._run_scheduler, daemon=True)
