@@ -52,10 +52,13 @@ function markdownToHtml(md: string): string {
     return `<a href="${u}" target="_blank" rel="noopener noreferrer" class="underline text-blue-600">${t}</a>`;
   });
 
-  // 5) 굵게 **bold**
-  source = source.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // 5) 굵게 **bold** (노션 스타일의 강조 색상)
+  source = source.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-gray-900">$1</strong>');
   // 6) 기울임 *italic* (겹별표 제외 대충 처리)
-  source = source.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+  source = source.replace(
+    /(^|[^*])\*([^*\n]+?)\*(?!\*)/g,
+    '$1<em class="italic text-gray-700">$2</em>',
+  );
 
   // 7) 라인 단위 구조: 제목/목록/문단
   const lines = source.split('\n');
@@ -67,7 +70,7 @@ function markdownToHtml(md: string): string {
   const flushList = () => {
     if (listBuffer.length > 0) {
       htmlParts.push(
-        `<ul class="list-disc pl-6 my-2">${listBuffer.map((li) => `<li>${li}</li>`).join('')}</ul>`,
+        `<ul class="list-disc pl-6 my-3 space-y-1.5">${listBuffer.map((li) => `<li class="leading-relaxed">${li}</li>`).join('')}</ul>`,
       );
       listBuffer = [];
     }
@@ -75,7 +78,7 @@ function markdownToHtml(md: string): string {
   const flushPara = () => {
     if (paraBuffer.length > 0) {
       const paragraph = paraBuffer.join('<br/>');
-      htmlParts.push(`<p class="my-2 leading-relaxed">${paragraph}</p>`);
+      htmlParts.push(`<p class="my-3 leading-[1.7] text-gray-800">${paragraph}</p>`);
       paraBuffer = [];
     }
   };
@@ -97,7 +100,15 @@ function markdownToHtml(md: string): string {
       flushPara();
       const level = h[1].length;
       const text = h[2];
-      htmlParts.push(`<h${level} class="font-bold my-3">${text}</h${level}>`);
+      const headingClasses = [
+        'text-3xl font-bold my-5 text-gray-900', // h1
+        'text-2xl font-bold my-4 text-gray-900', // h2
+        'text-xl font-bold my-3 text-gray-900', // h3
+        'text-lg font-bold my-3 text-gray-800', // h4
+        'text-base font-bold my-2 text-gray-800', // h5
+        'text-sm font-bold my-2 text-gray-800', // h6
+      ];
+      htmlParts.push(`<h${level} class="${headingClasses[level - 1]}">${text}</h${level}>`);
       continue;
     }
 
@@ -424,23 +435,28 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
                   </svg>
                 </button>
 
-                {/* 요약 */}
-                <div className="mb-6 rounded border border-brand-point-500 bg-brand-point-500/20 p-4">
-                  <div className="mb-2 font-semibold text-brand-main-500">💡 핵심 포인트</div>
-                  {article?.summary ? (
-                    <MarkdownView text={article.summary} className="text-sm text-brand-main-500" />
-                  ) : (
-                    <div className="text-sm text-brand-main-500 opacity-70">요약이 없습니다.</div>
-                  )}
+                {/* 본문 */}
+                <div className="mb-6 rounded-lg border border-gray-300 bg-white p-6 shadow-sm">
+                  <div className="mb-4 border-b border-gray-200 pb-2 text-xl font-bold text-gray-900">
+                    📄 본문
+                  </div>
+                  <MarkdownView text={article?.body ?? ''} className="prose prose-lg max-w-none" />
                 </div>
 
-                {/* 본문 */}
-                <div className="rounded border border-gray-300 bg-gray-50 p-4">
-                  <div className="mb-2 font-semibold text-gray-700">본문</div>
-                  <MarkdownView
-                    text={article?.body ?? ''}
-                    className="text-sm leading-relaxed text-gray-700"
-                  />
+                {/* 요약 */}
+                <div className="rounded-lg border-2 border-brand-point-500 bg-gradient-to-br from-brand-point-500/10 to-brand-main-400/5 p-6 shadow-sm">
+                  <div className="mb-3 flex items-center gap-2 border-b border-brand-point-500/30 pb-2 text-lg font-bold text-brand-main-500">
+                    <span className="text-2xl">💡</span>
+                    <span>AI가 뽑은 핵심 포인트</span>
+                  </div>
+                  {article?.summary ? (
+                    <MarkdownView
+                      text={article.summary}
+                      className="prose prose-base max-w-none text-brand-main-500"
+                    />
+                  ) : (
+                    <div className="text-base text-brand-main-500 opacity-70">요약이 없습니다.</div>
+                  )}
                 </div>
 
                 <button
@@ -582,10 +598,12 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
             </h3>
 
             {/* 해설을 Markdown으로 렌더링 */}
-            <MarkdownView
-              text={currentQuestion.explanation ?? ''}
-              className="mb-8 text-lg leading-relaxed text-gray-700"
-            />
+            <div className="mb-6 rounded-lg bg-gray-50 p-6">
+              <MarkdownView
+                text={currentQuestion.explanation ?? ''}
+                className="prose prose-base max-w-none"
+              />
+            </div>
 
             <button
               onClick={closeModal}
