@@ -541,79 +541,63 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
       </div>
 
       {/* 정답/오답 모달 */}
-      {showModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
-          role="dialog"
-          aria-modal
-          onClick={closeModal}
-        >
+      {showModal &&
+        createPortal(
           <div
-            className="relative max-w-lg rounded-lg bg-white p-8 shadow-lg"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40"
+            role="dialog"
+            aria-modal
+            onClick={closeModal}
           >
-            {/* 닫기 X 버튼 (우상단) */}
-            <button
-              onClick={closeModal}
-              className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-gray-300 text-gray-500 transition hover:bg-gray-100"
-              aria-label="닫기"
+            <div
+              className="relative max-h-[90vh] max-w-3xl overflow-auto rounded-lg bg-white p-8 shadow-lg"
+              onClick={(e) => e.stopPropagation()}
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+              {/* 닫기 X 버튼 (우상단) */}
+              <button
+                onClick={closeModal}
+                className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-gray-300 text-gray-500 transition hover:bg-gray-100"
+                aria-label="닫기"
               >
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-            <button
-              onClick={closeHintModal}
-              className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-gray-300 text-gray-500 transition hover:bg-gray-100"
-              aria-label="힌트 닫기"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+              <h3
+                className={`mb-6 text-2xl font-bold ${
+                  isCorrect() ? 'text-brand-main-500' : 'text-red-600'
+                }`}
               >
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-            <h3
-              className={`mb-6 text-2xl font-bold ${
-                isCorrect() ? 'text-brand-main-500' : 'text-red-600'
-              }`}
-            >
-              {isCorrect() ? '정답입니다! 🎉' : '오답입니다. ❌'}
-            </h3>
+                {isCorrect() ? '정답입니다! 🎉' : '오답입니다. ❌'}
+              </h3>
 
-            {/* 해설을 Markdown으로 렌더링 */}
-            <div className="mb-6 rounded-lg bg-gray-50 p-6">
-              <MarkdownView
-                text={currentQuestion.explanation ?? ''}
-                className="prose prose-base max-w-none"
-              />
+              {/* 해설을 Markdown으로 렌더링 */}
+              <div className="mb-6 rounded-lg bg-gray-50 p-6">
+                <MarkdownView
+                  text={currentQuestion.explanation ?? ''}
+                  className="prose prose-base max-w-none"
+                />
+              </div>
+
+              <button
+                onClick={closeModal}
+                className="w-full rounded-lg bg-brand-main-500 px-6 py-3 text-lg font-semibold text-white transition-colors hover:bg-brand-main-400"
+              >
+                닫기
+              </button>
             </div>
-
-            <button
-              onClick={closeModal}
-              className="w-full rounded-lg bg-brand-main-500 px-6 py-3 text-lg font-semibold text-white transition-colors hover:bg-brand-main-400"
-            >
-              닫기
-            </button>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };
