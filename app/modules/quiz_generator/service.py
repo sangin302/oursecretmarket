@@ -63,6 +63,9 @@ class NewsQuizGeneratorService:
         self.multiple_choice_prompt = """
         다음 뉴스 요약을 바탕으로 중고등학생이 경제 개념을 학습할 수 있는 객관식 퀴즈 1개를 생성해주세요.
 
+        참고: 뉴스 요약에는 Markdown 강조 표시(**굵게** 등)가 포함되어 있을 수 있습니다.
+        이는 무시하고 텍스트 내용만을 기반으로 퀴즈를 생성하세요.
+
         뉴스 요약:
         {summary}
 
@@ -135,6 +138,9 @@ class NewsQuizGeneratorService:
         # 주관식 퀴즈 생성 프롬프트
         self.subjective_prompt = """
 다음 뉴스 요약을 바탕으로 중고등학생이 경제 개념을 학습할 수 있는 주관식 퀴즈 1개를 생성해주세요.
+
+참고: 뉴스 요약에는 Markdown 강조 표시(**굵게** 등)가 포함되어 있을 수 있습니다.
+이는 무시하고 텍스트 내용만을 기반으로 퀴즈를 생성하세요.
 
 뉴스 요약:
 {summary}
