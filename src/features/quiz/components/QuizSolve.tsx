@@ -148,7 +148,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
   const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: number | string }>({
     0: 3, // 1번 문제 답: 4 (0-based index로 3)
     1: 0, // 2번 문제 답: 1 (0-based index로 0)
-    2: 2, // 3번 문제 답: 3 (0-based index로 2)
+    2: 1, // 3번 문제 답: 2 (0-based index로 1)
     3: 0, // 4번 문제 답: 1 (0-based index로 0)
     4: 2, // 5번 문제 답: 3 (0-based index로 2)
     5: 3, // 6번 문제 답: 4 (0-based index로 3)
@@ -323,7 +323,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
           setSelectedAnswers({
             0: 3,
             1: 0,
-            2: 2,
+            2: 1,
             3: 0,
             4: 2,
             5: 3,
@@ -337,7 +337,7 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
           setSelectedAnswers({
             0: 3,
             1: 0,
-            2: 2,
+            2: 1,
             3: 0,
             4: 2,
             5: 3,
