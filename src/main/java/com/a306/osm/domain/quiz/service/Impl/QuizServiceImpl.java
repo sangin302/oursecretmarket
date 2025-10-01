@@ -205,7 +205,7 @@ public class QuizServiceImpl implements QuizService {
     }
 
     private List<Quiz> selectRandomQuizzesWithUniqueNews(List<Quiz> availableQuizzes) {
-        Collections.shuffle(availableQuizzes);
+//        Collections.shuffle(availableQuizzes);
         log.debug(LOG_PREFIX + "퀴즈 랜덤 셔플 완료");
 
         Set<Integer> selectedNewsIds = new HashSet<>();
