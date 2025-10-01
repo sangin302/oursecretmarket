@@ -146,12 +146,12 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
   const [currentIndex, setCurrentIndex] = useState(7); // 8번 문제부터 시작 (0-based index)
   const [shortAnswer, setShortAnswer] = useState('');
   const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: number | string }>({
-    0: 1, // 1번 문제 답: 2 (0-based index로 1)
-    1: 2, // 2번 문제 답: 3 (0-based index로 2)
-    2: 1, // 3번 문제 답: 2 (0-based index로 1)
+    0: 3, // 1번 문제 답: 4 (0-based index로 3)
+    1: 0, // 2번 문제 답: 1 (0-based index로 0)
+    2: 2, // 3번 문제 답: 3 (0-based index로 2)
     3: 0, // 4번 문제 답: 1 (0-based index로 0)
-    4: 3, // 5번 문제 답: 4 (0-based index로 3)
-    5: 2, // 6번 문제 답: 3 (0-based index로 2)
+    4: 2, // 5번 문제 답: 3 (0-based index로 2)
+    5: 3, // 6번 문제 답: 4 (0-based index로 3)
     6: 0, // 7번 문제 답: 1 (0-based index로 0)
   });
   const [showModal, setShowModal] = useState(false); // 정답/오답 모달
@@ -178,11 +178,11 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
     fetchDailyQuizzes()
       .then((data) => {
         const arr: RawQuiz[] = data?.data?.quizzes ?? [];
-        // quizId 기준으로 오름차순 정렬
+        // quizId 기준으로 내림차순 정렬
         const sortedArr = arr.sort((a, b) => {
           const idA = a.quizId ?? 0;
           const idB = b.quizId ?? 0;
-          return idA - idB;
+          return Number(idB) - Number(idA);
         });
         setQuestions(sortedArr);
         if (sortedArr.length > 0) setArticle(sortedArr[0].news ?? null);
@@ -321,7 +321,13 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
           setIsFinished(false);
           setCurrentIndex(7);
           setSelectedAnswers({
-            0: 1, 1: 2, 2: 1, 3: 0, 4: 3, 5: 2, 6: 0,
+            0: 3,
+            1: 0,
+            2: 2,
+            3: 0,
+            4: 2,
+            5: 3,
+            6: 0,
           });
           setElapsedSeconds(0);
         }}
@@ -329,7 +335,13 @@ export const QuizSolve: React.FC<QuizSolveProps> = () => {
           setIsFinished(false);
           setCurrentIndex(7);
           setSelectedAnswers({
-            0: 1, 1: 2, 2: 1, 3: 0, 4: 3, 5: 2, 6: 0,
+            0: 3,
+            1: 0,
+            2: 2,
+            3: 0,
+            4: 2,
+            5: 3,
+            6: 0,
           });
           setElapsedSeconds(0);
         }}
