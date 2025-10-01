@@ -287,31 +287,31 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
       {/* 세금 정보 모달 */}
       {showTaxModal &&
         createPortal(
-          <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40">
-            <div className="relative w-full max-w-3xl rounded-3xl bg-white p-8 shadow-2xl md:p-10">
+          <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40 p-4">
+            <div className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8 md:p-10">
               {/* 모달 헤더 */}
-              <div className="mb-8 text-center">
-                <div className="mb-3 text-4xl">💰</div>
-                <h3 className="text-2xl font-extrabold text-gray-900 md:text-3xl">세금 정보</h3>
-                <p className="mt-3 text-base text-gray-600 md:text-lg">
+              <div className="mb-6 text-center md:mb-8">
+                <div className="mb-2 text-3xl md:mb-3 md:text-4xl">💰</div>
+                <h3 className="text-xl font-extrabold text-gray-900 sm:text-2xl md:text-3xl">세금 정보</h3>
+                <p className="mt-2 text-sm text-gray-600 sm:text-base md:mt-3 md:text-lg">
                   획득한 쌀에서 세금이 차감됩니다.
                 </p>
               </div>
 
               {/* 세금 구간 & 설명 (2열 레이아웃) */}
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
                 {/* 세금 구간 표 */}
-                <div className="rounded-xl bg-blue-50 p-5 md:p-6">
-                  <h4 className="mb-4 text-base font-semibold text-blue-900 md:text-xl">
+                <div className="rounded-xl bg-blue-50 p-4 sm:p-5 md:p-6">
+                  <h4 className="mb-3 text-sm font-semibold text-blue-900 sm:text-base md:mb-4 md:text-xl">
                     💡 세금 구간표
                   </h4>
-                  <div className="space-y-2 text-sm md:text-base">
+                  <div className="space-y-1.5 text-xs sm:space-y-2 sm:text-sm md:text-base">
                     {(() => {
                       const taxInfo = calculateTax(totalRice);
                       return TAX_BRACKETS.map((bracket, index) => (
                         <div
                           key={index}
-                          className={`flex items-center justify-between rounded-lg px-3 py-2 ${
+                          className={`flex items-center justify-between rounded-lg px-2 py-1.5 sm:px-3 sm:py-2 ${
                             bracket.name === taxInfo.bracket
                               ? 'bg-white font-extrabold text-orange-600 shadow-sm'
                               : 'text-gray-700'
@@ -329,17 +329,17 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
                 </div>
 
                 {/* 소득세란? 설명 패널 */}
-                <div className="rounded-xl border bg-blue-50 p-5 text-neutral-900 md:p-6">
-                  <div className="mb-3 text-base font-semibold text-blue-900 md:text-xl">
+                <div className="rounded-xl border bg-blue-50 p-4 text-neutral-900 sm:p-5 md:p-6">
+                  <div className="mb-2 text-sm font-semibold text-blue-900 sm:text-base md:mb-3 md:text-xl">
                     💸 소득세란?
                   </div>
-                  <div className="rounded-md border border-blue-200 p-4 text-sm leading-7 md:text-base">
-                    <p className="mb-3">
+                  <div className="rounded-md border border-blue-200 p-3 text-xs leading-6 sm:p-4 sm:text-sm sm:leading-7 md:text-base">
+                    <p className="mb-2 sm:mb-3">
                       <span className="opacity-90">
-                        “벌어들인 돈(쌀)에 대해 나라에 내는 돈이에요.”
+                        "벌어들인 돈(쌀)에 대해 나라에 내는 돈이에요."
                       </span>
                     </p>
-                    <p className="mb-3">
+                    <p className="mb-2 sm:mb-3">
                       돈을 더 많이 벌수록 조금 더 많이 내는
                       <b className="text-neutral-900">공평한 규칙</b>
                       이에요.
@@ -354,45 +354,45 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
               </div>
 
               {/* 세금 계산 결과 */}
-              <div className="mt-6 space-y-6">
+              <div className="mt-4 space-y-4 sm:mt-6 sm:space-y-6">
                 {(() => {
                   const taxInfo = calculateTax(totalRice);
                   return (
                     <>
-                      <div className="rounded-xl bg-gray-50 p-5 md:p-6">
-                        <div className="mb-3 flex justify-between text-base md:text-lg">
+                      <div className="rounded-xl bg-gray-50 p-4 sm:p-5 md:p-6">
+                        <div className="mb-2 flex justify-between text-sm sm:mb-3 sm:text-base md:text-lg">
                           <span className="text-gray-700">총 획득 쌀</span>
                           <span className="font-extrabold text-gray-900">
                             {totalRice.toLocaleString('ko-KR')} 쌀
                           </span>
                         </div>
-                        <div className="mb-3 flex justify-between text-base md:text-lg">
+                        <div className="mb-2 flex justify-between text-sm sm:mb-3 sm:text-base md:text-lg">
                           <span className="text-gray-700">세금 구간</span>
                           <span className="font-bold text-orange-600">
                             {taxInfo.bracket} ({taxInfo.rate}%)
                           </span>
                         </div>
-                        <div className="mb-3 flex justify-between text-base md:text-lg">
+                        <div className="mb-2 flex justify-between text-sm sm:mb-3 sm:text-base md:text-lg">
                           <span className="text-gray-700">납부 세금</span>
                           <span className="font-bold text-red-600">
                             -{taxInfo.tax.toLocaleString('ko-KR')} 쌀
                           </span>
                         </div>
-                        <div className="border-t border-gray-200 pt-3">
+                        <div className="border-t border-gray-200 pt-2 sm:pt-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-lg font-bold text-gray-900 md:text-xl">
+                            <span className="text-base font-bold text-gray-900 sm:text-lg md:text-xl">
                               실제 획득
                             </span>
-                            <span className="text-2xl font-extrabold text-green-600 md:text-3xl">
+                            <span className="text-xl font-extrabold text-green-600 sm:text-2xl md:text-3xl">
                               {taxInfo.afterTax.toLocaleString('ko-KR')} 쌀
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="mt-8 flex justify-center">
+                      <div className="mt-4 flex justify-center sm:mt-6 md:mt-8">
                         <Button
-                          className="focus:ring-brand-main-300 rounded-lg bg-brand-main-500 px-6 py-3 text-white hover:bg-brand-main-400 focus:outline-none focus:ring-2"
+                          className="focus:ring-brand-main-300 rounded-lg bg-brand-main-500 px-5 py-2.5 text-sm text-white hover:bg-brand-main-400 focus:outline-none focus:ring-2 sm:px-6 sm:py-3 sm:text-base"
                           onClick={goQuiz}
                         >
                           확인
