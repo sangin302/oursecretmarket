@@ -1,20 +1,29 @@
 // src/pages/auth/LoginPage.tsx
 import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import SigninForm from '../../features/auth/components/SigninForm';
 import { ToastDock } from '../../components/blocks/ToastDock';
+import { useLoginInfoStore } from '../../features/auth/stores/useLoginInfoStore';
 
 const LoginPage = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const state = (location.state as { from?: string } | null) || null;
   const [showToast, setShowToast] = useState(false);
+  const { isLoggedIn } = useLoginInfoStore();
 
   useEffect(() => {
+    // 이미 로그인되어 있으면 마이페이지로 이동
+    if (isLoggedIn) {
+      navigate('/mypage', { replace: true });
+      return;
+    }
+
     // 다른 페이지에서 리다이렉트되어 온 경우 토스트 메시지 표시
     if (state?.from) {
       setShowToast(true);
     }
-  }, [state]);
+  }, [state, isLoggedIn, navigate]);
 
   return (
     <>

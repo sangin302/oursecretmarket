@@ -419,15 +419,17 @@ export const AppNavbar: React.FC = () => {
               </Button>
             </div>
           ) : (
-            /* 게스트 상태 - 로그인 버튼만 표시 */
-            <div className="flex items-center">
-              <Button
-                onClick={() => (window.location.href = '/login')}
-                className="h-9 rounded-full bg-brand-main-500 px-4 text-xs font-extrabold text-white shadow-md hover:brightness-95 md:h-10 md:px-5 md:text-sm"
-              >
-                로그인
-              </Button>
-            </div>
+            /* 게스트 상태 - 로그인 페이지가 아닐 때만 로그인 버튼 표시 */
+            location.pathname !== '/login' && (
+              <div className="flex items-center">
+                <Button
+                  onClick={() => (window.location.href = '/login')}
+                  className="h-9 rounded-full bg-brand-main-500 px-4 text-xs font-extrabold text-white shadow-md hover:brightness-95 md:h-10 md:px-5 md:text-sm"
+                >
+                  로그인
+                </Button>
+              </div>
+            )
           )}
         </div>
       </div>
