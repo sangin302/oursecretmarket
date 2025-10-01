@@ -16,7 +16,7 @@ const quizStats = (correctCount: number, totalRice: number, timeText: string) =>
       'bg-gradient-to-br from-brand-point-500/20 to-brand-main-400/10 border-brand-point-500',
   },
   {
-    label: '획득 쌀',
+    label: '획득한 쌀',
     value: totalRice.toLocaleString('ko-KR'),
     colorClass: 'text-amber-700',
     bgClass: 'bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200',
@@ -208,7 +208,8 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
             </span>
           </div>
           <div className="rounded-full border border-amber-200 bg-gray-50 px-7 py-3 text-lg font-bold text-amber-700 shadow">
-            획득 가능 쌀 <span className="font-bold">{totalRice.toLocaleString('ko-KR')}</span>
+            획득한 쌀{' '}
+            <span className="font-bold">{totalRice.toLocaleString('ko-KR')} / 80,000</span>
           </div>
         </div>
 
