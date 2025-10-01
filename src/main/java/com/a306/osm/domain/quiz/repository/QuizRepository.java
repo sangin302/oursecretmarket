@@ -10,6 +10,6 @@ public interface QuizRepository extends JpaRepository<Quiz, Integer> {
 
     List<Quiz> findTop10ByOrderByIdDesc();
 
-    @Query("SELECT q FROM Quiz q")
+    @Query("SELECT q FROM Quiz q order by q.id")
     List<Quiz> findUnsolvedQuizzesByUser(@Param("userId") Integer userId);
 }
