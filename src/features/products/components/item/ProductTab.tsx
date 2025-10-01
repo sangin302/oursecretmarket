@@ -57,6 +57,7 @@ export default function ProductTab({
 }) {
   const navigate = useNavigate();
   const [depositPrice, setDepositPrice] = useState('');
+  const [displayPrice, setDisplayPrice] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [priceError, setPriceError] = useState('');
   const { userInfo } = useLoginInfoStore();
@@ -106,6 +107,7 @@ export default function ProductTab({
     try {
       await onSubmitDeposit(depositPrice.trim());
       setDepositPrice('');
+      setDisplayPrice('');
     } finally {
       setSubmitting(false);
     }
@@ -215,15 +217,16 @@ export default function ProductTab({
                 <div className="flex items-stretch gap-2">
                   <InputText
                     id="price"
-                    type="number"
+                    type="text"
                     size="lg"
-                    placeholder={`${MIN_DEPOSIT_AMOUNT} ~ ${MAX_DEPOSIT_AMOUNT}`}
-                    value={depositPrice}
+                    placeholder={`${MIN_DEPOSIT_AMOUNT.toLocaleString()} ~ ${MAX_DEPOSIT_AMOUNT.toLocaleString()}`}
+                    value={displayPrice}
                     inputMode="numeric"
-                    // 숫자만 유지 (소수/음수 제거)
+                    // 숫자만 유지 (소수/음수 제거) 및 콤마 적용
                     onChange={(e) => {
                       const v = e.target.value.replace(/[^\d]/g, '');
                       setDepositPrice(v);
+                      setDisplayPrice(v ? Number(v).toLocaleString() : '');
                     }}
                     disabled={submitting}
                     className={`w-full ${priceError ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : ''}`}
