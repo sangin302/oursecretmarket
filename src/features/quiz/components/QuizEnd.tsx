@@ -208,8 +208,7 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
             </span>
           </div>
           <div className="rounded-full border border-amber-200 bg-gray-50 px-7 py-3 text-lg font-bold text-amber-700 shadow">
-            획득 가능 마일리지{' '}
-            <span className="font-bold">{totalRice.toLocaleString('ko-KR')}</span>
+            획득 가능 쌀 <span className="font-bold">{totalRice.toLocaleString('ko-KR')}</span>
           </div>
         </div>
 
@@ -292,7 +291,9 @@ export const QuizEnd: React.FC<QuizEndProps> = ({
               {/* 모달 헤더 */}
               <div className="mb-6 text-center md:mb-8">
                 <div className="mb-2 text-3xl md:mb-3 md:text-4xl">💰</div>
-                <h3 className="text-xl font-extrabold text-gray-900 sm:text-2xl md:text-3xl">세금 정보</h3>
+                <h3 className="text-xl font-extrabold text-gray-900 sm:text-2xl md:text-3xl">
+                  세금 정보
+                </h3>
                 <p className="mt-2 text-sm text-gray-600 sm:text-base md:mt-3 md:text-lg">
                   획득한 쌀에서 세금이 차감됩니다.
                 </p>
