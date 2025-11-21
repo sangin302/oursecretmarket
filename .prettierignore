@@ -1,0 +1,8 @@
+# .prettierignore
+**/*.yml
+**/*.yaml
+**/*.sh
+**/*.groovy
+**/*.conf
+**/*.lock
+**/*.json

@@ -1,19 +1,23 @@
 version: '3.8'
 
 services:
-  app-green:
-    image: fintech-osm:latest
-    container_name: fintech-osm-green
+  frontend-green:
+    image: osm-frontend:latest
+    container_name: frontend-green
     ports:
-      - "8082:8080"
-    env_file:
-      - ../.env
+      - "3002:80"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8080/health-check" ]
+      test: ["CMD", "sh", "-c", "wget -q --spider http://localhost/health || wget -q --spider http://localhost/"]
       interval: 10s
-      timeout: 10s
+      timeout: 5s
       retries: 3
-      start_period: 300s
+      start_period: 10s
+    networks:
+      - frontend-network
+
+networks:
+  frontend-network:
+    driver: bridge
