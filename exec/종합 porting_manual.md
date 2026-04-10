@@ -156,7 +156,7 @@ SPRING_PROFILES_ACTIVE=dev
 SERVER_PORT=8080
 
 # JWT 설정 (필수)
-JWT_SECRET=your-secret-key-min-256-bits-long-for-hs256-algorithm
+JWT_SECRET=your-secret-key
 
 # 데이터베이스 설정 (prod 프로필 사용 시)
 DB_HOST=localhost
@@ -166,8 +166,8 @@ DB_USERNAME=ssafy
 DB_PASSWORD=ssafy
 
 # OAuth2 카카오 설정
-OAUTH2_KAKAO_CLIENT_ID=ea59fdcccd95d3c818cf6229092fa16e
-OAUTH2_KAKAO_CLIENT_SECRET=HhnmD2uhSLhfPqghwTm9zRcUiIPF82YV
+OAUTH2_KAKAO_CLIENT_ID=YOUR_KAKAO_CLIENT_ID
+OAUTH2_KAKAO_CLIENT_SECRET=YOUR_KAKAO_CLIENT_SECRET
 OAUTH2_KAKAO_AUTHORIZATION_URI=https://kauth.kakao.com/oauth/authorize
 OAUTH2_KAKAO_TOKEN_URI=https://kauth.kakao.com/oauth/token
 OAUTH2_KAKAO_USER_INFO_URI=https://kapi.kakao.com/v2/user/me
@@ -264,8 +264,8 @@ VITE_S3_ACCESS_KEY_ID=your-access-key
 VITE_S3_SECRET_ACCESS_KEY=your-secret-key
 
 # 카카오 OAuth
-VITE_KAKAO_CLIENT_ID=ea59fdcccd95d3c818cf6229092fa16e
-VITE_KAKAO_CLIENT_SECRET=HhnmD2uhSLhfPqghwTm9zRcUiIPF82YV
+VITE_KAKAO_CLIENT_ID=your-access-key
+VITE_KAKAO_CLIENT_SECRET=your-access-key
 VITE_KAKAO_AUTHORIZATION_URI=https://kauth.kakao.com/oauth/authorize
 VITE_KAKAO_TOKEN_URI=https://kauth.kakao.com/oauth/token
 VITE_KAKAO_USER_INFO_URI=https://kapi.kakao.com/v2/user/me
@@ -554,7 +554,7 @@ curl http://localhost/health
 ```bash
 # 증상: JWT signature does not match
 # 해결: JWT_SECRET 환경변수 설정 (최소 256비트)
-export JWT_SECRET=your-very-long-secret-key-at-least-256-bits
+export JWT_SECRET=your-very-long-secret-key
 ```
 
 #### 포트 충돌
